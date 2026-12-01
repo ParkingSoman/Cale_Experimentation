@@ -1,3 +1,4 @@
+.DS_Store
 .venv/
 models/
 data/cache/
@@ -5,6 +6,7 @@ results/**/*.npz
 __pycache__/
 *.safetensors
 .aider*
+.superpowers/
 
 # local keys and app databases: never commit (the database also stores the key)
 apps/open-webui/data/cale-key
@@ -19,10 +21,7 @@ demo/apps/*/__pycache__/
 
 # research: large data, caches and nested repos stay on the disk only
 .claude/
-# CrakBox keeps its own Claude config in git, so that it travels with the project
-!CrakBox/.claude/
-CrakBox/.claude/settings.local.json
-CrakBox/.claude/worktrees/
+research/clean/distill/fanout/torchq.log
 cache/
 .lake/
 *.npy

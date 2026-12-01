@@ -1,0 +1,169 @@
+diff --git a/research/clean/curves/COARSE-THEORY.md b/research/clean/curves/COARSE-THEORY.md
+index 1822d93..4398ce8 100644
+--- a/research/clean/curves/COARSE-THEORY.md
++++ b/research/clean/curves/COARSE-THEORY.md
+@@ -4705,8 +4705,9 @@ h_u(x, s) for the channels u of layer L. For l < l', either T_l' = T_l, or T_l i
+ size, one per position of T_l' (the tiling of l into l').
+ 1. (Claims.) The units of the map are the channels. As in Definition DY1, district and judgment claims read the pooled
+    value p_u(x) = (1/|T_l|) sum over s of h_u(x, s) (p_u = 0 exactly when every value is 0), and shelter claims (DM3)
+-   read the vector (z_u(x, s))_s. The branch claim of Definition DH2 part 1 reads r_k(x) as everything k receives
+-   from B, from every layer k reads, at every position.
++   read the vector (z_u(x, s))_s. The branch claim of Definition DH2 part 1 reads r_k(x) as the array, over the
++   positions of k, of everything k receives from B from every layer k reads, and r_k(x)^2, (z_k(x) - r_k(x))^2 in
++   e_k as squared norms over the positions; so eps_branch = 0 exactly when r_k = 0 at every position of every point.
+ 2. (Box, copy.) A **box** channel of a group S has the value relu(m^T z_T(x, s) + beta) at each position s of the
+    top layer, with m and beta the same at every position. A **copy** channel of a channel v of layer l, placed in a
+    later layer l', has the value relu(h_v(x, s)) = h_v(x, s) when T_l' = T_l, and relu of the mean of h_v over the tile
+@@ -4732,7 +4733,7 @@ Definition DY3, with class (b) builds wired as in DY3 item 3. Then:
+ 1. Lemma TH0 part 1, its first sentence (at every point of the area of a node v of layer l, every unit of layer l
+    outside U(v), and every unit of a later layer outside sub(v), is off), and Lemma TH0 part 2 hold word for word.
+ 2. Theorem TH1 parts 1 to 3 hold word for word, with C(x) in L_S the pooled values of the box channels (equal to the
+-   pooled values of their copies at layer L).
++   pooled values of their copies at layer L) and h_(J_w)(x) in L_S the pooled values p_(J_w)(x).
+ 3. TH1 part 4 holds without its last clause: L_S depends only on the points of S's areas, their weights, and the
+    values there of z_T, h_(J_w) and y_N. In a network with skips y_N on the area of w need not be a function of h_U(w)
+    alone (a skip can bring in a unit of a layer before w's that is on there).
+@@ -4767,7 +4768,8 @@ D2_P).** Let N, M and G meet the premises of Theorem TY4. Write s_x = softmax(y_
+ point x). For an area A of a node w with mass m_A = sum over x in A of p_x > 0, let sbar_A = (1 / m_A) sum over x in
+ A of p_x s_x and ybar_A = (1 / m_A) sum over x in A of p_x P_perp y_N(x).
+ 1. (No unit, KL; label OPT-KL, closed form.) Let S be a group with k_S = 0 such that, for every w in W_S, h_(J_w) is
+-   one vector on A_w (for example J_w empty when A_w = P, or one unit j with a_w h_j = 1). Then
++   one vector on A_w, read as pooled values p_(J_w) (for example J_w empty when A_w = P, or one unit j with
++   a_w p_j = 1 on A_w). Then
+    L_S = sum over w in W_S of sum over x in A_w of p_x KL(s_x || sbar_(A_w)), attained when the logits on A_w are
+    log sbar_(A_w) (up to a multiple of the all-ones vector).
+ 2. (No unit, D2.) Under the same premises L2_S is attained when the centred logits on A_w are ybar_(A_w), and at that
+@@ -4784,7 +4786,7 @@ Proof. (1) For a probability vector q of full support, sum over x in A of p_x KL
+ p_x KL(s_x || sbar_A) + m_A KL(sbar_A || q): expand both sides; the cross terms are sum over x of p_x sum over i of
+ s_(x,i) log(sbar_(A,i) / q_i) = m_A sum over i of sbar_(A,i) log(sbar_(A,i) / q_i). KL(sbar || q) >= 0 with equality only
+ at q = sbar (Gibbs). With k_S = 0, TH1's formula gives the logits of a build on A_w as U_w h_(J_w) + t_w, one vector
+-(h_(J_w) is constant there) that ranges over all of R^(n_y) as t_w does. So the term of w is least exactly when the
++(p_(J_w) is constant there) that ranges over all of R^(n_y) as t_w does. So the term of w is least exactly when the
+ softmax of that vector is sbar_(A_w), which has full support. (2) The D2 term of w is (1/2) sum over x in A_w of
+ p_x |P_perp v - P_perp y_N(x)|^2 for the vector v on A_w, least at P_perp v = ybar_(A_w). Its KL terms are given by
+ the identity of (1) with q = softmax(ybar_(A_w)). (3) Take P = {x_1, x_2} with weights 1/2, one unit u with
+@@ -6023,9 +6025,10 @@ in which two least losses differ; it carries no label.
+ 4. Definition DV6 and Theorem TV19.2: the narrow unit builds of a zoom, defined from N alone; their least loss equals
+    the least loss of the full-width unit builds once the width is at least dim E_N + sum of the k_S, where E_N (the
+    first write, the biases and the kept neurons' writes) is computed from N and P.
+-5. Proposition TV19.4: the term dim E_N cannot be dropped: a full first write forces the full stream.
+-Scope, said plainly: below the budget dim E_N + sum k_S nothing is proved here. There the least narrow network may
+-differ from the least wide one. Studying it needs groups that hold units and stream directions together, a change of
++5. Proposition TV19.4: the term dim E_N cannot be dropped: for narrow builds whose stream need not hold E_N, a full
++   first write forces the full stream. It tests only the dim E_N term, not the sum k_S term.
++Scope, said plainly: for dim E_N <= d' < dim E_N + sum k_S nothing is proved here; there the least narrow network may
++differ from the least wide one. Below dim E_N the narrow class of DV6 is empty. Studying it needs groups that hold units and stream directions together, a change of
+ the trunk's wording (node R-jointgroup, card 3-29, PENDING).
+ 
+ **Definition DV5 (written span, read kernel, width) (added 2026-10-31).** Let B be a network of Definition DV1 (either
+@@ -6095,6 +6098,8 @@ form) and G a grouping of its neurons, each group S inside one block l(S), with
+    (w N's write vector), each group S replaced by at most k_S new neurons of block l(S) with any read vectors, biases
+    and write vectors in R^(d'), and logit matrix U_N Q with N's bias (fixed-logit) or any C x d' logit matrix and any
+    bias (free-logit). Bc_(d')(G) is the class (of the same kind as Bc(G)); it is empty when d' < dim E_N.
++3. The **relaxed narrow class** Bc'_(d')(G) is item 2 with the condition "range contains E_N" dropped: Q is any
++   d x d' matrix with orthonormal columns. It contains Bc_(d')(G) and is not empty for any d' >= 1.
+ These classes are read from N, P, G and d' alone. For an objective J (D_P, D2_P or any function of the softmax of the
+ logits on P), V^J(Bc) is the infimum of J over a class Bc.
+ 
+@@ -6107,10 +6112,10 @@ build has those of some narrow build. So a least wide build cut to a subspace (L
+ and a least narrow build lifted by Q is a least wide build.
+ Proof. (Lift: narrow to wide.) Let B' in Bc_(d')(G) be given by Q, with new neurons (r'_j, b'_j, w'_j) and logit
+ matrix U'. Let B be the wide network with N's first write, biases, kept neurons and norm constants, new neurons
+-(Q r'_j, b'_j, Q w'_j) and logit matrix U' Q^T (free kind) or N's logit matrix U_N (fixed kind, where U' = U_N Q);
++(Q r'_j, b'_j, Q w'_j) and logit matrix U' Q^T and B''s logit bias c' (free kind), or N's logit matrix U_N and bias (fixed kind, where U' = U_N Q);
+ B is in Bc(G). Claim: h^B_l(x) = Q z_l(x) at every x in P, with z_l the stream of B'. Base: e(x) lies in E_N, inside
+-the range of Q, so e(x) = Q Q^T e(x) = Q z_0(x). Step: if h^B_(l-1) = Q z_(l-1), then n(Q z) = Q n(z) (Fact F13 part 3,
+-Q an isometry onto its range), so a kept neuron reads r . Q n(z) = (Q^T r) . n(z), B''s read, and a new neuron reads
++the range of Q, so e(x) = Q Q^T e(x) = Q z_0(x). Step: if h^B_(l-1) = Q z_(l-1), then n(Q z) = Q n(z) (`norm_rot`,
++stated for any linear isometry; Q is an isometry from R^(d') into R^d), so a kept neuron reads r . Q n(z) = (Q^T r) . n(z), B''s read, and a new neuron reads
+ (Q r') . Q n(z) = r' . n(z), B''s read; so the inside values agree. The writes: a kept write w lies in E_N, so
+ w = Q Q^T w; the bias c_l = Q Q^T c_l in the same way; a new write is Q w'. So h^B_l = Q z_(l-1) + Q (B''s write) =
+ Q z_l. Logits: for the fixed kind U_N n(Q z_L) = U_N Q n(z_L), B''s logits; for the free kind U' Q^T Q n(z_L) = U' n(z_L).
+@@ -6122,8 +6127,11 @@ with first write Q^T e, writes Q^T W_l, biases Q^T c_l, reads R_l Q and logit ma
+ logits on P. Its kept neurons have read vectors Q^T r and write vectors Q^T w with r, w N's; its new neurons have
+ some vectors in R^(d'); its logit matrix is U_N Q (fixed kind) or some C x d' matrix (free kind); the range of Q
+ contains E_N. So it is in Bc_(d')(G), and V^J(Bc_(d')(G)) <= V^J(Bc(G)). QED.
+-Lean: none needed beyond `norm_rot` (Fact F13 part 3) and `written_step` (Lemma TV19); the two inclusions are
++Lean: none needed beyond `norm_rot` (any linear isometry) and `written_step` (Lemma TV19); the two inclusions are
+ bookkeeping.
++Content, said plainly: the theorem allows a narrower stream only when dim E_N + sum k_S < d. E_N holds
++span{e(x) : x in P}, so a first write that spans R^d on P (typical when P has at least d points in general position)
++gives E_N = R^d, and then only d' = d is allowed.
+ Comment (what it gives, said plainly). A zoom that coarsens neurons gets the narrower stream at no cost, for the least
+ loss itself: down to width dim E_N + sum k_S, the narrow and the wide optimum are the same, and each is the other cut
+ or lifted. The price sits in E_N: the first write on P, the biases and the kept neurons' writes. The stream narrows
+@@ -6133,9 +6141,10 @@ nothing here is proved for it.)
+ **Proposition TV19.4 (the first write cannot be left out of the count) (under: pure-stream networks; area cuts).**
+ Take the no-norm form, d = 2, L = 0 (no blocks, so G is empty and k = 0), C = 3, P = {e_1, e_2, 0} with equal
+ weights, first write e(x) = x, and N with logit matrix U_N = [e_1, e_2, 0]^T (rows) and bias 0. Let Bc be the
+-free-logit class of Definition DV6. Then dim E_N = 2, V^(D_P)(Bc) = 0, and the free-logit narrow class of width 1 has
+-V^(D_P)(Bc_1) > 0.
+-Proof. N is in Bc with D_P = 0. A width-1 build has centred logits P_perp (u z(x) + c') with z(x) real, so its
++free-logit class of Definition DV6. Then dim E_N = 2 (so Bc_1 is empty), V^(D_P)(Bc) = 0, and the relaxed free-logit
++narrow class of width 1 (DV6 item 3) has V^(D_P)(Bc'_1) > 0.
++Proof. N is in Bc with D_P = 0. A member of Bc'_1 is given by a unit vector q in R^2: its first write is
++z(x) = q^T x and it has centred logits P_perp (u z(x) + c') with u in R^3, so its
+ centred logits at the three points have differences P_perp u (z(e_1) - z(0)) and P_perp u (z(e_2) - z(0)) on one line.
+ N's differences P_perp e_1 and P_perp e_2 (centred, in R^3) are independent. If the infimum were 0, there would be
+ width-1 builds with D_P -> 0; by Pinsker's inequality (|p - q|_1^2 <= 2 KL(p || q)) their softmaxes at the three points
+@@ -10141,3 +10150,8 @@ One budget and a ResNet stage (Parts B.V.7 and B.Y.2, 2026-10-31). Referee repor
+ 
+ Checks after the fixes: `model/tv_written.py` 0 failures (about 1,160), `model/ty_stage.py` 0 failures (about 1,450).
+ Fixes not re-refereed.
++Round 2 (same report file): the round-1 fixes hold; TV19.2 is a non-empty EQ. Remaining items fixed: TV19.4 restated
++for the relaxed narrow class Bc'_(d') (DV6 item 3; Bc_1 is empty there) and said to test only the dim E_N term; the
++Scope names the open zone dim E_N <= d' < dim E_N + sum k_S; the lift cites `norm_rot` and names the free bias; a
++content line on E_N = R^d; DY3's branch error reads squared norms over positions; h_(J_w) reads as pooled p_(J_w) in
++TY4 and TY5; the stale TV19.3 reference in DECISIONS.md. Round-2 fixes not re-refereed.
+diff --git a/research/clean/curves/DECISIONS.md b/research/clean/curves/DECISIONS.md
+index 0902f79..4df4073 100644
+--- a/research/clean/curves/DECISIONS.md
++++ b/research/clean/curves/DECISIONS.md
+@@ -1521,7 +1521,7 @@ evening, waits for Shonu's review), DROPPED (Shonu removed the branch; its resul
+ | R-mass | STRUCT | structure | a family of sizes -> one in which the last hidden layer's output spread O(N) does not grow and the clean assemblies' kept and box masses stay within a fixed multiple of O(N) (Hypothesis H-mass, Definition DN2). Corollary TN4 uses it; part (1) is measured in Part C | COARSE-THEORY.md A.7, B.N, Part C, card 3-21 | me, from Shonu: "since the larger networks are hopefully more well-trained, if we choose the right larger networks, then we're going to see some really nice results" (2026-10-28) | 2026-10-28 | PENDING |
+ | R-wellposed | ROOT | goal | the least D_P among all such networks (any weights) -> the least worst-case D_P over the networks that the map describes within its errors (the robust optimum, Definition DE2 of COARSE-THEORY.md); with every error 0 the two are the same, so the exact clause does not change. Direction forced by Proposition TE1: with free reader weights the least loss sees only where a unit is on, not how much, so no error that measures size can bound it (TM4) | card 3-20, COARSE-THEORY.md B.E | me, from Shonu: "this seems to me like a mathematical error in actually finding the optimal subnetworks given a larger network, and we should treat this as the error it likely is" (2026-10-28); the corrected trunk wording waits for his confirmation | 2026-10-28 | PENDING |
+ | R-unitmap | STRUCT | structure | maps whose units are N's channels and whose regions are sets of label classes -> (a) keep that, (b) map InceptionV1 first, or (c) a graded claim type for a strong core plus a weak spread. Forced by data, not by a theorem: ResNet-18 has no channel-level map of the A.7 types (Part C) | COARSE-THEORY.md A.7, Part C (H-map, ResNet-18), card 3-22 | me, from Shonu: "create a good map. I think our maps kind of suck right now" | 2026-10-28 | PENDING |
+-| R-jointgroup | STRUCT | structure | in a pure-stream network a group is a union of districts (units) or of areas (stream subspaces) -> also a joint group: units of several blocks together with stream directions, replaced by k_g units and k'_g stream directions. Needed only for a stream narrower than the write budget dim E_N + sum k_S of Corollary TV19.3; at or above it the stream is free | COARSE-THEORY.md B.V.7, card 3-29 | me, from Shonu: "theyre thinking about coarsening a capability or coarsening knowledge" (2026-10-31) | 2026-10-31 | PENDING |
++| R-jointgroup | STRUCT | structure | in a pure-stream network a group is a union of districts (units) or of areas (stream subspaces) -> also a joint group: units of several blocks together with stream directions, replaced by k_g units and k'_g stream directions. Needed only for a stream narrower than the write budget dim E_N + sum k_S of Theorem TV19.2; at or above it the stream is free | COARSE-THEORY.md B.V.7, card 3-29 | me, from Shonu: "theyre thinking about coarsening a capability or coarsening knowledge" (2026-10-31) | 2026-10-31 | PENDING |
+ | R-propcomplete | SCOPE | map | maps -> maps that hold a merge partition (proportional claims, DM10) of every group of every level, which TY2 and TY3 need; and complete maps as in DM6 -> DM6 plus "or every group of every level has a merge partition of proportional claims (DM10)"; widens the exactness promise to any number of logits through Theorem TY2 | COARSE-THEORY.md DM6, DM10, B.Y, card 3-22 | me (partial result; referee REFEREE-BY-2026-10-28.md finding 3) | 2026-10-28 | PENDING |
+ | S-purestream | SCOPE | network | any network N -> pure-stream networks (Definition DV1: one position, MLP blocks; each block reads the stream only through a norm (or, in the no-norm form, directly) and linear maps and writes by a linear map; Fact F12 kind 3; Lipschitz sigma_l for TV6 to TV8, TV9 part 3, the bound of TV13, TV6.2, TV15, TV15.3, DM16, TV18, TV18.1, TV18.2; eps_l > 0 in the norm form for DM14, TV6.1 and TV6.2, while TV6 and TV8 ask eps'_l > 0 of the build). Leaves out ResNet (a ReLU on the stream), ConvNeXt (a per-channel filter on the stream), attention and positions | COARSE-THEORY.md B.V, card 3-23 | Shonu: "Yes, study pure streams right now" (2026-10-29, card 3-23, option (a)) | 2026-10-29 | DECIDED |
+ | R-streamregion | ROOT | map | districts are disjoint sets of N's units inside one hidden layer (T5) -> a district may also be an area of the stream: a subspace that runs through every block; a group may be an area, replaced by k_g directions inside it (Definition DV2). T5's wording amended 2026-10-29 | COARSE-THEORY.md DM11, B.V, card 3-23 | Shonu: "I'm going to be fine with some like subspace crossing because the ultimate thing is: are we able to kind of deal with these sorts of concepts on their own" (2026-10-29, card 3-23); the amended trunk sentence approved with the plan you-did-some-great-radiant-matsumoto.md | 2026-10-29 | DECIDED |
+diff --git a/research/clean/curves/REFEREE-BV7-BY2-2026-10-31.md b/research/clean/curves/REFEREE-BV7-BY2-2026-10-31.md
+index d74530d..58149e9 100644
+--- a/research/clean/curves/REFEREE-BV7-BY2-2026-10-31.md
++++ b/research/clean/curves/REFEREE-BV7-BY2-2026-10-31.md
+@@ -45,3 +45,20 @@ the skip wiring in DY3, one claim reading, label EQ; (2) TY5: replace "J_w empty
+ labels, paths; (3) DV5 / TV19.2: an intrinsic narrow class (one isometry Q whose range holds E_N; kept writes Q^T w,
+ kept reads Q^T r, free new neurons) and a proof of the lift; kept reads in the class; norm constants; the intro;
+ the Scope and transformer sentences.
++
++## Round 2 (2026-10-31)
++
++Fixes of round 1 hold: TV19.2 is now a non-empty EQ over two different classes (lift and projection checked in both
++norm forms and both logit kinds); DY3's average-pool copies keep pooled values along any chain of tilings and are DY3
++channels; TY4 steps (i) to (v) hold with positions; TY5 part 1's premise is consistent with TH1's premise 2; TY5
++parts 2 to 4 correct. Lean build passes (9070 jobs), no `sorry`.
++
++| Item | Verdict | Reason |
++|---|---|---|
++| TV19.4 | GAP (main) | under DV6, Bc_1 is empty (dim E_N = 2 > 1), so "V(Bc_1) > 0" is an infimum over the empty set; it also does not test the sum k_S term |
++| B.V.7 Scope | GAP (minor) | below dim E_N the class is empty; the open zone is dim E_N <= d' < dim E_N + sum k_S |
++| TV19.2 lift citation | GAP (minor) | F13 part 3 is for square orthogonal Q; cite `norm_rot` (any linear isometry); name the free-kind bias |
++| TV19.2 content | note | only says something when dim E_N + sum k_S < d; a first write spanning R^d gives E_N = R^d |
++| DY3 branch error with positions | GAP (minor) | r_k is an array; read r_k^2 as a squared norm over positions |
++| TY4 part 2, TY5 part 1 | GAP (minor) | h_(J_w) must read as pooled p_(J_w) |
++| DECISIONS row R-jointgroup | GAP (minor) | stale "Corollary TV19.3" |
+diff --git a/research/clean/curves/model/tv_written.py b/research/clean/curves/model/tv_written.py
+index aecc6b1..f8bb43b 100644
+--- a/research/clean/curves/model/tv_written.py
++++ b/research/clean/curves/model/tv_written.py
+@@ -6,7 +6,8 @@ Random pure-stream networks (d = 16, three blocks of 8 neurons, C = 4 logits), t
+   B  control: a full-rank first write gives a written span of dimension d (nothing is free)
+   C  TV19.1: no norm, reads planted to miss part of the written span: the quotient network of width
+      dim V - dim(V cap Z) matches; norm form with a constant-energy dropped part (eps + c) matches
+-  D  TV19.4: the example's differences are independent, and the best width-1 fit found has D_P > 0
++  D  TV19.4: the example's differences are independent, and the best width-1 fit found has D_P > 0 (the fit lets z
++     take any value at each point, a wider class than Bc'_1, whose z = q^T x; so its infimum bounds Bc'_1's below)
+   E  TV19.2, the lift: a random narrow unit build of Definition DV6 (an isometry Q whose range holds E_N, kept
+      neurons Q^T r / Q^T w, free new neurons) and its lift (new neurons Q r', Q w') agree at every point (1e-9)
+ Run: python model/tv_written.py [instances]"""

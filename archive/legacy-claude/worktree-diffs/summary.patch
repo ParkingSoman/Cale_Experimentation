@@ -1,0 +1,952 @@
+diff --git a/research/clean/curves/COARSE-THEORY.md b/research/clean/curves/COARSE-THEORY.md
+index 0fcff5f..77aea3e 100644
+--- a/research/clean/curves/COARSE-THEORY.md
++++ b/research/clean/curves/COARSE-THEORY.md
+@@ -6777,7 +6777,8 @@ hidden layer, so its branch claims say nothing and it lies in the setting of TM1
+ two output directions; with two logits, in the case of Route (1) of Conjecture TH4 (least boxes on at every point of
+ their areas), a sibling merge of size 1 loses nothing beyond its children (Part D.16). What the parent needs from child 1
+ is the whole matrix Sigma_1, not child 1's least unit; Conjecture TH4 states the recursion that passes it up, and
+-Theorem TP2 (Part B.P) proves it when the nodes hold linear-read claims, with a bound in their errors.
++Theorem TP2 (Part B.P) proves it for sibling merges and D2_P when the nodes hold linear-read claims: the least
++loss is pinned by the summaries, with a gap of half the linear-read errors.
+ DM6 gives no complete map for three logits, so TH3 is not about T5's exactness promise; it is about which rule can be
+ least at a lossy level.
+ 
+@@ -6790,85 +6791,98 @@ give in every output direction. This Part makes that object exact for the object
+ 1. Definition DP1: a linear-read claim on a node says that inside the node's area, after the terms the build gets
+    for free (a constant and the kept judgment units), N's centred logits are a linear function of the pre-activations
+    of the node's top units. Its error is the energy that no linear function captures. It is a claim about N alone.
+-2. Definition DP2: the summary of a node is one number and one n_y x n_y matrix, read from N on the node's area.
+-3. Theorem TP1: for one group, the least loss L2_S is pinned between Lin_S - (1/2)(sum of the errors) and Lin_S,
+-   where Lin_S is the energy left after the k_S largest eigenvalues of the sum of the children's matrices. A box of
+-   units that are on at every point of P reaches Lin_S. So at error 0 the least loss is a closed form.
+-4. Theorem TP2: along a zoom, a sibling merge adds the children's matrices, every level is computed from summaries
+-   alone in any order, and a rule that passes up a compressed summary loses at most half of the trace it drops.
+-   Proposition TH3's (r) step is such a rule.
+-5. Proposition TP3: the one-time cost is one pass of N over P and one least-squares solve per node; the cost of a
+-   level does not depend on N's width, depth or on P; a switch is a lookup.
+-Status: every item uses nodes R-tree, R-branch, S-plainff (card 3-24) and R-linread (card 3-25), all PENDING, so this
+-Part is a side branch. Setting and notation are those of Part B.H.
+-
+-**Definition DP1 (linear-read claim) (node R-linread).** Let M be a tree map, w = (l, R) a node and J a set of units
+-of U(w) (the units J_w of a judgment claim (R, J, a) of M, or J empty when R = P). Write T_w = U(w) minus J. On the
+-area R put the inner product <f, g>_w = sum over x in R of p_x f(x) g(x) of real functions, let F_w be the span of the
+-constant 1 and of the functions h_j (j in J) on R, and let Pi_w be the orthogonal projection onto the complement of
+-F_w, applied to each coordinate of a vector-valued function. Let
++2. Definition DP2: the summary of a node is one number and one n_y x n_y matrix, read from N on the node's area; its
++   build record holds what a build needs besides the summary.
++3. Theorem TP1: for one group, (1/2) tail <= L2_S <= (1/2) tail + (1/2)(sum of the linear-read errors), where tail is
++   the sum of the eigenvalues of the summed matrices below the k_S largest. A box of units that are on at every point
++   of P reaches the upper value. At error 0 the least loss is a closed form. Corollary TP1.1: among boxes whose units
++   are on at every point of the group's areas the upper value is least for any error (Route (1) of Conjecture TH4).
++4. Theorem TP2: along a zoom, a sibling merge adds the children's matrices, the least loss of every level is pinned by
++   summaries alone, in any order, and a rule that passes up a compressed summary loses at most half of the trace it
++   drops. In the instance of Proposition TH3 the (r) step is such a rule. Corollary TP2.1: two logits.
++5. Proposition TP3: the one-time cost is one pass of N over P and one least-squares solve per node; the value and box
++   directions of a level cost a number of operations set by n_y alone; the build costs operations linear in the width
++   of the group's top and judgment units; a switch selects stored weights.
++What B.P does not do: at a lift (a step to an earlier layer) the lifted group's summary is computed again from N in
++the one-time pass, not from its children's summaries (TP2 part 5). So B.P carries the zoom recursion of sibling
++merges, not the depth recursion.
++Status: every item uses nodes R-tree, R-branch, S-plainff (card 3-24) and R-linread (card 3-26), all PENDING, and
++R-obj, so this Part is a side branch. Setting and notation are those of Part B.H. Arithmetic: exact real arithmetic
++with exact eigenvectors (the eigenvalues of a rational matrix are algebraic, in general not rational); the summaries
++themselves are rational.
++
++**Definition DP1 (linear-read claim) (node R-linread).** Let M be a tree map, w = (l, R) a node and J any set of units
++of U(w) (for example the units of a judgment claim (R, J, a) of M). Write T_w = U(w) minus J; when T_w is empty,
++z_(T_w) has no coordinates, B_w = 0, Sigma_w = 0 and eps_lin(w) = E_w. On the area R put the inner product <f, g>_w = sum over x in R of p_x f(x) g(x) of real functions (p_x > 0), let
++F_w be the span of the constant 1 and of the functions h_j (j in J) on R, and let Pi_w be the orthogonal projection
++onto the complement of F_w, applied to each coordinate of a vector-valued function. Let
+    Y(x) = P_perp y_N(x),   Ytil = Pi_w Y,   ztil = Pi_w z_(T_w)
+-(z_(T_w)(x) is the vector of pre-activations of the units of T_w). Let B_w be the least-norm least-squares solution of
+-min over B of sum over x in R of p_x |Ytil(x) - B ztil(x)|^2, that is B_w = C_yz C_zz^+ with C_yz = sum p_x Ytil ztil^T
+-and C_zz = sum p_x ztil ztil^T (^+ the Moore-Penrose inverse), and let r_w = Ytil - B_w ztil. The **linear-read
+-claim** (R, J) says r_w = 0 at every point of R. Its error is
++(z_(T_w)(x) is the vector of pre-activations of the units of T_w). Let B_w = C_yz C_zz^+ with
++C_yz = sum p_x Ytil ztil^T and C_zz = sum p_x ztil ztil^T (^+ the Moore-Penrose inverse), the least-norm solution of
++min over B of sum over x in R of p_x |Ytil(x) - B ztil(x)|^2, and let r_w = Ytil - B_w ztil. The **linear-read claim**
++(R, J) says r_w = 0 at every point of R. Its error is
+    eps_lin(w) = sum over x in R of p_x |r_w(x)|^2.
+ It is rational (least squares over the rationals), computable in time polynomial in the size of N, P and the claim,
+-and 0 exactly when the claim holds. It is unchanged by the rescaling of Fact F1 (a rescaled unit of T_w scales one
+-coordinate of ztil, and least squares does not see the scale; a rescaled unit of J leaves F_w unchanged) and by a
+-copy of a unit of layer L as in Definition DN1 (a copy repeats a coordinate of ztil, and the least-squares fit and
+-its residual do not change). It names an area and a set of units and refers to no build, size or zoom.
++and 0 exactly when the claim holds (every p_x > 0). It is unchanged by the rescaling of Fact F1 (a rescaled unit of
++T_w scales one coordinate of ztil, and least squares does not see the scale; a rescaled unit of J leaves F_w
++unchanged) and by a copy of a unit of layer L as in Definition DN1 (a copy repeats a coordinate of ztil, and the fit
++and its residual do not change). It names an area and a set of units and refers to no build, size or zoom.
+ Source: the essay's "reusable judgment" (the build gets the judgment units for free) and its linear reads; the
+ claim asks that every bend of N's logits inside R come from the judgment units and not from units below the node.
+ 
+-**Definition DP2 (summary of a node).** With the notation of DP1, the **summary** of w is the pair
++**Definition DP2 (summary and build record of a node).** With the notation of DP1, the **summary** of w is the pair
+    s_w = (E_w, Sigma_w),   E_w = sum over x in R of p_x |Ytil(x)|^2,   Sigma_w = B_w C_zz B_w^T,
+-a number and a symmetric positive semidefinite n_y x n_y matrix whose image lies in the image of P_perp. Its **build
+-data** is B_w (n_y x |T_w|). For a set W of nodes put E_W = sum over w in W of E_w and Sigma_W = sum over w in W of
+-Sigma_w. For a symmetric positive semidefinite matrix A and k >= 0, top_k(A) is the sum of its k largest eigenvalues
+-(all of them when k exceeds n_y). For a subtree group S with nodes W_S and target size k_S put
++a number and a rational symmetric positive semidefinite n_y x n_y matrix whose image lies in the image of P_perp. Its
++**build record** is: B_w (n_y x |T_w|); the coefficients A_w, G_w of Y - Ytil and of B_w (z_(T_w) - ztil) in the basis
++(1, h_j : j in J) of F_w (the parts the free terms must carry); the vector b_w = B_w zeta_w, where zeta_w is the
++constant value of z_(T_w) outside R (it exists when the districts of T_w have shelter claims at eps = 0); and the
++number rho_w = max over x in P of |B_w z_(T_w)(x)|. For a set W of nodes put E_W = sum over w in W of E_w and
++Sigma_W = sum over w in W of Sigma_w. For a symmetric positive semidefinite matrix A and k >= 0, top_k(A) is the sum of
++its k largest eigenvalues (all of them when k exceeds n_y) and tail_k(A) = tr A - top_k(A). For a subtree group S with
++nodes W_S and target size k_S put
+    Lin_S = (1/2) (E_(W_S) - top_(k_S)(Sigma_(W_S))),   eps_lin(S) = sum over w in W_S of eps_lin(w).
+-Comment. Sigma_w is the second-moment matrix of the part of N's residualised logits that is linear in the top
+-pre-activations; E_w - tr Sigma_w = eps_lin(w), because r_w is orthogonal to every coordinate of ztil (normal
+-equations). Sigma_w has rank at most min(n_y - 1, |T_w|); it is stored as a factor F_w of size n_y x rank with
+-Sigma_w = F_w F_w^T. In the instance of Proposition TH3, Sigma_1 and Sigma_2 of its proof are the summaries of w_1 and
+-w_2 (there Ytil is the centred signal and is linear in ztil).
++Comment. The normal equations hold with the Moore-Penrose inverse: if C_zz v = 0 then v^T ztil(x) = 0 at every x in R
++(as every p_x > 0), so C_yz v = 0, and hence C_yz C_zz^+ C_zz = C_yz. So every coordinate of r_w is orthogonal to every
++coordinate of ztil, E_w = tr Sigma_w + eps_lin(w), and Lin_S = (1/2) tail_(k_S)(Sigma_(W_S)) + (1/2) eps_lin(S).
++Sigma_w has rank at most min(n_y - 1, |T_w|). In the instance of Proposition TH3, Sigma_1 and Sigma_2 of its proof are
++the summaries of w_1 and w_2 (there Ytil is the centred signal and is linear in ztil).
+ 
+ **Theorem TP1 (one group: the summary pins the least loss) (under: plain feed-forward networks, a tree map, subtree
+-groups, branch claims, every claim it uses has eps = 0, linear-read claims).** Let M be a tree map and G a tree
+-grouping that meet premises 1 and 2 of Theorem TH1, and let S be a group of G. For each w in W_S let M hold the
+-linear-read claim (area of w, J_w), with any error. Then:
+-1. (Lower bound.) L2_S >= Lin_S - (1/2) eps_lin(S).
++groups, branch claims, every claim other than the linear-read claims has eps = 0, linear-read claims, the objective
++D2_P).** Let M be a tree map and G a tree grouping that meet premises 1 and 2 of Theorem TH1, and let S be a group of
++G. For each w in W_S let M hold the linear-read claim (area of w, J_w), with any error. Then:
++1. (Lower bound.) L2_S >= Lin_S - (1/2) eps_lin(S) = (1/2) tail_(k_S)(Sigma_(W_S)).
+ 2. (Upper bound, reached.) There is a box of S of size k_S whose units are on at every point of P, with logit weights
+-   V, U_w and vectors t_w, whose terms in L2_S sum to exactly Lin_S. Its units are relu(q_t^T B_w z_(T_w)(x) + (terms in
+-   the other T_(w')) + beta_t), with q_1, ..., q_(k_S) orthonormal eigenvectors of Sigma_(W_S) for its k_S largest
+-   eigenvalues, taken in the image of P_perp (q_t = 0 when t exceeds n_y - 1), and V = (q_1, ..., q_(k_S)).
+-3. So Lin_S - (1/2) eps_lin(S) <= L2_S <= Lin_S, and L2_S = Lin_S when every eps_lin(w) = 0. By Theorem TH1 part 1,
+-   V2_b(G) lies between sum over S of (Lin_S - (1/2) eps_lin(S)) and sum over S of Lin_S, and the build assembled from
+-   the boxes of part 2 (TH1's upper bound) has D2_P equal to sum over S of Lin_S. The gap between this build and the
+-   least is at most (1/2) times the sum of the errors of the linear-read claims used: a bound in the claims' errors
+-   alone, 0 when they are 0.
++   V, U_w and vectors t_w, whose terms in L2_S sum to exactly Lin_S. With q_1, ..., q_(k_S) orthonormal eigenvectors of
++   Sigma_(W_S) for its k_S largest eigenvalues, taken in the image of P_perp (when k_S > n_y - 1 the units after the
++   first n_y - 1 get q_t = 0 and write nothing), unit t is relu(m_t^T z_(T(S))(x) + beta_t), where m_t has the part
++   B_w^T q_t on T_w for each w in W_S, beta_t = 1 + sum over w in W_S of rho_w, and V = (q_1, ..., q_(k_S)).
++3. So (1/2) tail_(k_S)(Sigma_(W_S)) <= L2_S <= Lin_S, and L2_S = Lin_S when every eps_lin(w) = 0. The lower bound is 0
++   when k_S >= rank Sigma_(W_S), and then the statement says only L2_S <= Lin_S = (1/2) eps_lin(S). If every group of G
++   meets the premise on S, then by Theorem TH1 part 1 V2_b(G) lies between the sums over the groups of the two sides,
++   and the build assembled from the boxes of part 2 (TH1's upper bound) has D2_P = sum over S of Lin_S. Its gap to the
++   least is at most (1/2) times the sum of the linear-read errors used: a bound graded in these errors alone, with
++   every other claim at eps = 0, for D2_P.
+ Proof. Fix S and write W = W_S, k = k_S.
+-(1) Take any choice in L2_S: a box C of size k, V, U_w, t_w. Let g(x) = P_perp V C(x). Its values lie in the image
+-Wim of P_perp V, of dimension d <= k; let Q be an n_y x d matrix with orthonormal columns spanning Wim. Fix w in W.
+-The term of L2_S on the area of w is (1/2) sum p_x |g + f - Y|^2 with f = P_perp (U_w h_(J_w) + t_w), whose coordinates
+-lie in F_w. For any functions f with coordinates in F_w, sum p_x |Y - g - f|^2 >= sum p_x |Pi_w (Y - g)|^2 (Pi_w is
+-the orthogonal projection onto the complement of F_w, coordinate by coordinate). Pi_w (Y - g) = Ytil - Pi_w g, and
+-Pi_w g = Q Pi_w (Q^T g) takes values in Wim. At each point, |Ytil - Q b|^2 >= |(I - Q Q^T) Ytil|^2 for every b. So the
+-term is at least (1/2) (E_w - tr(Q^T K_w Q)) with K_w = sum p_x Ytil Ytil^T. Write Ytil = B_w ztil + r_w. The
+-coordinates of r_w are orthogonal to those of ztil, so K_w = Sigma_w + R_w with R_w = sum p_x r_w r_w^T positive
+-semidefinite and tr R_w = eps_lin(w). Summing over w,
++(1) This part uses only the definitions of L2_S and DP1. Take any choice in L2_S: a box C of size k, V, U_w, t_w. Let
++g(x) = P_perp V C(x). Its values lie in the image Wim of P_perp V, of dimension d <= k; let Q be an n_y x d matrix with
++orthonormal columns spanning Wim. Fix w in W. The term of L2_S on the area of w is (1/2) sum p_x |g + f - Y|^2 with
++f = P_perp (U_w h_(J_w) + t_w), whose coordinates lie in F_w. For any functions f with coordinates in F_w,
++sum p_x |Y - g - f|^2 >= sum p_x |Pi_w (Y - g)|^2 (Pi_w is the orthogonal projection onto the complement of F_w,
++coordinate by coordinate). Pi_w (Y - g) = Ytil - Pi_w g, and Pi_w g = Q Pi_w (Q^T g) takes values in Wim. At each
++point, |Ytil - Q b|^2 >= |(I - Q Q^T) Ytil|^2 for every b. So the term is at least (1/2) (E_w - tr(Q^T K_w Q)) with
++K_w = sum p_x Ytil Ytil^T. Write Ytil = B_w ztil + r_w. By the Comment of DP2, K_w = Sigma_w + R_w with
++R_w = sum p_x r_w r_w^T positive semidefinite and tr R_w = eps_lin(w). Summing over w,
+    L2-terms >= (1/2) (E_W - tr(Q^T Sigma_W Q) - tr(Q^T R_W Q)).
+ By Ky Fan's maximum principle (literature table), tr(Q^T Sigma_W Q) <= top_d(Sigma_W) <= top_k(Sigma_W) (eigenvalues
+ >= 0). Since Q Q^T is a projection and R_W >= 0, tr(Q^T R_W Q) <= tr R_W = eps_lin(S). The choice was arbitrary, so
+-L2_S >= Lin_S - (1/2) eps_lin(S).
+-(2) Let Q = (q_1, ..., q_k) as stated. Sigma_W is symmetric, positive semidefinite, with image inside the image of
+-P_perp, so its eigenvectors for positive eigenvalues lie there, and the others can be chosen there. Let m_t be the
+-vector on T(S) whose part on T_w is B_w^T q_t for each w in W. P is finite, so there is beta_t with
+-m_t^T z_(T(S))(x) + beta_t > 0 at every x in P; the box unit relu(m_t^T z_T + beta_t) then equals
+-m_t^T z_T(x) + beta_t on P. Put V = Q. Fix w in W and x in the area of w. The units of T_(w') for w' in W other than w
+-lie in districts with region the area of w', disjoint from that of w, with shelter claims at eps = 0, so z_(T_(w'))
+-is constant on the area of w. Also z_(T_w) - ztil has coordinates in F_w. Hence on the area of w,
++L2_S >= Lin_S - (1/2) eps_lin(S), which equals (1/2) tail_k(Sigma_W) by the Comment of DP2.
++(2) Sigma_W is symmetric, positive semidefinite, with image inside the image of P_perp, so its eigenvectors for
++positive eigenvalues lie there, and the others can be chosen there. For a unit vector q, |q^T B_w z_(T_w)(x)| <= rho_w,
++so m_t^T z_(T(S))(x) + beta_t >= 1 at every x in P (for q_t = 0 the unit is the constant beta_t and writes nothing);
++each box unit then equals m_t^T z_(T(S))(x) + beta_t on P. Fix w in W and x in the area of w. The units of T_(w') for
++w' in W other than w lie in districts with region the area of w', disjoint from that of w, with shelter claims at
++eps = 0, so z_(T_(w')) = zeta_(w') on the area of w. Also z_(T_w) - ztil has coordinates in F_w. Hence on the area of w,
+    V C(x) = Q Q^T B_w ztil(x) + phi_w(x),
+ with phi_w a function whose coordinates lie in F_w and whose values lie in the image of P_perp. Y - Ytil has
+ coordinates in F_w, so Y - Ytil - phi_w = U_w h_(J_w) + t_w on the area of w for some U_w and t_w (F_w is spanned by 1
+@@ -6877,111 +6891,147 @@ image. The term on the area of w is then (1/2) sum p_x |Q Q^T B_w ztil - Ytil|^2
+ Ytil - Q Q^T B_w ztil = r_w + (I - Q Q^T) B_w ztil; the second part is linear in ztil and r_w is orthogonal to ztil,
+ so the sum is eps_lin(w) + tr Sigma_w - tr(Q^T Sigma_w Q). Summing over w,
+    sum = (1/2) (eps_lin(S) + tr Sigma_W - top_k(Sigma_W)) = (1/2) (E_W - top_k(Sigma_W)) = Lin_S,
+-using tr(Q^T Sigma_W Q) = top_k(Sigma_W) for the eigenvectors and E_W = tr Sigma_W + eps_lin(S) (Comment of DP2).
+-(3) Parts 1 and 2 give the sandwich. TH1 part 1 for D2_P gives V2_b(G) = sum over S of L2_S, and TH1's upper bound
+-with the choices of part 2 (they attain their terms exactly) is a class (b) build with D2_P = sum over S of Lin_S. QED.
+-Lean: `energy_split` (the orthogonal split of a weighted residual energy, used twice) and `trace_bound` (the
+-inequality step of part 1) in `lean/coarse/Coarse/Recur.lean`; Ky Fan's principle is classical (Mathlib has no
+-eigenvalue sums in this form). Check: `model/tp_summary.py`.
+-Comment. The lower bound holds for every box, of any shape: a box whose units switch inside an area does no better
+-than the linear one when eps_lin = 0. Proposition T57 does not contradict this. Its group has area P and its logits
+-are a sum of detectors that switch on P, so its linear-read error is positive, and the gap of part 3 is exactly where
+-the hardness of T43 can sit. TP1 is the case of Route (1) of Conjecture TH4, with the claim on N in place of a
+-premise on least boxes.
++using tr(Q^T Sigma_W Q) = top_k(Sigma_W) for the eigenvectors (zero columns add nothing).
++(3) Parts 1 and 2 give the sandwich; rank Sigma_W <= k gives tail_k = 0. TH1 part 1 for D2_P gives
++V2_b(G) = sum over S of L2_S, and TH1's upper bound with the choices of part 2 (they attain their terms exactly) is a
++class (b) build with D2_P = sum over S of Lin_S. QED.
++Lean: `energy_split` (the orthogonal split of a weighted residual energy, used in parts 1 and 2) and `trace_bound`
++(the inequality step of part 1) in `lean/coarse/Coarse/Recur.lean`, scalar forms; Ky Fan's principle is classical
++(Mathlib has no eigenvalue sums in this form). Check: `model/tp_summary.py`.
++Comment. Part 1 holds for every box, of any shape. At eps_lin = 0, TP1 is reduced-rank regression (Izenman 1975, in
++the literature table) with one output space shared by the areas and free regressors per area; its hypothesis of a
++nonsingular covariance is not needed here (the pseudo-inverse). TP1 gives no rule for a group with large eps_lin,
++where a least box may switch inside its areas; that is where the hardness of Proposition T57 can sit (the linear-read
++error of T57's instances is not computed here). The gap eps_lin(S) / 2 is the most a box that switches can take from
++the residuals r_w (Corollary TP1.1).
++
++**Corollary TP1.1 (boxes on throughout their areas; Route (1) of Conjecture TH4) (under: plain feed-forward
++networks, a tree map, subtree groups, branch claims, every claim other than the linear-read claims has eps = 0,
++linear-read claims, the objective D2_P).** In the setting of Theorem TP1, the least of the terms of L2_S over the boxes
++of S whose units are on at every point of S's areas is Lin_S, for any values of eps_lin. In particular, if L2_S is
++attained by such a box, then L2_S = Lin_S.
++Proof. The box of TP1 part 2 is such a box and reaches Lin_S. Conversely, let C be such a box, with any V, U_w, t_w.
++On the area of w each unit equals m_t^T z_(T(S)) + beta_t, and the parts on T_(w') (w' other than w) are constant there,
++so g = P_perp V C is P_perp V M_w z_(T_w) + const, and Pi_w g = P_perp V M_w ztil, whose coordinates are linear in
++ztil. As in TP1 part 1 the term on the area of w is at least (1/2) sum p_x |Ytil - Pi_w g|^2 =
++(1/2)(eps_lin(w) + sum p_x |B_w ztil - Pi_w g|^2), since r_w is orthogonal to every linear function of ztil, and
++sum p_x |B_w ztil - Q b(x)|^2 >= tr Sigma_w - tr(Q^T Sigma_w Q) with Q spanning the image of P_perp V. Summing over w and
++using Ky Fan as in TP1 part 1: the terms are at least (1/2)(eps_lin(S) + tr Sigma_W - top_k(Sigma_W)) = Lin_S. QED.
++Lean: `energy_split` and `trace_bound`, as in TP1.
+ 
+ **Theorem TP2 (summaries pass up the tree) (under: plain feed-forward networks, a tree map, subtree groups, branch
+-claims, every claim it uses has eps = 0, linear-read claims).** Let G_0, ..., G_m be a zoom of tree groupings, every
+-level meeting premises 1 and 2 of Theorem TH1, and let M hold the linear-read claim (area of w, J_w) of every node w
+-in W_S of every group S of every level. Then:
++claims, every claim other than the linear-read claims has eps = 0, linear-read claims, the objective D2_P).** Let
++G_0, ..., G_m be a zoom of tree groupings, every level meeting premises 1 and 2 of Theorem TH1, and let M hold the
++linear-read claim (area of w, J_w) of every node w in W_S of every group S of every level. Then:
+ 1. (Sums.) A summary depends only on the node w and on J_w. If a changed group S' of G_(j+1) is a sibling merge with
+    groups S_1, ..., S_q of G_j inside it and nodes W' of its own (children of its parent whose units were kept at
+    G_j), then Sigma_(W_(S')) = Sigma_(W_(S_1)) + ... + Sigma_(W_(S_q)) + Sigma_(W'), and the same for E.
+-2. (Every level from summaries.) For every level j, the build of TP1 part 3 has
+-   D2_P = Lin(G_j) := sum over the groups S of G_j of Lin_S, and
+-   Lin(G_j) - (1/2) eps_lin(G_j) <= V2_b(G_j) <= Lin(G_j), with eps_lin(G_j) the sum of eps_lin(S) over the groups.
+-   Lin(G_j) and the build's box directions q_t are computed from the summaries of the nodes in the groups of G_j
+-   alone, and the build's weights from those and the B_w. No level uses the build of another level. When every
+-   eps_lin is 0, every level is least.
++2. (Every level from summaries.) For every level j, Lin(G_j) := sum over the groups S of G_j of Lin_S, and the box
++   directions q_t of TP1 part 2, are computed from the summaries of the nodes in the groups of G_j alone, and
++   (1/2) sum over S of tail_(k_S)(Sigma_(W_S)) <= V2_b(G_j) <= Lin(G_j). The build of TP1 part 3 has D2_P = Lin(G_j);
++   its weights are computed from the q_t and the build records of these nodes. No level uses the build of another
++   level. When every eps_lin is 0, every level is least.
+ 3. (Compressed summaries.) Let a rule replace each Sigma_w by a symmetric matrix Sigma'_w with
+    0 <= Sigma'_w <= Sigma_w (in the order of positive semidefinite matrices), let tau_w = tr(Sigma_w - Sigma'_w),
+    and build each group as in TP1 part 2 with orthonormal eigenvectors Q' of Sigma'_(W_S) in place of Q. Then that
+    group's terms are (1/2)(E_(W_S) - tr(Q'^T Sigma_(W_S) Q')) <= Lin_S + (1/2) sum over w in W_S of tau_w.
+-4. (Proposition TH3's (r) step is a compressed summary.) In the instance of TH3, every (r) step from a least B_1
+-   has D2_P(B_2) >= (1/2)(E - top_1(Sigma'_1 + Sigma_2)) = 3 with Sigma'_1 = 4 ehat_a ehat_a^T, the part of Sigma_1 that
+-   child 1's least unit keeps (tau_(w_1) = 3); the summary rule gives Lin = 2 = V2_b(G_2). Part 3 bounds the loss of
+-   the compressed rule by 2 + 3/2.
++4. (The instance of Proposition TH3.) There, the least D2_P over (r) steps from a least B_1 is 3, and it equals the
++   value (1/2)(E - top_1(Sigma'_1 + Sigma_2)) of the rule of part 3 with Sigma'_1 = 4 ehat_a ehat_a^T (tau_(w_1) = 3).
++   The summary rule gives Lin = 2 = V2_b(G_2), and part 3 bounds the compressed rule by 2 + 3/2.
+ 5. (Lifts.) Part 1 is stated for sibling merges only. At a lift the nodes of S' are not the nodes of the groups
+-   inside it, and part 2 holds with the lifted group's own nodes, whose summaries are made in the same one-time pass.
+-   In the instance of Proposition TH2 part 2: Lin(G_1) = Lin(G_2) = 1/20 with eps_lin = 1/10 at each level (the top
+-   pre-activations are affine in g, and the gap 0, 1, 0, 1 is not), and Lin(G_3) = 0 with eps_lin = 0 (the top reads
+-   x_2, and the gap equals x_2 on P).
++   inside it, and part 2 holds with the lifted group's own nodes, whose summaries are made in the same one-time pass
++   from N. In the instance of Proposition TH2 part 2: Lin(G_1) = Lin(G_2) = 1/20 with eps_lin = 1/10 at each level
++   (the top pre-activations are affine in g, and the gap 0, 1, 0, 1 is not), and Lin(G_3) = 0 with eps_lin = 0 (the
++   top reads x_2, and the gap equals x_2 on P). There the lower bound of part 2 is 0 at G_1 and G_2 (Sigma has rank 1
++   and k = 1), so TP2 does not see the positive least loss that TH2 part 2 proves.
+ Proof. (1) DP1 and DP2 read only N, P, the area of w and J_w. A sibling merge keeps the parent and the kept judgment
+ units (Definition DH3 item 5), so W_(S') is the disjoint union of the W_(S_c) and W', and Sigma and E add over
+ disjoint sets of nodes by their definition. (2) TP1 part 3 at each level; Lin_S reads only E_w and Sigma_w for w in
+-W_S, and the box of TP1 part 2 reads only Q (from Sigma_(W_S)) and the B_w. (3) The computation of TP1 part 2 holds
+-for any n_y x k matrix Q with orthonormal columns in the image of P_perp and gives the terms
+-(1/2)(E_W - tr(Q^T Sigma_W Q)). With Q' the top eigenvectors of Sigma'_W: tr(Q'^T Sigma_W Q') >= tr(Q'^T Sigma'_W Q')
+-= top_k(Sigma'_W) (Sigma_W - Sigma'_W >= 0), and top_k(Sigma_W) <= top_k(Sigma'_W) + top_k(Sigma_W - Sigma'_W)
+-<= top_k(Sigma'_W) + sum of tau_w (Ky Fan: top_k is subadditive; top_k of a positive semidefinite matrix is at most
+-its trace). So the terms are at most (1/2)(E_W - top_k(Sigma_W)) + (1/2) sum tau_w. (4) In TH3's proof every new unit
+-of the step is, on Omega_1, a function of s_a, and the capture on Omega_1 is at most the second moment of vhat^T Y
+-projected onto functions of s_a, which is vhat^T (4 ehat_a ehat_a^T) vhat (s_b has mean 0 at each value of s_a). So the
+-(r) step's bound in TH3 is the value of the summary rule with Sigma'_1 = 4 ehat_a ehat_a^T: (1/2)(10 - top_1(diag on
+-(ehat_a, ehat_b) of (4, 3))) = 3. Sigma_1 - Sigma'_1 = 3 ehat_b ehat_b^T >= 0 with trace 3. The values 2 and 3/2 are
+-TH3's (and TP1 with eps_lin = 0, Ytil being linear in ztil there). (5) In TH2 part 2 there are two logits, y_N = (Delta_N, 0), so Ytil = (Delta_N - 1/2, 1/2 - Delta_N) / 2 after
+-centring on P (mean of Delta_N 1/2), J is empty and the area is P. E = 2 (1/4) sum (Delta_N - 1/2)^2 / 4 = 1/8. At G_1
+-the top pre-activations are g - i, affine in g, so Sigma is the regression of Y on g: g = 1, 2, 3, 4 has variance
+-5/4, the covariance of Delta_N with g is 1/4, so tr Sigma = 1/8 x (1/4)^2 / ((5/4)(1/4)) = 1/40, eps_lin = 1/10, and
+-with k = 1 (Sigma has rank 1) Lin = (1/2)(1/8 - 1/40) = 1/20. G_2 has the top {g}: the same numbers. At G_3 the top
+-pre-activations are x_1 and x_2, and Delta_N = x_2 on P, so eps_lin = 0, tr Sigma = E and Lin = 0. QED.
+-Lean: `topk_trunc` (the scalar form of part 3: c <= c' + tau implies (1/2)(E - c') <= (1/2)(E - c) + (1/2) tau) and
+-`th3_summary` (the numbers 2, 3 and 3/2 of part 4) in `lean/coarse/Coarse/Recur.lean`; the eigenvalue steps by sympy
+-in `model/tp_summary.py`.
+-Comment. Part 2 is the statement Proposition TH2 part 1 gave for exact levels, now for lossy levels too: every level
+-is least, in any order, from one table per node. Part 4 says what went wrong in TH3: child 1's least unit is a
+-compressed summary that drops e_b, and a dropped direction is lost to every later level (Lemma T60 part 3). Part 3 gives
+-a budget: a rule may compress summaries to save memory and loses at most half the trace it drops.
+-With two logits every Sigma_w is a non-negative multiple of the one matrix (1, -1)(1, -1)^T / 2, so top_1 of a sum is
+-the sum of the top_1, and a sibling merge of size 1 costs nothing beyond its children: Lin_(S') = sum of the children's
+-Lin (Route (2) of Conjecture TH4, here for linear reads with any error).
++W_S, q_t reads only Sigma_(W_S), and the weights of TP1 part 2 and of TH1's assembly read q_t and the build records
++(m_t from B_w, beta_t from rho_w, U_w and t_w from A_w, G_w and the q_t, the constant outputs from b_w and beta_t).
++(3) The computation of TP1 part 2 holds for any n_y x k matrix Q with orthonormal columns in the image of P_perp and
++gives the terms (1/2)(E_W - tr(Q^T Sigma_W Q)). The eigenvectors Q' of Sigma'_W for positive eigenvalues lie in the
++image of P_perp, because 0 <= Sigma'_w <= Sigma_w puts the kernel of Sigma_w inside that of Sigma'_w; the others can be
++chosen there. tr(Q'^T Sigma_W Q') >= tr(Q'^T Sigma'_W Q') = top_k(Sigma'_W) (Sigma_W - Sigma'_W >= 0), and
++top_k(Sigma_W) <= top_k(Sigma'_W) + top_k(Sigma_W - Sigma'_W) <= top_k(Sigma'_W) + sum of tau_w (subadditivity of top_k
++follows from Ky Fan's principle; top_k of a positive semidefinite matrix is at most its trace). So the terms are at
++most (1/2)(E_W - top_k(Sigma_W)) + (1/2) sum tau_w. (4) TH3's proof shows every (r) step has D2_P(B_2) >= 3: every new
++unit of the step is, on Omega_1, a function of s_a, and the capture on Omega_1 is at most vhat^T (4 ehat_a ehat_a^T) vhat
++(s_b has mean 0 at each value of s_a). The value 3 is reached: the unit relu(p_1 + c), with p_1 the pre-activation of
++B_1's unit for S_1 (on Omega_1 it is kappa s_a + const, kappa not 0) and c large enough that the unit is on at every
++point of P, with logit weight a multiple of e_a, is an allowed new unit, and with the free terms it captures 4 on
++Omega_1 and 0 on Omega_2, so D2_P = (1/2)(10 - 4) = 3. Sigma'_1 + Sigma_2 has the eigenvalues 4 (on ehat_a) and 3 (on
++ehat_b), so the compressed rule's value is (1/2)(10 - 4) = 3, and its box (Q' = ehat_a) is this unit up to the free
++terms. Sigma_1 - Sigma'_1 = 3 ehat_b ehat_b^T >= 0 with trace 3. The values 2 and 3/2 are TH3's and TP1's with
++eps_lin = 0. (5) In TH2 part 2 there are two logits, y_N = (Delta_N, 0), so Ytil = (Delta_N - 1/2, 1/2 - Delta_N) / 2
++after centring on P (the mean of Delta_N is 1/2), J is empty and the area is P. E = 2 (1/4) sum (Delta_N - 1/2)^2 / 4
++= 1/8. At G_1 the top pre-activations are g - i, affine in g, so Sigma is the regression of Ytil on g: g = 1, 2, 3, 4
++has variance 5/4, the covariance of Delta_N with g is 1/4, so tr Sigma = 1/8 x (1/4)^2 / ((5/4)(1/4)) = 1/40,
++eps_lin = 1/10, and with k = 1 (Sigma has rank 1) Lin = (1/2)(1/8 - 1/40) = 1/20 and tail_1 = 0. G_2 has the top {g}:
++the same numbers. At G_3 the top pre-activations are x_1 and x_2, and Delta_N = x_2 on P, so eps_lin = 0,
++tr Sigma = E and Lin = 0. QED.
++Lean: `topk_trunc` (the scalar form of part 3) and `th3_summary` (the numbers 3/2, 2, 3 of part 4) in
++`lean/coarse/Coarse/Recur.lean`; the eigenvalue steps by sympy in `model/tp_summary.py`.
++Comment. Part 2 is the statement Proposition TH2 part 1 gave for exact levels, now for lossy levels too, within the
++sandwich of TP1. Part 4 says what went wrong in TH3, in its instance: child 1's least unit keeps only the e_a part of
++Sigma_1, and a dropped direction is lost to every later level (Lemma T60 part 3). In general an (r) step sees a child
++through all functions of its units' pre-activations, which is not of the form Sigma'_w <= Sigma_w when eps_lin > 0, so
++part 3 is not a statement about every (r) step. Part 3 gives a budget: a rule may compress summaries to save memory
++and loses at most half the trace it drops.
++
++**Corollary TP2.1 (two logits) (under: plain feed-forward networks, a tree map, subtree groups, branch claims, every
++claim other than the linear-read claims has eps = 0, linear-read claims, the objective D2_P, two logits).** With
++n_y = 2 and k_S >= 1, Lin_S = (1/2) eps_lin(S). So L2_S <= (1/2) eps_lin(S); if L2_S is attained by a box whose units
++are on at every point of S's areas, then L2_S = (1/2) eps_lin(S); and for a sibling merge S' of groups S_1, ..., S_q and
++nodes W', with every size at least 1 and each least box of this kind, L2_(S') = L2_(S_1) + ... + L2_(S_q) +
++(1/2) eps_lin(W').
++Proof. The image of P_perp is one line, so every Sigma_w, and Sigma_(W_S), has rank at most 1, and top_1 = tr. By the
++Comment of DP2, Lin_S = (1/2)(E - tr Sigma) = (1/2) eps_lin(S). TP1 part 3 and Corollary TP1.1 give the rest, and
++eps_lin adds over disjoint sets of nodes. QED.
++Lean: none, by hand (a reading of TP1 and TP1.1).
++Comment. This is Route (2) of Conjecture TH4 under Route (1)'s premise: with two logits a sibling merge of size 1
++loses nothing beyond its children and the nodes it takes from kept units.
+ 
+ **Proposition TP3 (the cost of summaries, and switching) (under: plain feed-forward networks, a tree map, subtree
+-groups, branch claims, every claim it uses has eps = 0, linear-read claims).** In the setting of Theorem TP2, write
+-n_w = |T_w| + |J_w| and |R_w| for the number of points in the area of w.
++groups, branch claims, every claim other than the linear-read claims has eps = 0, linear-read claims, the objective
++D2_P).** In the setting of Theorem TP2, in exact real arithmetic with exact eigenvectors, write n_w = |T_w| + |J_w| and
++|R_w| for the number of points in the area of w.
+ 1. (One-time cost.) Given the values z and y_N of N at every point of P (one pass of N over P), the summary s_w, the
+-   build data B_w and eps_lin(w) take O(|R_w| (n_w + n_y)^2 + n_w^3) arithmetic operations for each node w. Sigma_w is
+-   stored as a factor F_w with n_y rows and at most min(n_y - 1, |T_w|) columns.
+-2. (Cost of a level.) For a group S, Lin_S and the directions q_1, ..., q_(k_S) are computed from the factors of its
+-   nodes alone, with no access to N or P, in O(n_y r_S min(n_y, r_S)) operations, r_S the total number of their
+-   columns. A group's factor can be stored at rank at most n_y - 1, so a sibling merge of q groups costs at most
+-   O(q n_y^3) operations: a bound that does not depend on the width or depth of N, or on P.
+-3. (Nesting in the size.) For one group and k < k', the box of TP1 part 2 for k may be taken as the first k units of the
+-   box for k', with the same logit weights on them. The logit weights on the kept judgment units (or their copies) and
+-   the bias of the assembled build are a stored base value plus one stored term for each box unit.
+-4. (Switching.) After a one-time computation of the boxes of every group of every level (parts 1 and 2), a build at
+-   any level j, and at any sizes up to the stored ones, is read off stored values: a switch performs no computation on
+-   N, P or the summaries.
++   build record and eps_lin(w) take O(|R_w| (n_w + n_y)^2 + n_w^3 + n_y^2 |T_w|) arithmetic operations for each node w.
++2. (Value and directions of a level.) For a group S, Lin_S and q_1, ..., q_(k_S) are computed from the summaries of
++   its nodes alone, with no access to N or P: one sum of |W_S| matrices of size n_y x n_y and one eigen-decomposition,
++   O(|W_S| n_y^2 + n_y^3) operations. This does not depend on the width or depth of N, or on P.
++3. (The build of a level.) From the q_t and the build records, the weights of S's box, the logit weights on its box
++   and on its judgment units (or their copies) and its part of the bias take
++   O(k_S sum over w in W_S of n_y (|T_w| + |J_w| + 1)) operations: linear in the width of the group's top and judgment
++   units, and free of P and of N's depth.
++4. (Nesting in the size.) For one group and k < k', the box of TP1 part 2 for k may be taken as the first k units of
++   the box for k', with the same logit weights on them (beta_t does not depend on q_t). The logit weights on the kept
++   judgment units (or their copies) and the bias of the assembled build are a stored base value plus one stored term
++   for each box unit.
++5. (Switching.) After a one-time computation of the builds of every group of every level (parts 1 to 3), a switch to
++   level j selects stored weights and does no arithmetic on N, P or the summaries. Copying the selected weights costs
++   O(sum over the changed groups S of k_S (|T(S)| + n_y) + n_y sum over their nodes of |J_w|) numbers.
+ Proof. (1) From the values at the points of R_w: project the columns of z_(T_w) and of Y onto the complement of F_w
+-(a least-squares fit on n_w columns at most), form C_zz and C_yz, take C_zz^+ (O(|T_w|^3)), and form B_w, F_w =
+-B_w C_zz^(1/2) (so F_w F_w^T = B_w C_zz B_w^T = Sigma_w), E_w and eps_lin(w) = E_w - tr Sigma_w; Sigma_w = B_w C_zz B_w^T
+-has rank at most |T_w|, and its image lies in that of P_perp (dimension n_y - 1). (2) With F the factors side by side,
+-Sigma_(W_S) = F F^T; its eigenvalues are the squared singular values of F and its eigenvectors the left singular
+-vectors, from a thin singular value decomposition in O(n_y r_S min(n_y, r_S)). Replacing F by U_r D_r (the left
+-singular vectors with positive singular values, times those values) gives the same F F^T with at most n_y - 1
+-columns. (3) Order an orthonormal eigenbasis of Sigma_(W_S) in the image of P_perp by decreasing eigenvalue; for every k
+-its first k vectors are top eigenvectors, so the box of TP1 part 2 for k is the first k units of the box for k', and the
+-logit weights V on them are the same columns q_t. In the proof of TP1 part 2, phi_w is a sum over the box units t of
+-q_t times a function in F_w, so U_w and t_w are N's projection term minus a sum of one term per unit; the bias and
+-judgment weights of TH1's assembly are linear in the t_w and in the box's constant outputs v_S, which are sums over
+-units. (4) Store, for every group of every level, its box, the per-unit terms of part 3 and the base values; a build at
+-level j is the union of the stored boxes of the groups of G_j and the kept units, with logit weights and bias summed
+-from stored values. QED.
++(a least-squares fit on at most n_w + 1 columns), form C_zz and C_yz, take C_zz^+ (O(|T_w|^3)), and form B_w, Sigma_w,
++E_w, eps_lin(w) = E_w - tr Sigma_w, the coefficients A_w, G_w (read off the projection), b_w and rho_w (one pass over
++P). (2) Sigma_(W_S) is the sum; its top k_S eigenvalues and eigenvectors come from one eigen-decomposition of an
++n_y x n_y symmetric matrix. (3) m_t has the part B_w^T q_t on each T_w; U_w and t_w are A_w and G_w combined with the q_t
++(TP1 part 2); the bias of TH1's assembly is a sum of these and of the constant outputs, computed from b_w and beta_t.
++(4) Order an orthonormal eigenbasis of Sigma_(W_S) in the image of P_perp by decreasing eigenvalue; for every k its
++first k vectors are top eigenvectors, so the box for k is the first k units of the box for k'; beta_t is the same for
++every unit vector; V's columns are the q_t. In TP1 part 2, phi_w is a sum over the box units t of q_t times a function
++in F_w, so U_w and t_w are N's projection term minus a sum of one term per unit; the bias and judgment weights of TH1's
++assembly are linear in the t_w and in the box's constant outputs, which are sums over units. (5) Store the build of
++every group of every level, the per-unit terms of part 4 and the base values; a build at level j is the union of the
++stored builds of the groups of G_j and the kept units. QED.
+ Lean: none, by hand (operation counts and a reading of TP1's construction).
+-Comment. The trunk asks that a switch cost time that does not grow with N. Part 4 meets that wording: everything is
+-read off. Part 2 says more: even computing a new level from summaries, for a zoom the developer did not give up front,
+-does not touch N. The cost of a merge is set by the number of logits n_y, not by the network. What the summaries do not
+-make cheap is a group whose linear-read error is large: there the least box must switch inside its area, and that is
+-the problem of Proposition T57.
++Comment. The trunk asks that a switch cost time that does not grow with N. Part 5 meets it in the reading of
++Proposition TY3 part 1: a switch selects stored weights. If the selected weights must be copied, the copy grows with
++the width of the changed groups, as any build of N's kind must. Part 2 says more: the least D2 value of a level the
++developer did not give up front, and its box directions, need no access to N; the box weights then need the build
++records (part 3). DM6 (complete maps) is not extended here to linear-read claims, so TP1's closed form at eps_lin = 0
++is not yet T5's exactness clause; card 3-26 asks whether it should be.
+ 
+ **Remark (KL).** Theorems TP1 and TP2 are for D2_P (node R-obj). By Fact F11, KL(softmax(y) || softmax(y + delta)) <=
+ (1/4) |P_perp delta|^2 at every point, so the build of TP1 part 3 has D_P <= (1/2) Lin(G). This bounds the KL of the
+@@ -7621,16 +7671,19 @@ box acts on each area as a linear map of z_T, the least loss is the residual of
+ Sigma_w (the second moments of the part of P_perp y_N that is linear in z_T on w's area, as in the proof of
+ Proposition TH3) after its k_S largest eigenvalues (Eckart and Young), and s_w = (Sigma_w, the residual of w's area) is
+ a summary with no oracle needed. Before a proof this case needs a claim type for "on at every point of its area",
+-with a node (Rule 7). (2) In the case of (1) with two logits, every Sigma_w has rank at most 1 on the one direction of
++with a node (Rule 7). (Corollary TP1.1 proves this route with the premise on least boxes and no claim type; the
++claim-type form is the linear-read claim of DP1, Theorem TP1, node R-linread.) (2) In the case of (1) with two logits, every Sigma_w has rank at most 1 on the one direction of
+ P_perp, so the sum has rank at most 1 and a sibling merge of size 1 has L2_(S') = sum of its children's L2. (Outside
+ the case of (1) this fails: two children whose units switch inside their areas, with gap weights of opposite signs,
+ need different kinks that one unit with one output weight cannot give.) (3) Boxes that switch inside an area:
+ Proposition TH3 shows the least unit of a child is not a summary; the candidate is the set of least boxes of the
+ child for every output direction (a curve, not a point). Check TH3's instance and `model/th_break.py` first.
+-Status (2026-10-29): Route (1) is proved as Theorems TP1 and TP2 (Part B.P), with the linear-read claim of
+-Definition DP1 (a claim on N) in place of the premise on least boxes, and with the bound
+-Lin - (1/2) eps_lin <= least <= Lin when the claim has error. Route (2) is the two-logit note after TP2. Route (3),
+-boxes that switch inside an area (large eps_lin), is open, and there the one-node problem keeps the hardness of T57.
++Status (2026-10-29): Route (1) is proved as stated, for D2_P, as Corollary TP1.1 (Part B.P): among boxes on at every
++point of their areas the least is Lin_S, the eigen-residual, for any linear-read error. Theorem TP1 adds a sandwich
++(1/2) tail <= L2_S <= Lin_S that needs no premise on least boxes, exact when the linear-read claims of Definition DP1
++hold. Route (2) under Route (1)'s premise is Corollary TP2.1. TP2 carries the recursion for sibling merges only; at a
++lift the summary is computed again from N. Route (3), boxes that switch inside an area (large linear-read error), is
++open, and there the one-node problem keeps the hardness of T57.
+ Lean: none, conjecture.
+ 
+ # Appendix
+@@ -8232,6 +8285,29 @@ structural counterexamples). Fixes:
+ Exact checks: `model/th_t61.py`, `model/th_tree.py`, `model/th_lift.py`, `model/th_break.py`, 0 failures. Round-1
+ fixes not re-refereed.
+ 
++Summaries passed up the tree (Part B.P, DP1, DP2, D.16, 2026-10-29). Referee report: `REFEREE-BP-2026-10-29.md`
++(round 1: no false step in the proofs of TP1 and TP2 part 3; 1 cluster of false cost statements, 1 overclaim (TP2
++part 4 read in general), 1 tautological note, 5 hidden restrictions or gaps, bookkeeping; content: TP1 structural
++(light, reduced-rank regression once the claim makes the problem linear), TP2 parts 1 to 3 and TP3 bookkeeping, TP2
++parts 4 and 5 instance numbers; B.P carries sibling merges, not depth). Fixes:
++
++| Finding | Fix in the paper |
++|---|---|
++| 1 the build is not computed from summaries and B_w alone (intro, TP2 part 2, TP3, card) | DP2 build record (B_w, A_w, G_w, b_w, rho_w); beta_t = 1 + sum rho_w; TP3 split into value and directions (no access to N) and build (linear in the group's top and judgment width); intro, TP2 part 2, TP3, card 3-26 corrected |
++| 2 D.16 Route (1) was not what TP1 proved | Corollary TP1.1 (least over boxes on throughout their areas is Lin_S for any eps_lin); D.16 status rewritten |
++| 3 TP2 part 4 only an inequality; general reading unproved | part 4 restated for TH3's instance, with the attaining unit; Comment says part 3 is not about every (r) step |
++| 4 the lower bound is the eigen-tail, often 0 | TP1 parts 1 and 3 state (1/2) tail <= L2_S <= Lin_S and when it is vacuous; TP2 parts 2 and 5 |
++| 5 two-logit note tautological, missing W' term and k >= 1 | Corollary TP2.1, tagged two logits (S-twoclass), with the W' term and sizes >= 1; D.16 |
++| 6 switching against the trunk | TP3 part 5: a switch selects stored weights (TY3's reading); the cost of copying stated |
++| 7 computation model | intro: exact real arithmetic with exact eigenvectors; summaries rational; TP3 counts |
++| 8 tags against paths; graded only in eps_lin; DM6 | tag phrases "every claim other than the linear-read claims has eps = 0" and "the objective D2_P"; TP1 part 3 and card say graded in eps_lin only, for D2; TP3 Comment and card 3-26 question 2 on DM6 |
++| 9 which J | DP1 takes any J inside U(w) |
++| 10 missing lines | normal equations with the pseudo-inverse in the Comment of DP2; zero columns; kernel inclusion in TP2 part 3; T57's error no longer asserted |
++| 11 literature | Izenman 1975 cited in the Comment of TP1; subadditivity "follows from" Ky Fan |
++| 12 across, not up | intro paragraph "What B.P does not do"; TH3 Comment and D.16 say sibling merges only |
++
++Exact checks: `model/tp_summary.py`, 149 checks, 0 failures. Round-1 fixes not re-refereed.
++
+ The stream (Part B.V, F12, F13, DM11 to DM13, D.15, 2026-10-29). Referee report: `REFEREE-BV-2026-10-29.md` (round 1:
+ no false step in the proofs; 1 error (a coefficient in Conjecture DV1), 1 scope gap, 3 hidden premises, overstatements
+ in two comments and the card; content: 1 structural result (TV1 part 2 with its converse), 6 bookkeeping or borrowed).
+diff --git a/research/clean/curves/DECISIONS.md b/research/clean/curves/DECISIONS.md
+index 7599e58..8c08f74 100644
+--- a/research/clean/curves/DECISIONS.md
++++ b/research/clean/curves/DECISIONS.md
+@@ -140,7 +140,7 @@ not forced by any theorem, and they are withdrawn. The decisions below are force
+ options are exactly the premises of those theorems: to escape a theorem, one of its premises must go. R-least comes
+ first, because the other two speak of "the least build".
+ 
+-### 3-25. R-linread: the linear-read claim, so that summaries can be passed up the tree (COARSE-THEORY.md B.P, D.16; PENDING)
++### 3-26. R-linread: the linear-read claim, so that summaries can be passed up the tree (COARSE-THEORY.md B.P, D.16; PENDING)
+ 
+ Your words (2026-10-29): "I'd like to try to prove a very similar thing, but now passing up the summary", with the
+ summary cheap to make and to use, and instant switching kept in the running.
+@@ -160,23 +160,31 @@ merge = add the tables:  e_a 4, e_b 6
+ keep the top k = 1 direction (e_b)  ->  loss 1/2 x (10 - 6) = 2   (the true least; the old step-by-step gave 3)
+ ```
+ 
+-What the math says (Part B.P):
++What the math says (Part B.P; referee REFEREE-BP-2026-10-29.md, all findings fixed, not re-refereed):
+ 
+ | Result | Plain meaning | Status |
+ |---|---|---|
+-| Theorem TP1 | for one group: least loss is between Lin - eps/2 and Lin, where Lin = energy left after the top k directions of the summed tables. A box of always-on neurons reaches Lin. At eps = 0 it is a closed form, and no box of any shape does better | proved; check `model/tp_summary.py` |
+-| Theorem TP2 | a sibling merge adds the tables; every level of the zoom comes from the tables alone, in any order; passing up a cut-down table loses at most half of what it cuts; TH3's old step-by-step is exactly such a cut-down table | proved |
+-| Proposition TP3 | cost: one pass of N over the inputs plus one small least-squares solve per node; a merge costs at most about n_y^3 (n_y = number of logits), whatever the size of N; box neurons nest in k; a switch is read off stored values | proved |
++| Theorem TP1 | for one group: least loss is between (1/2) x (the eigenvalues below the top k) and Lin = that plus eps/2. A box of always-on neurons reaches Lin. At eps = 0 it is a closed form, and no box of any shape does better. When k is at least the rank of the summed table, the lower side is 0 and only "least <= Lin" is left | proved; check `model/tp_summary.py` |
++| Corollary TP1.1 | among boxes whose neurons stay on inside their areas, Lin is least for ANY eps (Route (1) of TH4, as it was stated) | proved |
++| Theorem TP2 | a sibling merge adds the tables; every level is pinned by the tables alone, in any order; passing up a cut-down table loses at most half of what it cuts. In TH3's instance the old step-by-step is exactly such a cut-down table (3 against 2) | proved |
++| Corollary TP2.1 | two logits: a merge of size 1 loses nothing beyond its children and its new nodes, when least boxes stay on (Route (2) of TH4) | proved |
++| Proposition TP3 | cost: one pass of N over the inputs plus one small least-squares solve per node. The least loss and box directions of a level: about n_y^3 operations (n_y = number of logits), with no access to N. Writing the box weights: linear in the width of the group's top and judgment neurons. Box neurons nest in k. A switch selects stored weights (as in TY3) | proved |
+ 
+-**Question (R-linread): accept the linear-read claim as a claim type?**
++What it does not do: a lift (a step to an earlier layer) recomputes the higher node's table from N in the one-time
++pass. So the recursion is proved for sibling merges, not for depth.
++
++**Question 1 (R-linread): accept the linear-read claim as a claim type?**
+ 
+ | Option | Gain | Cost |
+ |---|---|---|
+-| (a) yes [rec] | exact closed form at eps = 0, and a bound eps/2 otherwise, for the objective D2 (the trunk's graded form). It is a claim on N, not a limit on the box class, so the least is still taken over every box | it is useful only where eps_lin is small: nodes whose own neurons do the last bending of the outputs. A node with gates below it inside its area usually has a large eps_lin, and there the hard one-node problem of T57 stays |
+-| (b) no | nothing new to accept | the summary result stays a statement about always-on boxes only |
++| (a) yes [rec] | exact closed form at eps = 0, and a gap of at most eps/2 otherwise, for the objective D2. The gap is graded in the linear-read errors only, with every other claim at error 0. It is a claim on N, not a limit on the box class, so the least is still taken over every box | it is useful only where eps_lin is small: nodes whose own neurons do the last bending of the outputs. A node with gates below it inside its area usually has a large eps_lin, and there the hard one-node problem of T57 stays |
++| (b) no | nothing new to accept | the summary result stays a statement about always-on boxes only (Corollary TP1.1) |
++
++**Question 2 (R-linread): does a map with linear-read claims at error 0 count as complete (DM6)?** If yes, TP1's
++closed form becomes T5's exactness clause for D2. Rec: yes, for D2 only, once Question 1 is (a).
+ 
+-My recommendation: (a). Open after this card: boxes that switch inside their own area (Route (3) of Conjecture TH4),
+-and KL in place of D2.
++My recommendation: (a), and yes. Open after this card: boxes that switch inside their own area (Route (3) of
++Conjecture TH4), a summary rule for lifts, and KL in place of D2.
+ 
+ ### 3-24. R-tree, R-branch and S-plainff: one recursion over a tree of areas (COARSE-THEORY.md B.H, D.16; PENDING; replaces cards 3-11 and 3-12)
+ 
+@@ -1275,7 +1283,7 @@ evening, waits for Shonu's review), DROPPED (Shonu removed the branch; its resul
+ | R-tree | STRUCT | structure | groups in one layer, read through class (b) -> groups made of subtrees of a tree map (Definition DH1: districts in every layer, areas nested from layer to layer), each replaced by a box that reads the pre-activations of the group's top units and is carried to the logits by copy units that do not count toward k_g (Definition DH3); merges R-recur and R-deep into one question | COARSE-THEORY.md B.H, card 3-24 | me, from Shonu: "i see zoom recursion and depth recursion as the same thing ... we should treat this as one unified idea we want to prove is optimal" (2026-10-29). His words make it ONE node; the readings are open | 2026-10-29 | PENDING |
+ | R-branch | STRUCT | structure | removing a group may change kept units that read it -> maps that hold a branch claim (Definition DH2, error 0) for every subtree a group is made of: no unit outside the subtree reads it on P | COARSE-THEORY.md DH2, card 3-24 | me (forced by the proof of TH1: a kept unit kept off by inhibition from a removed unit turns on) | 2026-10-29 | PENDING |
+ | S-plainff | SCOPE | depth | a network N with L hidden layers -> a plain feed-forward network: each hidden layer dense and reading only the layer before, no positions, no skips. Part B.H's tree, branch claims and copy units are written for it; a ResNet needs the stream form (Part B.V) or a reading of skips | COARSE-THEORY.md B.H setting, card 3-24 | me (referee REFEREE-BH-2026-10-29.md finding 15) | 2026-10-29 | PENDING |
+-| R-linread | STRUCT | map | claim types of Part A.7 and B.H -> also the linear-read claim (Definition DP1): inside a node's area, after the free terms (a constant and the kept judgment units), N's centred logits are linear in the top pre-activations; error = the energy no linear function captures. A claim on N alone (no build, size or zoom). Used by TP1 to TP3, which need it for exactness and pay (1/2) x its error otherwise | COARSE-THEORY.md DP1, B.P, card 3-25 | me, from Shonu: "try to prove a very similar thing, but now passing up the summary" (2026-10-29); the claim type is my choice | 2026-10-29 | PENDING |
++| R-linread | STRUCT | map | claim types of Part A.7 and B.H -> also the linear-read claim (Definition DP1): inside a node's area, after the free terms (a constant and the kept judgment units), N's centred logits are linear in the top pre-activations; error = the energy no linear function captures. A claim on N alone (no build, size or zoom). Used by TP1 to TP3, which need it for exactness and pay (1/2) x its error otherwise | COARSE-THEORY.md DP1, B.P, card 3-26 | me, from Shonu: "try to prove a very similar thing, but now passing up the summary" (2026-10-29); the claim type is my choice | 2026-10-29 | PENDING |
+ | R-freefam | STRUCT | structure | any families -> families that are free on N's own mix: the blend of two members' firing inputs makes the gap no lower than their average (Hypothesis H-freefam). Continuous families (curves at all angles) are the candidate; discrete alternatives (the detector networks) fail it | card 3-13 | open (proposed by me, 2026-10-27, from Theorem T62 and Remark B.W.4) | 2026-10-27 | PENDING |
+ | R-kinds | ROOT | goal | one kind of coarse unit for every group -> a kind per group, chosen by whether the group is AND, free or conflicting on the mix (options (a), (b), (c) of card 3-13) | card 3-13 | open | 2026-10-27 | PENDING |
+ | R-circuit | ROOT | goal | groups of units of one hidden layer replaced by new units of that layer (T4) -> circuits (units in any layers) replaced by coarse circuits that may place new units in any layer (Definition D60); options (a), (b), (c) of card 3-14 | card 3-14, Part B.X | open. Shonu (2026-10-27): "how can we mathematically define a circuit? And then, how can we unify all of these four concepts into a circuit methodology ... maybe like a coarse circuit" | 2026-10-27 | PENDING |
+@@ -1403,6 +1411,8 @@ so the lint fails until it gets a node.
+ | branch claims | R-branch |
+ | plain feed-forward networks | S-plainff |
+ | linear-read claims | R-linread |
++| every claim other than the linear-read claims has eps = 0 | R-map |
++| the objective D2_P | R-obj |
+ <!-- /aliases -->
+ 
+ ## 6. The path of every result
+@@ -1585,9 +1595,11 @@ node named by a tag is on the path, and prints the table with distances.
+ | Proposition TH2 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff | along sibling merges (creations included, sizes not growing) V_b is monotone and an exact top level gives an exact (r) sequence; lifts do not nest (exact instance: coarser level exact, finer levels lossy) |
+ | Proposition TH3 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, N-ny3 | at a lossy sibling merge with three logits, D2_P: least 2, every (r) sequence at least 3; a child drops a direction its parent needs |
+ | Conjecture TH4 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff | oracle form: a parent's least loss (D2_P) is a polynomial-time function of its children's rational summaries, the one-node problem given by an oracle; closed form (Eckart-Young) when least boxes are on throughout their areas |
+-| Theorem TP1 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | one group, D2_P: Lin_S - (1/2) eps_lin <= least <= Lin_S, Lin_S = energy left after the k_S largest eigenvalues of the sum of the nodes' summary matrices; a box of always-on units reaches Lin_S; exact closed form at error 0 |
+-| Theorem TP2 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | summaries pass up the tree: a sibling merge adds the matrices; every level is computed from summaries alone, in any order, within (1/2) eps_lin of least; a compressed summary loses at most half the trace it drops; TH3's (r) step is such a compression |
+-| Proposition TP3 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | cost: one pass of N over P and one least-squares solve per node; a level costs O(n_y^3) per merge, independent of N; box units nest in the size; switching is read off stored values |
++| Theorem TP1 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | one group, D2_P: (1/2) tail_k <= least <= Lin_S = (1/2) tail_k + (1/2) eps_lin, from the sum of the nodes' summary matrices; a box of always-on units reaches Lin_S; exact closed form at error 0 |
++| Theorem TP2 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | summaries pass up the tree: a sibling merge adds the matrices; every level is computed from summaries alone, in any order, within (1/2) eps_lin of least; a compressed summary loses at most half the trace it drops; in TH3's instance the (r) step is such a compression; lifts recompute summaries from N |
++| Proposition TP3 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | cost: one pass of N over P and one least-squares solve per node; a level's value and box directions cost O(|W_S| n_y^2 + n_y^3) with no access to N; its weights cost linear in the width of the group's top and judgment units; box units nest in the size; a switch selects stored weights |
++| Corollary TP1.1 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj | among boxes on at every point of their areas the least is Lin_S for any linear-read error: Route (1) of TH4 as stated |
++| Corollary TP2.1 | R-map, R-group, R-readweights, R-readbias, R-tree, R-branch, S-plainff, R-linread, R-obj, S-twoclass | two logits, sizes >= 1: Lin_S = half the linear-read error; under Route (1)'s premise a sibling merge loses nothing beyond its children and its new nodes (Route (2) of TH4) |
+ <!-- /paths -->
+ 
+ ## 7. The guard
+diff --git a/research/clean/curves/LADDER.md b/research/clean/curves/LADDER.md
+index 257dad5..55aa46e 100644
+--- a/research/clean/curves/LADDER.md
++++ b/research/clean/curves/LADDER.md
+@@ -1885,7 +1885,7 @@ takes it as given.
+ | open | TH4 (summaries passed up); the KL form of TH3; a graded TH1 (errors > 0); ResNet with the tree |
+ | your call | card 3-24 |
+ 
+-## 33. Summaries passed up the tree (2026-10-29; COARSE-THEORY.md B.P, D.16; card 3-25)
++## 33. Summaries passed up the tree (2026-10-29; COARSE-THEORY.md B.P, D.16; card 3-26)
+ 
+ Your request: TH3 showed that naive recursion is not optimal. Pass up a summary instead, prove the same kind of
+ result, and keep the summary cheap and instant switching in the running.
+@@ -1903,16 +1903,19 @@ summary s_w = ( E_w ,  Sigma_w )
+ Why it matters: the table keeps every output direction. TH3's child dropped one direction because it passed up only
+ its best neuron.
+ 
+-**Step 2. One group: the table pins the least loss (Theorem TP1, proved).**
++**Step 2. One group: the table pins the least loss (Theorem TP1, Corollary TP1.1, proved).**
+ 
+ ```
+-Lin_S = 1/2 x ( E - sum of the k largest eigenvalues of (Sigma_1 + Sigma_2 + ...) )
+-Lin_S - eps_lin / 2   <=   least loss of ANY box   <=   Lin_S
++tail  = sum of the eigenvalues of (Sigma_1 + Sigma_2 + ...) below the k largest
++Lin_S = 1/2 x tail + 1/2 x eps_lin
++1/2 x tail   <=   least loss of ANY box   <=   Lin_S
+ box that reaches Lin_S: k neurons, always on, weights = top eigenvectors x each child's B_w
++among boxes whose neurons stay on inside their areas, Lin_S is the least for ANY eps_lin   (TP1.1)
+ ```
+ 
+ Why it matters: at eps_lin = 0 the least loss is a closed form (Eckart and Young), for boxes of any shape. With
+-error, the gap is at most eps_lin / 2: a bound in the claim's error alone, as trunk T5 asks (for D2, not KL).
++error, the gap is at most eps_lin / 2. That bound is graded in the linear-read errors only (every other claim at
++error 0), and it is for D2, not KL. When k is at least the rank of the summed table, the lower side is 0.
+ 
+ **Step 3. Merges add tables, and every level is least (Theorem TP2, proved).**
+ 
+@@ -1923,18 +1926,20 @@ old rule:       child 1 cut to e_a 4 -> add -> e_a 4, e_b 3 -> keep e_a -> loss
+ cut-down tables lose at most half the trace they cut:   3 <= 2 + 3/2
+ ```
+ 
+-Why it matters: the recursion now works in any order. The old step-by-step rule is the same rule on cut-down tables.
+-That explains TH3 with a number. A lift (a step to an earlier layer) uses the higher node's own table, made in the
+-same one-time pass. TH2 part 2's instance: Lin = 1/20 at the finer levels, 0 at the coarsest.
++Why it matters: the recursion now works in any order for sibling merges. In TH3's instance the old step-by-step rule
++is the same rule on a cut-down table, and that explains TH3 with a number. A lift (a step to an earlier layer) does
++NOT pass tables up: the higher node's table is computed again from N, in the same one-time pass. TH2 part 2's
++instance: Lin = 1/20 at the finer levels, 0 at the coarsest.
+ 
+ **Step 4. Cost and switching (Proposition TP3, proved).**
+ 
+ | Task | Cost | Grows with N? |
+ |---|---|---|
+-| all summaries | one pass of N over the inputs + one least-squares solve per node | once, up front |
+-| one merge | add the tables, one eigen-solve: at most about n_y^3 | no |
++| all summaries and build records | one pass of N over the inputs + one least-squares solve per node | once, up front |
++| least loss and box directions of a level | add the tables, one eigen-solve: about n_y^3 | no |
++| box weights of a level | linear in the width of the group's top and judgment neurons | yes, as any build of N's kind |
+ | change k in a group | longer or shorter prefix of one stored box | no |
+-| switch levels | read off stored boxes | no |
++| switch levels | select stored weights (as in TY3) | no |
+ 
+ Measured on a random 2-layer net (8 areas, 1024 neurons, 1000 logits, 3200 inputs; `model/tp_summary.py`): forward
+ pass 0.02 s, all 8 summaries 0.01 s, one level from summaries 0.04 s. These are timings on one laptop, not a proof.
+@@ -1944,5 +1949,5 @@ must bend, and that is the hard problem of T57. In 10 random instances with eps_
+ summary build in 3. In one of them it reached the lower bound Lin - eps_lin / 2 exactly, so the bound can be tight.
+ (A search finds a box, not the least box, so these gains are at least what is shown.) KL is open.
+ 
+-**Check.** `model/tp_summary.py`: 107 checks, 0 failures (TH3 and TH2 numbers exact; 21 random instances).
++**Check.** `model/tp_summary.py`: 149 checks, 0 failures (TH3 and TH2 numbers exact; 21 random instances).
+ Lean: `energy_split`, `trace_bound`, `topk_trunc`, `th3_summary` in `Coarse/Recur.lean`.
+diff --git a/research/clean/curves/model/tp_summary.json b/research/clean/curves/model/tp_summary.json
+index b6036f6..225521f 100644
+--- a/research/clean/curves/model/tp_summary.json
++++ b/research/clean/curves/model/tp_summary.json
+@@ -33,210 +33,210 @@
+    "deep": false,
+    "switch": false,
+    "k": 2,
+-   "Lin": 0.039651509255272055,
+-   "eps": 5.042233612839665e-27,
+-   "linear_box": 0.039651509255246395,
+-   "best_search": 0.039651509255246395
++   "Lin": 0.06361849380475892,
++   "eps": 2.3070151545118196e-29,
++   "linear_box": 0.0636184938047607,
++   "best_search": 0.0636184938047607
+   },
+   {
+    "areas": 3,
+    "deep": true,
+    "switch": false,
+    "k": 2,
+-   "Lin": 0.0403384930260704,
+-   "eps": 6.78153039163782e-26,
+-   "linear_box": 0.0403384930259301,
+-   "best_search": 0.0403384930259301
++   "Lin": 0.0062276150740574465,
++   "eps": 6.97108683018444e-28,
++   "linear_box": 0.0062276150740328065,
++   "best_search": 0.0062276150740328065
+   },
+   {
+    "areas": 2,
+    "deep": false,
+    "switch": true,
+    "k": 1,
+-   "Lin": 5.551115123125783e-16,
+-   "eps": 2.233606322935146e-30,
+-   "linear_box": 5.571675942381509e-31,
+-   "best_search": 5.571675942381509e-31
++   "Lin": 0.020661043229603132,
++   "eps": 0.008595395607913383,
++   "linear_box": 0.020661043229603198,
++   "best_search": 0.020661043229603198
+   },
+   {
+    "areas": 3,
+    "deep": false,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.016321410452355023,
+-   "eps": 0.0012120000972106995,
+-   "linear_box": 0.016321410452354412,
+-   "best_search": 0.016321410452354412
++   "Lin": 0.09938190419598225,
++   "eps": 0.09875819604797063,
++   "linear_box": 0.09938190419597563,
++   "best_search": 0.06570761609112587
+   },
+   {
+    "areas": 3,
+    "deep": true,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.060908802027766495,
+-   "eps": 0.029252687286604497,
+-   "linear_box": 0.06090880202776548,
+-   "best_search": 0.06090880202776548
++   "Lin": 0.4450049003862775,
++   "eps": 0.014695389240215942,
++   "linear_box": 0.44500490038627893,
++   "best_search": 0.44180141505658777
+   },
+   {
+    "areas": 2,
+    "deep": true,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.010595465655230665,
+-   "eps": 0.02119093131046133,
+-   "linear_box": 0.010595465655230663,
+-   "best_search": 1.8454053323641596e-32
++   "Lin": -1.3322676295501878e-15,
++   "eps": 6.1746615680039514e-30,
++   "linear_box": 5.5555329731322456e-30,
++   "best_search": 5.5555329731322456e-30
+   },
+   {
+    "areas": 2,
+    "deep": false,
+    "switch": false,
+    "k": 1,
+-   "Lin": 0.24907694104372335,
+-   "eps": 1.1197199508164961e-30,
+-   "linear_box": 0.24907694104372274,
+-   "best_search": 0.24907694104372274
++   "Lin": 0.4244888541101861,
++   "eps": 1.1019948908864091e-29,
++   "linear_box": 0.4244888541101847,
++   "best_search": 0.4244888541101847
+   },
+   {
+    "areas": 3,
+    "deep": false,
+    "switch": false,
+    "k": 2,
+-   "Lin": 0.03843661955930994,
+-   "eps": 9.760526244148698e-30,
+-   "linear_box": 0.03843661955931044,
+-   "best_search": 0.03843661955931044
++   "Lin": 0.012597725712344854,
++   "eps": 1.134464491702847e-28,
++   "linear_box": 0.012597725712352868,
++   "best_search": 0.012597725712352868
+   },
+   {
+    "areas": 3,
+    "deep": true,
+    "switch": false,
+    "k": 2,
+-   "Lin": 0.018969185880311823,
+-   "eps": 8.480795254857654e-29,
+-   "linear_box": 0.018969185880311077,
+-   "best_search": 0.018969185880311077
++   "Lin": 0.010503861959193284,
++   "eps": 7.514653537304102e-28,
++   "linear_box": 0.010503861959227515,
++   "best_search": 0.010503861959227515
+   },
+   {
+    "areas": 2,
+    "deep": false,
+    "switch": true,
+    "k": 1,
+-   "Lin": 4.9933280897772325e-05,
+-   "eps": 9.486455164518417e-05,
+-   "linear_box": 4.993328089774033e-05,
+-   "best_search": 4.993328089774033e-05
++   "Lin": 0.13576592746238197,
++   "eps": 0.01664623919078448,
++   "linear_box": 0.13576592746238295,
++   "best_search": 0.13576592746238295
+   },
+   {
+    "areas": 3,
+    "deep": false,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.03808079884621096,
+-   "eps": 0.05929585607540872,
+-   "linear_box": 0.03808079884621059,
+-   "best_search": 0.030310307000574282
++   "Lin": 0.016736610959247944,
++   "eps": 0.00023876499019522178,
++   "linear_box": 0.01673661095924857,
++   "best_search": 0.01669350091888634
+   },
+   {
+    "areas": 3,
+    "deep": true,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.003568747384018245,
+-   "eps": 0.004570667705004485,
+-   "linear_box": 0.003568747384018016,
+-   "best_search": 0.003568747384018016
++   "Lin": 0.04538283428663803,
++   "eps": 0.006012475205343391,
++   "linear_box": 0.04538283428663685,
++   "best_search": 0.04538283428663685
+   },
+   {
+    "areas": 2,
+    "deep": true,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.010023233724289593,
+-   "eps": 0.020046467448579203,
+-   "linear_box": 0.010023233724289596,
+-   "best_search": 0.010023233724289596
++   "Lin": -1.3877787807814457e-17,
++   "eps": 4.926600521362494e-31,
++   "linear_box": 1.2706099884479692e-31,
++   "best_search": 1.2706099884479692e-31
+   },
+   {
+    "areas": 2,
+    "deep": false,
+    "switch": false,
+    "k": 1,
+-   "Lin": 0.04332971092224325,
+-   "eps": 8.326478673852212e-30,
+-   "linear_box": 0.043329710922242054,
+-   "best_search": 0.043329710922242054
++   "Lin": 0.009377122370621938,
++   "eps": 2.2159122299502686e-29,
++   "linear_box": 0.009377122370620243,
++   "best_search": 0.009377122370620243
+   },
+   {
+    "areas": 3,
+    "deep": false,
+    "switch": false,
+    "k": 2,
+-   "Lin": 0.03924881591703011,
+-   "eps": 9.252357839184118e-27,
+-   "linear_box": 0.03924881591712454,
+-   "best_search": 0.03924881591712454
++   "Lin": 0.040822157771784884,
++   "eps": 2.5213968187517717e-28,
++   "linear_box": 0.04082215777180666,
++   "best_search": 0.04082215777180666
+   },
+   {
+    "areas": 3,
+    "deep": true,
+    "switch": false,
+    "k": 2,
+-   "Lin": 0.1244637672753619,
+-   "eps": 1.0638461998568428e-29,
+-   "linear_box": 0.12446376727536403,
+-   "best_search": 0.12446376727536403
++   "Lin": 0.010178877919153617,
++   "eps": 1.0582711325514043e-29,
++   "linear_box": 0.010178877919155236,
++   "best_search": 0.010178877919155236
+   },
+   {
+    "areas": 2,
+    "deep": false,
+    "switch": true,
+    "k": 1,
+-   "Lin": 0.022551410987403972,
+-   "eps": 0.042823862742024627,
+-   "linear_box": 0.02255141098740394,
+-   "best_search": 0.007003959685210946
++   "Lin": 0.026532330633050216,
++   "eps": 1.9685287578585348e-30,
++   "linear_box": 0.02653233063304997,
++   "best_search": 0.02653233063304997
+   },
+   {
+    "areas": 3,
+    "deep": false,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.20175968843916303,
+-   "eps": 0.003541120151243039,
+-   "linear_box": 0.20175968843916275,
+-   "best_search": 0.20175968843916275
++   "Lin": 0.04082113966304518,
++   "eps": 0.0816422793260905,
++   "linear_box": 0.040821139663045236,
++   "best_search": 1.092642624809607e-07
+   },
+   {
+    "areas": 3,
+    "deep": true,
+    "switch": true,
+    "k": 2,
+-   "Lin": 0.006583967355801024,
+-   "eps": 0.008816796363950696,
+-   "linear_box": 0.006583967355805435,
+-   "best_search": 0.006583967355805435
++   "Lin": 0.016262135410862077,
++   "eps": 0.022487823532191645,
++   "linear_box": 0.01626213541086194,
++   "best_search": 0.01626213541086194
+   },
+   {
+    "areas": 2,
+    "deep": true,
+    "switch": true,
+    "k": 2,
+-   "Lin": -1.734723475976807e-18,
+-   "eps": 7.133095691924233e-32,
+-   "linear_box": 1.2116971926339016e-31,
+-   "best_search": 1.2116971926339016e-31
++   "Lin": 0.0005847158803911068,
++   "eps": 0.0011694317607874249,
++   "linear_box": 0.0005847158803937126,
++   "best_search": 2.488481344423443e-12
+   }
+  ],
+- "random_seconds": 3.1981189250946045,
++ "random_seconds": 3.747556686401367,
+  "cost": {
+   "points": 3200,
+   "units": 1024,
+   "logits": 1000,
+-  "forward_s": 0.018002986907958984,
+-  "summaries_s": 0.007166862487792969,
+-  "level_s": 0.03545403480529785,
++  "forward_s": 0.01901984214782715,
++  "summaries_s": 0.007313966751098633,
++  "level_s": 0.03549480438232422,
+   "factor_shape": [
+    1000,
+    512
+diff --git a/research/clean/curves/model/tp_summary.py b/research/clean/curves/model/tp_summary.py
+index 6c720cd..344eac4 100644
+--- a/research/clean/curves/model/tp_summary.py
++++ b/research/clean/curves/model/tp_summary.py
+@@ -1,5 +1,5 @@
+ # serves: TP2
+-"""Theorems TP1, TP2 and Proposition TP3 (COARSE-THEORY.md B.P): summaries passed up the tree.
++"""Theorems TP1, TP2, Corollary TP1.1 and Proposition TP3 (COARSE-THEORY.md B.P): summaries passed up the tree.
+ Exact part (fractions, sympy):
+   A. Proposition TH3's instance: summaries of w_1, w_2 (DP2), eps_lin = 0, Lin(G_1) = 3/2, Lin(G_2) = 2, the
+      compressed summary Sigma'_1 = 4 ehat_a ehat_a^T gives 3, dropped trace 3, so 3 <= 2 + 3/2 (TP2 parts 3, 4).
+@@ -256,6 +256,16 @@ for trial in range(3):
+         zT = top_values(inst, nodes)
+         lb = group_loss(inst, nodes, box_values(zT, m, beta))
+         on_everywhere = bool(np.all(zT @ m.T + beta > 0))
++        # D': the paper's bias beta_t = 1 + sum rho_w (rho_w = max over P of |B_w z_T_w|) keeps every unit on
++        rho = sum(float(np.max(np.linalg.norm(inst["Z"][:, i] @ S[i]["B"].T, axis=1))) for i in nodes)
++        check("D' paper bias 1 + sum rho_w: units on at every point", bool(np.all(zT @ m.T + 1 + rho >= 1 - 1e-9)))
++        # TP1.1: boxes of always-on units (any directions, any m) never go below Lin
++        worst = np.inf
++        for _ in range(200):
++            mr = rng.normal(0, 1, m.shape)
++            br = -np.min(zT @ mr.T, axis=0) + 1.0
++            worst = min(worst, group_loss(inst, nodes, box_values(zT, mr, br)))
++        check("TP1.1 always-on boxes never below Lin", worst >= lin - 1e-8, (round(worst, 6), round(lin, 6)))
+         # C: search over ReLU boxes
+         best = search_box(inst, nodes, k, rng, starts=6)
+         best = min(best, lb)
