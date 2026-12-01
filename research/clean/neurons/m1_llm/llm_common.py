@@ -249,7 +249,7 @@ def eval_candidate_from_layer(
     dev = next(text_model.parameters()).device
     mdtype = next(text_model.parameters()).dtype
     if dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
-        bs = min(bs, 2)
+        bs = min(bs, 4)
     blk_cut = text_model.layers[layer_idx]
     orig_next_mlp = None
     if layer_next_mlp_cand is not None:

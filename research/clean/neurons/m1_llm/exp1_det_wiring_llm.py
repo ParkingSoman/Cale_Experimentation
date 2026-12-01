@@ -136,11 +136,15 @@ def main():
     # 3) Biased Real-Text Diagnostic Rulers (Prose-Only & Mixed-Text — NEVER gold standard!)
     print("\n--- Biased Real-Text Diagnostic Rulers (Strictly Sanity Checks) ---", flush=True)
     n_diag = min(args.n_cone_seqs, len(bundle["prose_train"]), len(bundle["diverse_train"]))
+    # Note: diverse_train concatenates 4 equal quarters [prose, code, math, foreign]; take evenly from all 4!
+    q_len = len(bundle["diverse_train"]) // 4
+    n_per_q = max(1, n_diag // 4)
+    mixed_blocks = torch.cat([bundle["diverse_train"][qi * q_len: qi * q_len + n_per_q] for qi in range(4)], dim=0)
     diag_results = {}
     R_mixed_diag = None
     mixed_hpa_store = None
 
-    for dname, tr_blocks in (("Diag_ProseText", bundle["prose_train"][:n_diag]), ("Diag_MixedText", bundle["diverse_train"][:n_diag])):
+    for dname, tr_blocks in (("Diag_ProseText", bundle["prose_train"][:n_diag]), ("Diag_MixedText", mixed_blocks)):
         ts_d = time.time()
         h_pa_d, _ = lc.forward_to_layer_post_attn(text_model, tr_blocks, layer_idx=layer_idx, bs=args.bs_fwd)
         acc = lc.StreamingSwiGLUGram(M=M, dev=lc.DEV)
