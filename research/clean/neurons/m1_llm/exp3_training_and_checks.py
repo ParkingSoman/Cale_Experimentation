@@ -1,0 +1,662 @@
+"""Stage 3: Converged Non-Memorizing Training Yardsticks, Check 1 (Seen Prose vs Unseen Code/Math/Foreign),
+and Check 2 (Config-First Selective Capability Dialing & Priority-Weight Audit) on Qwen3.5-2B (Layer 22).
+
+Strict scientific hygiene:
+  - Exact full-248,320-vocab KL loss (zero top-k truncation).
+  - Exact deleted-neuron zero-masking (`0.0`) re-enforced after EVERY optimizer step and asserted before eval.
+  - Per-start held-selected optimal LR with automatic interior-bracket extension (zero hot-LR sabotage!).
+  - Muon-style Newton-Schulz spectral step scaling on 2D weight matrices (`gate_proj, up_proj, down_proj`),
+    linear warmup, cosine schedule, EMA shadow (`0.995`), and `clean_train_kl` vs `held_kl` audit!
+  - Strictly separated wire scopes: `FreeW` (`down_proj[:, K]`), `FreeCutLayer` (`layers[22].mlp[K]`),
+    and `FreeLocalPlusHead` (`layers[22].mlp[K] + layers[23] + lm_head`).
+"""
+import argparse
+import copy
+import json
+import math
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import llm_common as lc  # noqa: E402
+from exp2_unified_solver import (  # noqa: E402
+    solve_unified_swiglu_lbfgs_gpu,
+    summarize_suite_scores,
+    unpack_sym_triu,
+)
+
+torch.set_grad_enabled(True)
+
+SUITES = ("prose", "code", "math", "foreign_struct", "weird_stress")
+CUTS = ("c2p", "c12p", "c37p", "c50p", "c75p")
+
+
+# =============================================================================
+# 1. Newton-Schulz Spectral Muon Optimizer (2D Matrices) + AdamW Fallback
+# =============================================================================
+def newton_schulz_5(G: torch.Tensor, steps: int = 5) -> torch.Tensor:
+    """Fast 5-step Newton-Schulz orthogonalization for Muon spectral updates (2D tensors)."""
+    assert G.ndim == 2
+    a, b, c = (3.4445, -4.7750, 2.0315)
+    X = G.bfloat16() if (G.is_cuda and torch.cuda.is_bf16_supported()) else G.float()
+    transposed = False
+    if X.shape[0] > X.shape[1]:
+        X = X.T
+        transposed = True
+    X = X / (X.norm() + 1e-7)
+    for _ in range(steps):
+        A = X @ X.T
+        B = b * A + c * (A @ A)
+        X = a * X + B @ X
+    if transposed:
+        X = X.T
+    # Match RMS scale ~ sqrt(max(m, n)) * standard Muon scaling (normalized by sqrt(m*n))
+    scale = math.sqrt(max(G.shape[0], G.shape[1]) / min(G.shape[0], G.shape[1]))
+    return (X.float() * (scale / math.sqrt(max(G.shape[0], G.shape[1]))))
+
+
+class SpectralMuonAdamW:
+    """Clean Muon (for 2D weight deltas) + AdamW (for 1D/non-2D params) with momentum."""
+
+    def __init__(self, params, lr: float = 3e-3, momentum: float = 0.90, weight_decay: float = 0.0):
+        self.params = list(params)
+        self.lr = lr
+        self.momentum = momentum
+        self.weight_decay = weight_decay
+        self.buf = {}
+        self.v = {}
+        self.t = 0
+
+    @torch.no_grad()
+    def step(self, lr_scale: float = 1.0):
+        self.t += 1
+        eff_lr = self.lr * lr_scale
+        for p in self.params:
+            if p.grad is None:
+                continue
+            g = p.grad.float()
+            pid = id(p)
+            if p.ndim == 2 and min(p.shape) >= 8:
+                if pid not in self.buf:
+                    self.buf[pid] = torch.zeros_like(g)
+                m = self.buf[pid]
+                m.mul_(self.momentum).add_(g)
+                upd = newton_schulz_5(g + self.momentum * m)
+                if self.weight_decay > 0.0:
+                    p.data.mul_(1.0 - eff_lr * self.weight_decay)
+                p.data.add_(upd.to(p.dtype), alpha=-eff_lr)
+            else:
+                if pid not in self.buf:
+                    self.buf[pid] = torch.zeros_like(g)
+                    self.v[pid] = torch.zeros_like(g)
+                m, v = self.buf[pid], self.v[pid]
+                m.mul_(0.9).add_(g, alpha=0.1)
+                v.mul_(0.999).addcmul_(g, g, value=0.001)
+                mh = m / (1.0 - 0.9 ** self.t)
+                vh = v / (1.0 - 0.999 ** self.t)
+                p.data.add_(mh / (vh.sqrt() + 1e-8), alpha=-eff_lr)
+
+
+# =============================================================================
+# 2. Fast Cached-Trunk Full-Vocab KL Training Engine (Layer 22 / Local+Head)
+# =============================================================================
+def train_from_layer22_cached(
+    text_model,
+    lm_head,
+    mlp_init,
+    tr_hpa: torch.Tensor,
+    tr_hfin: torch.Tensor,
+    hd_hpa: torch.Tensor,
+    hd_hfin: torch.Tensor,
+    hd_ids: torch.Tensor,
+    D,
+    K,
+    layer_idx: int,
+    scope: str = "cut_layer",  # "write_only" | "cut_layer" | "local_plus_head"
+    lr: float = 3e-3,
+    n_steps: int = 600,
+    bs: int = 8,
+    ema_decay: float = 0.995,
+    eval_steps=None,
+    eval_callback=None,
+    seed: int = 1234,
+):
+    """Train specified wires from cached Layer-22 `h_post_attn` using EXACT full-vocab KL loss."""
+    torch.set_grad_enabled(True)
+    dev = next(text_model.parameters()).device
+    mdtype = next(text_model.parameters()).dtype
+    blk_cut = text_model.layers[layer_idx]
+    blk_next = text_model.layers[layer_idx + 1]
+    K_t = torch.as_tensor(K, dtype=torch.long, device=dev)
+    D_t = torch.as_tensor(D, dtype=torch.long, device=dev)
+
+    N_tr, T, _ = tr_hpa.shape
+    text_pos, pos_emb, masks = lc.make_qwen35_pos_and_masks(text_model, bs, T, mdtype, dev=dev)
+
+    # Editable delta parameters in float32 (kept cleanly zero on deleted D!)
+    Wg0 = mlp_init.gate_proj.weight[K_t].detach().float().clone()
+    Wu0 = mlp_init.up_proj.weight[K_t].detach().float().clone()
+    Wd0 = mlp_init.down_proj.weight[:, K_t].detach().float().clone()
+
+    dWd = torch.zeros_like(Wd0, requires_grad=True)
+    opt_params = [dWd]
+    if scope in ("cut_layer", "local_plus_head"):
+        dWg = torch.zeros_like(Wg0, requires_grad=True)
+        dWu = torch.zeros_like(Wu0, requires_grad=True)
+        opt_params = [dWg, dWu, dWd]
+    else:
+        dWg = dWu = None
+
+    # Optional Layer 23 + lm_head copies for `local_plus_head`
+    blk23_edit = None
+    head_edit = None
+    norm_edit = None
+    if scope == "local_plus_head":
+        blk23_edit = copy.deepcopy(blk_next).to(device=dev, dtype=torch.float32).train()
+        norm_edit = copy.deepcopy(text_model.norm).to(device=dev, dtype=torch.float32).train()
+        head_edit = copy.deepcopy(lm_head).to(device=dev, dtype=torch.float32).train()
+        for mod in (blk23_edit, norm_edit, head_edit):
+            for p in mod.parameters():
+                p.requires_grad_(True)
+                opt_params.append(p)
+
+    opt = SpectralMuonAdamW(opt_params, lr=lr, momentum=0.90, weight_decay=0.0)
+    ema_state = [p.detach().clone() for p in opt_params]
+    rng = np.random.default_rng(seed)
+
+    def build_current_modules(use_ema: bool = False):
+        src = ema_state if use_ema else [p.detach() for p in opt_params]
+        m = lc.clone_mlp(mlp_init, dev=dev)
+        with torch.no_grad():
+            if scope == "write_only":
+                m.down_proj.weight[:, K_t] = (Wd0 + src[0]).to(mdtype)
+            else:
+                m.gate_proj.weight[K_t] = (Wg0 + src[0]).to(mdtype)
+                m.up_proj.weight[K_t] = (Wu0 + src[1]).to(mdtype)
+                m.down_proj.weight[:, K_t] = (Wd0 + src[2]).to(mdtype)
+            lc.apply_deleted_mask_mlp_(m, D)
+        assert lc.verify_deleted_zero_mlp(m, D) == 0.0
+        return m
+
+    @torch.no_grad()
+    def eval_kl_on_cached(hpa_c, hfin_c, use_ema=True, n_max=None):
+        n_e = len(hpa_c) if n_max is None else min(n_max, len(hpa_c))
+        m_c = build_current_modules(use_ema=use_ema)
+        tot_kl, cnt = 0.0, 0
+        for i in range(0, n_e, bs):
+            hb = hpa_c[i:i + bs].to(device=dev, dtype=mdtype)
+            hf_t = hfin_c[i:i + bs].to(device=dev, dtype=mdtype)
+            B = hb.shape[0]
+            tp, pe, ms = (text_pos, pos_emb, masks) if B == bs else lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
+            u = blk_cut.post_attention_layernorm(hb)
+            h = hb + m_c(u)
+            if scope == "local_plus_head":
+                h_n = blk23_edit(h.float(), position_embeddings=(pe[0].float(), pe[1].float()), attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
+                z_s = head_edit(norm_edit(h_n)[:, :-1, :]).float()
+            else:
+                h_n = blk_next(h, position_embeddings=pe, attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
+                z_s = lm_head(text_model.norm(h_n)[:, :-1, :]).float()
+            z_t = lm_head(hf_t[:, :-1, :]).float()
+            lpt = F.log_softmax(z_t, dim=-1)
+            lps = F.log_softmax(z_s, dim=-1)
+            kl_b = (lpt.exp() * (lpt - lps)).sum(dim=-1).mean()
+            tot_kl += float(kl_b.item()) * B
+            cnt += B
+        return tot_kl / max(cnt, 1)
+
+    eval_set = set(eval_steps) if eval_steps is not None else set()
+    trajs = {}
+    if 0 in eval_set and eval_callback is not None:
+        trajs["0"] = eval_callback(build_current_modules(use_ema=False))
+
+    warmup = max(1, int(0.08 * n_steps))
+    best_hd_kl = eval_kl_on_cached(hd_hpa, hd_hfin, use_ema=False)
+    best_ema_snap = [p.detach().clone() for p in opt_params]
+    best_step = 0
+
+    for step in range(1, n_steps + 1):
+        idx = rng.integers(0, N_tr, size=bs)
+        hb = tr_hpa[idx].to(device=dev, dtype=mdtype)
+        hf_t = tr_hfin[idx].to(device=dev, dtype=mdtype)
+
+        for p in opt_params:
+            p.grad = None
+
+        u = blk_cut.post_attention_layernorm(hb)
+        if scope == "write_only":
+            aK = F.silu(F.linear(u, Wg0.to(mdtype))) * F.linear(u, Wu0.to(mdtype))
+        else:
+            aK = F.silu(F.linear(u, (Wg0 + dWg).to(mdtype))) * F.linear(u, (Wu0 + dWu).to(mdtype))
+        h = hb + F.linear(aK, (Wd0 + dWd).to(mdtype))
+
+        if scope == "local_plus_head":
+            h_n = blk23_edit(
+                h.float(),
+                position_embeddings=(pos_emb[0].float(), pos_emb[1].float()),
+                attention_mask=masks[text_model.config.layer_types[layer_idx + 1]],
+                position_ids=text_pos,
+                use_cache=False,
+            )
+            z_s = head_edit(norm_edit(h_n)[:, :-1, :]).float()
+        else:
+            h_n = blk_next(
+                h,
+                position_embeddings=pos_emb,
+                attention_mask=masks[text_model.config.layer_types[layer_idx + 1]],
+                position_ids=text_pos,
+                use_cache=False,
+            )
+            z_s = lm_head(text_model.norm(h_n)[:, :-1, :]).float()
+
+        with torch.no_grad():
+            z_t = lm_head(hf_t[:, :-1, :]).float()
+            lpt = F.log_softmax(z_t, dim=-1)
+            pt = lpt.exp()
+        lps = F.log_softmax(z_s, dim=-1)
+        loss = (pt * (lpt - lps)).sum(dim=-1).mean()
+        loss.backward()
+
+        # Cosine schedule with linear warmup
+        if step <= warmup:
+            lr_sc = float(step) / float(warmup)
+        else:
+            prog = float(step - warmup) / float(max(n_steps - warmup, 1))
+            lr_sc = 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * prog))
+        opt.step(lr_scale=lr_sc)
+
+        with torch.no_grad():
+            for e, p in zip(ema_state, opt_params):
+                e.mul_(ema_decay).add_(p.detach(), alpha=1.0 - ema_decay)
+
+        if step in eval_set and eval_callback is not None:
+            trajs[str(step)] = eval_callback(build_current_modules(use_ema=False))
+
+        if step % max(50, n_steps // 6) == 0 or step == n_steps:
+            hk = eval_kl_on_cached(hd_hpa, hd_hfin, use_ema=True)
+            if hk < best_hd_kl:
+                best_hd_kl = hk
+                best_ema_snap = [e.clone() for e in ema_state]
+                best_step = step
+
+    # Restore best EMA weights (for yardsticks; Check 1 also uses trajs + final!)
+    final_mlp = build_current_modules(use_ema=False)
+    ema_state = best_ema_snap
+    best_mlp = build_current_modules(use_ema=True)
+    clean_tr_kl = eval_kl_on_cached(tr_hpa, tr_hfin, use_ema=True, n_max=min(128, N_tr))
+    clean_hd_kl = eval_kl_on_cached(hd_hpa, hd_hfin, use_ema=True)
+
+    extra_mods = None
+    if scope == "local_plus_head":
+        # Reload best EMA snapshot into blk23_edit, norm_edit, head_edit
+        with torch.no_grad():
+            for p, snap in zip(opt_params[3:], best_ema_snap[3:]):
+                p.copy_(snap)
+        extra_mods = (blk23_edit, norm_edit, head_edit)
+
+    return best_mlp, final_mlp, extra_mods, dict(
+        lr=lr, n_steps=n_steps, best_step=best_step,
+        clean_train_kl=round(clean_tr_kl, 6), held_kl=round(clean_hd_kl, 6),
+        trajs=trajs,
+    )
+
+
+def select_best_lr_on_held(
+    text_model, lm_head, mlp_init, tr_hpa, tr_hfin, hd_hpa, hd_hfin, hd_ids,
+    D, K, layer_idx, scope="cut_layer", screen_steps=80, bs=8,
+):
+    """Per-start held-selected optimal LR with automatic interior-bracket extension (zero hot-LR sabotage!)."""
+    grid = [3e-4, 1e-3, 3e-3, 1e-2, 3e-2] if scope != "local_plus_head" else [1e-4, 3e-4, 1e-3, 3e-3]
+    tried = {}
+
+    def probe(lr_v):
+        if lr_v in tried:
+            return tried[lr_v]
+        _, _, _, info = train_from_layer22_cached(
+            text_model, lm_head, mlp_init, tr_hpa, tr_hfin, hd_hpa, hd_hfin, hd_ids,
+            D, K, layer_idx=layer_idx, scope=scope, lr=lr_v, n_steps=screen_steps, bs=bs,
+        )
+        tried[lr_v] = info["held_kl"]
+        return info["held_kl"]
+
+    for lr_v in grid:
+        probe(lr_v)
+    # Interior-bracket extension (1 step outward if winner is on an edge)
+    best_lr = min(tried, key=lambda x: tried[x])
+    if best_lr == min(tried):
+        probe(best_lr / 3.0)
+    elif best_lr == max(tried):
+        probe(best_lr * 3.0)
+    best_lr = min(tried, key=lambda x: tried[x])
+    return best_lr, {str(k): round(v, 6) for k, v in sorted(tried.items())}
+
+
+@torch.no_grad()
+def eval_local_plus_head(text_model, mlp22_cand, blk23_cand, norm_cand, head_cand, h_pa_cpu, h_fin_cpu, ids_cpu, layer_idx, kl_Z_seq, bs=8):
+    N, T, _ = h_pa_cpu.shape
+    dev = next(text_model.parameters()).device
+    mdtype = next(text_model.parameters()).dtype
+    blk_cut = text_model.layers[layer_idx]
+    kl_seqs = []
+    for i in range(0, N, bs):
+        hb = h_pa_cpu[i:i + bs].to(device=dev, dtype=mdtype)
+        hf_t = h_fin_cpu[i:i + bs].to(device=dev, dtype=mdtype)
+        B = hb.shape[0]
+        tp, pe, ms = lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
+        u = blk_cut.post_attention_layernorm(hb)
+        h = hb + mlp22_cand(u)
+        h_n = blk23_cand(h.float(), position_embeddings=(pe[0].float(), pe[1].float()), attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
+        z_s = head_cand(norm_cand(h_n)[:, :-1, :]).float()
+        z_t = text_model._orig_lm_head(hf_t[:, :-1, :]).float()
+        lpt = F.log_softmax(z_t, dim=-1)
+        lps = F.log_softmax(z_s, dim=-1)
+        kl_tok = (lpt.exp() * (lpt - lps)).sum(dim=-1)
+        kl_seqs.append(kl_tok.mean(dim=1).cpu().numpy().astype(np.float64))
+    kl_arr = np.concatenate(kl_seqs, axis=0)
+    rec = round(float(1.0 - kl_arr.mean() / max(float(kl_Z_seq.mean()), 1e-12)), 5)
+    return rec, kl_arr
+
+
+@torch.no_grad()
+def make_rand_surviving_mlp(mlp_orig, D, K, seed=9091):
+    """Blank-slate magnitude-matched random surviving MLP (exact deleted D = 0.0)."""
+    m = lc.make_Z_mlp(mlp_orig, D)
+    dev = m.gate_proj.weight.device
+    mdtype = m.gate_proj.weight.dtype
+    K_t = torch.as_tensor(K, dtype=torch.long, device=dev)
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    for attr, is_row in (("gate_proj", True), ("up_proj", True), ("down_proj", False)):
+        w0 = getattr(mlp_orig, attr).weight
+        if is_row:
+            ref = w0[K_t].float()
+            rnd = torch.randn(ref.shape, generator=gen, dtype=torch.float32).to(dev)
+            rnd = rnd * (ref.norm(dim=1, keepdim=True) / rnd.norm(dim=1, keepdim=True).clamp_min(1e-12))
+            getattr(m, attr).weight[K_t] = rnd.to(mdtype)
+        else:
+            ref = w0[:, K_t].float()
+            rnd = torch.randn(ref.shape, generator=gen, dtype=torch.float32).to(dev)
+            rnd = rnd * (ref.norm(dim=0, keepdim=True) / rnd.norm(dim=0, keepdim=True).clamp_min(1e-12))
+            getattr(m, attr).weight[:, K_t] = rnd.to(mdtype)
+    lc.apply_deleted_mask_mlp_(m, D)
+    assert lc.verify_deleted_zero_mlp(m, D) == 0.0
+    return m
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle", default="/bigtemp/fkm5yp/m1_llm/eval_bundle.pt")
+    ap.add_argument("--probes", default="/bigtemp/fkm5yp/m1_llm/det_local_cone_probes.pt")
+    ap.add_argument("--gram", default="/bigtemp/fkm5yp/m1_llm/det_local_cone_gram.pt")
+    ap.add_argument("--ckpt_dir", default="/bigtemp/fkm5yp/m1_llm/ckpts_stage2")
+    ap.add_argument("--out_dir", default="/bigtemp/fkm5yp/m1_llm")
+    ap.add_argument("--task", default="all", choices=["all", "yardsticks", "check1", "check2"])
+    ap.add_argument("--cuts", default="c2p,c12p,c37p,c50p,c75p")
+    ap.add_argument("--n_steps", type=int, default=600)
+    ap.add_argument("--bs", type=int, default=8)
+    ap.add_argument("--smoke", action="store_true")
+    args = ap.parse_args()
+
+    t0 = time.time()
+    os.makedirs(args.out_dir, exist_ok=True)
+    if args.smoke:
+        args.n_steps = 20
+        args.cuts = "c2p,c75p"
+
+    bundle = torch.load(args.bundle, map_location="cpu", weights_only=False)
+    p_det = torch.load(args.probes, map_location="cpu", weights_only=False)
+    g_det = torch.load(args.gram, map_location="cpu", weights_only=False)
+    layer_idx = int(bundle["layer_idx"])
+    ridge_held = float(p_det["ridge_held"])
+    h_det_all = p_det["h_post_attn"]
+    M = int(g_det["M"])
+    G_det = unpack_sym_triu(g_det["G_triu_f32"], M)
+
+    cut_names = [c.strip() for c in args.cuts.split(",") if c.strip()]
+    print(f"=== Stage 3 ({args.task}) | layer={layer_idx} | cuts={cut_names} | steps={args.n_steps} | smoke={args.smoke} ===", flush=True)
+
+    text_model, lm_head, _, _ = lc.load_qwen35_text_backbone(bundle["model_dir"], dtype=lc.DEFAULT_DTYPE, dev=lc.DEV)
+    mdtype = next(text_model.parameters()).dtype
+    text_model._orig_lm_head = lm_head
+    mlp22 = text_model.layers[layer_idx].mlp
+
+    # Cache all 5 test suites once
+    cached_test = {}
+    for sn in SUITES:
+        ids = bundle["test_suites"][sn]
+        h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
+        cached_test[sn] = (h_pa, h_fin, ids)
+
+    z_kls = {}
+    for cn in cut_names:
+        mZ = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
+        z_kls[cn] = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
+
+    def grade_mlp(cn, m_cand):
+        assert lc.verify_deleted_zero_mlp(m_cand, bundle["cuts"][cn]["D"]) == 0.0
+        row, kls = {}, {}
+        for sn in SUITES:
+            r, kl_s = lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], m_cand, layer_idx=layer_idx, kl_Z_seq=z_kls[cn][sn], bs=8)
+            row[sn] = r["rec"]
+            kls[sn] = kl_s
+        return summarize_suite_scores(row), kls
+
+    def load_stage2_starts(cn):
+        ck = torch.load(os.path.join(args.ckpt_dir, f"stage2_{cn}.pt"), map_location="cpu", weights_only=False)
+        starts = {}
+        for k_name in ("W0", "Unified_1Hop_L22Only", "Diag_MixedText_1Hop"):
+            m = lc.clone_mlp(mlp22)
+            m.load_state_dict(ck[k_name])
+            m = m.to(device=lc.DEV, dtype=mdtype).eval()
+            assert lc.verify_deleted_zero_mlp(m, bundle["cuts"][cn]["D"]) == 0.0
+            starts[k_name] = m
+        return starts
+
+    # =========================================================================
+    # TASK 1: APPLES-TO-APPLES CONVERGED DIVERSE-TEXT TRAINING YARDSTICKS
+    # =========================================================================
+    if args.task in ("all", "yardsticks"):
+        print("\n=== TASK 1: Apples-to-Apples Diverse-Text Converged Yardsticks ===", flush=True)
+        div_tr_hpa, div_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=16)
+        div_hd_hpa, div_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=16)
+        div_hd_ids = bundle["diverse_held"]
+
+        res_yard = dict(model_id=bundle["model_id"], layer_idx=layer_idx, n_steps=args.n_steps, cuts={})
+        scr_st = 8 if args.smoke else 80
+
+        for cn in cut_names:
+            D, K = bundle["cuts"][cn]["D"], bundle["cuts"][cn]["K"]
+            s2 = load_stage2_starts(cn)
+            mZ = lc.make_Z_mlp(mlp22, D)
+            mRand = make_rand_surviving_mlp(mlp22, D, K)
+            print(f"\n--- Yardsticks Cut {cn} ({len(D)}/{M} deleted) ---", flush=True)
+
+            cut_rec = {}
+            # 1) FreeW (Write-Only)
+            lr_w, grid_w = select_best_lr_on_held(text_model, lm_head, s2["W0"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="write_only", screen_steps=scr_st, bs=args.bs)
+            m_fw, _, _, inf_fw = train_from_layer22_cached(text_model, lm_head, s2["W0"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="write_only", lr=lr_w, n_steps=args.n_steps, bs=args.bs)
+            sc_fw, kl_fw = grade_mlp(cn, m_fw)
+            cut_rec["FreeW_from_ZeroText"] = dict(scores=sc_fw, info=inf_fw, lr_grid=grid_w)
+
+            # 2) FreeCutLayer from ZeroText_Unified_1Hop, Raw Z, and RandLayer (tests F2 structural head-start!)
+            kls_cut = {}
+            for s_lbl, m_st in (("FreeCutLayer_from_ZeroText", s2["Unified_1Hop_L22Only"]), ("FreeCutLayer_from_Z", mZ), ("FreeCutLayer_from_RandLayer", mRand)):
+                lr_c, grid_c = select_best_lr_on_held(text_model, lm_head, m_st, div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="cut_layer", screen_steps=scr_st, bs=args.bs)
+                m_fc, _, _, inf_fc = train_from_layer22_cached(text_model, lm_head, m_st, div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="cut_layer", lr=lr_c, n_steps=args.n_steps, bs=args.bs)
+                sc_fc, kl_fc = grade_mlp(cn, m_fc)
+                cut_rec[s_lbl] = dict(scores=sc_fc, info=inf_fc, lr_grid=grid_c)
+                kls_cut[s_lbl] = kl_fc
+
+            # 2x-step convergence check on medium/heavy cut (c37p or c75p)
+            if cn in ("c37p", "c75p"):
+                lr_2x = cut_rec["FreeCutLayer_from_ZeroText"]["info"]["lr"]
+                m_2x, _, _, inf_2x = train_from_layer22_cached(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="cut_layer", lr=lr_2x, n_steps=args.n_steps * 2, bs=args.bs)
+                sc_2x, _ = grade_mlp(cn, m_2x)
+                cut_rec["FreeCutLayer_2xSteps_Check"] = dict(scores=sc_2x, info=inf_2x)
+
+            # 3) FreeLocalPlusHead (Layer 22 + Layer 23 + lm_head)
+            lr_h, grid_h = select_best_lr_on_held(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", screen_steps=scr_st, bs=args.bs)
+            m_fh, _, extra_h, inf_fh = train_from_layer22_cached(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", lr=lr_h, n_steps=args.n_steps, bs=args.bs)
+            row_h = {}
+            for sn in SUITES:
+                r_s, _ = eval_local_plus_head(text_model, m_fh, *extra_h, *cached_test[sn], layer_idx, z_kls[cn][sn], bs=8)
+                row_h[sn] = r_s
+            cut_rec["FreeLocalPlusHead_from_ZeroText"] = dict(scores=summarize_suite_scores(row_h), info=inf_fh, lr_grid=grid_h)
+
+            # Paired bootstrap CIs for F2 (ZeroText vs Z & RandLayer on exact same cut-layer wires!)
+            cut_rec["boot_F2_ZeroText_vs_Z"] = {sn: lc.paired_boot_diff(kls_cut["FreeCutLayer_from_ZeroText"][sn], kls_cut["FreeCutLayer_from_Z"][sn], z_kls[cn][sn]) for sn in SUITES}
+            cut_rec["boot_F2_ZeroText_vs_Rand"] = {sn: lc.paired_boot_diff(kls_cut["FreeCutLayer_from_ZeroText"][sn], kls_cut["FreeCutLayer_from_RandLayer"][sn], z_kls[cn][sn]) for sn in SUITES}
+            res_yard["cuts"][cn] = cut_rec
+
+            for k_b in ("FreeW_from_ZeroText", "FreeCutLayer_from_ZeroText", "FreeCutLayer_from_Z", "FreeCutLayer_from_RandLayer", "FreeLocalPlusHead_from_ZeroText"):
+                sc = cut_rec[k_b]["scores"]
+                inf = cut_rec[k_b]["info"]
+                print(
+                    f"  {k_b:<32} (lr={inf['lr']:.0e} tr={inf['clean_train_kl']:.4f} hd={inf['held_kl']:.4f}) | "
+                    f"Pr={sc['prose']*100:5.2f} Co={sc['code']*100:5.2f} Ma={sc['math']*100:5.2f} Fo={sc['foreign_struct']*100:5.2f} Wr={sc['weird_stress']*100:5.2f} | A4={sc['avg_all4']*100:5.2f}",
+                    flush=True,
+                )
+
+        res_yard["elapsed_sec"] = round(time.time() - t0, 1)
+        json.dump(res_yard, open(os.path.join(args.out_dir, "exp3_yardsticks.json"), "w"), indent=1)
+        del div_tr_hpa, div_tr_hfin
+
+    # =========================================================================
+    # TASK 2: CHECK 1 — SEEN ENGLISH PROSE vs UNSEEN CODE / MATH / FOREIGN / WEIRD
+    # =========================================================================
+    if args.task in ("all", "check1"):
+        print("\n=== TASK 2 (Check 1): Seen English Prose vs. Unseen Code / Math / Foreign / Weird ===", flush=True)
+        pr_tr_hpa, pr_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=16)
+        pr_hd_hpa, pr_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=16)
+        pr_hd_ids = bundle["prose_held"]
+
+        c1_cuts = cut_names if args.smoke else [c for c in ("c2p", "c37p", "c50p", "c75p") if c in cut_names]
+        eval_steps = [0, 5, 10, 20] if args.smoke else [0, 10, 25, 50, 100, 200, 400, args.n_steps]
+        scr_st = 8 if args.smoke else 80
+
+        res_c1 = dict(model_id=bundle["model_id"], layer_idx=layer_idx, eval_steps=eval_steps, cuts={})
+        for cn in c1_cuts:
+            D, K = bundle["cuts"][cn]["D"], bundle["cuts"][cn]["K"]
+            s2 = load_stage2_starts(cn)
+            mZ = lc.make_Z_mlp(mlp22, D)
+            print(f"\n--- Check 1 Trajectory Cut {cn} (Cut-Layer Wires Only, Trained Strictly on Prose!) ---", flush=True)
+            res_c1["cuts"][cn] = dict(summary={}, trajs={})
+
+            for st_name, m_st in (
+                ("Raw_Z", mZ),
+                ("ZeroText_W0", s2["W0"]),
+                ("ZeroText_Unified_1Hop", s2["Unified_1Hop_L22Only"]),
+                ("Diag_MixedText_1Hop", s2["Diag_MixedText_1Hop"]),
+            ):
+                lr_s, grid_s = select_best_lr_on_held(text_model, lm_head, m_st, pr_tr_hpa, pr_tr_hfin, pr_hd_hpa, pr_hd_hfin, pr_hd_ids, D, K, layer_idx, scope="cut_layer", screen_steps=scr_st, bs=args.bs)
+                kl_by_step = {}
+                sc_by_step = {}
+
+                def _cb(m_now):
+                    sc_n, kl_n = grade_mlp(cn, m_now)
+                    return dict(scores=sc_n, kls=kl_n)
+
+                _, _, _, inf_t = train_from_layer22_cached(
+                    text_model, lm_head, m_st, pr_tr_hpa, pr_tr_hfin, pr_hd_hpa, pr_hd_hfin, pr_hd_ids,
+                    D, K, layer_idx, scope="cut_layer", lr=lr_s, n_steps=args.n_steps, bs=args.bs,
+                    eval_steps=eval_steps, eval_callback=_cb,
+                )
+                for sk, val in inf_t["trajs"].items():
+                    sc_by_step[sk] = val["scores"]
+                    kl_by_step[sk] = val["kls"]
+
+                s0 = sc_by_step["0"]
+                s_fin = sc_by_step[str(args.n_steps)]
+                # Peak unseen non-prose3 step & bootstrap 95% CIs vs step 0!
+                peak_st = max(sc_by_step.keys(), key=lambda sk: sc_by_step[sk]["avg_non_prose3"])
+                s_pk = sc_by_step[peak_st]
+                boot_pk = {sn: lc.paired_boot_diff(kl_by_step[peak_st][sn], kl_by_step["0"][sn], z_kls[cn][sn]) for sn in ("code", "math", "foreign_struct", "weird_stress")}
+                boot_fin = {sn: lc.paired_boot_diff(kl_by_step[str(args.n_steps)][sn], kl_by_step["0"][sn], z_kls[cn][sn]) for sn in ("code", "math", "foreign_struct", "weird_stress")}
+
+                summ = dict(
+                    lr=lr_s, lr_grid=grid_s,
+                    clean_train_kl=inf_t["clean_train_kl"], held_kl=inf_t["held_kl"],
+                    step0=s0, final=s_fin, peak_unseen_step=int(peak_st),
+                    seen_prose_gain=round(s_fin["prose"] - s0["prose"], 5),
+                    peak_unseen_np3_climb=round(s_pk["avg_non_prose3"] - s0["avg_non_prose3"], 5),
+                    final_unseen_np3_climb=round(s_fin["avg_non_prose3"] - s0["avg_non_prose3"], 5),
+                    peak_code_climb=round(s_pk["code"] - s0["code"], 5),
+                    boot_peak_vs_s0=boot_pk,
+                    boot_final_vs_s0=boot_fin,
+                )
+                res_c1["cuts"][cn]["summary"][st_name] = summ
+                res_c1["cuts"][cn]["trajs"][st_name] = sc_by_step
+                print(
+                    f"  {st_name:<22} (lr={lr_s:.0e}) | SeenPr {s0['prose']*100:5.2f}->{s_fin['prose']*100:5.2f} ({summ['seen_prose_gain']*100:+5.2f}) | "
+                    f"PeakUnseenNP3 {summ['peak_unseen_np3_climb']*100:+5.2f} (@{peak_st}) FinalNP3 {summ['final_unseen_np3_climb']*100:+5.2f} | "
+                    f"CodeCI={boot_pk['code']['ci95']} MathCI={boot_pk['math']['ci95']} ForCI={boot_pk['foreign_struct']['ci95']}",
+                    flush=True,
+                )
+
+        res_c1["elapsed_sec"] = round(time.time() - t0, 1)
+        json.dump(res_c1, open(os.path.join(args.out_dir, "exp3_check1_trajectory.json"), "w"), indent=1)
+        del pr_tr_hpa, pr_tr_hfin
+
+    # =========================================================================
+    # TASK 3: CHECK 2 — CONFIG-FIRST SELECTIVE CAPABILITY DIALING (ZERO TEXT!)
+    # =========================================================================
+    if args.task in ("all", "check2"):
+        print("\n=== TASK 3 (Check 2): Zero-Text Selective Capability Dialing (Code Branch vs Foreign Branch) ===", flush=True)
+        cd = bundle["cap_dial"]
+        D_A, D_B, D_all, K_all = cd["D_A"], cd["D_B"], cd["D_all"], cd["K_all"]
+        pos_A = [D_all.index(d_i) for d_i in D_A]
+        pos_B = [D_all.index(d_i) for d_i in D_B]
+
+        mZ_dial = lc.make_Z_mlp(mlp22, D_all)
+        z_kl_dial = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ_dial, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
+
+        def grade_dial(m_cand):
+            assert lc.verify_deleted_zero_mlp(m_cand, D_all) == 0.0
+            row = {}
+            for sn in SUITES:
+                r, _ = lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], m_cand, layer_idx=layer_idx, kl_Z_seq=z_kl_dial[sn], bs=8)
+                row[sn] = r["rec"]
+            return summarize_suite_scores(row)
+
+        configs = {
+            "all_0_off": (0.0, 0.0),
+            "code_1_foreign_0": (1.0, 0.0),
+            "code_0_foreign_1": (0.0, 1.0),
+            "all_1_neutral": (1.0, 1.0),
+        }
+        dial_out = dict(info=cd, w0_dial={}, unified_1hop_dial={})
+        max_it_d = 4 if args.smoke else 40
+
+        for cname, (wA, wB) in configs.items():
+            cw = np.zeros(len(D_all), dtype=np.float32)
+            cw[pos_A] = wA
+            cw[pos_B] = wB
+
+            ts_w = time.time()
+            m_w0 = lc.apply_write_only_swiglu(mlp22, G_det, D_all, K_all, ridge=ridge_held, child_weights=cw, dev=lc.DEV)
+            sec_w = round(time.time() - ts_w, 3)
+            sc_w = grade_dial(m_w0)
+            dial_out["w0_dial"][cname] = dict(scores=sc_w, sec=sec_w)
+
+            m_1h, _, inf_1h = solve_unified_swiglu_lbfgs_gpu(
+                text_model, m_w0, h_det_all, D_all, K_all, layer_idx=layer_idx,
+                mode="post_L1_l22only", max_iter=max_it_d, bs=32 if not args.smoke else 8, child_weights=cw,
+            )
+            sc_1h = grade_dial(m_1h)
+            jb = lc.job_test_swiglu_gpu(text_model, m_1h, cached_test["code"][0], D_all, K_all, layer_idx=layer_idx)
+            dial_out["unified_1hop_dial"][cname] = dict(scores=sc_1h, meta=inf_1h, job_code=jb)
+            print(
+                f"  [Dial {cname:<17}] W0 ({sec_w:.2f}s): Code={sc_w['code']*100:5.2f}% For={sc_w['foreign_struct']*100:5.2f}% | "
+                f"Unified1Hop ({inf_1h['sec']:.1f}s): Code={sc_1h['code']*100:5.2f}% For={sc_1h['foreign_struct']*100:5.2f}% (faith={jb['self_corr_median']})",
+                flush=True,
+            )
+
+        dial_out["elapsed_sec"] = round(time.time() - t0, 1)
+        json.dump(dial_out, open(os.path.join(args.out_dir, "exp3_check2_dialing.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
