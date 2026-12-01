@@ -1,7 +1,7 @@
 # Our Neuron & Neuron-Tree Theory (Plain-English Living Reference)
 
 > **Purpose:** One simple page tracking the core laws of how neural networks work, our current target bar, what we've proven, cool ideas to test next, and dead ends not to repeat.
-> **Locked vocabulary:** `research/clean/DEFINITIONS.md` | **Essay anchor:** `research/clean/curves/map_agents/essay.md`
+> **Locked vocabulary:** `research/clean/DEFINITIONS.md` | **Master roadmap:** `research/clean/ROADMAP.md` | **Essay anchor:** `research/clean/curves/map_agents/essay.md`
 
 ---
 
@@ -45,8 +45,11 @@
         - **Selective Dialing & Priority-Weight Nuance (`exp49`):** Zero-photo selective dialing cleanly separates Cap A vs. Cap B (`78.4%/32.5%` and `6.6%/52.8%`; `85.2%/84.9%` both on, `99.8%–99.9%` faithful). Tuning ONLY `|D|` priority scalars on ImageNet behaves like pure domain tilting (`+0.3 to +1.3` ImgNet, `-1.8` Docs on `n192`/`n384`, flat Foreign3) and does not close the final `1.1–2.2` foreign-pt gap to `graft_W_plus_R` (noted openly for adversarial review).
 - **Next Step (Before Formally Clearing Milestone 1 → Milestone 2):**
   1. **External Adversarial Agent Review (Next Session):** Unleash adversarial reviewers on `research/clean/MILESTONE-1-REPORT.md` and triage real bugs/edge cases vs. out-of-scope sabotage before formally signing off Milestone 1.
-- **Milestone-2 Backlog (Queued Behind Milestone-1 Adversarial Review):**
-  - Grandchildren / great-grandchildren & multi-layer ancestor recursion (cross-layer wiring + ResNet whole-network cuts + CLIP ViT all-12-block parity), **Language Models (Qwen wiring map — zero-text vocabulary/stream probing vs. tiny unlabeled text, sparse top-k scaling)**, and the **Clean-Parent Substrate** benchmark.
+- **Upgraded Master Roadmap Beyond Milestone 1 (Full details in `research/clean/ROADMAP.md`):**
+  - **Milestone 2 (Multi-Layer + Small Qwen Testing Ground):** Grandchildren / great-grandchildren & multi-layer ancestor recursion (ResNet whole-network + CLIP ViT all-12-block parity), small **Qwen (~2B–3B)** testing ground (zero-text Transformer probing without built-in traffic buffers, SwiGLU gates, hybrid Delta-Attention, and a fast MoE switchboard unit test), and the **Clean-Parent Substrate** benchmark.
+  - **Milestone 3 (Directly to Kimi K3.1 Pro — `2.8T → 30B` Generalist):** Speed/streaming sprint (two-level sparse MoE wiring across 896 experts first → local neurons second + 1–2 layer disk streaming validated on 1 single layer first), then proportional compression of the entire **Kimi K3.1 Pro (`2.8T`)** down to **30B total** (with natural sparse active scaling for laptop speed) targeting **Qwen 27B** on coding while staying a true generalist.
+  - **Milestone 4 (Cale Elastic Inference Engine):** Our own local runtime adapting that 30B generalist + small helper map cleanly to any smaller hardware below 30B via explicit **Configuration Files** (keep/delete neuron & expert masks + priority weights).
+  - **Frontier Bonus Track (Explicitly Un-Derisked):** Scalable capability-based degradation & branch interpretation without brute-force per-neuron AI agents.
 
 ---
 
@@ -90,6 +93,8 @@
 3. **[Milestone 2] CLIP Block 9 `TwinRival` Without Variance-Ratio Inflation:** Match parent and sibling covariances cleanly in `Cov_X` space instead of scaling by `diag(Cov_unb)/var_pos`.
 4. **[Milestone 2] Trunk-Preserving 12-Block CLIP & Multi-Layer Recursive Cuts:** Early ViT blocks (`0–4`) act as shared trunks that fan out through deep attention; protect early trunk capacity + multi-block read/RMS compensation.
 5. **[Milestone 2] Multi-Layer Selective Coarsening & Clean-Parent Substrate Benchmark:** Coarsen one capability across multiple blocks while keeping another fine-grained; test whether calculating down from a large clean teacher + light Part-2 fitting beats native same-size training.
+6. **[Milestone 3 — MoE Overlay] Mixture of Experts as a Branch-Switchboard Overlay on the Neuron Tree:** Treat the MoE router as an explicit macro super-parent switchboard sitting on top of the neuron tree, shared experts as the always-on universal trunk, and LatentMoE bottlenecks as a shared wiring corridor — running fast two-level sparse wiring (896 experts first → local neurons second) plus joint expert/width/depth proportional scaling on **Kimi K3.1 Pro (`2.8T → 30B` total, natural sparse active scaling)**.
+7. **[Frontier Bonus — Explicitly Un-Derisked] Scalable Capability Tagging Without Per-Neuron Agents:** Explore non-brute-force ways to turn our deterministic wiring graph into human-meaningful skill dials without sending an AI agent to analyze millions of individual neurons — specifically: (a) top-down trunk/expert label inheritance downward through the tree, (b) fast contrastive skill fingerprinting across coarse branches/routers, and (c) self-decoding tight twin-neuron clusters via the model's own vocabulary.
 
 ---
 

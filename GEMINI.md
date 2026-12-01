@@ -15,8 +15,9 @@
 - **Human-first public writing (Discord, posts, explainers):** Write short, natural sentences. Avoid em dashes, AI hype phrasing, and tacked-on "(For ML folks)" jargon blocks. Always verify hard platform limits (e.g., Discord's 2,000-character and 10 MB caps) by script before delivering.
 
 ## Product North Star & Home Map
-- **North Star:** One big model sits on a laptop or phone. A developer runs a one-time upfront setup on the big model to build a tiny helper map/config, and on edge hardware the device **instantly switches sizes or dials down capabilities** on the fly (no separate gigabyte model files, no per-size retraining).
+- **North Star:** Take the single strongest open-source frontier giant — target: **Kimi K3.1 Pro (2.8T MoE)** — and use our neuron-tree calculations to scale the **entire model proportionally down to an optimal 30B total generalist** (natural sparse active scaling for fast local speed, aiming to beat **Qwen 27B** at coding). Then run that one 30B model + tiny helper map in our own **Cale inference engine** so any smaller laptop, desktop, or edge device below 30B **instantly adapts on the fly** via explicit **Configuration Files** (which neurons/experts to keep vs. delete, zero separate gigabyte downloads, zero per-size retraining), with non-agentic capability-based degradation as an explicit **Frontier Bonus Track**.
 - **Where active work lives:**
+  - Master end-goal roadmap: `research/clean/ROADMAP.md` (canonical multi-milestone ladder & MoE/frontier notes).
   - Living theory & vocabulary: `research/clean/NEURON-TREE-THEORY.md` (single source of truth).
   - Active research code & outputs: `research/clean/neurons/` (Python env: `research/clean/curves/.venv/bin/python`).
   - Milestone reports & evidence: `research/clean/MILESTONE-*-REPORT.md` and `research/clean/MILESTONE-*-EVIDENCE.md`.
