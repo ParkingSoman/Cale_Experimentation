@@ -152,15 +152,15 @@ def train_from_layer22_cached(
     else:
         dWg = dWu = None
 
-    # Optional Layer 23 + lm_head copies for `local_plus_head`
+    # Optional Layer 23 + final norm editable copies for `local_plus_l23` (fits easily even on 8 GB GPUs!)
     blk23_edit = None
     head_edit = None
     norm_edit = None
     if scope == "local_plus_head":
         blk23_edit = copy.deepcopy(blk_next).to(device=dev, dtype=torch.float32).train()
         norm_edit = copy.deepcopy(text_model.norm).to(device=dev, dtype=torch.float32).train()
-        head_edit = copy.deepcopy(lm_head).to(device=dev, dtype=torch.float32).train()
-        for mod in (blk23_edit, norm_edit, head_edit):
+        head_edit = lm_head  # keep 508M-param tied lm_head frozen to prevent memorization & 8GB OOM!
+        for mod in (blk23_edit, norm_edit):
             for p in mod.parameters():
                 p.requires_grad_(True)
                 opt_params.append(p)
@@ -197,7 +197,7 @@ def train_from_layer22_cached(
             h = hb + m_c(u)
             if scope == "local_plus_head":
                 h_n = blk23_edit(h.float(), position_embeddings=(pe[0].float(), pe[1].float()), attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
-                z_s = head_edit(norm_edit(h_n)[:, :-1, :]).float()
+                z_s = head_edit(norm_edit(h_n)[:, :-1, :].to(mdtype)).float()
             else:
                 h_n = blk_next(h, position_embeddings=pe, attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
                 z_s = lm_head(text_model.norm(h_n)[:, :-1, :]).float()
@@ -242,7 +242,7 @@ def train_from_layer22_cached(
                 position_ids=text_pos,
                 use_cache=False,
             )
-            z_s = head_edit(norm_edit(h_n)[:, :-1, :]).float()
+            z_s = head_edit(norm_edit(h_n)[:, :-1, :].to(mdtype)).float()
         else:
             h_n = blk_next(
                 h,
@@ -350,7 +350,7 @@ def eval_local_plus_head(text_model, mlp22_cand, blk23_cand, norm_cand, head_can
         u = blk_cut.post_attention_layernorm(hb)
         h = hb + mlp22_cand(u)
         h_n = blk23_cand(h.float(), position_embeddings=(pe[0].float(), pe[1].float()), attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
-        z_s = head_cand(norm_cand(h_n)[:, :-1, :]).float()
+        z_s = head_cand(norm_cand(h_n)[:, :-1, :].to(mdtype)).float()
         z_t = text_model._orig_lm_head(hf_t[:, :-1, :]).float()
         lpt = F.log_softmax(z_t, dim=-1)
         lps = F.log_softmax(z_s, dim=-1)
@@ -395,6 +395,7 @@ def main():
     ap.add_argument("--out_dir", default="/bigtemp/fkm5yp/m1_llm")
     ap.add_argument("--task", default="all", choices=["all", "yardsticks", "check1", "check2"])
     ap.add_argument("--cuts", default="c2p,c12p,c37p,c50p,c75p")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--n_steps", type=int, default=600)
     ap.add_argument("--bs", type=int, default=8)
     ap.add_argument("--smoke", action="store_true")
@@ -430,6 +431,20 @@ def main():
         h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
         cached_test[sn] = (h_pa, h_fin, ids)
 
+    # Pre-cache train/held needed for requested task BEFORE offloading early layers 0..21!
+    div_tr_hpa = div_tr_hfin = div_hd_hpa = div_hd_hfin = None
+    pr_tr_hpa = pr_tr_hfin = pr_hd_hpa = pr_hd_hfin = None
+    if args.task in ("all", "yardsticks"):
+        div_tr_hpa, div_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=16)
+        div_hd_hpa, div_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=16)
+    if args.task in ("all", "check1"):
+        pr_tr_hpa, pr_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=16)
+        pr_hd_hpa, pr_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=16)
+
+    lc.offload_early_layers_after_cache_(text_model, layer_idx=layer_idx)
+    if torch.cuda.is_available() and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
+        args.bs = min(args.bs, 4)
+
     z_kls = {}
     for cn in cut_names:
         mZ = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
@@ -460,12 +475,10 @@ def main():
     # =========================================================================
     if args.task in ("all", "yardsticks"):
         print("\n=== TASK 1: Apples-to-Apples Diverse-Text Converged Yardsticks ===", flush=True)
-        div_tr_hpa, div_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=16)
-        div_hd_hpa, div_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=16)
         div_hd_ids = bundle["diverse_held"]
 
         res_yard = dict(model_id=bundle["model_id"], layer_idx=layer_idx, n_steps=args.n_steps, cuts={})
-        scr_st = 8 if args.smoke else 80
+        scr_st = 8 if args.smoke else 40
 
         for cn in cut_names:
             D, K = bundle["cuts"][cn]["D"], bundle["cuts"][cn]["K"]
@@ -498,20 +511,21 @@ def main():
                 cut_rec["FreeCutLayer_2xSteps_Check"] = dict(scores=sc_2x, info=inf_2x)
 
             # 3) FreeLocalPlusHead (Layer 22 + Layer 23 + lm_head)
-            lr_h, grid_h = select_best_lr_on_held(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", screen_steps=scr_st, bs=args.bs)
-            m_fh, _, extra_h, inf_fh = train_from_layer22_cached(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", lr=lr_h, n_steps=args.n_steps, bs=args.bs)
+            bs_h = min(args.bs, 2) if (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0) else args.bs
+            lr_h, grid_h = select_best_lr_on_held(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", screen_steps=scr_st, bs=bs_h)
+            m_fh, _, extra_h, inf_fh = train_from_layer22_cached(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", lr=lr_h, n_steps=args.n_steps, bs=bs_h)
             row_h = {}
             for sn in SUITES:
                 r_s, _ = eval_local_plus_head(text_model, m_fh, *extra_h, *cached_test[sn], layer_idx, z_kls[cn][sn], bs=8)
                 row_h[sn] = r_s
-            cut_rec["FreeLocalPlusHead_from_ZeroText"] = dict(scores=summarize_suite_scores(row_h), info=inf_fh, lr_grid=grid_h)
+            cut_rec["FreeL22_Plus_L23All_from_ZeroText"] = dict(scores=summarize_suite_scores(row_h), info=inf_fh, lr_grid=grid_h)
 
             # Paired bootstrap CIs for F2 (ZeroText vs Z & RandLayer on exact same cut-layer wires!)
             cut_rec["boot_F2_ZeroText_vs_Z"] = {sn: lc.paired_boot_diff(kls_cut["FreeCutLayer_from_ZeroText"][sn], kls_cut["FreeCutLayer_from_Z"][sn], z_kls[cn][sn]) for sn in SUITES}
             cut_rec["boot_F2_ZeroText_vs_Rand"] = {sn: lc.paired_boot_diff(kls_cut["FreeCutLayer_from_ZeroText"][sn], kls_cut["FreeCutLayer_from_RandLayer"][sn], z_kls[cn][sn]) for sn in SUITES}
             res_yard["cuts"][cn] = cut_rec
 
-            for k_b in ("FreeW_from_ZeroText", "FreeCutLayer_from_ZeroText", "FreeCutLayer_from_Z", "FreeCutLayer_from_RandLayer", "FreeLocalPlusHead_from_ZeroText"):
+            for k_b in ("FreeW_from_ZeroText", "FreeCutLayer_from_ZeroText", "FreeCutLayer_from_Z", "FreeCutLayer_from_RandLayer", "FreeL22_Plus_L23All_from_ZeroText"):
                 sc = cut_rec[k_b]["scores"]
                 inf = cut_rec[k_b]["info"]
                 print(
@@ -521,7 +535,8 @@ def main():
                 )
 
         res_yard["elapsed_sec"] = round(time.time() - t0, 1)
-        json.dump(res_yard, open(os.path.join(args.out_dir, "exp3_yardsticks.json"), "w"), indent=1)
+        suf = f"_{args.tag}" if args.tag else ""
+        json.dump(res_yard, open(os.path.join(args.out_dir, f"exp3_yardsticks{suf}.json"), "w"), indent=1)
         del div_tr_hpa, div_tr_hfin
 
     # =========================================================================
@@ -529,13 +544,11 @@ def main():
     # =========================================================================
     if args.task in ("all", "check1"):
         print("\n=== TASK 2 (Check 1): Seen English Prose vs. Unseen Code / Math / Foreign / Weird ===", flush=True)
-        pr_tr_hpa, pr_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=16)
-        pr_hd_hpa, pr_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=16)
         pr_hd_ids = bundle["prose_held"]
 
         c1_cuts = cut_names if args.smoke else [c for c in ("c2p", "c37p", "c50p", "c75p") if c in cut_names]
-        eval_steps = [0, 5, 10, 20] if args.smoke else [0, 10, 25, 50, 100, 200, 400, args.n_steps]
-        scr_st = 8 if args.smoke else 80
+        eval_steps = [0, 5, 10, 20] if args.smoke else sorted(set([0, 10, 25, 50, 100, 200, min(300, args.n_steps), args.n_steps]))
+        scr_st = 8 if args.smoke else 40
 
         res_c1 = dict(model_id=bundle["model_id"], layer_idx=layer_idx, eval_steps=eval_steps, cuts={})
         for cn in c1_cuts:
@@ -597,7 +610,8 @@ def main():
                 )
 
         res_c1["elapsed_sec"] = round(time.time() - t0, 1)
-        json.dump(res_c1, open(os.path.join(args.out_dir, "exp3_check1_trajectory.json"), "w"), indent=1)
+        suf = f"_{args.tag}" if args.tag else ""
+        json.dump(res_c1, open(os.path.join(args.out_dir, f"exp3_check1_trajectory{suf}.json"), "w"), indent=1)
         del pr_tr_hpa, pr_tr_hfin
 
     # =========================================================================
@@ -641,9 +655,10 @@ def main():
             sc_w = grade_dial(m_w0)
             dial_out["w0_dial"][cname] = dict(scores=sc_w, sec=sec_w)
 
+            bs_d = 8 if (args.smoke or (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)) else 32
             m_1h, _, inf_1h = solve_unified_swiglu_lbfgs_gpu(
                 text_model, m_w0, h_det_all, D_all, K_all, layer_idx=layer_idx,
-                mode="post_L1_l22only", max_iter=max_it_d, bs=32 if not args.smoke else 8, child_weights=cw,
+                mode="post_L1_l22only", max_iter=max_it_d, bs=bs_d, child_weights=cw,
             )
             sc_1h = grade_dial(m_1h)
             jb = lc.job_test_swiglu_gpu(text_model, m_1h, cached_test["code"][0], D_all, K_all, layer_idx=layer_idx)

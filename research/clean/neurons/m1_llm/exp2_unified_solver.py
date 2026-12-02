@@ -112,42 +112,54 @@ def solve_unified_swiglu_lbfgs_gpu(
     keep_gpu = (dev.type == "cuda") and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) >= 24.0)
     h_pa_store = h_post_attn_cpu.to(device=dev, dtype=mdtype).detach() if keep_gpu else h_post_attn_cpu.detach()
 
-    # Precompute fixed u22 = post_attention_layernorm(h_post_attn) and teacher targets ONCE!
+    # Run Layer 22 + Layer 23 inside L-BFGS closure in pure float32 so `strong_wolfe` line search
+    # never stalls on fp16/bf16 rounding (~220 MB VRAM total for 1 block + norm)!
+    blk_next_f32 = copy.deepcopy(blk_next).to(device=dev, dtype=torch.float32).eval()
+    norm_f32 = copy.deepcopy(text_model.norm).to(device=dev, dtype=torch.float32).eval()
+    for p in blk_next_f32.parameters():
+        p.requires_grad_(False)
+    for p in norm_f32.parameters():
+        p.requires_grad_(False)
+
+    # Cache float32 pos_emb & masks per batch size to avoid repeated construction inside L-BFGS closure!
+    pos_cache = {}
+    def get_pm(B):
+        if B not in pos_cache:
+            tp, pe, ms = lc.make_qwen35_pos_and_masks(text_model, B, T, torch.float32, dev=dev)
+            pos_cache[B] = (tp, pe, ms)
+        return pos_cache[B]
+
+    # Precompute fixed u22 = post_attention_layernorm(h_post_attn) and teacher targets ONCE in matching float32!
     with torch.no_grad():
+        Wg_orig_f32 = mlp_orig.gate_proj.weight.detach().float()
+        Wu_orig_f32 = mlp_orig.up_proj.weight.detach().float()
+        Wd_orig_f32 = mlp_orig.down_proj.weight.detach().float()
         u22_list, tgt_list = [], []
         for i in range(0, N, bs):
-            hb = h_pa_store[i:i + bs].to(device=dev, dtype=mdtype)
+            hb = h_pa_store[i:i + bs].to(device=dev, dtype=torch.float32)
             B = hb.shape[0]
-            ub = blk_cut.post_attention_layernorm(hb)
-            a_t = mlp_orig.act_fn(mlp_orig.gate_proj(ub)) * mlp_orig.up_proj(ub)
-            # Apply CutConfig child_weights cleanly on deleted neurons!
-            a_t_f = a_t.float()
+            ub = blk_cut.post_attention_layernorm(hb.to(mdtype)).float()
+            a_t_f = F.silu(F.linear(ub, Wg_orig_f32)) * F.linear(ub, Wu_orig_f32)
             a_t_f[:, :, D_t] = a_t_f[:, :, D_t] * cw_t
-            h_out_t = hb + F.linear(a_t_f.to(mdtype), mlp_orig.down_proj.weight)
+            h_out_t = hb + F.linear(a_t_f, Wd_orig_f32)
             if mode == "post_L":
-                yt = blk_next.input_layernorm(h_out_t).float()
+                yt = blk_next_f32.input_layernorm(h_out_t)
             else:
-                text_pos, pos_emb, masks = lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
-                h_n = blk_next(
+                text_pos, pos_emb, masks = get_pm(B)
+                h_n = blk_next_f32(
                     h_out_t,
                     position_embeddings=pos_emb,
                     attention_mask=masks[text_model.config.layer_types[layer_idx + 1]],
                     position_ids=text_pos,
                     use_cache=False,
                 )
-                yt = text_model.norm(h_n).float()
-            u22_list.append(ub if keep_gpu else ub.to(torch.float16).cpu())
+                yt = norm_f32(h_n)
+            u22_list.append(ub.to(torch.float16) if keep_gpu else ub.to(torch.float16).cpu())
             tgt_list.append(yt.to(torch.float16) if keep_gpu else yt.to(torch.float16).cpu())
+        del Wg_orig_f32, Wu_orig_f32, Wd_orig_f32
         u22_store = torch.cat(u22_list, dim=0)
         tgt_store = torch.cat(tgt_list, dim=0)
         tgt_energy = float(tgt_store[:min(64, N)].float().pow(2).mean().item())
-
-    # Cache pos_emb & masks per batch size to avoid repeated construction inside L-BFGS closure!
-    pos_cache = {}
-    def get_pm(B):
-        if B not in pos_cache:
-            pos_cache[B] = lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
-        return pos_cache[B]
 
     # Editable parameters in float32 for clean L-BFGS curvature!
     Wg_init = mlp_init.gate_proj.weight[K_t].detach().float().clone()
@@ -165,7 +177,7 @@ def solve_unified_swiglu_lbfgs_gpu(
 
     unlock_l23 = (mode == "post_L1_plusL23")
     if unlock_l23:
-        m23 = blk_next.mlp
+        m23 = blk_next_f32.mlp
         W23g_init = m23.gate_proj.weight.detach().float().clone()
         W23u_init = m23.up_proj.weight.detach().float().clone()
         W23d_init = m23.down_proj.weight.detach().float().clone()
@@ -176,44 +188,39 @@ def solve_unified_swiglu_lbfgs_gpu(
     else:
         W23g_init = W23u_init = W23d_init = d23g = d23u = d23d = None
 
+    hist_sz = 4 if (dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)) else 10
     opt = torch.optim.LBFGS(
-        opt_params, lr=1.0, max_iter=max_iter, history_size=8, line_search_fn="strong_wolfe",
+        opt_params, lr=1.0, max_iter=max_iter, history_size=hist_sz, line_search_fn="strong_wolfe",
     )
 
     def closure():
         opt.zero_grad()
-        Wg_c = Wg_init + (dWg * mask_in if mask_in is not None else dWg)
-        Wu_c = Wu_init + (dWu * mask_in if mask_in is not None else dWu)
-        Wd_c = Wd_init + (dWd * mask_out if mask_out is not None else dWd)
-
-        Wg_m, Wu_m, Wd_m = Wg_c.to(mdtype), Wu_c.to(mdtype), Wd_c.to(mdtype)
-        if unlock_l23:
-            w23g_m = (W23g_init + d23g).to(mdtype)
-            w23u_m = (W23u_init + d23u).to(mdtype)
-            w23d_m = (W23d_init + d23d).to(mdtype)
-
         tot = 0.0
         for i in range(0, N, bs):
-            hb = h_pa_store[i:i + bs].to(device=dev, dtype=mdtype)
-            ub = u22_store[i:i + bs].to(device=dev, dtype=mdtype)
+            # Build weight expressions INSIDE each micro-batch so autograd frees graphs cleanly across batches!
+            Wg_c = Wg_init + (dWg * mask_in if mask_in is not None else dWg)
+            Wu_c = Wu_init + (dWu * mask_in if mask_in is not None else dWu)
+            Wd_c = Wd_init + (dWd * mask_out if mask_out is not None else dWd)
+
+            hb = h_pa_store[i:i + bs].to(device=dev, dtype=torch.float32)
+            ub = u22_store[i:i + bs].to(device=dev, dtype=torch.float32)
             yt = tgt_store[i:i + bs].to(device=dev, dtype=torch.float32)
             B = hb.shape[0]
             frac = float(B) / float(N)
 
-            aK = F.silu(F.linear(ub, Wg_m)) * F.linear(ub, Wu_m)
-            h_out_s = hb + F.linear(aK, Wd_m)
+            aK = F.silu(F.linear(ub, Wg_c)) * F.linear(ub, Wu_c)
+            h_out_s = hb + F.linear(aK, Wd_c)
 
             if mode == "post_L":
-                ys = blk_next.input_layernorm(h_out_s).float()
+                ys = blk_next_f32.input_layernorm(h_out_s)
             else:
                 text_pos, pos_emb, masks = get_pm(B)
-                # Run Layer 23 token mixer (frozen!) + Layer 23 MLP (frozen or co-adapted)
                 res23 = h_out_s
-                hn23 = blk_next.input_layernorm(h_out_s)
-                if blk_next.block_type == "linear_attention":
-                    hm23 = blk_next.linear_attn(hidden_states=hn23, cache_params=None, attention_mask=masks["linear_attention"])
+                hn23 = blk_next_f32.input_layernorm(h_out_s)
+                if blk_next_f32.block_type == "linear_attention":
+                    hm23 = blk_next_f32.linear_attn(hidden_states=hn23, cache_params=None, attention_mask=masks["linear_attention"])
                 else:
-                    hm23, _ = blk_next.self_attn(
+                    hm23, _ = blk_next_f32.self_attn(
                         hidden_states=hn23,
                         attention_mask=masks["full_attention"],
                         position_ids=text_pos,
@@ -221,13 +228,13 @@ def solve_unified_swiglu_lbfgs_gpu(
                         position_embeddings=pos_emb,
                     )
                 h_pa23 = res23 + hm23
-                u23 = blk_next.post_attention_layernorm(h_pa23)
+                u23 = blk_next_f32.post_attention_layernorm(h_pa23)
                 if unlock_l23:
-                    a23 = F.silu(F.linear(u23, w23g_m)) * F.linear(u23, w23u_m)
-                    h_n = h_pa23 + F.linear(a23, w23d_m)
+                    a23 = F.silu(F.linear(u23, W23g_init + d23g)) * F.linear(u23, W23u_init + d23u)
+                    h_n = h_pa23 + F.linear(a23, W23d_init + d23d)
                 else:
-                    h_n = h_pa23 + blk_next.mlp(u23)
-                ys = text_model.norm(h_n).float()
+                    h_n = h_pa23 + blk_next_f32.mlp(u23)
+                ys = norm_f32(h_n)
 
             lb = (ys - yt).pow(2).mean() * frac
             lb.backward()
@@ -247,6 +254,7 @@ def solve_unified_swiglu_lbfgs_gpu(
         return torch.tensor(tot, device=dev)
 
     opt.step(closure)
+    del blk_next_f32, norm_f32
 
     m_out = lc.clone_mlp(mlp_init, dev=dev)
     with torch.no_grad():
@@ -279,6 +287,9 @@ def solve_unified_swiglu_lbfgs_gpu(
             m23_out.down_proj.weight.copy_((W23d_init + d23d).to(mdtype))
 
     assert lc.verify_deleted_zero_mlp(m_out, D) == 0.0
+    del opt, dWg, dWu, dWd, Wg_init, Wu_init, Wd_init, u22_store, tgt_store, h_pa_store
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     return m_out, m23_out, dict(
         mode=mode, n_seqs=int(N), n_act_K=int(n_act), anchor_rel=anchor_rel,
         rel_dW_in=round(rel_in, 4), rel_dW_out_from_W0=round(rel_out, 4),
@@ -320,8 +331,11 @@ def main():
     ap.add_argument("--gram", default="/bigtemp/fkm5yp/m1_llm/det_local_cone_gram.pt")
     ap.add_argument("--diag_probes", default="/bigtemp/fkm5yp/m1_llm/diag_mixed_probes.pt")
     ap.add_argument("--out_dir", default="/bigtemp/fkm5yp/m1_llm")
-    ap.add_argument("--max_iter", type=int, default=45)
+    ap.add_argument("--cuts", default="c2p,c12p,c37p,c50p,c75p")
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--max_iter", type=int, default=35)
     ap.add_argument("--bs", type=int, default=32)
+    ap.add_argument("--skip_creep", action="store_true")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
@@ -371,11 +385,24 @@ def main():
         cached_test[sn] = (h_pa, h_fin, ids)
     lc.offload_early_layers_after_cache_(text_model, layer_idx=layer_idx)
 
-    cut_names = ["c2p", "c75p"] if args.smoke else list(CUTS)
+    cut_names = ["c2p", "c75p"] if args.smoke else [c.strip() for c in args.cuts.split(",") if c.strip()]
     z_kls = {}
     for cn in cut_names:
         mZ = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
         z_kls[cn] = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
+
+    small_vram = torch.cuda.is_available() and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)
+
+    def solve_head_free(*s_args, **s_kwargs):
+        # Head-free solver NEVER touches `lm_head` -> offload 1.0 GB `lm_head` to CPU during solve on 8GB cards!
+        if small_vram:
+            lm_head.to("cpu")
+            torch.cuda.empty_cache()
+        try:
+            return solve_unified_swiglu_lbfgs_gpu(*s_args, **s_kwargs)
+        finally:
+            if small_vram:
+                lm_head.to(lc.DEV)
 
     def grade_full(cn, m_cand, m23_cand=None):
         assert lc.verify_deleted_zero_mlp(m_cand, bundle["cuts"][cn]["D"]) == 0.0
@@ -419,17 +446,17 @@ def main():
         m_w0 = lc.apply_write_only_swiglu(mlp22, G_det, D, K, ridge=ridge_held, dev=lc.DEV)
         sc_w0, kl_w0 = grade_full(cn, m_w0)
 
-        m_postL, _, inf_pL = solve_unified_swiglu_lbfgs_gpu(
+        m_postL, _, inf_pL = solve_head_free(
             text_model, m_w0, h_det_all, D, K, layer_idx=layer_idx, mode="post_L", max_iter=args.max_iter, bs=args.bs
         )
         sc_pL, kl_pL = grade_full(cn, m_postL)
 
-        m_1hop, _, inf_1h = solve_unified_swiglu_lbfgs_gpu(
+        m_1hop, _, inf_1h = solve_head_free(
             text_model, m_w0, h_det_all, D, K, layer_idx=layer_idx, mode="post_L1_l22only", max_iter=args.max_iter, bs=args.bs
         )
         sc_1h, kl_1h = grade_full(cn, m_1hop)
 
-        m_plus23_l22, m_plus23_l23, inf_p23 = solve_unified_swiglu_lbfgs_gpu(
+        m_plus23_l22, m_plus23_l23, inf_p23 = solve_head_free(
             text_model, m_w0, h_det_all, D, K, layer_idx=layer_idx, mode="post_L1_plusL23", max_iter=args.max_iter, bs=args.bs
         )
         sc_p23, kl_p23 = grade_full(cn, m_plus23_l22, m23_cand=m_plus23_l23)
@@ -440,7 +467,7 @@ def main():
 
         # Biased real-text diagnostic through the EXACT same 1-hop L22-only solver!
         m_dg_w0 = lc.apply_write_only_swiglu(mlp22, G_diag, D, K, ridge=ridge_held, dev=lc.DEV)
-        m_dg_1h, _, inf_dg = solve_unified_swiglu_lbfgs_gpu(
+        m_dg_1h, _, inf_dg = solve_head_free(
             text_model, m_dg_w0, h_diag_all, D, K, layer_idx=layer_idx, mode="post_L1_l22only", max_iter=args.max_iter, bs=args.bs
         )
         sc_dg, kl_dg = grade_full(cn, m_dg_1h)
@@ -456,11 +483,14 @@ def main():
 
         # Save clean checkpoints for Stage 3 (Check 1 & Check 2!)
         torch.save(dict(
-            W0=m_w0.state_dict(),
-            Unified_PostL22=m_postL.state_dict(),
-            Unified_1Hop_L22Only=m_1hop.state_dict(),
-            Diag_MixedText_1Hop=m_dg_1h.state_dict(),
+            W0={k: v.cpu() for k, v in m_w0.state_dict().items()},
+            Unified_PostL22={k: v.cpu() for k, v in m_postL.state_dict().items()},
+            Unified_1Hop_L22Only={k: v.cpu() for k, v in m_1hop.state_dict().items()},
+            Diag_MixedText_1Hop={k: v.cpu() for k, v in m_dg_1h.state_dict().items()},
         ), os.path.join(ckpt_dir, f"stage2_{cn}.pt"))
+        del m_w0, m_postL, m_1hop, m_plus23_l22, m_plus23_l23, m_null, m_dg_w0, m_dg_1h
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
         out["cuts"][cn] = dict(
             scores=dict(
@@ -493,8 +523,9 @@ def main():
         print(f"  [Job Faithfulness 1-Hop] prose med_corr={job_1h['prose']['self_corr_median']} drift={job_1h['prose']['rel_l2_drift']} takeovers={job_1h['prose']['n_takeover_gt_01']} | code med_corr={job_1h['code']['self_corr_median']}", flush=True)
 
     # 2) Zero-Creep Doubling Audit (`N/2 -> N` on light `c2p`, med `c37p`, heavy `c75p`)
-    print("\n--- Zero-Creep Doubling Audit (N/2 -> N seqs: unanchored vs. sparse-cone + trust-region anchor) ---", flush=True)
-    creep_cuts = ["c2p", "c75p"] if args.smoke else ["c2p", "c37p", "c75p"]
+    creep_cuts = [] if args.skip_creep else [c for c in ("c2p", "c37p", "c75p") if c in cut_names]
+    if creep_cuts:
+        print("\n--- Zero-Creep Doubling Audit (N/2 -> N seqs: unanchored vs. sparse-cone + trust-region anchor) ---", flush=True)
     n_half = len(h_det_all) // 2
     n_full = len(h_det_all)
 
@@ -522,16 +553,19 @@ def main():
             G_sub, _, _ = acc_s.finalize()
             m_w0_s = lc.apply_write_only_swiglu(mlp22, G_sub, D, K, ridge=ridge_held, dev=lc.DEV)
 
-            m_un, _, inf_un = solve_unified_swiglu_lbfgs_gpu(
+            m_un, _, inf_un = solve_head_free(
                 text_model, m_w0_s, h_sub, D, K, layer_idx=layer_idx, mode="post_L1_l22only",
                 active_K_local=None, anchor_rel=0.0, max_iter=args.max_iter, bs=args.bs
             )
-            m_sp, _, inf_sp = solve_unified_swiglu_lbfgs_gpu(
+            m_sp, _, inf_sp = solve_head_free(
                 text_model, m_w0_s, h_sub, D, K, layer_idx=layer_idx, mode="post_L1_l22only",
                 active_K_local=act_K_loc, anchor_rel=1e-2, max_iter=args.max_iter, bs=args.bs
             )
             sc_un, _ = grade_full(cn, m_un)
             sc_sp, _ = grade_full(cn, m_sp)
+            del m_w0_s, m_un, m_sp
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             out["zero_creep_audit"][cn][str(N_sub)] = dict(
                 unanchored=dict(scores=sc_un, meta=inf_un),
                 sparse_anchored=dict(scores=sc_sp, meta=inf_sp),
@@ -543,7 +577,8 @@ def main():
             )
 
     out["elapsed_sec"] = round(time.time() - t0, 1)
-    out_p = os.path.join(args.out_dir, "exp2_unified_solver.json")
+    suf = f"_{args.tag}" if args.tag else ""
+    out_p = os.path.join(args.out_dir, f"exp2_unified_solver{suf}.json")
     json.dump(out, open(out_p, "w"), indent=1)
     print(f"\nSaved {out_p} in {out['elapsed_sec']}s", flush=True)
 

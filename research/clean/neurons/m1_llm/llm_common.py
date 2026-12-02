@@ -61,8 +61,7 @@ def load_qwen35_text_backbone(model_path: str, dtype: torch.dtype = DEFAULT_DTYP
 
 
 def offload_early_layers_after_cache_(text_model, layer_idx: int = DEFAULT_LAYER_IDX):
-    """Move `embed_tokens` and `layers[0..layer_idx-1]` off GPU once Layer-L inputs are cached (~3.2 GB VRAM freed!)."""
-    text_model.embed_tokens.to("cpu")
+    """Move `layers[0..layer_idx-1]` off GPU once Layer-L inputs are cached (~2.2 GB VRAM freed; keep embed_tokens since lm_head ties to it!)."""
     for li in range(layer_idx):
         text_model.layers[li].to("cpu")
     if torch.cuda.is_available():
@@ -179,7 +178,7 @@ def forward_to_layer_post_attn(
     dev = next(text_model.parameters()).device
     mdtype = next(text_model.parameters()).dtype
     if dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
-        bs = min(bs, 4)
+        bs = min(bs, 2)
     h_pa_list, h_fin_list = [], []
 
     for i in range(0, N, bs):
@@ -259,7 +258,7 @@ def eval_candidate_from_layer(
     dev = blk_cut.mlp.gate_proj.weight.device
     mdtype = blk_cut.mlp.gate_proj.weight.dtype
     if dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
-        bs = min(bs, 4)
+        bs = min(bs, 2)
     orig_next_mlp = None
     if layer_next_mlp_cand is not None:
         orig_next_mlp = text_model.layers[layer_idx + 1].mlp
