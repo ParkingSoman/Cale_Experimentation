@@ -128,10 +128,10 @@ def train_from_layer22_cached(
 ):
     """Train specified wires from cached Layer-22 `h_post_attn` using EXACT full-vocab KL loss."""
     torch.set_grad_enabled(True)
-    dev = next(text_model.parameters()).device
-    mdtype = next(text_model.parameters()).dtype
     blk_cut = text_model.layers[layer_idx]
     blk_next = text_model.layers[layer_idx + 1]
+    dev = blk_cut.mlp.gate_proj.weight.device
+    mdtype = blk_cut.mlp.gate_proj.weight.dtype
     K_t = torch.as_tensor(K, dtype=torch.long, device=dev)
     D_t = torch.as_tensor(D, dtype=torch.long, device=dev)
 
@@ -338,9 +338,9 @@ def select_best_lr_on_held(
 @torch.no_grad()
 def eval_local_plus_head(text_model, mlp22_cand, blk23_cand, norm_cand, head_cand, h_pa_cpu, h_fin_cpu, ids_cpu, layer_idx, kl_Z_seq, bs=8):
     N, T, _ = h_pa_cpu.shape
-    dev = next(text_model.parameters()).device
-    mdtype = next(text_model.parameters()).dtype
     blk_cut = text_model.layers[layer_idx]
+    dev = blk_cut.mlp.gate_proj.weight.device
+    mdtype = blk_cut.mlp.gate_proj.weight.dtype
     kl_seqs = []
     for i in range(0, N, bs):
         hb = h_pa_cpu[i:i + bs].to(device=dev, dtype=mdtype)

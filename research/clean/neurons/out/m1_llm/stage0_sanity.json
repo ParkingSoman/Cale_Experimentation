@@ -1,0 +1,241 @@
+{
+ "model_id": "Qwen/Qwen3.5-2B",
+ "layer_idx": 22,
+ "seq_len": 128,
+ "n_test": 128,
+ "n_train": 2048,
+ "overlap_blocks": 0,
+ "provenance": {
+  "prose_test": "Salesforce/wikitext:wikitext-2-raw-v1:test@0",
+  "prose_held": "Salesforce/wikitext:wikitext-2-raw-v1:validation@0",
+  "prose_train": "Salesforce/wikitext:wikitext-103-raw-v1:train@0",
+  "code_test": "Nan-Do/code-search-net-python:default:train@0",
+  "code_train": "Nan-Do/code-search-net-python:default:train@3000",
+  "math_test": "openai/gsm8k:main:test@0",
+  "math_train": "openai/gsm8k:main:train@0",
+  "foreign_zh_test": "wikimedia/wikipedia:20231101.zh:train@0",
+  "foreign_zh_train": "wikimedia/wikipedia:20231101.zh:train@2000",
+  "foreign_fr_test": "wikimedia/wikipedia:20231101.fr:train@0",
+  "foreign_fr_train": "wikimedia/wikipedia:20231101.fr:train@2000",
+  "foreign_es_test": "wikimedia/wikipedia:20231101.es:train@0",
+  "foreign_es_train": "wikimedia/wikipedia:20231101.es:train@2000",
+  "foreign_de_test": "wikimedia/wikipedia:20231101.de:train@0",
+  "foreign_de_train": "wikimedia/wikipedia:20231101.de:train@2000",
+  "weird_stress_test": "deterministic_zero_seed_stress_v1"
+ },
+ "identity_kl": {
+  "prose": {
+   "mean_kl": 0.0,
+   "max_kl": 0.0,
+   "ppl_teacher": 25.585
+  },
+  "code": {
+   "mean_kl": 0.0,
+   "max_kl": 0.0,
+   "ppl_teacher": 7.703
+  },
+  "math": {
+   "mean_kl": 0.0,
+   "max_kl": 0.0,
+   "ppl_teacher": 7.132
+  },
+  "foreign_struct": {
+   "mean_kl": 0.0,
+   "max_kl": 0.0,
+   "ppl_teacher": 34.646
+  },
+  "weird_stress": {
+   "mean_kl": 0.0,
+   "max_kl": 0.0,
+   "ppl_teacher": 24.081
+  }
+ },
+ "z_damage": {
+  "c2p": {
+   "prose": {
+    "kl": 0.061784,
+    "top1_agree": 0.8617,
+    "ppl_student": 28.057,
+    "ppl_teacher": 25.585,
+    "dnll": 0.09226
+   },
+   "code": {
+    "kl": 0.03814,
+    "top1_agree": 0.92,
+    "ppl_student": 8.006,
+    "ppl_teacher": 7.703,
+    "dnll": 0.03864
+   },
+   "math": {
+    "kl": 0.036817,
+    "top1_agree": 0.9269,
+    "ppl_student": 7.56,
+    "ppl_teacher": 7.132,
+    "dnll": 0.05831
+   },
+   "foreign_struct": {
+    "kl": 0.10263,
+    "top1_agree": 0.7982,
+    "ppl_student": 38.036,
+    "ppl_teacher": 34.646,
+    "dnll": 0.09336
+   },
+   "weird_stress": {
+    "kl": 0.047085,
+    "top1_agree": 0.8493,
+    "ppl_student": 24.314,
+    "ppl_teacher": 24.081,
+    "dnll": 0.00966
+   }
+  },
+  "c12p": {
+   "prose": {
+    "kl": 0.098975,
+    "top1_agree": 0.829,
+    "ppl_student": 29.525,
+    "ppl_teacher": 25.585,
+    "dnll": 0.14326
+   },
+   "code": {
+    "kl": 0.057696,
+    "top1_agree": 0.8966,
+    "ppl_student": 8.145,
+    "ppl_teacher": 7.703,
+    "dnll": 0.05584
+   },
+   "math": {
+    "kl": 0.054492,
+    "top1_agree": 0.9074,
+    "ppl_student": 7.72,
+    "ppl_teacher": 7.132,
+    "dnll": 0.07931
+   },
+   "foreign_struct": {
+    "kl": 0.133742,
+    "top1_agree": 0.7729,
+    "ppl_student": 39.449,
+    "ppl_teacher": 34.646,
+    "dnll": 0.12982
+   },
+   "weird_stress": {
+    "kl": 0.054245,
+    "top1_agree": 0.8284,
+    "ppl_student": 24.64,
+    "ppl_teacher": 24.081,
+    "dnll": 0.02295
+   }
+  },
+  "c37p": {
+   "prose": {
+    "kl": 0.155425,
+    "top1_agree": 0.7848,
+    "ppl_student": 31.64,
+    "ppl_teacher": 25.585,
+    "dnll": 0.21243
+   },
+   "code": {
+    "kl": 0.096682,
+    "top1_agree": 0.8677,
+    "ppl_student": 8.393,
+    "ppl_teacher": 7.703,
+    "dnll": 0.08575
+   },
+   "math": {
+    "kl": 0.084,
+    "top1_agree": 0.8834,
+    "ppl_student": 7.84,
+    "ppl_teacher": 7.132,
+    "dnll": 0.09475
+   },
+   "foreign_struct": {
+    "kl": 0.188577,
+    "top1_agree": 0.7339,
+    "ppl_student": 41.635,
+    "ppl_teacher": 34.646,
+    "dnll": 0.18377
+   },
+   "weird_stress": {
+    "kl": 0.079758,
+    "top1_agree": 0.7785,
+    "ppl_student": 25.003,
+    "ppl_teacher": 24.081,
+    "dnll": 0.03758
+   }
+  },
+  "c50p": {
+   "prose": {
+    "kl": 0.178655,
+    "top1_agree": 0.769,
+    "ppl_student": 32.377,
+    "ppl_teacher": 25.585,
+    "dnll": 0.23545
+   },
+   "code": {
+    "kl": 0.10903,
+    "top1_agree": 0.8612,
+    "ppl_student": 8.519,
+    "ppl_teacher": 7.703,
+    "dnll": 0.1007
+   },
+   "math": {
+    "kl": 0.09321,
+    "top1_agree": 0.8799,
+    "ppl_student": 7.897,
+    "ppl_teacher": 7.132,
+    "dnll": 0.10202
+   },
+   "foreign_struct": {
+    "kl": 0.20923,
+    "top1_agree": 0.721,
+    "ppl_student": 42.506,
+    "ppl_teacher": 34.646,
+    "dnll": 0.20447
+   },
+   "weird_stress": {
+    "kl": 0.088927,
+    "top1_agree": 0.769,
+    "ppl_student": 25.191,
+    "ppl_teacher": 24.081,
+    "dnll": 0.04507
+   }
+  },
+  "c75p": {
+   "prose": {
+    "kl": 0.206034,
+    "top1_agree": 0.7586,
+    "ppl_student": 33.235,
+    "ppl_teacher": 25.585,
+    "dnll": 0.26162
+   },
+   "code": {
+    "kl": 0.130421,
+    "top1_agree": 0.8469,
+    "ppl_student": 8.719,
+    "ppl_teacher": 7.703,
+    "dnll": 0.12388
+   },
+   "math": {
+    "kl": 0.108407,
+    "top1_agree": 0.874,
+    "ppl_student": 8.032,
+    "ppl_teacher": 7.132,
+    "dnll": 0.11895
+   },
+   "foreign_struct": {
+    "kl": 0.257946,
+    "top1_agree": 0.7044,
+    "ppl_student": 44.748,
+    "ppl_teacher": 34.646,
+    "dnll": 0.25587
+   },
+   "weird_stress": {
+    "kl": 0.094952,
+    "top1_agree": 0.7718,
+    "ppl_student": 25.155,
+    "ppl_teacher": 24.081,
+    "dnll": 0.04367
+   }
+  }
+ },
+ "elapsed_sec": 423.5
+}

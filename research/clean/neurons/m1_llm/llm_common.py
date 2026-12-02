@@ -60,6 +60,15 @@ def load_qwen35_text_backbone(model_path: str, dtype: torch.dtype = DEFAULT_DTYP
     return text_model, lm_head, tok, cfg
 
 
+def offload_early_layers_after_cache_(text_model, layer_idx: int = DEFAULT_LAYER_IDX):
+    """Move `embed_tokens` and `layers[0..layer_idx-1]` off GPU once Layer-L inputs are cached (~3.2 GB VRAM freed!)."""
+    text_model.embed_tokens.to("cpu")
+    for li in range(layer_idx):
+        text_model.layers[li].to("cpu")
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def make_qwen35_pos_and_masks(text_model, B: int, T: int, dtype: torch.dtype, dev: str = DEV):
     """Build exact Qwen3.5 mRoPE position embeddings + attention masks for unpadded `(B, T)` blocks."""
     from transformers.models.qwen3_5.modeling_qwen3_5 import (
@@ -246,11 +255,11 @@ def eval_candidate_from_layer(
     Returns `(summary_dict, per_seq_kl_np)`.
     """
     N, T, _ = h_post_attn_cpu.shape
-    dev = next(text_model.parameters()).device
-    mdtype = next(text_model.parameters()).dtype
+    blk_cut = text_model.layers[layer_idx]
+    dev = blk_cut.mlp.gate_proj.weight.device
+    mdtype = blk_cut.mlp.gate_proj.weight.dtype
     if dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
         bs = min(bs, 4)
-    blk_cut = text_model.layers[layer_idx]
     orig_next_mlp = None
     if layer_next_mlp_cand is not None:
         orig_next_mlp = text_model.layers[layer_idx + 1].mlp
@@ -568,9 +577,9 @@ def job_test_swiglu_gpu(
     bs: int = 16,
 ) -> Dict[str, float]:
     """Measure how faithfully surviving neurons `K` keep their original jobs (self-corr, drift, takeovers)."""
-    dev = next(text_model.parameters()).device
-    mdtype = next(text_model.parameters()).dtype
     blk = text_model.layers[layer_idx]
+    dev = blk.mlp.gate_proj.weight.device
+    mdtype = blk.mlp.gate_proj.weight.dtype
     mlp_orig = blk.mlp
     K_t = torch.as_tensor(K, dtype=torch.long, device=dev)
     D_t = torch.as_tensor(D, dtype=torch.long, device=dev)

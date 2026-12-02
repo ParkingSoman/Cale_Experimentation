@@ -89,8 +89,8 @@ def solve_unified_swiglu_lbfgs_gpu(
         return lc.make_Z_mlp(mlp_orig, D), None, dict(rel_dW_in=0.0, rel_dW_out=0.0, sec=0.0)
 
     ts = time.time()
-    dev = next(text_model.parameters()).device
-    mdtype = next(text_model.parameters()).dtype
+    dev = mlp_orig.gate_proj.weight.device
+    mdtype = mlp_orig.gate_proj.weight.dtype
     K_t = torch.as_tensor(K, dtype=torch.long, device=dev)
     D_t = torch.as_tensor(D, dtype=torch.long, device=dev)
     cw_t = torch.as_tensor(cw_np, dtype=torch.float32, device=dev).view(1, 1, len(D))
@@ -177,7 +177,7 @@ def solve_unified_swiglu_lbfgs_gpu(
         W23g_init = W23u_init = W23d_init = d23g = d23u = d23d = None
 
     opt = torch.optim.LBFGS(
-        opt_params, lr=1.0, max_iter=max_iter, history_size=12, line_search_fn="strong_wolfe",
+        opt_params, lr=1.0, max_iter=max_iter, history_size=8, line_search_fn="strong_wolfe",
     )
 
     def closure():
@@ -332,6 +332,8 @@ def main():
     if args.smoke:
         args.max_iter = 4
         args.bs = 8
+    if torch.cuda.is_available() and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
+        args.bs = min(args.bs, 8)
 
     bundle = torch.load(args.bundle, map_location="cpu", weights_only=False)
     p_det = torch.load(args.probes, map_location="cpu", weights_only=False)
@@ -367,6 +369,7 @@ def main():
         ids = bundle["test_suites"][sn]
         h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
         cached_test[sn] = (h_pa, h_fin, ids)
+    lc.offload_early_layers_after_cache_(text_model, layer_idx=layer_idx)
 
     cut_names = ["c2p", "c75p"] if args.smoke else list(CUTS)
     z_kls = {}
