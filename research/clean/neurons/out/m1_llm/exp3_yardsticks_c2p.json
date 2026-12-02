@@ -1,0 +1,217 @@
+{
+ "model_id": "Qwen/Qwen3.5-2B",
+ "layer_idx": 22,
+ "n_steps": 400,
+ "cuts": {
+  "c2p": {
+   "FreeW_from_ZeroText": {
+    "scores": {
+     "prose": 0.91125,
+     "code": 0.9077,
+     "math": 0.94734,
+     "foreign_struct": 0.93636,
+     "weird_stress": 0.93222,
+     "avg_non_prose3": 0.93047,
+     "avg_all4": 0.92566,
+     "avg_all5": 0.92697
+    },
+    "info": {
+     "lr": 0.03,
+     "n_steps": 400,
+     "best_step": 396,
+     "clean_train_kl": 0.0046,
+     "held_kl": 0.004185,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.006317,
+     "0.003": 0.005773,
+     "0.01": 0.005344,
+     "0.03": 0.004993,
+     "0.09": 0.006136
+    }
+   },
+   "FreeCutLayer_from_ZeroText": {
+    "scores": {
+     "prose": 0.91033,
+     "code": 0.91086,
+     "math": 0.94229,
+     "foreign_struct": 0.93873,
+     "weird_stress": 0.94712,
+     "avg_non_prose3": 0.93063,
+     "avg_all4": 0.92555,
+     "avg_all5": 0.92987
+    },
+    "info": {
+     "lr": 0.01,
+     "n_steps": 400,
+     "best_step": 396,
+     "clean_train_kl": 0.004043,
+     "held_kl": 0.004009,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.005935,
+     "0.003": 0.005521,
+     "0.01": 0.005271,
+     "0.03": 0.005284
+    }
+   },
+   "FreeCutLayer_from_Z": {
+    "scores": {
+     "prose": 0.80777,
+     "code": 0.80686,
+     "math": 0.8655,
+     "foreign_struct": 0.81338,
+     "weird_stress": 0.82044,
+     "avg_non_prose3": 0.82858,
+     "avg_all4": 0.82338,
+     "avg_all5": 0.82279
+    },
+    "info": {
+     "lr": 0.09,
+     "n_steps": 400,
+     "best_step": 132,
+     "clean_train_kl": 0.029787,
+     "held_kl": 0.010495,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.059838,
+     "0.003": 0.05369,
+     "0.01": 0.037895,
+     "0.03": 0.018639,
+     "0.09": 0.015064
+    }
+   },
+   "FreeCutLayer_from_RandLayer": {
+    "scores": {
+     "prose": -1.07995,
+     "code": -1.07794,
+     "math": -0.05524,
+     "foreign_struct": -1.03428,
+     "weird_stress": -0.57091,
+     "avg_non_prose3": -0.72249,
+     "avg_all4": -0.81185,
+     "avg_all5": -0.76366
+    },
+    "info": {
+     "lr": 0.09,
+     "n_steps": 400,
+     "best_step": 396,
+     "clean_train_kl": 0.085783,
+     "held_kl": 0.111497,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.314528,
+     "0.003": 0.301939,
+     "0.01": 0.267674,
+     "0.03": 0.211994,
+     "0.09": 0.163384
+    }
+   },
+   "FreeL22_Plus_L23All_from_ZeroText": {
+    "scores": {
+     "prose": 0.89518,
+     "code": 0.9096,
+     "math": 0.93274,
+     "foreign_struct": 0.93399,
+     "weird_stress": 0.93745,
+     "avg_non_prose3": 0.92544,
+     "avg_all4": 0.91788,
+     "avg_all5": 0.92179
+    },
+    "info": {
+     "lr": 0.001,
+     "n_steps": 400,
+     "best_step": 264,
+     "clean_train_kl": 0.005004,
+     "held_kl": 0.004849,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.0001": 0.005404,
+     "0.0003": 0.00572,
+     "0.001": 0.005081,
+     "0.003": 0.005411
+    }
+   },
+   "boot_F2_ZeroText_vs_Z": {
+    "prose": {
+     "diff": 0.10256,
+     "ci95": [
+      0.08857,
+      0.12017
+     ]
+    },
+    "code": {
+     "diff": 0.104,
+     "ci95": [
+      0.0865,
+      0.12131
+     ]
+    },
+    "math": {
+     "diff": 0.07679,
+     "ci95": [
+      0.05973,
+      0.09533
+     ]
+    },
+    "foreign_struct": {
+     "diff": 0.12535,
+     "ci95": [
+      0.11792,
+      0.13339
+     ]
+    },
+    "weird_stress": {
+     "diff": 0.12668,
+     "ci95": [
+      0.11528,
+      0.13774
+     ]
+    }
+   },
+   "boot_F2_ZeroText_vs_Rand": {
+    "prose": {
+     "diff": 1.99028,
+     "ci95": [
+      1.88445,
+      2.10103
+     ]
+    },
+    "code": {
+     "diff": 1.9888,
+     "ci95": [
+      1.86729,
+      2.09822
+     ]
+    },
+    "math": {
+     "diff": 0.99753,
+     "ci95": [
+      0.94165,
+      1.05286
+     ]
+    },
+    "foreign_struct": {
+     "diff": 1.97301,
+     "ci95": [
+      1.80797,
+      2.15889
+     ]
+    },
+    "weird_stress": {
+     "diff": 1.51803,
+     "ci95": [
+      1.41188,
+      1.63272
+     ]
+    }
+   }
+  }
+ },
+ "elapsed_sec": 460.4
+}

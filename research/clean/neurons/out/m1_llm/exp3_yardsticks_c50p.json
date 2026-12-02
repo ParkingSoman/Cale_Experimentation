@@ -1,0 +1,219 @@
+{
+ "model_id": "Qwen/Qwen3.5-2B",
+ "layer_idx": 22,
+ "n_steps": 400,
+ "cuts": {
+  "c50p": {
+   "FreeW_from_ZeroText": {
+    "scores": {
+     "prose": 0.6257,
+     "code": 0.60794,
+     "math": 0.7288,
+     "foreign_struct": 0.5699,
+     "weird_stress": 0.70562,
+     "avg_non_prose3": 0.63555,
+     "avg_all4": 0.63309,
+     "avg_all5": 0.64759
+    },
+    "info": {
+     "lr": 0.09,
+     "n_steps": 400,
+     "best_step": 400,
+     "clean_train_kl": 0.048722,
+     "held_kl": 0.056369,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.091466,
+     "0.003": 0.090601,
+     "0.01": 0.087985,
+     "0.03": 0.082294,
+     "0.09": 0.072856
+    }
+   },
+   "FreeCutLayer_from_ZeroText": {
+    "scores": {
+     "prose": 0.68677,
+     "code": 0.67003,
+     "math": 0.7941,
+     "foreign_struct": 0.62027,
+     "weird_stress": 0.75208,
+     "avg_non_prose3": 0.6948,
+     "avg_all4": 0.69279,
+     "avg_all5": 0.70465
+    },
+    "info": {
+     "lr": 0.09,
+     "n_steps": 400,
+     "best_step": 396,
+     "clean_train_kl": 0.044032,
+     "held_kl": 0.047952,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.085886,
+     "0.003": 0.083665,
+     "0.01": 0.077889,
+     "0.03": 0.068378,
+     "0.09": 0.063275
+    }
+   },
+   "FreeCutLayer_from_Z": {
+    "scores": {
+     "prose": 0.69817,
+     "code": 0.65465,
+     "math": 0.77004,
+     "foreign_struct": 0.61073,
+     "weird_stress": 0.64423,
+     "avg_non_prose3": 0.67847,
+     "avg_all4": 0.6834,
+     "avg_all5": 0.67556
+    },
+    "info": {
+     "lr": 0.09,
+     "n_steps": 400,
+     "best_step": 400,
+     "clean_train_kl": 0.048422,
+     "held_kl": 0.042813,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.151666,
+     "0.003": 0.146728,
+     "0.01": 0.1342,
+     "0.03": 0.109365,
+     "0.09": 0.077668
+    }
+   },
+   "FreeCutLayer_from_RandLayer": {
+    "scores": {
+     "prose": 0.32745,
+     "code": 0.31967,
+     "math": 0.59927,
+     "foreign_struct": 0.07616,
+     "weird_stress": 0.21368,
+     "avg_non_prose3": 0.3317,
+     "avg_all4": 0.33064,
+     "avg_all5": 0.30725
+    },
+    "info": {
+     "lr": 0.09,
+     "n_steps": 400,
+     "best_step": 396,
+     "clean_train_kl": 0.078052,
+     "held_kl": 0.102442,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.001": 0.286895,
+     "0.003": 0.277224,
+     "0.01": 0.249,
+     "0.03": 0.199627,
+     "0.09": 0.150959
+    }
+   },
+   "FreeL22_Plus_L23All_from_ZeroText": {
+    "scores": {
+     "prose": 0.6706,
+     "code": 0.6535,
+     "math": 0.77342,
+     "foreign_struct": 0.61367,
+     "weird_stress": 0.74175,
+     "avg_non_prose3": 0.6802,
+     "avg_all4": 0.6778,
+     "avg_all5": 0.69059
+    },
+    "info": {
+     "lr": 0.009000000000000001,
+     "n_steps": 400,
+     "best_step": 400,
+     "clean_train_kl": 0.040605,
+     "held_kl": 0.048668,
+     "trajs": {}
+    },
+    "lr_grid": {
+     "0.0001": 0.085596,
+     "0.0003": 0.084123,
+     "0.001": 0.078702,
+     "0.003": 0.070582,
+     "0.009000000000000001": 0.062154
+    }
+   },
+   "boot_F2_ZeroText_vs_Z": {
+    "prose": {
+     "diff": -0.0114,
+     "ci95": [
+      -0.02104,
+      -0.00151
+     ]
+    },
+    "code": {
+     "diff": 0.01538,
+     "ci95": [
+      0.00785,
+      0.02303
+     ]
+    },
+    "math": {
+     "diff": 0.02406,
+     "ci95": [
+      0.01712,
+      0.03115
+     ]
+    },
+    "foreign_struct": {
+     "diff": 0.00954,
+     "ci95": [
+      -0.00338,
+      0.02149
+     ]
+    },
+    "weird_stress": {
+     "diff": 0.10784,
+     "ci95": [
+      0.10184,
+      0.11456
+     ]
+    }
+   },
+   "boot_F2_ZeroText_vs_Rand": {
+    "prose": {
+     "diff": 0.35932,
+     "ci95": [
+      0.33816,
+      0.38034
+     ]
+    },
+    "code": {
+     "diff": 0.35036,
+     "ci95": [
+      0.32996,
+      0.37423
+     ]
+    },
+    "math": {
+     "diff": 0.19483,
+     "ci95": [
+      0.18164,
+      0.2081
+     ]
+    },
+    "foreign_struct": {
+     "diff": 0.5441,
+     "ci95": [
+      0.50798,
+      0.58572
+     ]
+    },
+    "weird_stress": {
+     "diff": 0.53839,
+     "ci95": [
+      0.49724,
+      0.58531
+     ]
+    }
+   }
+  }
+ },
+ "elapsed_sec": 228.1
+}

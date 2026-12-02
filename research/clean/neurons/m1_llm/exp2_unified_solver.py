@@ -377,19 +377,39 @@ def main():
             acc_dg.update(mlp22.act_fn(mlp22.gate_proj(u)) * mlp22.up_proj(u))
     G_diag, _, _ = acc_dg.finalize()
 
-    # Cache all 5 test suites once
-    cached_test = {}
-    for sn in SUITES:
-        ids = bundle["test_suites"][sn]
-        h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
-        cached_test[sn] = (h_pa, h_fin, ids)
+    # Load permanent Layer-22 disk caches if available (ZERO early-layer forward pass + 4x-8x faster exact KL!)
+    fast_test_p = os.path.join(args.out_dir, "fast_l22_cache.pt")
+    fast_kl_p = os.path.join(args.out_dir, "fast_l22_test_kl_cache.pt")
+    if os.path.exists(fast_test_p):
+        print(f"[FastCache] Loaded {fast_test_p} (skipping layers 0..21!)", flush=True)
+        cached_test = torch.load(fast_test_p, map_location="cpu", weights_only=False)
+    else:
+        cached_test = {}
+        for sn in SUITES:
+            ids = bundle["test_suites"][sn]
+            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
+            cached_test[sn] = (h_pa, h_fin, ids)
     lc.offload_early_layers_after_cache_(text_model, layer_idx=layer_idx)
+
+    teacher_test = None
+    z_kls_cached = None
+    if os.path.exists(fast_kl_p):
+        fk = torch.load(fast_kl_p, map_location="cpu", weights_only=False)
+        teacher_test = fk["teacher_test"]
+        z_kls_cached = fk["z_kls"]
+        print(f"[FastCache] Loaded exact teacher KL cache {fast_kl_p}", flush=True)
 
     cut_names = ["c2p", "c75p"] if args.smoke else [c.strip() for c in args.cuts.split(",") if c.strip()]
     z_kls = {}
     for cn in cut_names:
-        mZ = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
-        z_kls[cn] = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
+        if z_kls_cached is not None and cn in z_kls_cached:
+            z_kls[cn] = z_kls_cached[cn]
+        else:
+            mZ = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
+            if teacher_test is not None:
+                z_kls[cn] = {sn: lc.eval_candidate_fast_exact_kl(text_model, lm_head, cached_test[sn][0], teacher_test[sn], cached_test[sn][2], mZ, layer_idx=layer_idx)[1] for sn in SUITES}
+            else:
+                z_kls[cn] = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
 
     small_vram = torch.cuda.is_available() and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)
 
@@ -408,10 +428,16 @@ def main():
         assert lc.verify_deleted_zero_mlp(m_cand, bundle["cuts"][cn]["D"]) == 0.0
         row, kls = {}, {}
         for sn in SUITES:
-            r, kl_s = lc.eval_candidate_from_layer(
-                text_model, lm_head, *cached_test[sn], m_cand,
-                layer_idx=layer_idx, layer_next_mlp_cand=m23_cand, kl_Z_seq=z_kls[cn][sn], bs=8
-            )
+            if teacher_test is not None:
+                r, kl_s = lc.eval_candidate_fast_exact_kl(
+                    text_model, lm_head, cached_test[sn][0], teacher_test[sn], cached_test[sn][2], m_cand,
+                    layer_idx=layer_idx, layer_next_mlp_cand=m23_cand, kl_Z_seq=z_kls[cn][sn]
+                )
+            else:
+                r, kl_s = lc.eval_candidate_from_layer(
+                    text_model, lm_head, *cached_test[sn], m_cand,
+                    layer_idx=layer_idx, layer_next_mlp_cand=m23_cand, kl_Z_seq=z_kls[cn][sn], bs=8
+                )
             row[sn] = r["rec"]
             kls[sn] = kl_s
         return summarize_suite_scores(row), kls
