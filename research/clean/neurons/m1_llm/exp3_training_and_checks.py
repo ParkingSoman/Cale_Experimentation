@@ -187,10 +187,11 @@ def train_from_layer22_cached(
     def eval_kl_on_cached(hpa_c, hfin_c, use_ema=True, n_max=None):
         n_e = len(hpa_c) if n_max is None else min(n_max, len(hpa_c))
         m_c = build_current_modules(use_ema=use_ema)
+        ev_bs = min(bs, 2) if (dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)) else bs
         tot_kl, cnt = 0.0, 0
-        for i in range(0, n_e, bs):
-            hb = hpa_c[i:i + bs].to(device=dev, dtype=mdtype)
-            hf_t = hfin_c[i:i + bs].to(device=dev, dtype=mdtype)
+        for i in range(0, n_e, ev_bs):
+            hb = hpa_c[i:i + ev_bs].to(device=dev, dtype=mdtype)
+            hf_t = hfin_c[i:i + ev_bs].to(device=dev, dtype=mdtype)
             B = hb.shape[0]
             tp, pe, ms = (text_pos, pos_emb, masks) if B == bs else lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
             u = blk_cut.post_attention_layernorm(hb)
@@ -207,6 +208,8 @@ def train_from_layer22_cached(
             kl_b = (lpt.exp() * (lpt - lps)).sum(dim=-1).mean()
             tot_kl += float(kl_b.item()) * B
             cnt += B
+            del z_t, z_s, lpt, lps
+        del m_c
         return tot_kl / max(cnt, 1)
 
     eval_set = set(eval_steps) if eval_steps is not None else set()
@@ -219,47 +222,57 @@ def train_from_layer22_cached(
     best_ema_snap = [p.detach().clone() for p in opt_params]
     best_step = 0
 
+    small_vram = (dev.type == "cuda") and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)
+    mb = min(bs, 2) if small_vram else bs
+    tp_mb, pe_mb, ms_mb = (text_pos, pos_emb, masks) if mb == bs else lc.make_qwen35_pos_and_masks(text_model, mb, T, mdtype, dev=dev)
+
     for step in range(1, n_steps + 1):
         idx = rng.integers(0, N_tr, size=bs)
-        hb = tr_hpa[idx].to(device=dev, dtype=mdtype)
-        hf_t = tr_hfin[idx].to(device=dev, dtype=mdtype)
-
         for p in opt_params:
             p.grad = None
 
-        u = blk_cut.post_attention_layernorm(hb)
-        if scope == "write_only":
-            aK = F.silu(F.linear(u, Wg0.to(mdtype))) * F.linear(u, Wu0.to(mdtype))
-        else:
-            aK = F.silu(F.linear(u, (Wg0 + dWg).to(mdtype))) * F.linear(u, (Wu0 + dWu).to(mdtype))
-        h = hb + F.linear(aK, (Wd0 + dWd).to(mdtype))
+        for j0 in range(0, bs, mb):
+            j_idx = idx[j0:j0 + mb]
+            hb = tr_hpa[j_idx].to(device=dev, dtype=mdtype)
+            hf_t = tr_hfin[j_idx].to(device=dev, dtype=mdtype)
+            cur_b = len(j_idx)
+            tp_c, pe_c, ms_c = (tp_mb, pe_mb, ms_mb) if cur_b == mb else lc.make_qwen35_pos_and_masks(text_model, cur_b, T, mdtype, dev=dev)
 
-        if scope == "local_plus_head":
-            h_n = blk23_edit(
-                h.float(),
-                position_embeddings=(pos_emb[0].float(), pos_emb[1].float()),
-                attention_mask=masks[text_model.config.layer_types[layer_idx + 1]],
-                position_ids=text_pos,
-                use_cache=False,
-            )
-            z_s = head_edit(norm_edit(h_n)[:, :-1, :].to(mdtype)).float()
-        else:
-            h_n = blk_next(
-                h,
-                position_embeddings=pos_emb,
-                attention_mask=masks[text_model.config.layer_types[layer_idx + 1]],
-                position_ids=text_pos,
-                use_cache=False,
-            )
-            z_s = lm_head(text_model.norm(h_n)[:, :-1, :]).float()
+            u = blk_cut.post_attention_layernorm(hb)
+            if scope == "write_only":
+                aK = F.silu(F.linear(u, Wg0.to(mdtype))) * F.linear(u, Wu0.to(mdtype))
+            else:
+                aK = F.silu(F.linear(u, (Wg0 + dWg).to(mdtype))) * F.linear(u, (Wu0 + dWu).to(mdtype))
+            h = hb + F.linear(aK, (Wd0 + dWd).to(mdtype))
 
-        with torch.no_grad():
-            z_t = lm_head(hf_t[:, :-1, :]).float()
-            lpt = F.log_softmax(z_t, dim=-1)
-            pt = lpt.exp()
-        lps = F.log_softmax(z_s, dim=-1)
-        loss = (pt * (lpt - lps)).sum(dim=-1).mean()
-        loss.backward()
+            if scope == "local_plus_head":
+                h_n = blk23_edit(
+                    h.float(),
+                    position_embeddings=(pe_c[0].float(), pe_c[1].float()),
+                    attention_mask=ms_c[text_model.config.layer_types[layer_idx + 1]],
+                    position_ids=tp_c,
+                    use_cache=False,
+                )
+                z_s = head_edit(norm_edit(h_n)[:, :-1, :].to(mdtype)).float()
+            else:
+                h_n = blk_next(
+                    h,
+                    position_embeddings=pe_c,
+                    attention_mask=ms_c[text_model.config.layer_types[layer_idx + 1]],
+                    position_ids=tp_c,
+                    use_cache=False,
+                )
+                z_s = lm_head(text_model.norm(h_n)[:, :-1, :]).float()
+
+            with torch.no_grad():
+                z_t = lm_head(hf_t[:, :-1, :]).float()
+                lpt = F.log_softmax(z_t, dim=-1)
+                pt = lpt.exp()
+                del z_t
+            lps = F.log_softmax(z_s, dim=-1)
+            loss = (pt * (lpt - lps)).sum(dim=-1).mean() * (float(cur_b) / float(bs))
+            loss.backward()
+            del z_s, lps, lpt, pt, loss
 
         # Cosine schedule with linear warmup
         if step <= warmup:
@@ -341,6 +354,8 @@ def eval_local_plus_head(text_model, mlp22_cand, blk23_cand, norm_cand, head_can
     blk_cut = text_model.layers[layer_idx]
     dev = blk_cut.mlp.gate_proj.weight.device
     mdtype = blk_cut.mlp.gate_proj.weight.dtype
+    if dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
+        bs = min(bs, 2)
     kl_seqs = []
     for i in range(0, N, bs):
         hb = h_pa_cpu[i:i + bs].to(device=dev, dtype=mdtype)
