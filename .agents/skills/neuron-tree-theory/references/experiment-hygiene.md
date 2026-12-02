@@ -51,3 +51,16 @@ Before launching a multi-cut sweep, run a 5-second single-cut timing check and v
 - List active conversations via `ConversationService/ListConversations` (with `BypassSandbox: true` if localhost is blocked in sandbox) and message peers directly via `send_message(Recipient=<conversation-id>)`.
 - Explicitly mark coordination notes as *"Plan/sync only — do not execute if you're still in plan mode"* so you never trigger execution in a planning peer.
 - Agree on explicit folder and GPU ownership upfront (read-only access to peer outputs, separate working directories, surgical `git add <paths>` instead of `git add -A`), and always re-read shared living docs fresh right before editing.
+
+## 8. LLM, Fast-Cache & Multi-GPU Guardrails
+- **Single locked precision & cache-dtype assertions:** Never let `bf16` vs. `fp16` silently flip across GPU types when sharing disk caches (`fast_l22_*`). Store `cache_dtype` inside every saved cache, hard-assert `mdtype == cache_dtype` on load, and hard-assert `abs(raw_Z_step0_rec) < 1e-4` across all suites. When using exact algebraic KL caching (`KL = neg_H_t + logsumexp(z_s) - <h_s, E_w_t>`), NEVER apply per-token `.clamp_min(0.0)` (biases zero-mean rounding noise upward!).
+- **Tied `embed_tokens` / `lm_head` offload safety:** On LLMs with tied input/output word tables (like `Qwen3.5-2B`), offload only `layers[0..layer_idx-1]` — never move `embed_tokens` to CPU while `lm_head` stays on GPU.
+- **Constant effective batch size across GPUs:** Never silently lower effective `bs` on smaller-VRAM GPUs; always hold effective `bs` fixed via gradient accumulation so every cut and wire scope trains on identical token budgets.
+- **Unbiased LR screening, 1D-vs-2D scaling & complete EMA evaluation:**
+  - Screen LRs on **raw (non-EMA) weights with flat post-warmup LR** (never a sluggish EMA shadow or early-decaying cosine screen), and iterate outward (`while best_lr == edge`) until every start reaches a true interior minimum.
+  - In `SpectralMuonAdamW`, scale 1D parameters (RMSNorm/LayerNorm/biases) down to match 2D Muon's `~1/sqrt(m*n)` per-entry RMS (e.g., `adam_lr ≈ 0.005 * muon_lr`) so 1D dials never explode.
+  - Whenever evaluating `use_ema=True` on multi-module scopes (e.g., Layer 22 + Layer 23 + norm), swap EMA states into **every** edited module (and reload `best_ema_snap` into all modules *before* computing final `clean_train_kl`/`held_kl`).
+- **Stratified slicing, multi-language packing & top-`k` index safety:**
+  - Slice top-`k` *before* sorting indices (`sorted(ranked[:k])`, never `sorted(ranked)[:k]`) and assert positive selectivity (`mean_logratio > 0`) on every capability branch.
+  - Always use stratified per-domain slices (never `[:128]` on an unshuffled concatenated training tensor) for `clean_train_kl`, and interleave or quota-slice multi-language blocks so one high-density language cannot fill the entire token budget.
+- **Strict zero-data & determinism claims:** Never tune Stage-1 hyperparameters (`ridge`) on held real text or pick a winning Stage-1 engine on test suites. Only claim `0.0` run-to-run determinism for stages where `set_exact_determinism(True)`, fixed solver hyperparameters (`bs`, `history_size`), and an explicit `run1 == run2 == 0.0` test actually passed.

@@ -27,15 +27,15 @@ flowchart TD
     M3 -. "Plugs into Config Files" .-> FB
 ```
 
-### Milestone 1 — Single-Layer Zero-Photo Proof (ResNet-18 Stage 4)
-- **Status:** Ready for external adversarial review (not formally signed off until audit triage completes on [MILESTONE-1-REPORT.md](MILESTONE-1-REPORT.md)).
+### Milestone 1 — Single-Layer Zero-Data Proof (`Qwen3.5-2B` Layer 22 + Vision M1A ResNet-18)
+- **Status:** **Ready for external adversarial review** (both primary pure-weight hybrid LLM proof `Qwen3.5-2B` Layer 22 and companion Vision M1A ResNet-18 Stage 4 complete; not formally signed off until external adversarial audit triage completes on [MILESTONE-1-REPORT.md](MILESTONE-1-REPORT.md)).
 - **Done Bar:** Pass external adversarial review with zero unfixed bugs, data leakage, or mislabeled wire scopes.
 
-### Milestone 2 — Multi-Layer Recursion & Small Qwen Testing Ground
-- **Testing Ground:** Multi-layer ResNet-18 / CLIP ViT **+** a small **Qwen (~2B–3B)** model (e.g., `Qwen3.5-2B`, which already uses the same 3:1 hybrid Delta-Attention family as Kimi K3.1 Pro, or `Qwen2.5-3B` for pure standard Transformer comparison — plus a quick 1-day MoE switchboard unit test to verify router/expert math in minutes before touching 2.8T).
+### Milestone 2 — Multi-Layer Recursion, Middle-Layer Symmetric Cones & Small Qwen Compression
+- **Testing Ground:** Multi-layer `Qwen3.5-2B` (already validated on Layer 22 in Milestone 1, using the same 3:1 hybrid Gated DeltaNet + Full Attention family as Kimi K3.1 Pro) **+** multi-layer ResNet-18 / CLIP ViT **+** a quick 1-day MoE switchboard unit test to verify router/expert math before touching 2.8T.
 - **Open Physics Solved Here:**
-  1. **Zero-Data Transformer Probing Without Built-In Traffic Buffers:** Modern language models use per-token normalization instead of ResNet's saved running traffic stats, and discrete tokens instead of continuous pixels. Solve pure-network probing cleanly (explicitly audited against a tiny neutral unlabeled text stream).
-  2. **Multi-Layer Compounding & Full-Stack Coarsening:** Handle two-wire multiplicative gates, attention heads and highway width, hybrid linear/sparse attention, early shared-trunk protection, and layer-to-layer error propagation.
+  1. **Closing the Heavy-Cut Output-Geometry Gap (`~6.4–7.5 pts` exposed in M1B Check 1):** Replace unweighted Layer-23 hidden-state matching with next-word probability Fisher weighting (so heavy `37.5%–75%` cuts spend capacity on lanes that actually move output probabilities!) and enrich zero-text self-rollout diversity (`~2.5–3.1 pts`).
+  2. **Symmetric Multi-Hop Downstream Cones & Multi-Layer Compounding:** Extend 1-hop listening symmetrically to `O(1)` local downstream cones for middle layers, handle attention heads + highway width + hybrid DeltaNet/Full Attention, protect early shared trunks, and propagate shrunk outputs layer-by-layer.
 - **Done Bar:** Multi-layer calculated shrinkage on small Qwen (e.g., `2B → 0.8B` or `3B → 1.5B`) verified head-to-head against native same-size Qwen checkpoints and unconstrained fine-tuning across coding, general reasoning, and foreign-domain stress tests.
 
 ### Milestone 3 — Directly to Kimi K3.1 Pro (2.8T Total → 30B Total, Proportional Active)
