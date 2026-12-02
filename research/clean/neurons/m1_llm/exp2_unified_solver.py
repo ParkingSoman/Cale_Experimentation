@@ -188,7 +188,8 @@ def solve_unified_swiglu_lbfgs_gpu(
     else:
         W23g_init = W23u_init = W23d_init = d23g = d23u = d23d = None
 
-    hist_sz = 4 if (dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)) else 10
+    # P0-6: Lock fixed L-BFGS history_size=10 across GPUs for deterministic cross-GPU parity!
+    hist_sz = 10
     opt = torch.optim.LBFGS(
         opt_params, lr=1.0, max_iter=max_iter, history_size=hist_sz, line_search_fn="strong_wolfe",
     )
@@ -355,16 +356,18 @@ def main():
     p_diag = torch.load(args.diag_probes, map_location="cpu", weights_only=False)
 
     layer_idx = int(bundle["layer_idx"])
-    ridge_held = float(p_det["ridge_held"])
+    ridge_fixed = float(p_det.get("ridge_fixed", p_det.get("ridge_held", 1e-2)))
     h_det_all = p_det["h_post_attn"]
     h_diag_all = p_diag["h_post_attn"]
     M = int(g_det["M"])
     G_det = unpack_sym_triu(g_det["G_triu_f32"], M)
     R_det = unpack_sym_triu(g_det["R_triu_f32"], M)
 
+    lc.set_exact_determinism(True)
     print(f"=== Stage 2: Unified Two-Sided Wiring + Next-Layer Listening | layer={layer_idx} | N_det={len(h_det_all)} | smoke={args.smoke} ===", flush=True)
     text_model, lm_head, _, _ = lc.load_qwen35_text_backbone(bundle["model_dir"], dtype=lc.DEFAULT_DTYPE, dev=lc.DEV)
     mdtype = next(text_model.parameters()).dtype
+    mdtype_str = str(mdtype)
     mlp22 = text_model.layers[layer_idx].mlp
 
     # Build Gram for diagnostic mixed text probes
@@ -377,17 +380,18 @@ def main():
             acc_dg.update(mlp22.act_fn(mlp22.gate_proj(u)) * mlp22.up_proj(u))
     G_diag, _, _ = acc_dg.finalize()
 
-    # Load permanent Layer-22 disk caches if available (ZERO early-layer forward pass + 4x-8x faster exact KL!)
+    # Load permanent Layer-22 disk caches if available (P0-2: hard-assert single locked cache_dtype!)
     fast_test_p = os.path.join(args.out_dir, "fast_l22_cache.pt")
     fast_kl_p = os.path.join(args.out_dir, "fast_l22_test_kl_cache.pt")
     if os.path.exists(fast_test_p):
-        print(f"[FastCache] Loaded {fast_test_p} (skipping layers 0..21!)", flush=True)
         cached_test = torch.load(fast_test_p, map_location="cpu", weights_only=False)
+        assert cached_test.get("_cache_dtype") == mdtype_str, f"P0-2 cache dtype mismatch: {cached_test.get('_cache_dtype')} vs {mdtype_str}"
+        print(f"[FastCache] Loaded {fast_test_p} ({mdtype_str})", flush=True)
     else:
         cached_test = {}
         for sn in SUITES:
             ids = bundle["test_suites"][sn]
-            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
+            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16, store_dtype=mdtype)
             cached_test[sn] = (h_pa, h_fin, ids)
     lc.offload_early_layers_after_cache_(text_model, layer_idx=layer_idx)
 
@@ -395,9 +399,10 @@ def main():
     z_kls_cached = None
     if os.path.exists(fast_kl_p):
         fk = torch.load(fast_kl_p, map_location="cpu", weights_only=False)
+        assert fk.get("cache_dtype") == mdtype_str, f"P0-2 test KL cache dtype mismatch: {fk.get('cache_dtype')} vs {mdtype_str}"
         teacher_test = fk["teacher_test"]
         z_kls_cached = fk["z_kls"]
-        print(f"[FastCache] Loaded exact teacher KL cache {fast_kl_p}", flush=True)
+        print(f"[FastCache] Loaded exact teacher KL cache {fast_kl_p} ({mdtype_str})", flush=True)
 
     cut_names = ["c2p", "c75p"] if args.smoke else [c.strip() for c in args.cuts.split(",") if c.strip()]
     z_kls = {}
@@ -442,7 +447,7 @@ def main():
             kls[sn] = kl_s
         return summarize_suite_scores(row), kls
 
-    # Verify exact child_weights=0 -> exact Z in unified solver!
+    # Verify exact child_weights=0 -> exact Z AND P0-6 Stage-2 run1 == run2 == 0.0 determinism!
     cn0 = cut_names[0]
     m_cw0, _, _ = solve_unified_swiglu_lbfgs_gpu(
         text_model, mlp22, h_det_all[:16], bundle["cuts"][cn0]["D"], bundle["cuts"][cn0]["K"],
@@ -453,14 +458,33 @@ def main():
     assert float((m_cw0.down_proj.weight - m_z0.down_proj.weight).abs().max().item()) == 0.0
     print("[Verified] Unified solver child_weights=0 -> bit-for-bit exact Z.", flush=True)
 
+    m_det_a, _, _ = solve_head_free(
+        text_model, mlp22, h_det_all[:16], bundle["cuts"][cn0]["D"], bundle["cuts"][cn0]["K"],
+        layer_idx=layer_idx, mode="post_L1_l22only", max_iter=3, bs=8,
+    )
+    m_det_b, _, _ = solve_head_free(
+        text_model, mlp22, h_det_all[:16], bundle["cuts"][cn0]["D"], bundle["cuts"][cn0]["K"],
+        layer_idx=layer_idx, mode="post_L1_l22only", max_iter=3, bs=8,
+    )
+    stage2_det_diff = max(
+        float((m_det_a.gate_proj.weight - m_det_b.gate_proj.weight).abs().max().item()),
+        float((m_det_a.up_proj.weight - m_det_b.up_proj.weight).abs().max().item()),
+        float((m_det_a.down_proj.weight - m_det_b.down_proj.weight).abs().max().item()),
+    )
+    assert stage2_det_diff == 0.0, f"P0-6 Stage-2 determinism failed: {stage2_det_diff}"
+    del m_det_a, m_det_b
+    print(f"[Verified] P0-6 Stage-2 run1 == run2 determinism max_diff={stage2_det_diff:.1e}", flush=True)
+
     # 1) Main 5-Cut x 5-Suite Unified Showdown (using full N_det bank!)
     out = dict(
         model_id=bundle["model_id"],
         layer_idx=layer_idx,
+        cache_dtype=mdtype_str,
+        stage2_det_max_diff=stage2_det_diff,
         probe_source=p_det["source"],
         n_det_seqs=int(len(h_det_all)),
         n_diag_seqs=int(len(h_diag_all)),
-        ridge_held=ridge_held,
+        ridge_fixed=ridge_fixed,
         cuts={},
         zero_creep_audit={},
     )
@@ -469,7 +493,7 @@ def main():
         D, K = bundle["cuts"][cn]["D"], bundle["cuts"][cn]["K"]
         print(f"\n=== Cut {cn} ({len(D)}/{M} deleted = {len(D)/M*100:.1f}%) ===", flush=True)
 
-        m_w0 = lc.apply_write_only_swiglu(mlp22, G_det, D, K, ridge=ridge_held, dev=lc.DEV)
+        m_w0 = lc.apply_write_only_swiglu(mlp22, G_det, D, K, ridge=ridge_fixed, dev=lc.DEV)
         sc_w0, kl_w0 = grade_full(cn, m_w0)
 
         m_postL, _, inf_pL = solve_head_free(
@@ -492,20 +516,17 @@ def main():
         sc_null, _ = grade_full(cn, m_null)
 
         # Biased real-text diagnostic through the EXACT same 1-hop L22-only solver!
-        m_dg_w0 = lc.apply_write_only_swiglu(mlp22, G_diag, D, K, ridge=ridge_held, dev=lc.DEV)
+        m_dg_w0 = lc.apply_write_only_swiglu(mlp22, G_diag, D, K, ridge=ridge_fixed, dev=lc.DEV)
         m_dg_1h, _, inf_dg = solve_head_free(
             text_model, m_dg_w0, h_diag_all, D, K, layer_idx=layer_idx, mode="post_L1_l22only", max_iter=args.max_iter, bs=args.bs
         )
         sc_dg, kl_dg = grade_full(cn, m_dg_1h)
 
-        # Paired bootstrap 95% CIs vs W0_WriteOnly + Job faithfulness
+        # Paired bootstrap 95% CIs vs W0_WriteOnly + ALL-5-SUITE Job faithfulness (P1!)
         boots_1h_vs_w0 = {sn: lc.paired_boot_diff(kl_1h[sn], kl_w0[sn], z_kls[cn][sn]) for sn in SUITES}
         boots_1h_vs_pL = {sn: lc.paired_boot_diff(kl_1h[sn], kl_pL[sn], z_kls[cn][sn]) for sn in SUITES}
         boots_1h_vs_dg = {sn: lc.paired_boot_diff(kl_1h[sn], kl_dg[sn], z_kls[cn][sn]) for sn in SUITES}
-        job_1h = {
-            "prose": lc.job_test_swiglu_gpu(text_model, m_1hop, cached_test["prose"][0], D, K, layer_idx=layer_idx),
-            "code": lc.job_test_swiglu_gpu(text_model, m_1hop, cached_test["code"][0], D, K, layer_idx=layer_idx),
-        }
+        job_1h = {sn: lc.job_test_swiglu_gpu(text_model, m_1hop, cached_test[sn][0], D, K, layer_idx=layer_idx) for sn in SUITES}
 
         # Save clean checkpoints for Stage 3 (Check 1 & Check 2!)
         torch.save(dict(
@@ -577,7 +598,7 @@ def main():
                     u = blk.post_attention_layernorm(hb)
                     acc_s.update(mlp22.act_fn(mlp22.gate_proj(u)) * mlp22.up_proj(u))
             G_sub, _, _ = acc_s.finalize()
-            m_w0_s = lc.apply_write_only_swiglu(mlp22, G_sub, D, K, ridge=ridge_held, dev=lc.DEV)
+            m_w0_s = lc.apply_write_only_swiglu(mlp22, G_sub, D, K, ridge=ridge_fixed, dev=lc.DEV)
 
             m_un, _, inf_un = solve_head_free(
                 text_model, m_w0_s, h_sub, D, K, layer_idx=layer_idx, mode="post_L1_l22only",

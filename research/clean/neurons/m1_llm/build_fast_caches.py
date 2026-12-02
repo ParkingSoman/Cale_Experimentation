@@ -37,26 +37,40 @@ def main():
     layer_idx = int(bundle["layer_idx"])
 
     text_model, lm_head, _, _ = lc.load_qwen35_text_backbone(bundle["model_dir"], dtype=lc.DEFAULT_DTYPE, dev=lc.DEV)
+    mdtype = next(text_model.parameters()).dtype
+    cache_dtype_str = str(mdtype)
     mlp22 = text_model.layers[layer_idx].mlp
 
-    # 1) Load or build Layer-22 5-suite hidden cache
+    # 1) Load or build Layer-22 5-suite hidden cache (strictly locked to single precision!)
     test_h_path = os.path.join(args.out_dir, "fast_l22_cache.pt")
     if os.path.exists(test_h_path):
-        print(f"Loaded existing {test_h_path}", flush=True)
         cached_test = torch.load(test_h_path, map_location="cpu", weights_only=False)
+        if cached_test.get("_cache_dtype") == cache_dtype_str:
+            print(f"Loaded existing {test_h_path} (cache_dtype={cache_dtype_str})", flush=True)
+        else:
+            print(f"Rebuilding {test_h_path} for locked cache_dtype={cache_dtype_str} (old={cached_test.get('_cache_dtype')})", flush=True)
+            cached_test = None
     else:
+        cached_test = None
+    if cached_test is None:
         ts = time.time()
-        cached_test = {}
+        cached_test = {"_cache_dtype": cache_dtype_str}
         for sn in SUITES:
             ids = bundle["test_suites"][sn]
-            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=8)
+            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=8, store_dtype=mdtype)
             cached_test[sn] = (h_pa, h_fin, ids)
         torch.save(cached_test, test_h_path)
-        print(f"Built {test_h_path} in {time.time()-ts:.1f}s", flush=True)
+        print(f"Built {test_h_path} ({cache_dtype_str}) in {time.time()-ts:.1f}s", flush=True)
 
     # 2) Build & hard-verify exact 5-suite test KL teacher cache + Z baselines FIRST (~60s!)
     test_kl_path = os.path.join(args.out_dir, "fast_l22_test_kl_cache.pt")
-    if not os.path.exists(test_kl_path):
+    need_test_kl = True
+    if os.path.exists(test_kl_path):
+        fk_old = torch.load(test_kl_path, map_location="cpu", weights_only=False)
+        if fk_old.get("cache_dtype") == cache_dtype_str:
+            need_test_kl = False
+            print(f"Existing {test_kl_path} matches locked cache_dtype={cache_dtype_str}", flush=True)
+    if need_test_kl:
         ts = time.time()
         teacher_test = {}
         for sn in SUITES:
@@ -100,6 +114,7 @@ def main():
         torch.save(
             dict(
                 layer_idx=layer_idx,
+                cache_dtype=cache_dtype_str,
                 teacher_test=teacher_test,
                 z_kls=z_kls,
                 parity_audit=dict(
@@ -110,26 +125,28 @@ def main():
             ),
             test_kl_path,
         )
-        print(f"Saved {test_kl_path}!", flush=True)
+        print(f"Saved {test_kl_path} ({cache_dtype_str})!", flush=True)
 
-    # 3) Build train/held hidden states + exact teacher KL caches
+    # 3) Build train/held hidden states + exact teacher KL caches (locked precision!)
     div_path = os.path.join(args.out_dir, "fast_l22_diverse_train.pt")
     pr_path = os.path.join(args.out_dir, "fast_l22_prose_train.pt")
-    need_div = (not args.only_test) and (not os.path.exists(div_path))
-    need_pr = (not args.only_test) and (not os.path.exists(pr_path))
+    def _matches_dtype(p):
+        return os.path.exists(p) and torch.load(p, map_location="cpu", weights_only=False).get("cache_dtype") == cache_dtype_str
+    need_div = (not args.only_test) and (not _matches_dtype(div_path))
+    need_pr = (not args.only_test) and (not _matches_dtype(pr_path))
 
     div_raw = pr_raw = None
     if need_div:
         ts = time.time()
-        d_tr_pa, d_tr_fin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=8)
-        d_hd_pa, d_hd_fin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=8)
+        d_tr_pa, d_tr_fin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=8, store_dtype=mdtype)
+        d_hd_pa, d_hd_fin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=8, store_dtype=mdtype)
         div_raw = (d_tr_pa, d_tr_fin, d_hd_pa, d_hd_fin)
         print(f"Cached diverse train/held Layer-22 hidden states in {time.time()-ts:.1f}s", flush=True)
 
     if need_pr:
         ts = time.time()
-        p_tr_pa, p_tr_fin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=8)
-        p_hd_pa, p_hd_fin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=8)
+        p_tr_pa, p_tr_fin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=8, store_dtype=mdtype)
+        p_hd_pa, p_hd_fin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=8, store_dtype=mdtype)
         pr_raw = (p_tr_pa, p_tr_fin, p_hd_pa, p_hd_fin)
         print(f"Cached prose train/held Layer-22 hidden states in {time.time()-ts:.1f}s", flush=True)
 
@@ -142,12 +159,13 @@ def main():
         tc_hd = lc.precompute_exact_kl_teacher_cache(lm_head, d_hd_fin, None, bs_tok=256)
         torch.save(
             dict(
+                cache_dtype=cache_dtype_str,
                 tr_hpa=d_tr_pa, tr_neg_H=tc_tr["neg_H_t"], tr_Ew=tc_tr["E_w_t"],
                 hd_hpa=d_hd_pa, hd_neg_H=tc_hd["neg_H_t"], hd_Ew=tc_hd["E_w_t"],
             ),
             div_path,
         )
-        print(f"Saved {div_path} in {time.time()-ts:.1f}s!", flush=True)
+        print(f"Saved {div_path} ({cache_dtype_str}) in {time.time()-ts:.1f}s!", flush=True)
         del div_raw, tc_tr, tc_hd
 
     if pr_raw is not None:
@@ -157,6 +175,7 @@ def main():
         tc_hd = lc.precompute_exact_kl_teacher_cache(lm_head, p_hd_fin, None, bs_tok=256)
         torch.save(
             dict(
+                cache_dtype=cache_dtype_str,
                 tr_hpa=p_tr_pa, tr_neg_H=tc_tr["neg_H_t"], tr_Ew=tc_tr["E_w_t"],
                 hd_hpa=p_hd_pa, hd_neg_H=tc_hd["neg_H_t"], hd_Ew=tc_hd["E_w_t"],
             ),

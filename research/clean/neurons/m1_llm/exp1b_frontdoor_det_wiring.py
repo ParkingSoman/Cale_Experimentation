@@ -254,23 +254,12 @@ def main():
             row[sn] = r["rec"]
         return summarize_suite_scores(row)
 
-    def pick_held_ridge(G_mat):
-        c_scr = ["c2p", "c75p"] if args.smoke else ["c37p", "c75p"]
-        best_r, best_sc = 1e-2, -1e9
-        for r_val in (1e-3, 1e-2):
-            scs = []
-            for cn in c_scr:
-                m_c = lc.apply_write_only_swiglu(mlp22, G_mat, bundle["cuts"][cn]["D"], bundle["cuts"][cn]["K"], ridge=r_val, dev=lc.DEV)
-                res_h, _ = lc.eval_candidate_from_layer(text_model, lm_head, hd_hpa, hd_hfin, hd_ids, m_c, layer_idx=layer_idx, kl_Z_seq=z_kls_hd[cn], bs=8)
-                scs.append(res_h["rec"])
-            avg_h = float(np.mean(scs))
-            if avg_h > best_sc:
-                best_sc, best_r = avg_h, r_val
-        return best_r
+    # P0-6: Fixed scale-normalized ridge (ZERO peeking at real held text for zero-text Stage 1!)
+    FIXED_RIDGE = 1e-2
 
     def eval_token_bank(name: str, token_ids: torch.Tensor, ref_R=None):
         ts = time.time()
-        h_pa, _ = lc.forward_to_layer_post_attn(text_model, token_ids, layer_idx=layer_idx, bs=args.bs_fwd)
+        h_pa, _ = lc.forward_to_layer_post_attn(text_model, token_ids, layer_idx=layer_idx, bs=args.bs_fwd, store_dtype=mdtype)
         acc = lc.StreamingSwiGLUGram(M=M, dev=lc.DEV)
         rms_acc = 0.0
         with torch.no_grad():
@@ -283,7 +272,7 @@ def main():
         G, R, inf = acc.finalize()
         inf["h_pa_rms"] = round(rms_acc / len(h_pa), 4)
         inf["sec"] = round(time.time() - ts, 1)
-        r_sel = pick_held_ridge(G)
+        r_sel = FIXED_RIDGE
         w0 = {cn: grade_mlp(cn, lc.apply_write_only_swiglu(mlp22, G, bundle["cuts"][cn]["D"], bundle["cuts"][cn]["K"], ridge=r_sel, dev=lc.DEV)) for cn in cut_names}
         vs_ref = lc.compare_pair_matrices(R, ref_R) if ref_R is not None else None
         s_str = " | ".join(
@@ -292,7 +281,7 @@ def main():
         )
         r_str = f" diag_r={vs_ref['corr']:.4f}" if vs_ref is not None else ""
         print(f"  [{name:<20}] ({inf['sec']:5.1f}s, alive={inf['alive_ch']}/{M}, rms={inf['h_pa_rms']}{r_str}, r={r_sel}) | {s_str}", flush=True)
-        return dict(info=inf, ridge_held=r_sel, vs_mixed_diag=vs_ref, w0_scores=w0), G, R, h_pa
+        return dict(info=inf, ridge_fixed=r_sel, vs_mixed_diag=vs_ref, w0_scores=w0), G, R, h_pa
 
     # 2) Bit-for-bit `run1 == run2` Determinism Check across ALL 3 Zero-Seed Front-Door Generators!
     print("\n--- Bit-for-Bit Determinism Checks (TF32 OFF, Zero Random Seeds!) ---", flush=True)
@@ -345,15 +334,15 @@ def main():
     tok_uni = torch.cat([tok_roll[:n_r], tok_wwalk[:n_w], tok_strided[:n_s]], dim=0)
     res_uni, G_uni, R_uni, hpa_uni = eval_token_bank("Det_Unified_Spectrum", tok_uni, ref_R=R_mixed_diag)
 
-    # Pick winning zero-text deterministic engine by average across all 5 suites x all cuts!
+    # P0-6: Pre-committed canonical closed-loop self-rollout engine (NEVER selected by peeking at test suites!)
     candidates = {
         "Det_Vocab_Strided": (res_str, tok_strided),
         "Det_Vocab_WeightWalk": (res_wlk, tok_wwalk),
         "Det_SelfRollout": (res_rol, tok_roll),
         "Det_Unified_Spectrum": (res_uni, tok_uni),
     }
-    win_name = max(candidates, key=lambda k: float(np.mean([candidates[k][0]["w0_scores"][cn]["avg_all5"] for cn in cut_names])))
-    print(f"\n>>> Winning Zero-Text Deterministic Wiring Engine: {win_name}", flush=True)
+    win_name = "Det_SelfRollout"
+    print(f"\n>>> Pre-committed Zero-Text Deterministic Wiring Engine: {win_name} (zero test-suite selection!)", flush=True)
 
     # 5) Expand winning engine to `n_export` (512 seqs = 65,536 tokens) & verify convergence (N/2 vs N: 0 strong flips!)
     if args.n_export > args.n_seqs:
@@ -418,7 +407,8 @@ def main():
         token_ids=tok_full,
         layer_idx=layer_idx,
         seq_len=seq_len,
-        ridge_held=res_full["ridge_held"],
+        cache_dtype=str(mdtype),
+        ridge_fixed=res_full["ridge_fixed"],
         source=f"{win_name}_N{len(tok_full)}",
     ), os.path.join(args.out_dir, "det_local_cone_probes.pt"))
     iu = np.triu_indices(M)

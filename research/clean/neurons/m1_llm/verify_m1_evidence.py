@@ -30,6 +30,29 @@ def pct(x):
     return f"{x * 100:5.2f}%"
 
 
+def check_lr_interior(lr_val, lr_grid, label):
+    if not lr_grid:
+        return
+    keys = sorted(float(k) for k in lr_grid.keys())
+    if len(keys) >= 3:
+        lo, hi = keys[0], keys[-1]
+        if float(lr_val) <= lo + 1e-12 or float(lr_val) >= hi - 1e-12:
+            print(f"  [WARN LR EDGE] {label}: best_lr={lr_val} sits on edge of [{lo}, {hi}]")
+
+
+def worst_job_faith(job_dict):
+    if "self_corr_median" in job_dict:
+        return job_dict["self_corr_median"], job_dict.get("n_takeover_gt_01", 0), "single"
+    w_med, w_tk, w_sn = 1.0, 0, ""
+    for sn, v in job_dict.items():
+        if isinstance(v, dict) and "self_corr_median" in v:
+            if v["self_corr_median"] < w_med:
+                w_med = v["self_corr_median"]
+                w_sn = sn
+            w_tk = max(w_tk, int(v.get("n_takeover_gt_01", 0)))
+    return w_med, w_tk, w_sn
+
+
 def main():
     missing = []
     print("=== MILESTONE 1 (Qwen3.5-2B, Layer 22) — RAW JSON VERIFICATION ===")
@@ -73,14 +96,16 @@ def main():
         h1 = c["scores"]["Unified_1Hop_L22Only"]
         dg = c["scores"]["Diag_MixedText_1Hop"]
         nl = c["scores"]["CTRL_rand_null"]
-        jb = c["job_faithfulness_1hop"]["prose"]
+        w_med, w_tk, w_sn = worst_job_faith(c["job_faithfulness_1hop"])
         assert h1["avg_all5"] > w0["avg_all5"], f"{cn}: 1Hop did not beat W0!"
         assert nl["avg_all5"] < w0["avg_all5"], f"{cn}: CTRL_rand_null beat W0!"
+        if "stage2_det_max_diff" in d:
+            assert d["stage2_det_max_diff"] == 0.0, f"{cn}: Stage-2 determinism failed: {d['stage2_det_max_diff']}"
         print(
             f"  {cn:<4} | W0 A4={pct(w0['avg_all4'])}(A5={pct(w0['avg_all5'])}) -> PostL22 A5={pct(pl['avg_all5'])} -> "
             f"1Hop A4={pct(h1['avg_all4'])}(A5={pct(h1['avg_all5'])}, Wr={pct(h1['weird_stress'])}) | "
             f"RealText1Hop A4={pct(dg['avg_all4'])}(Wr={pct(dg['weird_stress'])}) | "
-            f"CTRL_null={pct(nl['avg_all5'])} | faith={jb['self_corr_median']:.4f} (lt0.9={jb['n_self_lt_09']}, takeovers>0.1={jb['n_takeover_gt_01']})"
+            f"CTRL_null={pct(nl['avg_all5'])} | worst_faith={w_med:.4f}({w_sn}, max_tk={w_tk})"
         )
 
     # 4. Stage 3 Apples-to-Apples Yardsticks
@@ -120,6 +145,11 @@ def main():
         print(f"  Cut {cn}:")
         for k in ("Raw_Z", "ZeroText_W0", "ZeroText_Unified_1Hop", "Diag_MixedText_1Hop"):
             r = sm[k]
+            if k == "Raw_Z":
+                for sn in SUITES:
+                    if abs(r["step0"][sn]) >= 1e-4:
+                        print(f"  [WARN P0-2] {cn} Raw_Z step0[{sn}]={r['step0'][sn]} != 0.0")
+            check_lr_interior(r["lr"], r.get("lr_grid"), f"Check1/{cn}/{k}")
             print(
                 f"    {k:<22} (lr={r['lr']:.0e} tr={r['clean_train_kl']:.4f}/hd={r['held_kl']:.4f}) | "
                 f"SeenPr {pct(r['step0']['prose'])}->{pct(r['final']['prose'])} ({r['seen_prose_gain']*100:+5.2f}) | "

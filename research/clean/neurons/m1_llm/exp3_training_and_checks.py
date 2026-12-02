@@ -99,7 +99,8 @@ class SpectralMuonAdamW:
                 v.mul_(0.999).addcmul_(g, g, value=0.001)
                 mh = m / (1.0 - 0.9 ** self.t)
                 vh = v / (1.0 - 0.999 ** self.t)
-                p.data.add_(mh / (vh.sqrt() + 1e-8), alpha=-eff_lr)
+                # P0-3: Scale 1D params (RMSNorm/biases) down to match 2D Muon's ~1/sqrt(m*n) per-entry RMS!
+                p.data.add_(mh / (vh.sqrt() + 1e-8), alpha=-eff_lr * 0.005)
 
 
 # =============================================================================
@@ -187,39 +188,62 @@ def train_from_layer22_cached(
         return m
 
     @torch.no_grad()
-    def eval_kl_on_cached(hpa_c, hfin_c, teacher_c=None, use_ema=True, n_max=None):
-        n_e = len(hpa_c) if n_max is None else min(n_max, len(hpa_c))
+    def eval_kl_on_cached(hpa_c, hfin_c, teacher_c=None, use_ema=True, n_max=None, stratified_4=False):
+        n_tot = len(hpa_c)
+        if n_max is not None and n_max < n_tot:
+            if stratified_4 and (n_tot % 4 == 0):
+                # P0-5: Stratified equal per-domain slice across [Prose | Code | Math | Foreign]!
+                q = n_tot // 4
+                per_q = max(1, n_max // 4)
+                eval_idx = np.concatenate([np.arange(k * q, k * q + per_q) for k in range(4)])
+            else:
+                eval_idx = np.linspace(0, n_tot - 1, num=n_max, dtype=np.int64)
+        else:
+            eval_idx = np.arange(n_tot, dtype=np.int64)
+
         m_c = build_current_modules(use_ema=use_ema)
+        # P0-3: Swap EMA weights into Layer-23 & norm whenever evaluating use_ema=True!
+        saved_l23_raw = None
+        if scope == "local_plus_head" and use_ema:
+            saved_l23_raw = [p.detach().clone() for p in opt_params[3:]]
+            for p, e in zip(opt_params[3:], ema_state[3:]):
+                p.copy_(e)
         small_gpu = dev.type == "cuda" and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)
         ev_bs = (min(bs, 4) if teacher_c is not None else min(bs, 2)) if small_gpu else bs
         tot_kl, cnt = 0.0, 0
-        for i in range(0, n_e, ev_bs):
-            hb = hpa_c[i:i + ev_bs].to(device=dev, dtype=mdtype)
-            B = hb.shape[0]
-            tp, pe, ms = (text_pos, pos_emb, masks) if B == bs else lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
-            u = blk_cut.post_attention_layernorm(hb)
-            h = hb + m_c(u)
-            if scope == "local_plus_head":
-                h_n = blk23_edit(h.float(), position_embeddings=(pe[0].float(), pe[1].float()), attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
-                hf_s = norm_edit(h_n)[:, :-1, :].to(mdtype)
-            else:
-                h_n = blk_next(h, position_embeddings=pe, attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
-                hf_s = text_model.norm(h_n)[:, :-1, :].to(mdtype)
-            z_s = (head_edit if scope == "local_plus_head" else lm_head)(hf_s).float()
-            if teacher_c is not None:
-                nh_b = teacher_c[0][i:i + ev_bs].to(dev)
-                ew_b = teacher_c[1][i:i + ev_bs].to(dev)
-                kl_b = (nh_b + torch.logsumexp(z_s, dim=-1) - (hf_s.float() * ew_b).sum(dim=-1)).mean()
-                del z_s, nh_b, ew_b
-            else:
-                hf_t = hfin_c[i:i + ev_bs].to(device=dev, dtype=mdtype)
-                z_t = lm_head(hf_t[:, :-1, :]).float()
-                lpt = F.log_softmax(z_t, dim=-1)
-                lps = F.log_softmax(z_s, dim=-1)
-                kl_b = (lpt.exp() * (lpt - lps)).sum(dim=-1).mean()
-                del z_t, z_s, lpt, lps
-            tot_kl += float(kl_b.item()) * B
-            cnt += B
+        try:
+            for i in range(0, len(eval_idx), ev_bs):
+                sl_idx = eval_idx[i:i + ev_bs]
+                hb = hpa_c[sl_idx].to(device=dev, dtype=mdtype)
+                B = hb.shape[0]
+                tp, pe, ms = (text_pos, pos_emb, masks) if B == bs else lc.make_qwen35_pos_and_masks(text_model, B, T, mdtype, dev=dev)
+                u = blk_cut.post_attention_layernorm(hb)
+                h = hb + m_c(u)
+                if scope == "local_plus_head":
+                    h_n = blk23_edit(h.float(), position_embeddings=(pe[0].float(), pe[1].float()), attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
+                    hf_s = norm_edit(h_n)[:, :-1, :].to(mdtype)
+                else:
+                    h_n = blk_next(h, position_embeddings=pe, attention_mask=ms[text_model.config.layer_types[layer_idx + 1]], position_ids=tp, use_cache=False)
+                    hf_s = text_model.norm(h_n)[:, :-1, :].to(mdtype)
+                z_s = (head_edit if scope == "local_plus_head" else lm_head)(hf_s).float()
+                if teacher_c is not None:
+                    nh_b = teacher_c[0][sl_idx].to(dev)
+                    ew_b = teacher_c[1][sl_idx].to(dev)
+                    kl_b = (nh_b + torch.logsumexp(z_s, dim=-1) - (hf_s.float() * ew_b).sum(dim=-1)).mean()
+                    del z_s, nh_b, ew_b
+                else:
+                    hf_t = hfin_c[sl_idx].to(device=dev, dtype=mdtype)
+                    z_t = lm_head(hf_t[:, :-1, :]).float()
+                    lpt = F.log_softmax(z_t, dim=-1)
+                    lps = F.log_softmax(z_s, dim=-1)
+                    kl_b = (lpt.exp() * (lpt - lps)).sum(dim=-1).mean()
+                    del z_t, z_s, lpt, lps
+                tot_kl += float(kl_b.item()) * B
+                cnt += B
+        finally:
+            if saved_l23_raw is not None:
+                for p, raw_p in zip(opt_params[3:], saved_l23_raw):
+                    p.copy_(raw_p)
         del m_c
         return tot_kl / max(cnt, 1)
 
@@ -320,6 +344,7 @@ def train_from_layer22_cached(
 
     # Restore best EMA weights (for yardsticks; Check 1 also uses trajs + final!)
     final_mlp = build_current_modules(use_ema=False)
+    extra_mods = None
     if eval_raw_for_select:
         clean_tr_kl = 0.0
         clean_hd_kl = eval_kl_on_cached(hd_hpa, hd_hfin, teacher_c=hd_teacher, use_ema=False)
@@ -327,16 +352,14 @@ def train_from_layer22_cached(
     else:
         ema_state = best_ema_snap
         best_mlp = build_current_modules(use_ema=True)
-        clean_tr_kl = eval_kl_on_cached(tr_hpa, tr_hfin, teacher_c=tr_teacher, use_ema=True, n_max=min(128, N_tr))
+        # P0-3: Reload best_ema_snap into Layer-23 & norm BEFORE computing final clean_train_kl / held_kl!
+        if scope == "local_plus_head":
+            with torch.no_grad():
+                for p, snap in zip(opt_params[3:], best_ema_snap[3:]):
+                    p.copy_(snap)
+            extra_mods = (blk23_edit, norm_edit, head_edit)
+        clean_tr_kl = eval_kl_on_cached(tr_hpa, tr_hfin, teacher_c=tr_teacher, use_ema=True, n_max=min(128, N_tr), stratified_4=True)
         clean_hd_kl = eval_kl_on_cached(hd_hpa, hd_hfin, teacher_c=hd_teacher, use_ema=True)
-
-    extra_mods = None
-    if scope == "local_plus_head":
-        # Reload best EMA snapshot into blk23_edit, norm_edit, head_edit
-        with torch.no_grad():
-            for p, snap in zip(opt_params[3:], best_ema_snap[3:]):
-                p.copy_(snap)
-        extra_mods = (blk23_edit, norm_edit, head_edit)
 
     return best_mlp, final_mlp, extra_mods, dict(
         lr=lr, n_steps=n_steps, best_step=best_step,
@@ -350,29 +373,33 @@ def select_best_lr_on_held(
     D, K, layer_idx, scope="cut_layer", screen_steps=60, bs=8,
     tr_teacher=None, hd_teacher=None,
 ):
-    """Per-start held-selected optimal LR on RAW weights (flat post-warmup, zero EMA-lag masking!)."""
-    grid = [1e-3, 3e-3, 1e-2, 3e-2] if scope != "local_plus_head" else [1e-4, 3e-4, 1e-3, 3e-3]
+    """Per-start held-selected optimal LR on RAW weights with full interior-bracket extension (P0-4)."""
+    grid = [3e-3, 1e-2, 3e-2, 9e-2] if scope != "local_plus_head" else [3e-4, 1e-3, 3e-3, 1e-2]
     tried = {}
 
     def probe(lr_v):
-        if lr_v in tried:
-            return tried[lr_v]
+        lr_k = round(float(lr_v), 8)
+        if lr_k in tried:
+            return tried[lr_k]
         _, _, _, info = train_from_layer22_cached(
             text_model, lm_head, mlp_init, tr_hpa, tr_hfin, hd_hpa, hd_hfin, hd_ids,
-            D, K, layer_idx=layer_idx, scope=scope, lr=lr_v, n_steps=screen_steps, bs=bs,
+            D, K, layer_idx=layer_idx, scope=scope, lr=lr_k, n_steps=screen_steps, bs=bs,
             tr_teacher=tr_teacher, hd_teacher=hd_teacher, eval_raw_for_select=True,
         )
-        tried[lr_v] = info["held_kl"]
+        tried[lr_k] = info["held_kl"]
         return info["held_kl"]
 
     for lr_v in grid:
         probe(lr_v)
-    # Interior-bracket extension (1 step outward if winner is on an edge)
-    best_lr = min(tried, key=lambda x: tried[x])
-    if best_lr == min(tried):
-        probe(best_lr / 3.0)
-    elif best_lr == max(tried):
-        probe(best_lr * 3.0)
+    # P0-4: Keep extending outward until the winner sits STRICTLY in the interior (zero grid-edge clipping!)
+    for _ in range(4):
+        best_lr = min(tried, key=lambda x: tried[x])
+        if best_lr == min(tried) and best_lr > 1e-5:
+            probe(best_lr / 3.0)
+        elif best_lr == max(tried) and best_lr < 1.0:
+            probe(best_lr * 3.0)
+        else:
+            break
     best_lr = min(tried, key=lambda x: tried[x])
     return best_lr, {str(k): round(v, 6) for k, v in sorted(tried.items())}
 
@@ -463,7 +490,7 @@ def main():
     p_det = torch.load(args.probes, map_location="cpu", weights_only=False)
     g_det = torch.load(args.gram, map_location="cpu", weights_only=False)
     layer_idx = int(bundle["layer_idx"])
-    ridge_held = float(p_det["ridge_held"])
+    ridge_fixed = float(p_det.get("ridge_fixed", p_det.get("ridge_held", 1e-2)))
     h_det_all = p_det["h_post_attn"]
     M = int(g_det["M"])
     G_det = unpack_sym_triu(g_det["G_triu_f32"], M)
@@ -473,32 +500,35 @@ def main():
 
     text_model, lm_head, _, _ = lc.load_qwen35_text_backbone(bundle["model_dir"], dtype=lc.DEFAULT_DTYPE, dev=lc.DEV)
     mdtype = next(text_model.parameters()).dtype
+    mdtype_str = str(mdtype)
     text_model._orig_lm_head = lm_head
     mlp22 = text_model.layers[layer_idx].mlp
 
-    # Load permanent Layer-22 disk caches if built (ZERO early-layer forward passes, 4x-8x faster exact KL!)
+    # Load permanent Layer-22 disk caches if built (P0-2: hard-assert single locked cache_dtype!)
     fast_test_p = os.path.join(args.out_dir, "fast_l22_cache.pt")
     fast_kl_p = os.path.join(args.out_dir, "fast_l22_test_kl_cache.pt")
     fast_div_p = os.path.join(args.out_dir, "fast_l22_diverse_train.pt")
     fast_pr_p = os.path.join(args.out_dir, "fast_l22_prose_train.pt")
 
     if os.path.exists(fast_test_p):
-        print(f"[FastCache] Loaded {fast_test_p} (skipping layers 0..21 for test suites!)", flush=True)
         cached_test = torch.load(fast_test_p, map_location="cpu", weights_only=False)
+        assert cached_test.get("_cache_dtype") == mdtype_str, f"P0-2 cache dtype mismatch: {cached_test.get('_cache_dtype')} vs {mdtype_str}"
+        print(f"[FastCache] Loaded {fast_test_p} (locked {mdtype_str})", flush=True)
     else:
         cached_test = {}
         for sn in SUITES:
             ids = bundle["test_suites"][sn]
-            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16)
+            h_pa, h_fin = lc.forward_to_layer_post_attn(text_model, ids, layer_idx=layer_idx, bs=16, store_dtype=mdtype)
             cached_test[sn] = (h_pa, h_fin, ids)
 
     teacher_test = None
     z_kls_cached = None
     if os.path.exists(fast_kl_p):
         fk = torch.load(fast_kl_p, map_location="cpu", weights_only=False)
+        assert fk.get("cache_dtype") == mdtype_str, f"P0-2 test KL cache dtype mismatch: {fk.get('cache_dtype')} vs {mdtype_str}"
         teacher_test = fk["teacher_test"]
         z_kls_cached = fk["z_kls"]
-        print(f"[FastCache] Loaded exact teacher KL cache {fast_kl_p} (parity audit: {fk['parity_audit']})", flush=True)
+        print(f"[FastCache] Loaded exact teacher KL cache {fast_kl_p} ({mdtype_str}, parity: {fk['parity_audit']})", flush=True)
 
     div_tr_hpa = div_tr_hfin = div_hd_hpa = div_hd_hfin = None
     div_tr_tc = div_hd_tc = None
@@ -507,38 +537,46 @@ def main():
 
     if args.task in ("all", "yardsticks"):
         if os.path.exists(fast_div_p):
-            print(f"[FastCache] Loaded {fast_div_p} (skipping layers 0..21 + teacher lm_head!)", flush=True)
             fd = torch.load(fast_div_p, map_location="cpu", weights_only=False)
+            assert fd.get("cache_dtype") == mdtype_str, f"P0-2 diverse train cache dtype mismatch: {fd.get('cache_dtype')} vs {mdtype_str}"
+            print(f"[FastCache] Loaded {fast_div_p} ({mdtype_str})", flush=True)
             div_tr_hpa, div_tr_tc = fd["tr_hpa"], (fd["tr_neg_H"], fd["tr_Ew"])
             div_hd_hpa, div_hd_tc = fd["hd_hpa"], (fd["hd_neg_H"], fd["hd_Ew"])
         else:
-            div_tr_hpa, div_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=16)
-            div_hd_hpa, div_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=16)
+            div_tr_hpa, div_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_train"], layer_idx=layer_idx, bs=16, store_dtype=mdtype)
+            div_hd_hpa, div_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["diverse_held"], layer_idx=layer_idx, bs=16, store_dtype=mdtype)
 
     if args.task in ("all", "check1"):
         if os.path.exists(fast_pr_p):
-            print(f"[FastCache] Loaded {fast_pr_p} (skipping layers 0..21 + teacher lm_head!)", flush=True)
             fp = torch.load(fast_pr_p, map_location="cpu", weights_only=False)
+            assert fp.get("cache_dtype") == mdtype_str, f"P0-2 prose train cache dtype mismatch: {fp.get('cache_dtype')} vs {mdtype_str}"
+            print(f"[FastCache] Loaded {fast_pr_p} ({mdtype_str})", flush=True)
             pr_tr_hpa, pr_tr_tc = fp["tr_hpa"], (fp["tr_neg_H"], fp["tr_Ew"])
             pr_hd_hpa, pr_hd_tc = fp["hd_hpa"], (fp["hd_neg_H"], fp["hd_Ew"])
         else:
-            pr_tr_hpa, pr_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=16)
-            pr_hd_hpa, pr_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=16)
+            pr_tr_hpa, pr_tr_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_train"], layer_idx=layer_idx, bs=16, store_dtype=mdtype)
+            pr_hd_hpa, pr_hd_hfin = lc.forward_to_layer_post_attn(text_model, bundle["prose_held"], layer_idx=layer_idx, bs=16, store_dtype=mdtype)
 
     lc.offload_early_layers_after_cache_(text_model, layer_idx=layer_idx)
-    if torch.cuda.is_available() and (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0):
-        args.bs = min(args.bs, 4)
+    # P0-4: NEVER silently halve effective `args.bs` on smaller GPUs (gradient accumulation inside train loop preserves constant effective bs=8!)
 
     z_kls = {}
     for cn in cut_names:
+        mZ_chk = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
         if z_kls_cached is not None and cn in z_kls_cached:
             z_kls[cn] = z_kls_cached[cn]
         else:
-            mZ = lc.make_Z_mlp(mlp22, bundle["cuts"][cn]["D"])
             if teacher_test is not None:
-                z_kls[cn] = {sn: lc.eval_candidate_fast_exact_kl(text_model, lm_head, cached_test[sn][0], teacher_test[sn], cached_test[sn][2], mZ, layer_idx=layer_idx)[1] for sn in SUITES}
+                z_kls[cn] = {sn: lc.eval_candidate_fast_exact_kl(text_model, lm_head, cached_test[sn][0], teacher_test[sn], cached_test[sn][2], mZ_chk, layer_idx=layer_idx)[1] for sn in SUITES}
             else:
-                z_kls[cn] = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
+                z_kls[cn] = {sn: lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ_chk, layer_idx=layer_idx, bs=8)[1] for sn in SUITES}
+        # P0-2: Hard-assert Raw_Z step-0 recovery == 0.0 across ALL 5 suites!
+        for sn in SUITES:
+            if teacher_test is not None:
+                rz_chk, _ = lc.eval_candidate_fast_exact_kl(text_model, lm_head, cached_test[sn][0], teacher_test[sn], cached_test[sn][2], mZ_chk, layer_idx=layer_idx, kl_Z_seq=z_kls[cn][sn])
+            else:
+                rz_chk, _ = lc.eval_candidate_from_layer(text_model, lm_head, *cached_test[sn], mZ_chk, layer_idx=layer_idx, kl_Z_seq=z_kls[cn][sn], bs=8)
+            assert abs(rz_chk["rec"]) < 1e-4, f"P0-2 Raw_Z step-0 rec != 0 on {cn}/{sn}: {rz_chk['rec']}"
 
     def grade_mlp(cn, m_cand):
         assert lc.verify_deleted_zero_mlp(m_cand, bundle["cuts"][cn]["D"]) == 0.0
@@ -603,8 +641,8 @@ def main():
                 sc_2x, _ = grade_mlp(cn, m_2x)
                 cut_rec["FreeCutLayer_2xSteps_Check"] = dict(scores=sc_2x, info=inf_2x)
 
-            # 3) FreeLocalPlusHead (Layer 22 + Layer 23 + norm; tied lm_head frozen!)
-            bs_h = min(args.bs, 2) if (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0) else args.bs
+            # 3) FreeLocalPlusHead (Layer 22 + Layer 23 + norm; tied lm_head frozen; constant effective bs=args.bs!)
+            bs_h = args.bs
             lr_h, grid_h = select_best_lr_on_held(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", screen_steps=scr_st, bs=bs_h, tr_teacher=div_tr_tc, hd_teacher=div_hd_tc)
             m_fh, _, extra_h, inf_fh = train_from_layer22_cached(text_model, lm_head, s2["Unified_1Hop_L22Only"], div_tr_hpa, div_tr_hfin, div_hd_hpa, div_hd_hfin, div_hd_ids, D, K, layer_idx, scope="local_plus_head", lr=lr_h, n_steps=args.n_steps, bs=bs_h, tr_teacher=div_tr_tc, hd_teacher=div_hd_tc)
             row_h = {}
@@ -744,19 +782,20 @@ def main():
             cw[pos_B] = wB
 
             ts_w = time.time()
-            m_w0 = lc.apply_write_only_swiglu(mlp22, G_det, D_all, K_all, ridge=ridge_held, child_weights=cw, dev=lc.DEV)
+            m_w0 = lc.apply_write_only_swiglu(mlp22, G_det, D_all, K_all, ridge=ridge_fixed, child_weights=cw, dev=lc.DEV)
             sec_w = round(time.time() - ts_w, 3)
             sc_w = grade_dial(m_w0)
             dial_out["w0_dial"][cname] = dict(scores=sc_w, sec=sec_w)
 
-            bs_d = 8 if (args.smoke or (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 14.0)) else 32
+            bs_d = 8 if args.smoke else 16
             m_1h, _, inf_1h = solve_unified_swiglu_lbfgs_gpu(
                 text_model, m_w0, h_det_all, D_all, K_all, layer_idx=layer_idx,
                 mode="post_L1_l22only", max_iter=max_it_d, bs=bs_d, child_weights=cw,
             )
             sc_1h = grade_dial(m_1h)
-            jb = lc.job_test_swiglu_gpu(text_model, m_1h, cached_test["code"][0], D_all, K_all, layer_idx=layer_idx)
-            dial_out["unified_1hop_dial"][cname] = dict(scores=sc_1h, meta=inf_1h, job_code=jb)
+            jb_all = {sn: lc.job_test_swiglu_gpu(text_model, m_1h, cached_test[sn][0], D_all, K_all, layer_idx=layer_idx) for sn in SUITES}
+            jb = jb_all["code"]
+            dial_out["unified_1hop_dial"][cname] = dict(scores=sc_1h, meta=inf_1h, job_code=jb, job_all=jb_all)
             print(
                 f"  [Dial {cname:<17}] W0 ({sec_w:.2f}s): Code={sc_w['code']*100:5.2f}% For={sc_w['foreign_struct']*100:5.2f}% | "
                 f"Unified1Hop ({inf_1h['sec']:.1f}s): Code={sc_1h['code']*100:5.2f}% For={sc_1h['foreign_struct']*100:5.2f}% (faith={jb['self_corr_median']})",

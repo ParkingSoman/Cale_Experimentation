@@ -208,15 +208,20 @@ def find_disjoint_capability_branches(text_model, code_blocks: torch.Tensor, for
     score_for = np.where(active, -ratio, -1e9)
     D_A = sorted(int(x) for x in np.argsort(-score_code)[:n_per_branch])
     set_A = set(D_A)
-    D_B = sorted(int(x) for x in np.argsort(-score_for) if int(x) not in set_A)[:n_per_branch]
+    D_B = sorted([int(x) for x in np.argsort(-score_for) if int(x) not in set_A][:n_per_branch])
     assert len(set(D_A) & set(D_B)) == 0
+    assert len(D_A) == n_per_branch and len(D_B) == n_per_branch
+    mean_lr_A = round(float(ratio[D_A].mean()), 3)
+    mean_lr_B = round(float(ratio[D_B].mean()), 3)
+    assert mean_lr_A > 0.5, f"D_A (code) not selective enough: {mean_lr_A}"
+    assert mean_lr_B < -0.5, f"D_B (foreign) not selective enough: {mean_lr_B}"
     D_all = sorted(D_A + D_B)
     K_all = sorted(i for i in range(M) if i not in set(D_all))
     return dict(
         D_A=D_A, D_B=D_B, D_all=D_all, K_all=K_all,
         label_A="code_branch", label_B="foreign_branch",
-        mean_logratio_A=round(float(ratio[D_A].mean()), 3),
-        mean_logratio_B=round(float(ratio[D_B].mean()), 3),
+        mean_logratio_A=mean_lr_A,
+        mean_logratio_B=mean_lr_B,
     )
 
 
@@ -300,28 +305,29 @@ def main():
         ("meta-math/MetaMathQA", "default", "train", 0, [("query", "response")]),
     ], target_chars=ch_tr_sub + ch_held, label="math_train")
 
-    # Foreign languages (zh + fr + es + de) + structured JSON
-    for_te_all, for_tr_all = [], []
-    for lang in ("zh", "fr", "es", "de"):
+    # Foreign languages (zh + fr + es + de) + structured JSON — strict equal per-language block quotas!
+    langs = ("zh", "fr", "es", "de")
+    for_te_by_lang, for_tr_by_lang = {}, {}
+    for lang in langs:
         tx_te, p_te = fetch_first_working([
             ("wikimedia/wikipedia", f"20231101.{lang}", "train", 0, ["text"]),
-        ], target_chars=ch_test // 3, label=f"for_{lang}_test")
+        ], target_chars=ch_test // 2, label=f"for_{lang}_test")
         tx_tr, p_tr = fetch_first_working([
             ("wikimedia/wikipedia", f"20231101.{lang}", "train", 2000, ["text"]),
-        ], target_chars=(ch_tr_sub + ch_held) // 3, label=f"for_{lang}_train")
+        ], target_chars=(ch_tr_sub + ch_held) // 2, label=f"for_{lang}_train")
         provenance[f"foreign_{lang}_test"] = p_te
         provenance[f"foreign_{lang}_train"] = p_tr
         # Interleave real multilingual prose and structured JSON records derived from them
-        for k, s in enumerate(tx_te):
-            if k % 5 == 0:
-                for_te_all.append(json.dumps({"lang": lang, "id": k, "excerpt": s[:600], "tokens_est": len(s.split())}, ensure_ascii=False))
-            else:
-                for_te_all.append(s)
-        for k, s in enumerate(tx_tr):
-            if k % 5 == 0:
-                for_tr_all.append(json.dumps({"lang": lang, "id": 2000 + k, "excerpt": s[:600], "tokens_est": len(s.split())}, ensure_ascii=False))
-            else:
-                for_tr_all.append(s)
+        for_te_by_lang[lang] = [
+            json.dumps({"lang": lang, "id": k, "excerpt": s[:600], "tokens_est": len(s.split())}, ensure_ascii=False)
+            if k % 5 == 0 else s
+            for k, s in enumerate(tx_te)
+        ]
+        for_tr_by_lang[lang] = [
+            json.dumps({"lang": lang, "id": 2000 + k, "excerpt": s[:600], "tokens_est": len(s.split())}, ensure_ascii=False)
+            if k % 5 == 0 else s
+            for k, s in enumerate(tx_tr)
+        ]
 
     weird_txts = build_weird_stress_texts(n_docs=max(200, args.n_test * 2))
     provenance["weird_stress_test"] = "deterministic_zero_seed_stress_v1"
@@ -341,9 +347,16 @@ def main():
     math_tr_full = tokenize_into_blocks(tok, math_tr_txts, args.seq_len, n_sub + n_hd_sub)
     math_held, math_train = math_tr_full[:n_hd_sub], math_tr_full[n_hd_sub:]
 
-    foreign_test = tokenize_into_blocks(tok, for_te_all, args.seq_len, args.n_test)
-    foreign_tr_full = tokenize_into_blocks(tok, for_tr_all, args.seq_len, n_sub + n_hd_sub)
-    foreign_held, foreign_train = foreign_tr_full[:n_hd_sub], foreign_tr_full[n_hd_sub:]
+    # Equal quota per language (zh / fr / es / de) interleaved so no single script dominates!
+    q_te = args.n_test // len(langs)
+    q_hd = n_hd_sub // len(langs)
+    q_tr = n_sub // len(langs)
+    te_per_l = [tokenize_into_blocks(tok, for_te_by_lang[lg], args.seq_len, q_te) for lg in langs]
+    tr_full_per_l = [tokenize_into_blocks(tok, for_tr_by_lang[lg], args.seq_len, q_hd + q_tr) for lg in langs]
+    # Interleave across languages along axis 0: [zh0, fr0, es0, de0, zh1, ...]
+    foreign_test = torch.stack(te_per_l, dim=1).reshape(args.n_test, args.seq_len)
+    foreign_held = torch.stack([t[:q_hd] for t in tr_full_per_l], dim=1).reshape(n_hd_sub, args.seq_len)
+    foreign_train = torch.stack([t[q_hd:q_hd + q_tr] for t in tr_full_per_l], dim=1).reshape(n_sub, args.seq_len)
 
     weird_test = tokenize_into_blocks(tok, weird_txts, args.seq_len, args.n_test)
 

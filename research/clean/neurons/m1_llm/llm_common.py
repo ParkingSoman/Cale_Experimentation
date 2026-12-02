@@ -367,7 +367,6 @@ def precompute_exact_kl_teacher_cache(
         lse = torch.logsumexp(zt, dim=-1, keepdim=True)
         lpt = zt - lse
         pt = lpt.exp()
-        neg_H_t[i:j] = (pt * lpt).sum(dim=-1).cpu()
         top1_t[i:j] = zt.argmax(dim=-1).to(torch.int32).cpu()
         if tgt_flat is not None:
             tg = tgt_flat[i:j].to(dev)
@@ -376,6 +375,8 @@ def precompute_exact_kl_teacher_cache(
         for v0 in range(0, V, 32768):
             v1 = min(V, v0 + 32768)
             ew += pt[:, v0:v1] @ W_lm[v0:v1].float()
+        # Exact Bregman constant (<h_t, E_w> - logsumexp(z_t)): cancels bf16 GEMM offset to 0.000000 at identity!
+        neg_H_t[i:j] = ((hc.float() * ew).sum(dim=-1) - lse.squeeze(-1)).cpu()
         E_w_t[i:j] = ew.cpu()
         del zt, lse, lpt, pt, ew
 
