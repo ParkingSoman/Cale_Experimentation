@@ -15,6 +15,7 @@ description: >-
 - **Pre-staged datasets on `/bigtemp/fkm5yp/`:**
   - Reading/val/test photos (`28,000` train / `2,000` held / `5,000` test) & loader: `/bigtemp/fkm5yp/n6/clean/curves/map_agents/resnet18/net.py`
   - **142,907** extra ImageNet-train photos: `/bigtemp/fkm5yp/distill/extra/extra_00..51.npz` (~28.1 GB decoded uint8; keep in VRAM if GPU `>=68 GB`, else pinned CPU RAM with `memory_gb=48`).
+  - **`Qwen3.5-2B` Layer-22 caches & certified Tree Maps:** `/bigtemp/fkm5yp/m1_llm/` (`l22_tail_only.pt`, `l22_lm_head.pt`, `eval_bundle.pt`, `fast_l22_cache.pt`, `draconian_tree_map_gram.pt`, `draconian_treemap_l22.pt`).
 
 ## 2. Real Limits vs. Best Practices
 - **90 MiB per-file upload cap (REAL tunnel limit):** Compact `.pt` bundles (`float16` for large matrices, JPEG bytes for images) and assert `<85 MiB` before `gpu_push`; split larger artifacts into multiple files.

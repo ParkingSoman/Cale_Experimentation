@@ -11,7 +11,7 @@ description: >-
 # Neuron-Tree Theory Workflow
 
 ## 1. Start of Every Research Session
-1. Read [NEURON-TREE-THEORY.md](../../../research/clean/NEURON-TREE-THEORY.md) first — it is our single living source of truth for concepts, vocabulary, proven laws, open ideas, and dead ends.
+1. Read [DEFINITIONS.md](../../../research/clean/DEFINITIONS.md) (locked plain-English vocabulary: **Tree Mapping**, **Tree Rungs**) and [NEURON-TREE-THEORY.md](../../../research/clean/NEURON-TREE-THEORY.md) first — our single living source of truth for concepts, proven laws, open ideas, and dead ends.
 2. Check `git log -n 3 --oneline` and the top status banner of the active milestone ledger and report ([MILESTONE-1-EVIDENCE.md](../../../research/clean/MILESTONE-1-EVIDENCE.md) and [MILESTONE-1-REPORT.md](../../../research/clean/MILESTONE-1-REPORT.md)) FIRST to read any already-catalogued adversarial audit P0/P1 bugs, claim scopes, retracted checks, and active falsification tests before manually scanning code.
 3. **Python environment:** Run local experiment scripts with `research/clean/curves/.venv/bin/python` (PyTorch, torchvision, scipy, numpy; note MPS is unavailable inside the sandbox, so local runs execute on 4 CPU threads).
 
