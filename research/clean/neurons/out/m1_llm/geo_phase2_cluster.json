@@ -1,0 +1,717 @@
+{
+  "mode": "cluster_248k",
+  "device": "cuda",
+  "dtype": "torch.float16",
+  "det_diff": 0.0,
+  "engines": {
+    "Eng2A_GaussMomentFlow_T1": {
+      "sec": 29.34,
+      "n_states": 16384,
+      "highway_geom": {
+        "mu_rms2": 0.84671,
+        "raw_rms": 0.4596,
+        "med_kurtosis": 3.01,
+        "mu_vs_real": {
+          "mu_cos": 0.7482,
+          "abs_mu_cos": 0.7482,
+          "top10_lane_overlap": 0.2,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.56032,
+          "cov_offdiag_cos": 0.28624,
+          "top16_subspace_ov": 0.0972,
+          "top64_subspace_ov": 0.091,
+          "eff_rank": 1.39,
+          "diag_rms_corr": 0.81466,
+          "log_diag_rms_corr": 0.53471
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.13998,
+          "cov_offdiag_cos": 0.07541,
+          "top16_subspace_ov": 0.0546,
+          "top64_subspace_ov": 0.0817,
+          "eff_rank": 37.2,
+          "diag_rms_corr": 0.55072,
+          "log_diag_rms_corr": 0.59901
+        }
+      },
+      "stats": {
+        "n_states": 16384,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.01833,
+        "rms_med": 0.07743,
+        "rms_max": 5.85602,
+        "min_fire_cnt": 421,
+        "med_fire_cnt": 8136
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.21176,
+        "offdiag_mae": 0.28173,
+        "sign_acc_gt15": 0.6528,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.0317,
+        "rms_corr": 0.6653,
+        "row_corr_min": -0.5027,
+        "row_corr_p05": -0.3382,
+        "row_corr_med": 0.1756,
+        "row_corr_p95": 0.4861
+      },
+      "clarity": {
+        "top1_mass": 0.0393,
+        "top4_mass": 0.0804,
+        "top16_mass": 0.1361,
+        "top32_mass": 0.1692,
+        "mean_entropy": 9.4658
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.001,
+          "avg_all4": 0.41449,
+          "avg_all5": 0.44207,
+          "suites": {
+            "prose": 0.45966,
+            "code": 0.3737,
+            "math": 0.26386,
+            "foreign_struct": 0.56074,
+            "weird_stress": 0.55241
+          }
+        },
+        "c37p": {
+          "ridge": 0.03,
+          "avg_all4": 0.24284,
+          "avg_all5": 0.26255,
+          "suites": {
+            "prose": 0.2634,
+            "code": 0.16813,
+            "math": 0.21307,
+            "foreign_struct": 0.32675,
+            "weird_stress": 0.34139
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.16456,
+          "avg_all5": 0.16031,
+          "suites": {
+            "prose": 0.18007,
+            "code": 0.12376,
+            "math": 0.1299,
+            "foreign_struct": 0.22453,
+            "weird_stress": 0.14327
+          }
+        }
+      }
+    },
+    "Eng2A_CrossPosMomentFlow_T4": {
+      "sec": 22.78,
+      "n_states": 4096,
+      "highway_geom": {
+        "mu_rms2": 0.33493,
+        "raw_rms": 0.5126,
+        "med_kurtosis": 2.97,
+        "mu_vs_real": {
+          "mu_cos": 0.61002,
+          "abs_mu_cos": 0.61002,
+          "top10_lane_overlap": 0.1,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.37017,
+          "cov_offdiag_cos": 0.1663,
+          "top16_subspace_ov": 0.0455,
+          "top64_subspace_ov": 0.0545,
+          "eff_rank": 8.5,
+          "diag_rms_corr": 0.81385,
+          "log_diag_rms_corr": 0.43268
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.08256,
+          "cov_offdiag_cos": 0.01652,
+          "top16_subspace_ov": 0.02,
+          "top64_subspace_ov": 0.0489,
+          "eff_rank": 118.88,
+          "diag_rms_corr": 0.30843,
+          "log_diag_rms_corr": 0.20987
+        }
+      },
+      "stats": {
+        "n_states": 4096,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.03814,
+        "rms_med": 0.13596,
+        "rms_max": 8.05706,
+        "min_fire_cnt": 541,
+        "med_fire_cnt": 2656
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.25675,
+        "offdiag_mae": 0.14536,
+        "sign_acc_gt15": 0.6496,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.0366,
+        "rms_corr": 0.7021,
+        "row_corr_min": -0.526,
+        "row_corr_p05": -0.3657,
+        "row_corr_med": 0.1608,
+        "row_corr_p95": 0.5482
+      },
+      "clarity": {
+        "top1_mass": 0.0116,
+        "top4_mass": 0.0259,
+        "top16_mass": 0.0511,
+        "top32_mass": 0.0702,
+        "mean_entropy": 10.2277
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.1,
+          "avg_all4": 0.35226,
+          "avg_all5": 0.37403,
+          "suites": {
+            "prose": 0.35713,
+            "code": 0.25699,
+            "math": 0.32029,
+            "foreign_struct": 0.47465,
+            "weird_stress": 0.46109
+          }
+        },
+        "c37p": {
+          "ridge": 0.1,
+          "avg_all4": 0.14784,
+          "avg_all5": 0.18478,
+          "suites": {
+            "prose": 0.09001,
+            "code": 0.13727,
+            "math": 0.14735,
+            "foreign_struct": 0.21673,
+            "weird_stress": 0.33254
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.1121,
+          "avg_all5": 0.12504,
+          "suites": {
+            "prose": 0.05281,
+            "code": 0.0933,
+            "math": 0.15871,
+            "foreign_struct": 0.14359,
+            "weird_stress": 0.17678
+          }
+        }
+      }
+    },
+    "Eng2B_ContFlow_T1": {
+      "sec": 65.15,
+      "n_states": 16384,
+      "highway_geom": {
+        "mu_rms2": 0.78012,
+        "raw_rms": 0.4622,
+        "med_kurtosis": 3.77,
+        "mu_vs_real": {
+          "mu_cos": 0.75232,
+          "abs_mu_cos": 0.75232,
+          "top10_lane_overlap": 0.2,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.56825,
+          "cov_offdiag_cos": 0.30373,
+          "top16_subspace_ov": 0.1301,
+          "top64_subspace_ov": 0.1192,
+          "eff_rank": 1.62,
+          "diag_rms_corr": 0.82712,
+          "log_diag_rms_corr": 0.5938
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.22885,
+          "cov_offdiag_cos": 0.135,
+          "top16_subspace_ov": 0.1234,
+          "top64_subspace_ov": 0.117,
+          "eff_rank": 48.33,
+          "diag_rms_corr": 0.66064,
+          "log_diag_rms_corr": 0.65479
+        }
+      },
+      "stats": {
+        "n_states": 16384,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.03039,
+        "rms_med": 0.0916,
+        "rms_max": 6.3123,
+        "min_fire_cnt": 1090,
+        "med_fire_cnt": 8563
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.26878,
+        "offdiag_mae": 0.19959,
+        "sign_acc_gt15": 0.6827,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.041,
+        "rms_corr": 0.7027,
+        "row_corr_min": -0.5587,
+        "row_corr_p05": -0.3488,
+        "row_corr_med": 0.2167,
+        "row_corr_p95": 0.548
+      },
+      "clarity": {
+        "top1_mass": 0.0532,
+        "top4_mass": 0.1105,
+        "top16_mass": 0.1851,
+        "top32_mass": 0.2282,
+        "mean_entropy": 8.7715
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.01,
+          "avg_all4": 0.55736,
+          "avg_all5": 0.57848,
+          "suites": {
+            "prose": 0.58098,
+            "code": 0.5468,
+            "math": 0.46055,
+            "foreign_struct": 0.64112,
+            "weird_stress": 0.66295
+          }
+        },
+        "c37p": {
+          "ridge": 0.1,
+          "avg_all4": 0.35186,
+          "avg_all5": 0.37509,
+          "suites": {
+            "prose": 0.37083,
+            "code": 0.28692,
+            "math": 0.31134,
+            "foreign_struct": 0.43837,
+            "weird_stress": 0.468
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.2583,
+          "avg_all5": 0.25823,
+          "suites": {
+            "prose": 0.27482,
+            "code": 0.21996,
+            "math": 0.23671,
+            "foreign_struct": 0.30172,
+            "weird_stress": 0.25796
+          }
+        }
+      }
+    },
+    "Eng2B_ContFlow_T8": {
+      "sec": 22.13,
+      "n_states": 28672,
+      "highway_geom": {
+        "mu_rms2": 0.62329,
+        "raw_rms": 0.6262,
+        "med_kurtosis": 3.16,
+        "mu_vs_real": {
+          "mu_cos": 0.84207,
+          "abs_mu_cos": 0.84207,
+          "top10_lane_overlap": 0.4,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.70704,
+          "cov_offdiag_cos": 0.46957,
+          "top16_subspace_ov": 0.1306,
+          "top64_subspace_ov": 0.1056,
+          "eff_rank": 2.55,
+          "diag_rms_corr": 0.9106,
+          "log_diag_rms_corr": 0.71653
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.21361,
+          "cov_offdiag_cos": 0.11854,
+          "top16_subspace_ov": 0.0926,
+          "top64_subspace_ov": 0.099,
+          "eff_rank": 112.58,
+          "diag_rms_corr": 0.74432,
+          "log_diag_rms_corr": 0.74628
+        }
+      },
+      "stats": {
+        "n_states": 28672,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.04024,
+        "rms_med": 0.10981,
+        "rms_max": 9.66947,
+        "min_fire_cnt": 4597,
+        "med_fire_cnt": 17124
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.33091,
+        "offdiag_mae": 0.17044,
+        "sign_acc_gt15": 0.7246,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.0549,
+        "rms_corr": 0.7684,
+        "row_corr_min": -0.5578,
+        "row_corr_p05": -0.3898,
+        "row_corr_med": 0.2801,
+        "row_corr_p95": 0.6097
+      },
+      "clarity": {
+        "top1_mass": 0.0538,
+        "top4_mass": 0.1052,
+        "top16_mass": 0.1716,
+        "top32_mass": 0.2111,
+        "mean_entropy": 8.9693
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.03,
+          "avg_all4": 0.77288,
+          "avg_all5": 0.79887,
+          "suites": {
+            "prose": 0.74468,
+            "code": 0.78181,
+            "math": 0.74489,
+            "foreign_struct": 0.82015,
+            "weird_stress": 0.9028
+          }
+        },
+        "c37p": {
+          "ridge": 0.1,
+          "avg_all4": 0.40139,
+          "avg_all5": 0.44793,
+          "suites": {
+            "prose": 0.39796,
+            "code": 0.36848,
+            "math": 0.35568,
+            "foreign_struct": 0.48345,
+            "weird_stress": 0.63406
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.29375,
+          "avg_all5": 0.30386,
+          "suites": {
+            "prose": 0.25539,
+            "code": 0.30049,
+            "math": 0.27296,
+            "foreign_struct": 0.34616,
+            "weird_stress": 0.3443
+          }
+        }
+      }
+    },
+    "Eng2C_DictPush_T1": {
+      "sec": 63.2,
+      "n_states": 16384,
+      "highway_geom": {
+        "mu_rms2": 0.63456,
+        "raw_rms": 0.4855,
+        "med_kurtosis": 3.6,
+        "mu_vs_real": {
+          "mu_cos": 0.74457,
+          "abs_mu_cos": 0.74457,
+          "top10_lane_overlap": 0.2,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.56176,
+          "cov_offdiag_cos": 0.33345,
+          "top16_subspace_ov": 0.1723,
+          "top64_subspace_ov": 0.1667,
+          "eff_rank": 2.4,
+          "diag_rms_corr": 0.83116,
+          "log_diag_rms_corr": 0.67669
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.30175,
+          "cov_offdiag_cos": 0.17778,
+          "top16_subspace_ov": 0.1667,
+          "top64_subspace_ov": 0.1652,
+          "eff_rank": 80.29,
+          "diag_rms_corr": 0.73747,
+          "log_diag_rms_corr": 0.72043
+        }
+      },
+      "stats": {
+        "n_states": 16384,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.04617,
+        "rms_med": 0.12887,
+        "rms_max": 7.52729,
+        "min_fire_cnt": 2708,
+        "med_fire_cnt": 9474
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.35776,
+        "offdiag_mae": 0.11703,
+        "sign_acc_gt15": 0.7226,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.0541,
+        "rms_corr": 0.7394,
+        "row_corr_min": -0.635,
+        "row_corr_p05": -0.3437,
+        "row_corr_med": 0.2735,
+        "row_corr_p95": 0.6304
+      },
+      "clarity": {
+        "top1_mass": 0.089,
+        "top4_mass": 0.1714,
+        "top16_mass": 0.2728,
+        "top32_mass": 0.3286,
+        "mean_entropy": 7.7106
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.03,
+          "avg_all4": 0.66662,
+          "avg_all5": 0.6756,
+          "suites": {
+            "prose": 0.66757,
+            "code": 0.66934,
+            "math": 0.61082,
+            "foreign_struct": 0.71876,
+            "weird_stress": 0.71153
+          }
+        },
+        "c37p": {
+          "ridge": 0.1,
+          "avg_all4": 0.44283,
+          "avg_all5": 0.46342,
+          "suites": {
+            "prose": 0.43905,
+            "code": 0.3772,
+            "math": 0.41736,
+            "foreign_struct": 0.53773,
+            "weird_stress": 0.54576
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.32515,
+          "avg_all5": 0.34391,
+          "suites": {
+            "prose": 0.32157,
+            "code": 0.28835,
+            "math": 0.31695,
+            "foreign_struct": 0.37371,
+            "weird_stress": 0.41896
+          }
+        }
+      }
+    },
+    "Eng2C_DictPush_T8_Strided": {
+      "sec": 17.91,
+      "n_states": 28672,
+      "highway_geom": {
+        "mu_rms2": 0.53817,
+        "raw_rms": 0.6545,
+        "med_kurtosis": 3.28,
+        "mu_vs_real": {
+          "mu_cos": 0.89583,
+          "abs_mu_cos": 0.89583,
+          "top10_lane_overlap": 0.4,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.79937,
+          "cov_offdiag_cos": 0.60901,
+          "top16_subspace_ov": 0.2096,
+          "top64_subspace_ov": 0.1861,
+          "eff_rank": 3.36,
+          "diag_rms_corr": 0.93327,
+          "log_diag_rms_corr": 0.79523
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.35217,
+          "cov_offdiag_cos": 0.23197,
+          "top16_subspace_ov": 0.1906,
+          "top64_subspace_ov": 0.1816,
+          "eff_rank": 99.27,
+          "diag_rms_corr": 0.77561,
+          "log_diag_rms_corr": 0.76858
+        }
+      },
+      "stats": {
+        "n_states": 28672,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.05419,
+        "rms_med": 0.14267,
+        "rms_max": 10.50842,
+        "min_fire_cnt": 6647,
+        "med_fire_cnt": 17281
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.44629,
+        "offdiag_mae": 0.09037,
+        "sign_acc_gt15": 0.7855,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.0727,
+        "rms_corr": 0.7995,
+        "row_corr_min": -0.6188,
+        "row_corr_p05": -0.2861,
+        "row_corr_med": 0.3612,
+        "row_corr_p95": 0.6993
+      },
+      "clarity": {
+        "top1_mass": 0.0925,
+        "top4_mass": 0.1702,
+        "top16_mass": 0.2632,
+        "top32_mass": 0.3156,
+        "mean_entropy": 7.8194
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.1,
+          "avg_all4": 0.87409,
+          "avg_all5": 0.88505,
+          "suites": {
+            "prose": 0.8502,
+            "code": 0.86642,
+            "math": 0.86526,
+            "foreign_struct": 0.91447,
+            "weird_stress": 0.92889
+          }
+        },
+        "c37p": {
+          "ridge": 0.1,
+          "avg_all4": 0.51547,
+          "avg_all5": 0.56268,
+          "suites": {
+            "prose": 0.5148,
+            "code": 0.4545,
+            "math": 0.4865,
+            "foreign_struct": 0.60606,
+            "weird_stress": 0.75152
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.41098,
+          "avg_all5": 0.43353,
+          "suites": {
+            "prose": 0.38814,
+            "code": 0.38905,
+            "math": 0.40254,
+            "foreign_struct": 0.4642,
+            "weird_stress": 0.52371
+          }
+        }
+      }
+    },
+    "Eng2D_WeightQK_Resonant_T8": {
+      "sec": 17.93,
+      "n_states": 28672,
+      "highway_geom": {
+        "mu_rms2": 0.55293,
+        "raw_rms": 0.6568,
+        "med_kurtosis": 3.19,
+        "mu_vs_real": {
+          "mu_cos": 0.873,
+          "abs_mu_cos": 0.873,
+          "top10_lane_overlap": 0.4,
+          "top1_lane_cand": 1201,
+          "top1_lane_ref": 1201
+        },
+        "unc_vs_real": {
+          "cov_cos": 0.75827,
+          "cov_offdiag_cos": 0.54777,
+          "top16_subspace_ov": 0.1751,
+          "top64_subspace_ov": 0.1611,
+          "eff_rank": 3.19,
+          "diag_rms_corr": 0.91496,
+          "log_diag_rms_corr": 0.76609
+        },
+        "cen_vs_real": {
+          "cov_cos": 0.25455,
+          "cov_offdiag_cos": 0.15916,
+          "top16_subspace_ov": 0.1465,
+          "top64_subspace_ov": 0.1567,
+          "eff_rank": 84.85,
+          "diag_rms_corr": 0.70536,
+          "log_diag_rms_corr": 0.74925
+        }
+      },
+      "stats": {
+        "n_states": 28672,
+        "n_alive_rms_gt_001": 6144,
+        "n_alive_max_gt_010": 6144,
+        "rms_min": 0.05117,
+        "rms_med": 0.13606,
+        "rms_max": 10.20747,
+        "min_fire_cnt": 6160,
+        "med_fire_cnt": 17721
+      },
+      "vs_real_gram": {
+        "offdiag_corr": 0.37973,
+        "offdiag_mae": 0.11501,
+        "sign_acc_gt15": 0.7494,
+        "n_ref_gt15": 1848597,
+        "top32_ov": 0.0577,
+        "rms_corr": 0.7649,
+        "row_corr_min": -0.5903,
+        "row_corr_p05": -0.3197,
+        "row_corr_med": 0.2895,
+        "row_corr_p95": 0.6538
+      },
+      "clarity": {
+        "top1_mass": 0.0848,
+        "top4_mass": 0.1582,
+        "top16_mass": 0.2497,
+        "top32_mass": 0.3015,
+        "mean_entropy": 7.9655
+      },
+      "wo_248k": {
+        "c2p": {
+          "ridge": 0.03,
+          "avg_all4": 0.84771,
+          "avg_all5": 0.86397,
+          "suites": {
+            "prose": 0.82336,
+            "code": 0.84829,
+            "math": 0.82444,
+            "foreign_struct": 0.89476,
+            "weird_stress": 0.92899
+          }
+        },
+        "c37p": {
+          "ridge": 0.1,
+          "avg_all4": 0.48212,
+          "avg_all5": 0.5253,
+          "suites": {
+            "prose": 0.48183,
+            "code": 0.43279,
+            "math": 0.45949,
+            "foreign_struct": 0.55438,
+            "weird_stress": 0.69802
+          }
+        },
+        "c75p": {
+          "ridge": 0.1,
+          "avg_all4": 0.35859,
+          "avg_all5": 0.32142,
+          "suites": {
+            "prose": 0.32938,
+            "code": 0.35934,
+            "math": 0.3542,
+            "foreign_struct": 0.39146,
+            "weird_stress": 0.17271
+          }
+        }
+      }
+    }
+  },
+  "best_engine": "Eng2C_DictPush_T8_Strided",
+  "elapsed_sec": 558.03
+}
