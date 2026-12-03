@@ -1,7 +1,7 @@
 # Our Neuron & Neuron-Tree Theory (Plain-English Living Reference)
 
 > **Purpose:** One simple page tracking the core laws of how neural networks work, our current target bar, what we've proven, cool ideas to test next, and dead ends not to repeat.
-> **Locked vocabulary:** `research/clean/DEFINITIONS.md` | **Master roadmap:** `research/clean/ROADMAP.md` | **Essay anchor:** `research/clean/curves/map_agents/essay.md`
+> **Locked vocabulary:** `research/clean/DEFINITIONS.md` | **Strict component bars:** `research/clean/COMPONENT-BARS.md` | **Master roadmap:** `research/clean/ROADMAP.md` | **Essay anchor:** `research/clean/curves/map_agents/essay.md`
 
 ---
 

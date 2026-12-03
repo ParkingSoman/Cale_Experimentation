@@ -18,6 +18,7 @@
 - **North Star:** Take the single strongest open-source frontier giant — target: **Kimi K3.1 Pro (2.8T MoE)** — and use our neuron-tree calculations to scale the **entire model proportionally down to an optimal 30B total generalist** (natural sparse active scaling for fast local speed, aiming to beat **Qwen 27B** at coding). Then run that one 30B model + tiny helper map in our own **Cale inference engine** so any smaller laptop, desktop, or edge device below 30B **instantly adapts on the fly** via explicit **Configuration Files** (which neurons/experts to keep vs. delete, zero separate gigabyte downloads, zero per-size retraining), with non-agentic capability-based degradation as an explicit **Frontier Bonus Track**.
 - **Where active work lives:**
   - Master end-goal roadmap: `research/clean/ROADMAP.md` (canonical multi-milestone ladder & MoE/frontier notes).
+  - Non-negotiable per-component goals & pass/fail bars: `research/clean/COMPONENT-BARS.md` (read before starting any component work — never lower a 100% bar to "95% is good enough").
   - Living theory & locked vocabulary: `research/clean/NEURON-TREE-THEORY.md` and `research/clean/DEFINITIONS.md` (**Tree Mapping** replaces "wiring"; **Tree Rungs** replaces "layers" for the structural hierarchy).
   - Active research code & outputs: `research/clean/neurons/` (Python env: `research/clean/curves/.venv/bin/python`).
   - Milestone reports & evidence: `research/clean/MILESTONE-*-REPORT.md` and `research/clean/MILESTONE-*-EVIDENCE.md`.
