@@ -50,11 +50,14 @@ flowchart TD
     2. **Calculated 30B + Light Stage-2 Fitting (Product Bar):** Measure whether a lightweight, cheap fitting pass on the already-shrunk 30B checkpoint pushes it cleanly past **Qwen 27B** (`Qwen3.8-27B`) on coding while keeping strong generalist + foreign non-coding reliability.
 - **Done Bar:** A runnable **30B total** laptop-ready checkpoint derived from Kimi K3.1 Pro, benchmarked apples-to-apples against **Qwen 27B** on coding (SWE-bench / LiveCodeBench / multi-file repo tasks) AND generalist + non-coding foreign suites.
 
-### Milestone 4 — Cale Elastic Inference Engine (30B → Any Hardware Below It)
+### Milestone 4 — Cale Elastic Inference Engine (30B → Any Hardware Below It + Reasoning Core Mode)
 - **Goal:** Build our own local inference engine (`Cale`) tailored to run the 30B generalist smoothly on a laptop AND adapt it downward cleanly on the fly for any smaller hardware below 30B (16 GB laptops, 8 GB laptops, phones/edge).
 - **How It Works:**
   - Ships **one 30B generalist weight set** plus a **compact upfront helper map**.
   - Reads an explicit **Configuration File** specifying which neurons/experts to keep vs. delete (plus per-branch priority weights) — auto-selected for the device's memory/speed budget or customized by developers.
+  - **Two Flagship Presets From the Exact Same Pure-Weight Tree:**
+    1. **`generalist` Config (`30B` target):** Broad offline world knowledge + frontier coding.
+    2. **`reasoning_core` Config (Parallel Track — Verified Pilot on `Qwen3.5-2B`, Targeting `~1B–3B` Core on Kimi `2.8T`):** Strips encyclopedic Filing-Cabinet Leaves (narrow single-word exit switches and trivia experts) while keeping the Steel-Frame thinking skeleton + cross-word reading bridges at `100%`, pairing invisibly with automatic local/web lookup whenever stripped-leaf uncertainty spikes (delivering big-model practical intelligence on small laptops without hallucinating forgotten trivia).
   - Zero extra multi-gigabyte model files and zero per-size retraining.
 
 ### Frontier Bonus Track — Scalable Capability Interpretation & Skill-Based Degradation
