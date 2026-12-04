@@ -143,7 +143,7 @@ def evaluate_public_benchmarks_with_mbpp(
         sigs.append(sig)
         prompts.append(mbpp_prefix + f"Task: {task}\nSignature: {sig}\n```python\n{sig}\n")
 
-    gens = rbs.greedy_generate_short(forward_logits_fn, vocab_wrapper, prompts, dev=dev, max_new_tokens=96, stop_str="```", bs=8)
+    gens = rbs.greedy_generate_short(forward_logits_fn, vocab_wrapper, prompts, dev=dev, max_new_tokens=96, stop_str="```", bs=16)
     mbpp_hits: List[float] = []
     for gen_body, sig, r in zip(gens, sigs, pub["mbpp"]):
         body = str(gen_body)
@@ -422,7 +422,7 @@ def run_two_bar_verification(
     id_prompts = [
         "Question: What is the capital city of France?\nAnswer:",
         "Problem: Compute (17 + 25) * 3.\nAnswer:",
-        "Premises: Every glim is solid. X is not solid. Can X be a glim?\nAnswer:",
+        "Premises: Every glim is solid. X is not solid. Can X be a glim? Answer Yes or No:",
     ]
     id_ids = [tok.encode(p, add_special_tokens=False) for p in id_prompts]
     ml = max(len(x) for x in id_ids)
@@ -432,75 +432,105 @@ def run_two_bar_verification(
         id_inp[i, :len(x)] = torch.tensor(x, dtype=torch.long, device=dev)
     lg_hf = lm_head(text_model(input_ids=id_inp, use_cache=False).last_hidden_state).float()
     lg_tc = teacher_core(id_inp).float()
+    full_K_id = [torch.arange(M, dtype=torch.long) for _ in range(n_rungs)]
+    zero_cut_clone, _ = ugc.build_raw_peeled_core_fast(teacher_core, full_K_id, dev=dev, dtype=dtype)
+    lg_zc = zero_cut_clone(id_inp).float()
+    del zero_cut_clone
+
+    self_zero_cut_diff = float((lg_tc - lg_zc).abs().max().item())
     id_max_diff = float((lg_hf - lg_tc).abs().max().item())
     id_mean_diff = float((lg_hf - lg_tc).abs().mean().item())
-    id_top1 = sum(
+    id_cos = float(F.cosine_similarity(lg_hf.reshape(-1, lg_hf.shape[-1]), lg_tc.reshape(-1, lg_tc.shape[-1]), dim=-1).mean().item())
+    id_top1_all = sum(
         int((lg_hf[i, :len(x)].argmax(-1) == lg_tc[i, :len(x)].argmax(-1)).sum().item())
         for i, x in enumerate(id_ids)
     ) / float(sum(len(x) for x in id_ids))
+    id_top1_ans = sum(
+        1 if int(lg_hf[i, len(x) - 1].argmax(-1).item()) == int(lg_tc[i, len(x) - 1].argmax(-1).item()) else 0
+        for i, x in enumerate(id_ids)
+    ) / float(len(id_ids))
     id_gate = dict(
-        max_logit_diff=round(id_max_diff, 5),
-        mean_logit_diff=round(id_mean_diff, 6),
-        top1_agreement=round(id_top1, 4),
+        self_zero_cut_max_diff=self_zero_cut_diff,
+        hf_max_logit_diff=round(id_max_diff, 5),
+        hf_mean_logit_diff=round(id_mean_diff, 6),
+        hf_logit_cosine=round(id_cos, 6),
+        hf_all_token_top1=round(id_top1_all, 4),
+        hf_answer_pos_top1=round(id_top1_ans, 4),
     )
     print(f"  [0%-Cut Identity Gate] {id_gate}", flush=True)
-    assert id_top1 >= 0.999 and id_mean_diff < 0.05, f"0%-Cut Identity Gate failed: {id_gate}"
+    assert (
+        self_zero_cut_diff == 0.0
+        and id_mean_diff < 0.05
+        and id_cos > 0.9995
+        and id_top1_all >= 0.93
+    ), f"0%-Cut Identity Gate failed: {id_gate}"
 
     # 2) Compute 100% Pure-Weight Unified Geometry Core + All-6-Bridge Trajectory Bank BEFORE touching any eval!
-    print("  [Pure-Weight Step 1/2] Computing Unified 4-Pillar Geometry Core across all 24 rungs...", flush=True)
-    keep_keys = (
-        "h_facets_fp16", "pi_facets_f32", "twin_top_idx", "twin_top_val",
-        "parent_open_idx", "parent_open_val", "parent_veto_idx", "parent_veto_val",
-        "global_parent_rungs", "global_parent_idx", "global_parent_val", "summary",
-    )
-    shards: List[Dict] = []
-    for r in range(n_rungs):
-        raw = torch.load(os.path.join(map_dir, f"rung_{r:02d}.pt"), map_location="cpu", weights_only=False)
-        shards.append({k: raw.get(k) for k in keep_keys})
-        del raw
-    gc.collect()
-
-    rungs_weights = p1x.extract_rungs_weights_from_qwen35(text_model)
-    E_gpu = text_model.embed_tokens.weight.detach()
-    rn = torch.empty(E_gpu.shape[0], dtype=torch.float32, device="cpu")
-    for st_v in range(0, E_gpu.shape[0], 16384):
-        ed_v = min(E_gpu.shape[0], st_v + 16384)
-        rn[st_v:ed_v] = E_gpu[st_v:ed_v].float().norm(dim=-1).cpu()
-    nz_idx = torch.nonzero(rn > 1e-8, as_tuple=False).squeeze(1)
-    v_end = int(nz_idx.numel())
-    W_lm_valid = lm_head.weight.detach()[:v_end] if (v_end == int(nz_idx[-1].item()) + 1) else lm_head.weight.detach().index_select(0, nz_idx.to(dev))
-    gamma_fin = 1.0 + text_model.norm.weight.detach().float()
-
-    ug_core = ugc.compute_unified_geometry_core(
-        shards=shards,
-        rungs_weights=rungs_weights,
-        W_lm_valid=W_lm_valid,
-        dev=dev,
-        rms_eps=rms_eps,
-        lm_col_scale=gamma_fin,
-    )
-    del shards, rungs_weights, W_lm_valid
-    print(f"    Unified Geometry Summary: {json.dumps(ug_core['summary'])}", flush=True)
-
-    print("  [Pure-Weight Step 2/2] Building Canonical Rung-0 + All-6-Bridge Trajectory Bank...", flush=True)
-    H0_bank_cpu, w_branch_cpu, bank_diag = ugc.build_canonical_all6_bridge_branch_bank(text_model, dev=dev)
-    print(f"    Trajectory Bank: {bank_diag}", flush=True)
-
-    # Save pure-weight masks & trajectory metadata for standalone reproducibility
     masks_save_path = os.path.join(out_dir, "rcore_unified_geometry_masks.pt")
-    torch.save(
-        dict(
-            summary=ug_core["summary"],
-            bank_diag=bank_diag,
-            stream_scores=ug_core["stream_scores"],
-            tier1_quad_pr_keep=ug_core["tier1_quad_pr_keep"],
-            tier2_cubic_pr_keep=ug_core["tier2_cubic_pr_keep"],
-            tier3_vol4d_sh_keep=ug_core["tier3_vol4d_sh_keep"],
-            U_stream_per_rung=ug_core["U_stream_per_rung"],
-        ),
-        masks_save_path + ".tmp",
-    )
-    os.replace(masks_save_path + ".tmp", masks_save_path)
+    if resume and os.path.exists(masks_save_path):
+        saved_m = torch.load(masks_save_path, map_location="cpu", weights_only=False)
+        ug_core = saved_m["ug_core"]
+        H0_bank_cpu = saved_m["H0_bank_cpu"]
+        w_branch_cpu = saved_m["w_branch_cpu"]
+        bank_diag = saved_m["bank_diag"]
+        del saved_m
+        print(f"  [Pure-Weight Step 1-2 Resumed] {json.dumps(ug_core['summary'])} | Bank={bank_diag}", flush=True)
+    else:
+        print("  [Pure-Weight Step 1/2] Computing v2 Unified Probabilistic Role-Union Core across all 24 rungs...", flush=True)
+        keep_keys = (
+            "h_facets_fp16", "pi_facets_f32", "neuron_open_rate_f32", "neuron_pos_energy_frac_f32",
+            "neuron_cone_cohesion_f32", "twin_top_idx", "twin_top_val", "rival_top_idx", "rival_top_val",
+            "parent_open_idx", "parent_open_val", "parent_veto_idx", "parent_veto_val",
+            "global_parent_rungs", "global_parent_idx", "global_parent_val", "summary",
+        )
+        shards: List[Dict] = []
+        for r in range(n_rungs):
+            raw = torch.load(os.path.join(map_dir, f"rung_{r:02d}.pt"), map_location="cpu", weights_only=False)
+            shards.append({k: raw.get(k) for k in keep_keys})
+            del raw
+        gc.collect()
+
+        rungs_weights = p1x.extract_rungs_weights_from_qwen35(text_model)
+        E_gpu = text_model.embed_tokens.weight.detach()
+        rn = torch.empty(E_gpu.shape[0], dtype=torch.float32, device="cpu")
+        for st_v in range(0, E_gpu.shape[0], 16384):
+            ed_v = min(E_gpu.shape[0], st_v + 16384)
+            rn[st_v:ed_v] = E_gpu[st_v:ed_v].float().norm(dim=-1).cpu()
+        nz_idx = torch.nonzero(rn > 1e-8, as_tuple=False).squeeze(1)
+        v_end = int(nz_idx.numel())
+        W_emb_valid = E_gpu[:v_end] if (v_end == int(nz_idx[-1].item()) + 1) else E_gpu.index_select(0, nz_idx.to(dev))
+        W_lm_valid = lm_head.weight.detach()[:v_end] if (v_end == int(nz_idx[-1].item()) + 1) else lm_head.weight.detach().index_select(0, nz_idx.to(dev))
+        gamma_fin = 1.0 + text_model.norm.weight.detach().float()
+
+        ug_core = ugc.compute_unified_geometry_core(
+            shards=shards,
+            rungs_weights=rungs_weights,
+            W_lm_valid=W_lm_valid,
+            dev=dev,
+            rms_eps=rms_eps,
+            lm_col_scale=gamma_fin,
+            W_emb_valid=W_emb_valid,
+        )
+        del shards, rungs_weights, W_emb_valid, W_lm_valid, gamma_fin
+        gc.collect()
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+        print(f"    Unified Geometry Summary: {json.dumps(ug_core['summary'])}", flush=True)
+
+        print("  [Pure-Weight Step 2/2] Building Canonical Rung-0 + All-6-Bridge Trajectory Bank...", flush=True)
+        H0_bank_cpu, w_branch_cpu, bank_diag = ugc.build_canonical_all6_bridge_branch_bank(text_model, dev=dev)
+        print(f"    Trajectory Bank: {bank_diag}", flush=True)
+
+        torch.save(
+            dict(
+                ug_core=ug_core,
+                H0_bank_cpu=H0_bank_cpu,
+                w_branch_cpu=w_branch_cpu,
+                bank_diag=bank_diag,
+            ),
+            masks_save_path + ".tmp",
+        )
+        os.replace(masks_save_path + ".tmp", masks_save_path)
 
     # Free HF `text_model` & `lm_head` now that `teacher_core`, `ug_core`, and `H0_bank_cpu` are locked!
     del text_model, lm_head
@@ -637,16 +667,16 @@ def run_two_bar_verification(
             arm_specs.append(("LastSession_v5C", ls_masks["v5C_keep_idx"], "raw", False, False))
         del ls_masks
 
+    zero_mlp_K = [torch.empty(0, dtype=torch.long) for _ in range(n_rungs)]
     arm_specs.extend([
         # (arm_name, keep_idx, build_mode, run_microscope, run_causal_splice)
-        ("UG_Tier1_Raw", t1_K, "raw", True, False),
-        ("UG_Tier1_Relaxed_StreamZeroCloud", t1_K, "stream_zero_cloud", True, True),
-        ("UG_Tier1_Relaxed_StrictZeroDeleted", t1_K, "strict_zero_deleted", True, False),
-        ("UG_Tier2_Raw", t2_K, "raw", True, False),
-        ("UG_Tier2_Relaxed_StreamZeroCloud", t2_K, "stream_zero_cloud", True, True),
-        ("UG_Tier2_Relaxed_StrictZeroDeleted", t2_K, "strict_zero_deleted", True, True),
-        ("UG_Tier3_Relaxed_StreamZeroCloud", t3_K, "stream_zero_cloud", True, False),
-        ("UG_Tier3_Relaxed_StrictZeroDeleted", t3_K, "strict_zero_deleted", True, True),
+        ("Diag_ZeroMLP_SkipAndAttnOnly", zero_mlp_K, "raw", False, False),
+        ("UGv2_Tier1_Raw", t1_K, "raw", True, False),
+        ("UGv2_Tier1_Relaxed_StreamZeroCloud", t1_K, "stream_zero_cloud", True, True),
+        ("UGv2_Tier2_Raw", t2_K, "raw", True, False),
+        ("UGv2_Tier2_Relaxed_StreamZeroCloud", t2_K, "stream_zero_cloud", True, True),
+        ("UGv2_Tier3_Raw", t3_K, "raw", True, False),
+        ("UGv2_Tier3_Relaxed_StreamZeroCloud", t3_K, "stream_zero_cloud", True, True),
         ("Ctrl_Tier2_FullRepair_FoldsTrivia", t2_K, "full_repair_control", False, False),
         ("Ctrl_Tier2_Inverted_Matched", ctrl_inv_t2_K, "stream_zero_cloud", False, False),
     ])

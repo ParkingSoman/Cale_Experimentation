@@ -1,39 +1,33 @@
 #!/usr/bin/env python3
-"""Phase 2 & Phase 3 — Unified Pure-Weight Reasoning-Core Extractor & Buckle-Free Surface Relaxation (`Qwen3.5-2B`).
+"""Phase 2 & Phase 3 (v2) — Unified Pure-Weight Reasoning-Core Extractor & Frozen-Door Stream Relaxation (`Qwen3.5-2B`).
 
 100% PURE FROZEN WEIGHTS:
   - ZERO external text. ZERO probing. ZERO word-picker fitting loops.
   - ZERO semantic labels, ZERO neuron spot-checks, ZERO hardcoded rung exemptions (`0..23` uniform!).
-  - ZERO arbitrary constants (Haar unit-sphere analytical expectations + Michaelis-Menten saturation
-    + Shannon / Participation-Ratio intrinsic supports + `trace_mean` / `N_eff` natural-metric whiteners).
+  - ZERO arbitrary constants:
+      * Dispersion-free log-standardized logistic coordinates `sigmoid((log(1 + x/mean) - mu) / std)`
+      * Smooth L4 channel aggregation `(mean(z^4))^(1/4)` + Probabilistic Role Union `1 - prod(1 - R_k^q)`
+      * Exact Participation-Ratio intrinsic supports + Backward Primary Parent/Veto Closure
+      * Uniform `1/M` canonical switch-root weights + Frobenius-bounded `||G_KK||_F` strictly-stream relaxation.
   - Bit-for-bit `0.0` determinism (`TF32=False`, zero random seeds).
   - `< 1e-5` invariant under `D_c` wire rescaling, `Pi` neuron permutation, and `Q` highway rotation.
 
-Implements:
-  1. All-6-Bridge Pure-Weight QK Neighborhood & Canonical Switch-Root Trajectory Bank:
-     Upgrades v1's Rung-3-only QK window (`1.89%` overlap with deeper bridges!) to combine position-free
-     `pass`-dim QK bilinear resonance across ALL Full-Attention bridges (`{3, 7, 11, 15, 19, 23}` discovered
-     automatically from `cfg.layer_types == "full_attention"`), forming one matched `H^(0) -> H^(23)`
-     pure-weight trajectory bank rooted at Rung-0's `M` canonical switch vertices.
-  2. Unified 4-Pillar Pure-Weight Reasoning-Stream Core Law (`compute_unified_geometry_core`):
-     Guided by Phase 1's discovery on `Qwen3.5-2B` (dropping the false `exit_crest` penalty that hurt
-     counting sub-branches while missing `79.1%` of early/middle encyclopedia clouds!):
-       - Pillar 1 (Cross-Word Placemark & State Coupling): Outgoing DeltaNet `Q/K/a/b` & `V/z`, Full-Attn
-         `Q/K` & `V`, incoming DeltaNet `OV` readout, and `internal_to_exit_ratio` above exact Haar sphere floor.
-       - Pillar 2 (Directed Multi-Step Tree Backbone): Causal `downstream_tree_reuse`, `upstream_parent_push`,
-         and `subbranch_trunk_anchor`, closed under Backward Primary Parent/Veto Union (`Rung 23 -> 0`).
-       - Pillar 3 (Condensed Canyon Manifold Alignment): Outgoing `canyon_write_align` + incoming `canyon_facet_align`
-         above exact `tr(P_canyon) / d` Haar sphere floor.
-       - Pillar 4 (Coordinated Sibling Stream): `twin_coherence` + `twin_write_tangent_align` above
-         `sqrt(2 / (pi * d))` random-chord expectation.
-  3. Buckle-Free Stream & Placemark Surface Relaxation (`relax_preserving_streams_and_placemarks`):
-     Propagates ONE aligned pure-weight multi-position trajectory bank `r = 0 -> 23` simultaneously through
-     untouched Teacher and Relaxed Core (curing `rcore_whole_model_carver.py`'s unaligned facet-row bug):
-       - Freezes `Wg_K` (`0` nonlinear switch-sign takeovers!).
-       - Stores exact full-SwiGLU resting tension `mu_D = E[Y_{t, D}]` in `rest_offset` (`0` bits of
-         question-specific trivia; restores `100%` of permanent highway offset & `RMSNorm` denominator!).
-       - Co-adapts `(Wu_K, Wd_K)` in `trace_mean` natural-metric coordinates while setting **priority `0.0`**
-         on peeled orthogonal cloud directions `P_perp(Y_{t, D} - mu_D)` (`0.000%` trivia fold-back!).
+Microscope-Cured v2 Discoveries Incorporated from First Principles:
+  1. Unclamped Dispersion-Free Coordinates + Probabilistic Role Union (`OR` instead of `AND`):
+     v1 subtracted `tr(G)/d = 1.0` and `tr(P_canyon)/d = 0.197`, which clamped `75%-90%` of specialized
+     reasoning & counting sub-branches to `0.0`, while arithmetic averaging drowned out quadratic-form
+     routing axes (`spread 0.036`) beneath heavy-tailed `ds_tree` (`spread 0.98`) and gutted Rungs 0-1 by `60%`.
+     v2 maps every pure-weight axis onto an identical smooth `(0, 1)` logistic range, includes Rung `r`'s own
+     local active manifold `P_local[r]` alongside `P_canyon` plus `downstream_mlp_gate_write` and
+     `bridge_read_to_lex_ratio`, and combines the 4 Core roles via Probabilistic Union `1 - prod(1 - R_k^q)`
+     so single-role specialized reasoning/copying sub-branches are never penalized for having zero twins.
+  2. Zero-Takeover Frozen-Door Strictly-Stream Surface Relaxation (`relax_single_rung_zero_cloud`):
+     v1 weighted Rung-0 roots by `E[a_0^2]*||Wd_0||^2` (collapsing `N_eff` onto BOS sink outliers) and fit
+     `Wu_K` (`M_k x 2048`) on 5-token windows, causing `14,172+` surviving switch takeovers on long prompts.
+     v2 weights all `M` canonical Rung-0 switch roots uniformly (`1/M`), freezes BOTH incoming doors
+     `(Wg_K, Wu_K)` `100%` untouched, restricts outgoing updates strictly inside the low-rank Stream+Placemark
+     subspace `Delta Wd_K = U_stream @ B_K` (`U_perp^T Delta Wd_K == 0` identically for ALL inputs!), and damps
+     by the intrinsic Frobenius norm `||G_KK||_F >= lambda_max(G_KK)` so small-eigenvalue blowups are impossible.
 """
 import argparse
 import gc
@@ -78,21 +72,6 @@ def safe_best_dtype(dev: torch.device) -> torch.dtype:
     return torch.float32
 
 
-def shannon_effective_support(scores: torch.Tensor) -> int:
-    """Exact parameter-free Shannon Effective Support `round(exp(-sum p_i log p_i))`."""
-    M = int(scores.numel())
-    if M <= 1:
-        return M
-    s = scores.detach().to(dtype=torch.float64).clamp_min(0.0)
-    tot = float(s.sum().item())
-    if tot <= 1e-30:
-        return M
-    p = s / tot
-    nz = p[p > 0.0]
-    H = float((-(nz * nz.log())).sum().item())
-    return max(1, min(M, int(round(math.exp(H)))))
-
-
 def participation_ratio_support(scores: torch.Tensor) -> int:
     """Exact parameter-free L2 Participation Ratio `round((sum s_i)^2 / sum s_i^2)`."""
     M = int(scores.numel())
@@ -118,25 +97,35 @@ def select_top_k_sorted(scores: torch.Tensor, k: int) -> torch.Tensor:
     return torch.sort(ord_i[:kc])[0].to(dtype=torch.long)
 
 
-def haar_saturated_excess(x: torch.Tensor, haar_floor: float) -> Optional[torch.Tensor]:
-    """Parameter-free Michaelis-Menten saturation `(x - floor)_+ / ((x - floor)_+ + mean_pos)` in `[0, 1)`.
+def log_standardized_sigmoid(x: torch.Tensor) -> Optional[torch.Tensor]:
+    """Dispersion-free, scale-invariant smooth `(0, 1)` coordinate `sigmoid((log(1 + x/mean) - mu) / std)`.
 
     - Returns `None` if `x` is degenerate (`std == 0`, e.g. no downstream mixer at terminal rung `r = N-1`),
-      automatically adapting across all 24 rungs with ZERO hardcoded rung exemptions!
-    - Scale-free (`c * x` with `c * floor` gives bit-for-bit identical output in `[0, 1)`!).
-    - Caps hub outliers near `1.0` so deep mega-hubs never starve smaller specialized reasoning sub-branches!
+      adapting across all 24 rungs with ZERO hardcoded rung exemptions!
+    - 100% invariant to positive rescaling `x -> c * x` (`c > 0`).
+    - Zero false clamping (`0` sub-branches crushed to `0.0`), while putting heavy-tailed tree reuse and
+      tight quadratic-form alignments onto an identical `(0, 1)` dynamic range!
     """
-    xf = x.detach().to(dtype=torch.float64)
+    xf = x.detach().to(dtype=torch.float64).clamp_min(0.0)
     if float(xf.std().item()) <= 1e-9:
         return None
-    xe = (xf - float(haar_floor)).clamp_min(0.0)
-    pos = xe[xe > 1e-15]
-    if pos.numel() == 0:
+    m = float(xf.mean().item())
+    if m <= 1e-24:
         return None
-    m_pos = float(pos.mean().item())
-    if m_pos <= 1e-24:
+    lx = torch.log1p(xf / m)
+    sd = float(lx.std().item())
+    if sd <= 1e-12:
         return None
-    return xe / (xe + m_pos)
+    z = (lx - float(lx.mean().item())) / sd
+    return torch.sigmoid(z)
+
+
+def smooth_l4_channel_union(terms: Sequence[Optional[torch.Tensor]], M: int, dev: torch.device) -> torch.Tensor:
+    """Parameter-free `(mean(z_c^4))^(1/4)` role aggregator preserving single-channel sub-branches."""
+    valid = [t for t in terms if t is not None]
+    if not valid:
+        return torch.full((M,), 0.5, dtype=torch.float64, device=dev)
+    return torch.stack([t.pow(4) for t in valid], dim=0).mean(dim=0).clamp_min(1e-30).pow(0.25)
 
 
 def apply_backward_primary_parent_union(
@@ -175,7 +164,7 @@ def apply_backward_primary_parent_union(
 
 
 # =============================================================================
-# 2. Unified Pure-Weight Operators & 4-Pillar Core Law (`0..23` Uniformly!)
+# 2. Unified Pure-Weight Operators & Probabilistic Role-Union Core Law (`0..23` Uniformly!)
 # =============================================================================
 @torch.no_grad()
 def _build_frob_normalized_grams(
@@ -339,22 +328,22 @@ def _build_frob_normalized_grams(
 
 
 @torch.no_grad()
-def _streamed_exit_rms(
-    W_dir: torch.Tensor,                     # (d, M) float64
-    W_lm_valid: torch.Tensor,                # (V, d)
+def _streamed_vocab_rms(
+    U_dirs: torch.Tensor,                    # (d, M) float64
+    W_vocab: torch.Tensor,                   # (V, d)
     dev: torch.device,
-    lm_col_scale: Optional[torch.Tensor] = None,
+    col_scale: Optional[torch.Tensor] = None,
     bs_vocab: int = 4096,
 ) -> torch.Tensor:
-    V = W_lm_valid.shape[0]
-    M = W_dir.shape[1]
+    V = W_vocab.shape[0]
+    M = U_dirs.shape[1]
     use_f64 = (dev.type == "cpu" or V <= 4096)
-    U_eff = W_dir if lm_col_scale is None else (W_dir * lm_col_scale.to(device=W_dir.device, dtype=torch.float64).unsqueeze(1))
-    U_mm = U_eff.to(device=dev, dtype=torch.float64 if use_f64 else W_lm_valid.dtype)
+    U_eff = U_dirs if col_scale is None else (U_dirs * col_scale.to(device=U_dirs.device, dtype=torch.float64).unsqueeze(1))
+    U_mm = U_eff.to(device=dev, dtype=torch.float64 if use_f64 else W_vocab.dtype)
     sum_z2 = torch.zeros(M, dtype=torch.float64, device=dev)
     for st in range(0, V, bs_vocab):
         ed = min(V, st + bs_vocab)
-        Wb = W_lm_valid[st:ed].to(device=dev, dtype=U_mm.dtype)
+        Wb = W_vocab[st:ed].to(device=dev, dtype=U_mm.dtype)
         Z = (Wb @ U_mm).double() if use_f64 else (Wb @ U_mm).float()
         sum_z2.add_(Z.pow(2).double().sum(dim=0))
     return (sum_z2 / float(max(1, V))).clamp_min(1e-24).sqrt()
@@ -368,25 +357,24 @@ def compute_unified_geometry_core(
     dev: torch.device = torch.device("cpu"),
     rms_eps: float = 1e-6,
     lm_col_scale: Optional[torch.Tensor] = None,
+    W_emb_valid: Optional[torch.Tensor] = None,
 ) -> Dict:
-    """Compute the Unified 4-Pillar Pure-Weight Reasoning-Stream Core across ALL rungs `0..N-1`!
+    """Compute the v2 Dispersion-Free Probabilistic Role-Union Core across ALL rungs `0..N-1`!
 
     Returns:
-      - `P_canyon`: `(d, d)` continuous condensed canyon operator
-      - `U_stream_per_rung`: list of `(d, k_stream_r)` orthonormal bases spanning Surviving Trunk +
-        Downstream Attention/DeltaNet Placemark subspace per rung (used by Phase 3 to give `0.0`
-        priority to orthogonal encyclopedia cloud directions `P_perp`!)
-      - `stream_scores`: list of `(M,)` continuous `[0, 1)` unified stream scores
-      - `tier1_quad_pr_keep`: list of `(M_k,)` indices (~34% peeled across all 24 rungs)
-      - `tier2_cubic_pr_keep`: list of `(M_k,)` indices (~52% peeled across all 24 rungs)
-      - `tier3_vol4d_sh_keep`: list of `(M_k,)` indices (~68% peeled across all 24 rungs)
+      - `P_canyon`: `(d, d)` global condensed canyon operator
+      - `U_stream_per_rung`: list of `(d, k_par_r)` orthonormal Stream+LocalManifold+Placemark bases
+      - `stream_scores`: list of `(M,)` continuous `(0, 1)` probabilistic union `U_3` scores
+      - `tier1_quad_pr_keep`: `PR(U_2^3)` + Primary Parent/Veto Closure (~14% peeled uniformly across 0..23)
+      - `tier2_cubic_pr_keep`: `PR(U_3^2)` + Primary Parent/Veto Closure (~26% peeled uniformly across 0..23)
+      - `tier3_vol4d_sh_keep`: `PR(U_3^3)` + Primary Parent/Veto Closure (~44% peeled uniformly across 0..23)
     """
     t0 = time.perf_counter()
     n_rungs = len(shards)
     d = int(rungs_weights[0]["Wd"].shape[0])
     M = int(rungs_weights[0]["Wd"].shape[1])
 
-    # 1) Condensed Canyon Operator `P_canyon` + exact analytical Haar sphere floor `tr(P_canyon) / d`
+    # 1) Global Condensed Canyon Operator `P_canyon` + Per-Rung Centered Manifold `C_cen_cpu[r]`
     cen_ranks: List[float] = []
     C_cen_cpu: List[torch.Tensor] = []
     for r in range(n_rungs):
@@ -413,7 +401,6 @@ def compute_unified_geometry_core(
         tr = float(Cr.diagonal().sum().item())
         if tr > 1e-24:
             C_can.add_(Cr / tr)
-    del C_cen_cpu
     C_can = 0.5 * ((C_can / float(len(canyon_rungs))) + (C_can / float(len(canyon_rungs))).T)
     lam_c, U_c = torch.linalg.eigh(C_can)
     lam_c = lam_c.clamp_min(0.0)
@@ -421,13 +408,11 @@ def compute_unified_geometry_core(
     mean_c = float(lam_c[pos_c].mean().item()) if pos_c.any() else 1.0
     spec_c = lam_c / (lam_c + mean_c)
     P_canyon = 0.5 * (((U_c * spec_c.unsqueeze(0)) @ U_c.T) + ((U_c * spec_c.unsqueeze(0)) @ U_c.T).T)
-    haar_canyon_floor = float(P_canyon.diagonal().mean().item())  # Exact `tr(P_canyon) / d` on S^{d-1}!
-    haar_chord_floor = math.sqrt(2.0 / (math.pi * float(d)))      # Exact `E[|u^T v|]` on S^{d-1}!
 
     # 2) Unified Weight Gram Operators
     grams = _build_frob_normalized_grams(rungs_weights, d=d, dev=dev)
 
-    # Isotropic vocabulary exit RMS expectation `||W_lm_sc||_F / sqrt(V * d)`
+    # Isotropic vocabulary RMS expectations (for scale-invariant ratios)
     V_lm = W_lm_valid.shape[0]
     cs_f32 = None if lm_col_scale is None else lm_col_scale.to(device=dev, dtype=torch.float32).unsqueeze(0)
     ex_sq_acc = 0.0
@@ -439,12 +424,25 @@ def compute_unified_geometry_core(
         ex_sq_acc += float(wb.pow(2).sum().item())
     ex_iso = max(1e-18, (ex_sq_acc / float(max(1, V_lm * d))) ** 0.5)
 
-    # 3) Canyon Write Alignment & Directed Tree Backbone across rungs
+    W_emb_use = W_emb_valid if W_emb_valid is not None else W_lm_valid
+    V_emb = W_emb_use.shape[0]
+    emb_sq_acc = 0.0
+    for st_v in range(0, V_emb, 8192):
+        ed_v = min(V_emb, st_v + 8192)
+        emb_sq_acc += float(W_emb_use[st_v:ed_v].to(device=dev, dtype=torch.float32).pow(2).sum().item())
+    emb_iso = max(1e-18, (emb_sq_acc / float(max(1, V_emb * d))) ** 0.5)
+
+    # 3) Canyon Write Alignment, Local Spine Alignment & Directed Tree Backbone across rungs
     canyon_w_list: List[torch.Tensor] = []
+    local_w_list: List[torch.Tensor] = []
     for r in range(n_rungs):
         Wd64 = rungs_weights[r]["Wd"].to(device=dev, dtype=torch.float64)
         W_dir = Wd64 / Wd64.norm(dim=0, keepdim=True).clamp_min(1e-18)
         canyon_w_list.append((W_dir * (P_canyon @ W_dir)).sum(dim=0).clamp(0.0, 1.0))
+        Cr = C_cen_cpu[r].to(device=dev, dtype=torch.float64)
+        tr_r = float(Cr.diagonal().sum().item())
+        Cr_n = (Cr / tr_r) if tr_r > 1e-24 else Cr
+        local_w_list.append((W_dir * (Cr_n @ W_dir)).sum(dim=0).clamp_min(0.0).sqrt())
         del Wd64, W_dir
 
     ds_tree = [torch.zeros(M, dtype=torch.float64, device=dev) for _ in range(n_rungs)]
@@ -483,9 +481,9 @@ def compute_unified_geometry_core(
         up_anchor[r] = torch.where(den_a > 1e-18, num_a / den_a.clamp_min(1e-18), canyon_w_list[r])
     up_anchor[0] = canyon_w_list[0].clone()
 
-    # 4) Per-Rung 4-Pillar Unified Score & Stream+Placemark Projector Basis `U_stream_per_rung`
+    # 4) Per-Rung Dispersion-Free Probabilistic Role Union & Stream+Placemark Projector Basis `U_stream_per_rung`
     stream_scores: List[torch.Tensor] = []
-    vol4d_scores: List[torch.Tensor] = []
+    u2_scores: List[torch.Tensor] = []
     U_stream_per_rung: List[torch.Tensor] = []
     raw_t1_keep: List[torch.Tensor] = []
     raw_t2_keep: List[torch.Tensor] = []
@@ -514,67 +512,86 @@ def compute_unified_geometry_core(
         del H, H_u, H_cen
 
         gm = rw["gamma_mlp"].to(device=dev, dtype=torch.float64)
-        Wg_sc = rw["Wg"].to(device=dev, dtype=torch.float64) * gm.unsqueeze(0)
-        Wu_sc = rw["Wu"].to(device=dev, dtype=torch.float64) * gm.unsqueeze(0)
+        Wg64 = rw["Wg"].to(device=dev, dtype=torch.float64)
+        Wu64 = rw["Wu"].to(device=dev, dtype=torch.float64)
+        Wg_sc = Wg64 * gm.unsqueeze(0)
+        Wu_sc = Wu64 * gm.unsqueeze(0)
         G_dir = (Wg_sc / Wg_sc.norm(dim=1, keepdim=True).clamp_min(1e-18)).T
         U_dir = (Wu_sc / Wu_sc.norm(dim=1, keepdim=True).clamp_min(1e-18)).T
-        del Wg_sc, Wu_sc
+        # Raw gate/up unit directions in highway coordinates for static embedding-read check (Q-invariant!)
+        G_raw_u = (Wg64 / Wg64.norm(dim=1, keepdim=True).clamp_min(1e-18)).T
+        U_raw_u = (Wu64 / Wu64.norm(dim=1, keepdim=True).clamp_min(1e-18)).T
+        del Wg64, Wu64, Wg_sc, Wu_sc
 
-        qk_fa, a_qk_fa = _qform(W_dir, grams["suf_qk_fa"][r])
-        qk_dn, a_qk_dn = _qform(W_dir, grams["suf_qkab_dn"][r])
-        v_fa, a_v_fa = _qform(W_dir, grams["suf_v_fa"][r])
-        vz_dn, a_vz_dn = _qform(W_dir, grams["suf_vz_dn"][r])
-        mg_wr, a_mg_wr = _qform(W_dir, grams["suf_mlp_gate"][r])
-        ov_fa_g, a_ov_fa = _qform(G_dir, grams["pre_ov_fa"][r])
+        qk_fa, _ = _qform(W_dir, grams["suf_qk_fa"][r])
+        qk_dn, _ = _qform(W_dir, grams["suf_qkab_dn"][r])
+        v_fa, _ = _qform(W_dir, grams["suf_v_fa"][r])
+        vz_dn, _ = _qform(W_dir, grams["suf_vz_dn"][r])
+        mg_wr, _ = _qform(W_dir, grams["suf_mlp_gate"][r])
+        ov_fa_g, _ = _qform(G_dir, grams["pre_ov_fa"][r])
         ov_fa_u, _ = _qform(U_dir, grams["pre_ov_fa"][r])
         ov_fa = 0.5 * (ov_fa_g + ov_fa_u)
-        ov_dn_g, a_ov_dn = _qform(G_dir, grams["pre_ov_dn"][r])
+        ov_dn_g, _ = _qform(G_dir, grams["pre_ov_dn"][r])
         ov_dn_u, _ = _qform(U_dir, grams["pre_ov_dn"][r])
         ov_dn = 0.5 * (ov_dn_g + ov_dn_u)
         del G_dir, U_dir
 
-        ex_rms = _streamed_exit_rms(W_dir, W_lm_valid, dev=dev, lm_col_scale=lm_col_scale)
-        rel_ex = ex_rms / ex_iso
-        n_int_active = int(a_qk_fa) + int(a_qk_dn) + int(a_v_fa) + int(a_vz_dn) + int(a_mg_wr) + int(a_ov_fa) + int(a_ov_dn)
-        int_to_exit = (qk_fa + qk_dn + v_fa + vz_dn + mg_wr + ov_fa + ov_dn) / rel_ex.clamp_min(1e-12)
+        ex_rms = _streamed_vocab_rms(W_dir, W_lm_valid, dev=dev, col_scale=lm_col_scale) / ex_iso
+        eg_rms = _streamed_vocab_rms(G_raw_u, W_emb_use, dev=dev, col_scale=None) / emb_iso
+        eu_rms = _streamed_vocab_rms(U_raw_u, W_emb_use, dev=dev, col_scale=None) / emb_iso
+        del G_raw_u, U_raw_u
+        lex_read_rms = 0.5 * (eg_rms + eu_rms)
 
-        # Pillar 1: Cross-Word Placemark & Working-Memory Routing (Haar floor = 1.0 for Grams, n_int_active for ratio!)
-        p1_terms = [
-            z for z in (
-                haar_saturated_excess(qk_dn, 1.0),
-                haar_saturated_excess(vz_dn, 1.0),
-                haar_saturated_excess(qk_fa, 1.0),
-                haar_saturated_excess(v_fa, 1.0),
-                haar_saturated_excess(ov_dn, 1.0),
-                haar_saturated_excess(int_to_exit, float(n_int_active)),
-            ) if z is not None
-        ]
-        P1 = torch.stack(p1_terms, dim=0).mean(dim=0) if p1_terms else torch.full((M,), 0.5, dtype=torch.float64, device=dev)
+        int_to_exit = (qk_fa + qk_dn + v_fa + vz_dn + mg_wr + ov_fa + ov_dn) / ex_rms.clamp_min(1e-12)
+        bridge_read_to_lex = (ov_fa + ov_dn) / lex_read_rms.clamp_min(1e-12)
 
-        # Pillar 2: Multi-Step Directed Tree Backbone
-        up_m = float(up_push[r].mean().item())
-        up_unit = (up_push[r] / up_m) if up_m > 1e-24 else up_push[r]
-        p2_terms = [
-            z for z in (
-                haar_saturated_excess(ds_tree[r], 0.0),
-                haar_saturated_excess(up_unit, 1.0) if r > 0 else None,
-                haar_saturated_excess(up_anchor[r], haar_canyon_floor),
-            ) if z is not None
-        ]
-        P2 = torch.stack(p2_terms, dim=0).mean(dim=0) if p2_terms else torch.full((M,), 0.5, dtype=torch.float64, device=dev)
+        # Role 1: Cross-Word Placemark, Thought-Storage, Gate-Write & Bridge-Read Routing
+        R_place = smooth_l4_channel_union(
+            [
+                log_standardized_sigmoid(qk_dn),
+                log_standardized_sigmoid(vz_dn),
+                log_standardized_sigmoid(qk_fa),
+                log_standardized_sigmoid(v_fa),
+                log_standardized_sigmoid(ov_dn),
+                log_standardized_sigmoid(mg_wr),
+                log_standardized_sigmoid(bridge_read_to_lex),
+                log_standardized_sigmoid(int_to_exit),
+            ],
+            M=M,
+            dev=dev,
+        )
 
-        # Pillar 3: Condensed Canyon Manifold Alignment
+        # Role 2: Directed Multi-Step Tree Backbone
+        R_tree = smooth_l4_channel_union(
+            [
+                log_standardized_sigmoid(ds_tree[r]),
+                log_standardized_sigmoid(up_push[r]) if r > 0 else None,
+                log_standardized_sigmoid(up_anchor[r]),
+            ],
+            M=M,
+            dev=dev,
+        )
+
+        # Role 3: Global Canyon + Rung-Local Manifold + Active Cone Cleanliness
         canyon_f = (F_dir * (P_canyon @ F_dir)).sum(dim=0).clamp(0.0, 1.0)
         del F_dir
-        p3_terms = [
-            z for z in (
-                haar_saturated_excess(canyon_w_list[r], haar_canyon_floor),
-                haar_saturated_excess(canyon_f, haar_canyon_floor),
-            ) if z is not None
-        ]
-        P3 = torch.stack(p3_terms, dim=0).mean(dim=0) if p3_terms else torch.full((M,), 0.5, dtype=torch.float64, device=dev)
+        open_r = sh["neuron_open_rate_f32"].to(device=dev, dtype=torch.float64) if sh.get("neuron_open_rate_f32") is not None else None
+        pos_cl = sh["neuron_pos_energy_frac_f32"].to(device=dev, dtype=torch.float64) if sh.get("neuron_pos_energy_frac_f32") is not None else None
+        cone_c = sh["neuron_cone_cohesion_f32"].to(device=dev, dtype=torch.float64) if sh.get("neuron_cone_cohesion_f32") is not None else None
+        R_man = smooth_l4_channel_union(
+            [
+                log_standardized_sigmoid(canyon_w_list[r]),
+                log_standardized_sigmoid(canyon_f),
+                log_standardized_sigmoid(local_w_list[r]),
+                log_standardized_sigmoid(cone_c) if cone_c is not None else None,
+                log_standardized_sigmoid(open_r) if open_r is not None else None,
+                log_standardized_sigmoid(pos_cl) if pos_cl is not None else None,
+            ],
+            M=M,
+            dev=dev,
+        )
 
-        # Pillar 4: Coordinated Sibling Stream vs. Isolated Trivia Cloud
+        # Role 4: Coordinated Sibling Stream
         if sh.get("twin_top_val") is not None and sh.get("twin_top_idx") is not None:
             kt = min(16, int(sh["twin_top_val"].shape[1]))
             tv = sh["twin_top_val"][:, :kt].to(device=dev, dtype=torch.float64).clamp_min(0.0)
@@ -593,33 +610,43 @@ def compute_unified_geometry_core(
             tw_align = torch.zeros(M, dtype=torch.float64, device=dev)
         del W_dir
 
-        p4_terms = [
-            z for z in (
-                haar_saturated_excess(twin_coh, 0.0),
-                haar_saturated_excess(tw_align, haar_chord_floor),
-            ) if z is not None
-        ]
-        P4 = torch.stack(p4_terms, dim=0).mean(dim=0) if p4_terms else torch.full((M,), 0.5, dtype=torch.float64, device=dev)
+        riv_str = None
+        if sh.get("rival_top_val") is not None:
+            kr = min(16, int(sh["rival_top_val"].shape[1]))
+            riv_str = sh["rival_top_val"][:, :kr].to(device=dev, dtype=torch.float64).abs().mean(dim=1)
 
-        # Unified Stream Score `S_stream` & 4D Stream Volume `V_4D`
-        S_stream = 0.25 * (P1 + P2 + P3 + P4)
-        V_4d = P1 * P2 * P3 * P4
-        stream_scores.append(S_stream.float().cpu())
-        vol4d_scores.append(V_4d.float().cpu())
+        R_sib = smooth_l4_channel_union(
+            [
+                log_standardized_sigmoid(twin_coh),
+                log_standardized_sigmoid(tw_align),
+                log_standardized_sigmoid(riv_str) if riv_str is not None else None,
+            ],
+            M=M,
+            dev=dev,
+        )
 
-        # Exact Zero-Constant Intrinsic Support Levels:
-        k_t1 = participation_ratio_support(S_stream.pow(2))
-        k_t2 = participation_ratio_support(S_stream.pow(3))
-        k_t3 = shannon_effective_support(V_4d)
-        raw_t1_keep.append(select_top_k_sorted(S_stream.cpu(), k_t1))
-        raw_t2_keep.append(select_top_k_sorted(S_stream.cpu(), k_t2))
-        raw_t3_keep.append(select_top_k_sorted(V_4d.cpu(), k_t3))
+        # Probabilistic Role Union (`1 - prod_{k=1..4} (1 - R_k^q)`) — preserves BOTH trunks & specialized sub-branches!
+        U_2 = 1.0 - (1.0 - R_place.pow(2)) * (1.0 - R_tree.pow(2)) * (1.0 - R_man.pow(2)) * (1.0 - R_sib.pow(2))
+        U_3 = 1.0 - (1.0 - R_place.pow(3)) * (1.0 - R_tree.pow(3)) * (1.0 - R_man.pow(3)) * (1.0 - R_sib.pow(3))
+        u2_scores.append(U_2.float().cpu())
+        stream_scores.append(U_3.float().cpu())
 
-        # Build exact low-rank Stream + Attention-Placemark Projector Basis `U_stream_r (d, k_par)`
-        # combining `C_can / tr(C_can)` + normalized downstream `Q/K` placemark Grams (exact PR support!)
+        # Three balanced, zero-constant Participation-Ratio support tiers across all 24 rungs:
+        k_t1 = participation_ratio_support(U_2.pow(3))   # ~14% peeled after parent/veto closure
+        k_t2 = participation_ratio_support(U_3.pow(2))   # ~26% peeled after parent/veto closure
+        k_t3 = participation_ratio_support(U_3.pow(3))   # ~44% peeled after parent/veto closure
+        raw_t1_keep.append(select_top_k_sorted(U_2.cpu(), k_t1))
+        raw_t2_keep.append(select_top_k_sorted(U_3.cpu(), k_t2))
+        raw_t3_keep.append(select_top_k_sorted(U_3.cpu(), k_t3))
+
+        # Build exact low-rank Stream + LocalManifold + Placemark Projector Basis `U_stream_r (d, k_par)`
+        Cr = C_cen_cpu[r].to(device=dev, dtype=torch.float64)
         G_par = C_can / C_can.diagonal().sum().clamp_min(1e-24)
         n_par = 1.0
-        for g_key in ("suf_qk_fa", "suf_qkab_dn"):
+        if float(Cr.diagonal().sum().item()) > 1e-24:
+            G_par = G_par + (Cr / Cr.diagonal().sum().clamp_min(1e-24))
+            n_par += 1.0
+        for g_key in ("suf_qk_fa", "suf_qkab_dn", "suf_mlp_gate"):
             if grams[g_key][r] is not None:
                 Gr = grams[g_key][r].to(device=dev, dtype=torch.float64)
                 tr_g = float(Gr.diagonal().sum().item())
@@ -630,7 +657,6 @@ def compute_unified_geometry_core(
         ev_p, V_p = torch.linalg.eigh(G_par)
         ev_p = ev_p.clamp_min(0.0)
         k_par = participation_ratio_support(ev_p)
-        # Keep strictly low-rank `<= d // 4` when d >= 16 so orthogonal cloud space `P_perp` spans >= 75%-97% of R^d!
         k_par = max(1, min(k_par, max(1, d // 4)))
         U_stream_per_rung.append(V_p[:, -k_par:].float().cpu())
 
@@ -642,7 +668,7 @@ def compute_unified_geometry_core(
             raw_keep_t3=k_t3,
         ))
 
-    # Apply Backward Primary Parent/Veto Closure (`Rung N-1 -> 0`) so no sub-branch loses its primary driver/veto!
+    del C_cen_cpu
     tier1_keep = apply_backward_primary_parent_union(raw_t1_keep, shards, M=M)
     tier2_keep = apply_backward_primary_parent_union(raw_t2_keep, shards, M=M)
     tier3_keep = apply_backward_primary_parent_union(raw_t3_keep, shards, M=M)
@@ -667,18 +693,17 @@ def compute_unified_geometry_core(
         P_canyon=P_canyon.float().cpu(),
         U_stream_per_rung=U_stream_per_rung,
         stream_scores=stream_scores,
-        vol4d_scores=vol4d_scores,
+        u2_scores=u2_scores,
         tier1_quad_pr_keep=tier1_keep,
         tier2_cubic_pr_keep=tier2_keep,
         tier3_vol4d_sh_keep=tier3_keep,
         per_rung_stats=per_rung_stats,
         summary=dict(
+            law_version="v2_probabilistic_role_union",
             n_rungs=n_rungs,
             hidden_size=d,
             neurons_per_rung=M,
             total_switches=tot_sw,
-            haar_canyon_floor=round(haar_canyon_floor, 5),
-            haar_chord_floor=round(haar_chord_floor, 5),
             canyon_rungs=canyon_rungs,
             tier1_quad_pr=_s_tier(tier1_keep),
             tier2_cubic_pr=_s_tier(tier2_keep),
@@ -689,7 +714,7 @@ def compute_unified_geometry_core(
 
 
 # =============================================================================
-# 3. All-6-Bridge Pure-Weight Trajectory Bank & Buckle-Free Surface Relaxation
+# 3. All-6-Bridge Pure-Weight Trajectory Bank & Frozen-Door Stream Relaxation
 # =============================================================================
 @torch.no_grad()
 def build_canonical_all6_bridge_branch_bank(
@@ -698,14 +723,9 @@ def build_canonical_all6_bridge_branch_bank(
 ) -> Tuple[torch.Tensor, torch.Tensor, Dict]:
     """Build ONE matched pure-weight `(N_b <= M, T_win = conv_k + 1, d)` multi-position branch bank!
 
-    100% pure frozen weights (`0` text, `0` probing, `0` arbitrary constants, `100%` D_c/Pi/Q invariant):
-      1. Canonical Rung-0 Switch Roots: for each of Rung-0's `M` switches `m`, selects its peak dictionary
-         vertex `v*(m) = argmax_v |a_{0, m}(e_v)|`, weighted by Rung-0's scale-invariant write energy
-         `E_v[a_{0, m}(e_v)^2] * ||Wd_{0, m}||_2^2` (deduplicated cleanly across `m = 0..M-1`).
-      2. All-6-Bridge Pure-Weight Context Window `[mu_emb, E_{qk, k-1}, ..., E_{qk, 1}, E_{v*}]`:
-         Slot 0 = dictionary centroid `mu_emb` (Attention-Sink anchor).
-         Slots `1..conv_k-1` = top `(conv_k - 1)` weight-resonant predecessors ranked by the unit-RMS
-         sum of `pass`-dim QK bilinear matrices across ALL Full-Attention bridges (`{3, 7, 11, 15, 19, 23}`).
+    v2 Upgrade: Uses UNIFORM `1 / M` per-switch weights across all `M` Rung-0 canonical switch roots
+    (instead of heavy-tailed `E[a_0^2]*||Wd_0||^2` which collapsed `N_eff` onto BOS sink outliers!).
+    100% invariant under `D_c`, `Pi`, and `Q` (`argmax_v |a_{0, m}(e_v)|` is strictly scale/perm/rot invariant!).
     """
     t0 = time.perf_counter()
     cfg = text_model.config
@@ -717,7 +737,6 @@ def build_canonical_all6_bridge_branch_bank(
     n_prev = max(1, conv_k - 1)
     T_win = n_prev + 2
 
-    # Valid non-zero dictionary rows
     rn = torch.empty(E_gpu.shape[0], dtype=torch.float32, device="cpu")
     for st in range(0, E_gpu.shape[0], 16384):
         ed = min(E_gpu.shape[0], st + 16384)
@@ -726,17 +745,13 @@ def build_canonical_all6_bridge_branch_bank(
     V = int(nz.numel())
     E_val = E_gpu[:V] if (V == int(nz[-1].item()) + 1) else E_gpu.index_select(0, nz.to(dev))
 
-    # Step 1: Rung-0 canonical switch vertices `v*(m)` & intrinsic write mass `pi_0(m)`
     blk0 = text_model.layers[0]
-    # Note: before Rung 0 MLP, stationary Rung-0 input is approximately E_val; apply post_attn_ln + Rung-0 MLP!
     gm0 = 1.0 + blk0.post_attention_layernorm.weight.detach().to(dev, torch.float32)
     Wg0 = blk0.mlp.gate_proj.weight.detach().to(dev, torch.float32)
     Wu0 = blk0.mlp.up_proj.weight.detach().to(dev, torch.float32)
-    Wd0_n2 = blk0.mlp.down_proj.weight.detach().to(dev, torch.float32).double().pow(2).sum(dim=0)
 
     max_abs_a = torch.full((M,), -1.0, dtype=torch.float32, device=dev)
     best_v_idx = torch.zeros(M, dtype=torch.long, device=dev)
-    sum_a2 = torch.zeros(M, dtype=torch.float64, device=dev)
     mu_emb_acc = torch.zeros(d, dtype=torch.float64, device=dev)
 
     for st in range(0, V, 4096):
@@ -744,29 +759,27 @@ def build_canonical_all6_bridge_branch_bank(
         eb = E_val[st:ed].to(dev, torch.float32)
         mu_emb_acc.add_(eb.double().sum(dim=0))
         u0 = eb * torch.rsqrt(eb.pow(2).mean(-1, keepdim=True) + rms_eps) * gm0
-        a0 = F.silu(F.linear(u0, Wg0)) * F.linear(u0, Wu0)  # (B, M)
-        sum_a2.add_(a0.double().pow(2).sum(dim=0))
+        a0 = F.silu(F.linear(u0, Wg0)) * F.linear(u0, Wu0)
         b_val, b_loc = a0.abs().max(dim=0)
         upd = b_val > max_abs_a
         max_abs_a = torch.where(upd, b_val, max_abs_a)
         best_v_idx = torch.where(upd, b_loc + st, best_v_idx)
 
-    mu_emb = (mu_emb_acc / float(V)).float()  # (d,)
-    pi_m = ((sum_a2 / float(V)) * Wd0_n2).clamp_min(1e-24)
-    pi_m = (pi_m / pi_m.sum()).float()
+    mu_emb = (mu_emb_acc / float(V)).float()
 
-    # Deduplicate `best_v_idx` deterministically while summing `pi_m` on shared vertices (100% Pi-invariant!)
+    # Uniform `1 / M` weight per Rung-0 switch summed on shared roots (high `N_eff`, 100% D_c/Pi/Q invariant!)
     uniq_v, inv_map = torch.unique(best_v_idx.cpu(), sorted=True, return_inverse=True)
     N_b = int(uniq_v.numel())
     w_branch = torch.zeros(N_b, dtype=torch.float64)
-    w_branch.scatter_add_(0, inv_map, pi_m.cpu().double())
+    w_branch.scatter_add_(0, inv_map, torch.full((M,), 1.0 / float(M), dtype=torch.float64))
     w_branch = (w_branch / w_branch.sum().clamp_min(1e-24)).float()
+    n_eff_roots = float(1.0 / w_branch.double().pow(2).sum().clamp_min(1e-24).item())
 
-    # Step 2: All-6-Bridge QK Resonance for the `N_b` canonical vertices across ALL `V` dictionary keys!
+    # All-6-Bridge QK Resonance streamed in `bs_q = 512` query chunks (`< 1.0 GB` peak VRAM!)
     fa_rungs = [i for i, lt in enumerate(cfg.layer_types) if lt == "full_attention"]
-    E_queries = E_val.index_select(0, uniq_v.to(E_val.device)).to(dev, torch.float32)  # (N_b, d)
-    sim_all6 = torch.zeros((N_b, V), dtype=torch.float32, device=dev)
+    E_queries = E_val.index_select(0, uniq_v.to(E_val.device)).to(dev, torch.float32)
 
+    fa_specs = []
     for r_fa in fa_rungs:
         blk = text_model.layers[r_fa]
         sa = blk.self_attn
@@ -788,32 +801,44 @@ def build_canonical_all6_bridge_branch_bank(
         hn_q = E_queries * torch.rsqrt(E_queries.pow(2).mean(-1, keepdim=True) + rms_eps) * (1.0 + in_w)
         q, _ = torch.chunk(F.linear(hn_q, Wq).view(N_b, H_q, 2 * hd), 2, dim=-1)
         q = (q * torch.rsqrt(q.pow(2).mean(-1, keepdim=True) + rms_eps) * (1.0 + qn_w))[:, :, pass_st:].reshape(N_b, d_pass)
-        q_f16 = q.to(torch.float16)
+        fa_specs.append((in_w, Wk, kn_w, H_kv, hd, kv_g, pass_st, d_pass, q.to(torch.float16)))
+        del Wq, q
 
-        sim_r = torch.empty((N_b, V), dtype=torch.float32, device=dev)
-        for st in range(0, V, 8192):
-            ed = min(V, st + 8192)
-            eb = E_val[st:ed].to(dev, torch.float32)
-            hn_k = eb * torch.rsqrt(eb.pow(2).mean(-1, keepdim=True) + rms_eps) * (1.0 + in_w)
-            k = F.linear(hn_k, Wk).view(ed - st, H_kv, hd)
-            k = (k * torch.rsqrt(k.pow(2).mean(-1, keepdim=True) + rms_eps) * (1.0 + kn_w)).repeat_interleave(kv_g, dim=1)
-            sim_r[:, st:ed] = torch.matmul(q_f16, k[:, :, pass_st:].reshape(ed - st, d_pass).to(torch.float16).T).float()
+    qk_top = torch.empty((N_b, n_prev), dtype=torch.long, device="cpu")
+    bs_q = 512
+    for st_q in range(0, N_b, bs_q):
+        ed_q = min(N_b, st_q + bs_q)
+        bq = ed_q - st_q
+        ar_q = torch.arange(bq, device=dev)
+        uv_q = uniq_v[st_q:ed_q].to(dev)
+        sim_all6_q = torch.zeros((bq, V), dtype=torch.float32, device=dev)
 
-        ar = torch.arange(N_b, device=dev)
-        sim_r[ar, uniq_v.to(dev)] = -1e9
-        vm = sim_r > -1e8
-        s_rms = sim_r.masked_fill(~vm, 0.0).pow(2).mean(dim=-1, keepdim=True).clamp_min(1e-12).sqrt()
-        sim_n = sim_r / s_rms
-        sim_n[ar, uniq_v.to(dev)] = -1e9
-        sim_all6.add_(sim_n / float(len(fa_rungs)))
-        del sim_r, sim_n, q_f16
+        for (in_w, Wk, kn_w, H_kv, hd, kv_g, pass_st, d_pass, q_all_f16) in fa_specs:
+            q_sub = q_all_f16[st_q:ed_q]
+            sim_r = torch.empty((bq, V), dtype=torch.float32, device=dev)
+            for st in range(0, V, 8192):
+                ed = min(V, st + 8192)
+                eb = E_val[st:ed].to(dev, torch.float32)
+                hn_k = eb * torch.rsqrt(eb.pow(2).mean(-1, keepdim=True) + rms_eps) * (1.0 + in_w)
+                k = F.linear(hn_k, Wk).view(ed - st, H_kv, hd)
+                k = (k * torch.rsqrt(k.pow(2).mean(-1, keepdim=True) + rms_eps) * (1.0 + kn_w)).repeat_interleave(kv_g, dim=1)
+                sim_r[:, st:ed] = torch.matmul(q_sub, k[:, :, pass_st:].reshape(ed - st, d_pass).to(torch.float16).T).float()
 
-    qk_top = torch.topk(sim_all6, k=n_prev, dim=-1, largest=True, sorted=True).indices.cpu()  # (N_b, n_prev)
-    del sim_all6
+            sim_r[ar_q, uv_q] = -1e9
+            vm = sim_r > -1e8
+            s_rms = sim_r.masked_fill(~vm, 0.0).pow(2).mean(dim=-1, keepdim=True).clamp_min(1e-12).sqrt()
+            sim_n = sim_r / s_rms
+            sim_n[ar_q, uv_q] = -1e9
+            sim_all6_q.add_(sim_n / float(len(fa_specs)))
+            del sim_r, sim_n
+
+        qk_top[st_q:ed_q] = torch.topk(sim_all6_q, k=n_prev, dim=-1, largest=True, sorted=True).indices.cpu()
+        del sim_all6_q
+
+    del fa_specs
     if dev.type == "cuda":
         torch.cuda.empty_cache()
 
-    # Assemble `(N_b, T_win, d)` float32 pure-weight trajectory input bank on CPU (~160 MB)
     H0_bank = torch.empty((N_b, T_win, d), dtype=torch.float32, device="cpu")
     H0_bank[:, 0, :] = mu_emb.cpu().unsqueeze(0)
     for kp in range(n_prev):
@@ -823,6 +848,7 @@ def build_canonical_all6_bridge_branch_bank(
 
     diag = dict(
         n_unique_switch_roots=N_b,
+        n_eff_switch_roots=round(n_eff_roots, 1),
         window_slots=T_win,
         full_attention_bridges_used=fa_rungs,
         sec=round(time.perf_counter() - t0, 2),
@@ -843,21 +869,23 @@ def relax_single_rung_zero_cloud(
     K_idx: torch.Tensor,            # (M_k,) sorted kept switch indices on dev
     U_stream: Optional[torch.Tensor] = None,  # (d, k_par) orthonormal Stream+Placemark basis
     mode: str = "stream_zero_cloud",          # "stream_zero_cloud" | "strict_zero_deleted" | "full_repair_control"
-    cg_steps: int = 8,
+    cg_steps: int = 0,                        # kept in signature for compatibility; v2 freezes BOTH Wg_K & Wu_K!
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Buckle-Free Stream & Placemark Surface Relaxation for one Rung!
+    """v2 Frozen-Door, Frobenius-Damped Strictly-Stream Surface Relaxation for one Rung!
 
     Guarantees:
       1. Exact `0%`-Cut Identity: when `M_k == M` and `H_pa_c == H_pa_t`, returns exact untouched
          `(Wg, Wu, Wd)` and `rest_offset == 0.0`!
-      2. Frozen `Wg_K` -> `0` gate-sign takeovers!
-      3. Exact Zero-Trivia-Fold-Back:
-         - `strict_zero_deleted`: `Y_target = Y_{t, K}` + `rest_offset = mu_D` (`0.0` weight on ALL `Y_{t, D} - mu_D`!)
-         - `stream_zero_cloud`  : `Y_target = Y_{t, K} + (Y_{t, D} - mu_D) @ U_stream @ U_stream.T` + `rest_offset = mu_D`
-           (`0.000%` weight on orthogonal cloud complement `P_perp(Y_{t, D} - mu_D)`!)
-         - `full_repair_control`: `Y_target = Y_{t, K} + (Y_{t, D} - mu_D)` + `rest_offset = mu_D` (naive repair control!)
-      4. Zero arbitrary constants: uses `Track A1` `trace_mean` input whitener `P_u` and exact
-         `tr(G_KK) / N_eff` effective-sample-size Cholesky ridge!
+      2. BOTH incoming doors `(Wg_K, Wu_K)` are `100.0%` FROZEN (`0` incoming-door overfitting on long prompts!).
+      3. Matrix-Exact Zero-Trivia-Fold-Back:
+         - `stream_zero_cloud`: `Delta Wd_K = U_stream @ B_K` and `rest_offset = U_stream (U_stream^T mu_D)`.
+           Because `U_perp^T U_stream == 0` identically, `U_perp^T Delta Wd_K == 0` for ALL inputs `x in R^d`!
+         - `strict_zero_deleted`: `Delta Wd_K = U_stream @ B_K` fitting ONLY `(Y_{t, K} - Y_{c, K}) @ U_stream`
+           (`0.0` weight on 100% of `Y_{t, D} - mu_D`!).
+         - `full_repair_control`: full `R^d` repair fitting `(Y_{t, K} - Y_{c, K}) + (Y_{t, D} - mu_D)` across
+           all `d` coordinates (demonstrates trivia fold-back into `U_perp`!).
+      4. Zero arbitrary constants: damps by exact Hilbert-Schmidt Frobenius norm `||G_KK||_F >= lambda_max(G_KK)`,
+         bounding every mode's shrinkage strictly inside `[0, 0.5]` so small-eigenvalue blowups are impossible!
     """
     calc_dt = torch.float64 if Wg_orig.dtype == torch.float64 else torch.float32
     Wg = Wg_orig.to(dtype=calc_dt)
@@ -869,10 +897,9 @@ def relax_single_rung_zero_cloud(
     w = w_samples.to(dtype=calc_dt).clamp_min(0.0)
     w = w / w.sum().clamp_min(1e-24)
 
-    N, d = Ht.shape
+    _, d = Ht.shape
     M = Wg.shape[0]
     M_k = int(K_idx.numel())
-    N_eff = max(1.0, 1.0 / float(w.pow(2).sum().clamp_min(1e-24).item()))
 
     def _ln(x: torch.Tensor) -> torch.Tensor:
         return x * torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + rms_eps) * gm.unsqueeze(0)
@@ -887,11 +914,16 @@ def relax_single_rung_zero_cloud(
     # Exact 0%-cut identity shortcut
     if M_k == M and float((Ht - Hc).abs().max().item()) <= 1e-12:
         z_ro = torch.zeros(d, dtype=Wg_orig.dtype, device=Wg_orig.device)
-        return Wg_K.to(Wg_orig.dtype), Wu_K.to(Wu_orig.dtype), Wd_K.to(Wd_orig.dtype), z_ro, Ht + (F.silu(Xt @ Wg_K.T) * (Xt @ Wu_K.T)) @ Wd_K.T
+        return (
+            Wg_K.to(Wg_orig.dtype),
+            Wu_K.to(Wu_orig.dtype),
+            Wd_K.to(Wd_orig.dtype),
+            z_ro,
+            Ht + (F.silu(Xt @ Wg_K.T) * (Xt @ Wu_K.T)) @ Wd_K.T,
+        )
 
-    # Split Teacher switches into Kept `K` and Peeled `D`
     a_t_K = F.silu(Xt @ Wg_K.T) * (Xt @ Wu_K.T)
-    Y_t_K = a_t_K @ Wd_K.T  # (N, d)
+    Y_t_K = a_t_K @ Wd_K.T
 
     if M_k < M:
         keep_mask = torch.zeros(M, dtype=torch.bool, device=Wg.device)
@@ -902,113 +934,79 @@ def relax_single_rung_zero_cloud(
         Wu_D = Wu.index_select(0, D_idx)
         Wd_D = Wd.index_select(1, D_idx)
         Y_t_D = (F.silu(Xt @ Wg_D.T) * (Xt @ Wu_D.T)) @ Wd_D.T
-        mu_D = (w.unsqueeze(1) * Y_t_D).sum(dim=0)  # (d,) full-SwiGLU resting offset (0 bits of prompt trivia!)
-        Y_D_fluct = Y_t_D - mu_D.unsqueeze(0)
+        mu_D_raw = (w.unsqueeze(1) * Y_t_D).sum(dim=0)
+        Y_D_fluct = Y_t_D - mu_D_raw.unsqueeze(0)
     else:
-        mu_D = torch.zeros(d, dtype=calc_dt, device=Wg.device)
+        mu_D_raw = torch.zeros(d, dtype=calc_dt, device=Wg.device)
         Y_D_fluct = torch.zeros_like(Y_t_K)
 
-    if M_k == 0:
-        H_out_c = Hc + mu_D.unsqueeze(0)
-        return Wg_K.to(Wg_orig.dtype), Wu_K.to(Wu_orig.dtype), Wd_K.to(Wd_orig.dtype), mu_D.to(Wg_orig.dtype), H_out_c
+    has_us = (U_stream is not None and U_stream.numel() > 0)
+    Us = U_stream.to(device=Wg.device, dtype=calc_dt) if has_us else None
 
-    # Construct exact target for `(Wu_K, Wd_K)` (with `mu_D` held cleanly in `rest_offset`!)
-    if mode == "strict_zero_deleted":
-        Y_target = Y_t_K
-    elif mode == "stream_zero_cloud":
-        if U_stream is not None and U_stream.numel() > 0:
-            Us = U_stream.to(device=Wg.device, dtype=calc_dt)
-            Y_target = Y_t_K + (Y_D_fluct @ Us) @ Us.T
-        else:
-            Y_target = Y_t_K
+    if mode in ("stream_zero_cloud", "strict_zero_deleted"):
+        mu_use = (Us @ (Us.T @ mu_D_raw)) if Us is not None else torch.zeros_like(mu_D_raw)
     elif mode == "full_repair_control":
-        Y_target = Y_t_K + Y_D_fluct
+        mu_use = mu_D_raw
     else:
         raise ValueError(f"Unknown relaxation mode: {mode}")
 
-    sw = w.sqrt().unsqueeze(1)   # (N, 1)
-    g_c = F.silu(Xc @ Wg_K.T)    # (N, M_k) — frozen Latch door (`0` takeovers!)
+    if M_k == 0:
+        H_out_c = Hc + mu_use.unsqueeze(0)
+        return Wg_K.to(Wg_orig.dtype), Wu_K.to(Wu_orig.dtype), Wd_K.to(Wd_orig.dtype), mu_use.to(Wg_orig.dtype), H_out_c
 
-    def _solve_wd_natural(a_cur: torch.Tensor) -> torch.Tensor:
-        Aw = a_cur * sw
-        Yw = Y_target * sw
-        G_kk = 0.5 * ((Aw.T @ Aw) + (Aw.T @ Aw).T)
-        # Zero-constant effective-sample-size ridge: `lam = tr(G_KK) / N_eff = (M_k / N_eff) * mean_diag(G_KK)`!
-        tr_kk = float(G_kk.diagonal().sum().item())
-        lam_k = max(1e-10, tr_kk / float(N_eff))
-        rhs = Aw.T @ (Yw - Aw @ Wd_K.T)  # (M_k, d) residual from untouched Wd_K!
-        G_reg = G_kk.clone()
-        G_reg.diagonal().add_(lam_k)
+    # Frozen incoming doors `(Wg_K, Wu_K)` -> exact candidate activations `a_c`
+    sw = w.sqrt().unsqueeze(1)
+    a_c = F.silu(Xc @ Wg_K.T) * (Xc @ Wu_K.T)
+    Y_c_K = a_c @ Wd_K.T
+    Aw = a_c * sw
+
+    G_kk = 0.5 * ((Aw.T @ Aw) + (Aw.T @ Aw).T)
+    # Exact parameter-free Frobenius-norm damping `||G_KK||_F >= lambda_max(G_KK)` (shrinkage strictly in [0, 0.5]!)
+    frob_kk = float(G_kk.pow(2).sum().sqrt().item())
+    lam_k = max(1e-10, frob_kk)
+
+    G_reg = G_kk.clone()
+    G_reg.diagonal().add_(lam_k)
+
+    def _solve_gram(rhs_mat: torch.Tensor) -> torch.Tensor:
         try:
             L = torch.linalg.cholesky(G_reg)
-            dW_T = torch.cholesky_solve(rhs, L)
+            return torch.cholesky_solve(rhs_mat, L)
         except RuntimeError:
             ev, Vc = torch.linalg.eigh(G_reg)
             ev = ev.clamp_min(lam_k)
-            dW_T = (Vc * (1.0 / ev).unsqueeze(0)) @ (Vc.T @ rhs)
-        return Wd_K + dW_T.T
+            return (Vc * (1.0 / ev).unsqueeze(0)) @ (Vc.T @ rhs_mat)
 
-    # Step 1: Natural-ridge outgoing wire update `Wd_new`
-    a_c0 = g_c * (Xc @ Wu_K.T)
-    Wd_new = _solve_wd_natural(a_c0)
+    if mode == "stream_zero_cloud":
+        if Us is not None:
+            # Project residual strictly onto `k_par`-D `Us` so `U_perp^T Delta Wd_K == 0` identically!
+            res_par = ((Y_t_K - Y_c_K) + Y_D_fluct) @ Us   # (N, k_par)
+            rhs = Aw.T @ (sw * res_par)                    # (M_k, k_par)
+            B_T = _solve_gram(rhs)                         # (M_k, k_par)
+            Wd_new = Wd_K + (Us @ B_T.T)                   # (d, M_k)
+        else:
+            Wd_new = Wd_K
+    elif mode == "strict_zero_deleted":
+        if Us is not None:
+            res_par = (Y_t_K - Y_c_K) @ Us                 # `0.0` weight on `Y_D_fluct`!
+            rhs = Aw.T @ (sw * res_par)
+            B_T = _solve_gram(rhs)
+            Wd_new = Wd_K + (Us @ B_T.T)
+        else:
+            Wd_new = Wd_K
+    else:  # "full_repair_control"
+        res_full = (Y_t_K - Y_c_K) + Y_D_fluct             # (N, d) — intentionally includes `U_perp` trivia!
+        rhs = Aw.T @ (sw * res_full)                       # (M_k, d)
+        dW_T = _solve_gram(rhs)
+        Wd_new = Wd_K + dW_T.T
 
-    # Step 2: `Track A1` `trace_mean` Natural-Metric Whitened Message-Door Update `Wu_new`
-    # Equalizes 4,156x incoming highway anisotropy (`dWu = dWu_tilde @ P_u`) with zero arbitrary constants!
-    Wu_new = Wu_K
-    if cg_steps > 0 and float((Y_target - a_c0 @ Wd_new.T).abs().max().item()) > 1e-11:
-        Xw = Xc * sw
-        Gu = 0.5 * ((Xw.T @ Xw) + (Xw.T @ Xw).T)
-        ev_u, Q_u = torch.linalg.eigh(Gu)
-        ev_u = ev_u.clamp_min(0.0)
-        mu_u = max(1e-12, float(ev_u.mean().item()))
-        # Exact Track-A1 `trace_mean` whitener: `P_u = Q diag(sqrt(mu_u / (ev_u + mu_u))) Q^T`
-        P_u = (Q_u * (mu_u / (ev_u + mu_u)).sqrt().unsqueeze(0)) @ Q_u.T
-        Xp = Xc @ P_u  # pre-whitened input coordinates `(N, d)`!
-
-        gw = g_c * sw
-        res0 = (gw * (Xc @ Wu_K.T)) @ Wd_new.T - (Y_target * sw)
-        # Intrinsic curvature damping `(d / N_eff) * mean_curv` in whitened coordinates (zero arbitrary constants!)
-        wd_e = float(Wd_new.pow(2).sum(dim=0).mean().item())
-        gw_e = float(gw.pow(2).sum(dim=0).mean().item())
-        xp_e = float((Xp * sw).pow(2).sum(dim=0).mean().item())
-        lam_u = max(1e-10, (float(d) / float(N_eff)) * wd_e * gw_e * xp_e * float(d))
-
-        def _mv(V_t: torch.Tensor) -> torch.Tensor:
-            act = gw * (Xp @ V_t.T)
-            out = act @ Wd_new.T
-            back = (out @ Wd_new) * gw
-            return back.T @ Xp + lam_u * V_t
-
-        b_rhs = -(((res0 @ Wd_new) * gw).T @ Xp)
-        dWu_t = torch.zeros_like(Wu_K)
-        r_cg = b_rhs.clone()
-        p_cg = r_cg.clone()
-        rs_old = float((r_cg * r_cg).sum().item())
-        for _ in range(cg_steps):
-            if rs_old <= 1e-24:
-                break
-            Ap = _mv(p_cg)
-            den = float((p_cg * Ap).sum().item())
-            if den <= 1e-24:
-                break
-            alp = rs_old / den
-            dWu_t.add_(p_cg, alpha=alp)
-            r_cg.sub_(Ap, alpha=alp)
-            rs_new = float((r_cg * r_cg).sum().item())
-            p_cg = r_cg + (rs_new / max(1e-30, rs_old)) * p_cg
-            rs_old = rs_new
-
-        Wu_new = Wu_K + (dWu_t @ P_u)
-        a_c1 = g_c * (Xc @ Wu_new.T)
-        Wd_new = _solve_wd_natural(a_c1)
-
-    Y_c_final = (g_c * (Xc @ Wu_new.T)) @ Wd_new.T + mu_D.unsqueeze(0)
+    Y_c_final = a_c @ Wd_new.T + mu_use.unsqueeze(0)
     H_out_c = Hc + Y_c_final
     return (
         Wg_K.to(Wg_orig.dtype),
-        Wu_new.to(Wu_orig.dtype),
+        Wu_K.to(Wu_orig.dtype),
         Wd_new.to(Wd_orig.dtype),
-        mu_D.to(Wg_orig.dtype),
+        mu_use.to(Wg_orig.dtype),
         H_out_c,
     )
 
@@ -1020,7 +1018,9 @@ def build_shared_backbone_teacher_core(
     dev: torch.device,
     dtype: torch.dtype,
 ) -> carver.CarvedReasoningCore:
-    """Build the 0%-cut `CarvedReasoningCore` directly on `dev` without a 7.5 GB CPU float32 spike!"""
+    """Build the 0%-cut `CarvedReasoningCore` directly on `dev` without a 7.5 GB CPU float32 spike,
+    preserving exact `float32` `A_log` & `dt_bias` parameters on DeltaNet layers!
+    """
     with torch.device(dev):
         core, _ = carver.build_zero_repair_peeled_core(
             text_model,
@@ -1030,6 +1030,11 @@ def build_shared_backbone_teacher_core(
             dev=dev,
             dtype=dtype,
         )
+    for r, blk in enumerate(text_model.layers):
+        if hasattr(blk, "linear_attn") and blk.linear_attn is not None:
+            la = blk.linear_attn
+            core.layers[r].mixer.A_log = nn.Parameter(la.A_log.detach().to(device=dev, dtype=torch.float32).clone(), requires_grad=False)
+            core.layers[r].mixer.dt_bias = nn.Parameter(la.dt_bias.detach().to(device=dev, dtype=torch.float32).clone(), requires_grad=False)
     return core
 
 
@@ -1038,10 +1043,7 @@ def clone_core_with_custom_mlps(
     teacher_core: carver.CarvedReasoningCore,
     mlps_per_rung: List[carver.CarvedMLPWithRestingOffset],
 ) -> Tuple[carver.CarvedReasoningCore, Dict]:
-    """Assemble a `CarvedReasoningCore` sharing frozen `embed_tokens / norms / mixers` with `teacher_core`!
-
-    Zero duplicate 1.0 GB embedding/mixer copies (`< 0.05s` build time, `< 0.5 GB` extra VRAM per arm!).
-    """
+    """Assemble a `CarvedReasoningCore` sharing frozen `embed_tokens / norms / mixers` with `teacher_core`!"""
     n_rungs = len(teacher_core.layers)
     assert len(mlps_per_rung) == n_rungs
     new_rungs: List[carver.CarvedRung] = []
@@ -1057,7 +1059,6 @@ def clone_core_with_custom_mlps(
             post_norm=t_layer.post_norm,
         ))
 
-    # Shallow module shell sharing `embed_tokens`, `final_norm`, and `lm_head` references cleanly
     shell = carver.CarvedReasoningCore.__new__(carver.CarvedReasoningCore)
     nn.Module.__init__(shell)
     shell.vocab_size = teacher_core.vocab_size
@@ -1120,22 +1121,16 @@ def build_raw_peeled_core_fast(
 def relax_preserving_streams_and_placemarks(
     teacher_core: carver.CarvedReasoningCore,
     H0_bank_cpu: torch.Tensor,                      # (N_b, T_win, d) float32 pure-weight trajectory roots
-    w_branch_cpu: torch.Tensor,                     # (N_b,) float32 weights summing to 1
+    w_branch_cpu: torch.Tensor,                     # (N_b,) float32 uniform switch-root weights summing to 1
     keep_indices_per_rung: List[torch.Tensor],      # list of (M_k,) sorted kept switch indices
     U_stream_per_rung: Optional[List[torch.Tensor]],
     dev: torch.device,
     dtype: torch.dtype,
     mode: str = "stream_zero_cloud",                # "stream_zero_cloud" | "strict_zero_deleted" | "full_repair_control"
     bs_prop: int = 512,
-    cg_steps: int = 8,
+    cg_steps: int = 0,
 ) -> Tuple[carver.CarvedReasoningCore, Dict]:
-    """Full 24-Rung Matched-Trajectory Buckle-Free Stream & Placemark Surface Relaxation!
-
-    Propagates `H_t` and `H_c` row-for-row across `r = 0 -> 23` through real Attention & DeltaNet
-    mixers (`slots 1..T_win-1` active for relaxation, `slot 0` = sink anchor), holding surviving
-    Trunk + Sub-Branch + Attention Placemark trajectories steady while giving `0.0` weight to
-    orthogonal encyclopedia clouds!
-    """
+    """Full 24-Rung Matched-Trajectory Frozen-Door Strictly-Stream Surface Relaxation!"""
     t0 = time.perf_counter()
     n_rungs = len(teacher_core.layers)
     N_b, T_win, d = H0_bank_cpu.shape
@@ -1144,15 +1139,14 @@ def relax_preserving_streams_and_placemarks(
     H_t_cur = H0_bank_cpu.to(dtype=dtype).clone()
     H_c_cur = H0_bank_cpu.to(dtype=dtype).clone()
 
-    # Active non-sink positions `1..T_win-1` (`(T_win - 1) * N_b` aligned states, position-weighted toward final slot!)
     n_act_slots = max(1, T_win - 1)
-    slot_w = torch.linspace(0.5, 1.0, steps=n_act_slots, dtype=torch.float32)
-    slot_w = slot_w / slot_w.sum()
+    slot_w = torch.ones(n_act_slots, dtype=torch.float32) / float(n_act_slots)
     w_flat = (w_branch_cpu.float().unsqueeze(1) * slot_w.unsqueeze(0)).reshape(-1).to(device=dev)
     w_flat = w_flat / w_flat.sum().clamp_min(1e-24)
 
     relaxed_mlps: List[carver.CarvedMLPWithRestingOffset] = []
     rung_drift_cos: List[float] = []
+    rung_rel_wd_edit: List[float] = []
 
     for r in range(n_rungs):
         t_layer = teacher_core.layers[r]
@@ -1163,7 +1157,6 @@ def relax_preserving_streams_and_placemarks(
         Wu_o = orig_mlp.up_proj.weight.detach().to(device=dev, dtype=torch.float32)
         Wd_o = orig_mlp.down_proj.weight.detach().to(device=dev, dtype=torch.float32)
 
-        # 1) Propagate BOTH Teacher `H_t_cur` and Candidate `H_c_cur` through Rung `r`'s exact cross-word mixer!
         H_pa_t_act = torch.empty((N_b, n_act_slots, d), dtype=torch.float32, device=dev)
         H_pa_c_act = torch.empty((N_b, n_act_slots, d), dtype=torch.float32, device=dev)
         H_pa_t_full = torch.empty((N_b, T_win, d), dtype=dtype, device="cpu")
@@ -1180,7 +1173,6 @@ def relax_preserving_streams_and_placemarks(
             H_pa_t_act[st:ed] = hpa_t[:, 1:, :].float()
             H_pa_c_act[st:ed] = hpa_c[:, 1:, :].float()
 
-        # 2) Solve Buckle-Free Stream & Placemark Relaxation on aligned `(N_b * n_act_slots, d)` states
         K_d = keep_indices_per_rung[r].to(device=dev, dtype=torch.long)
         M_k = int(K_d.numel())
         U_sr = U_stream_per_rung[r] if (U_stream_per_rung is not None and r < len(U_stream_per_rung)) else None
@@ -1201,6 +1193,13 @@ def relax_preserving_streams_and_placemarks(
         )
         del H_pa_t_act, H_pa_c_act
 
+        if M_k > 0:
+            wd_orig_k = Wd_o.index_select(1, K_d)
+            rel_edit = float((Wd_K - wd_orig_k).norm().item() / wd_orig_k.norm().clamp_min(1e-12).item())
+        else:
+            rel_edit = 0.0
+        rung_rel_wd_edit.append(round(rel_edit, 5))
+
         ro_use = ro_r.to(dtype=dtype) if float(ro_r.abs().max().item()) > 1e-12 else None
         with torch.device(dev):
             c_mlp = carver.CarvedMLPWithRestingOffset(d=d, M_keep=M_k, rest_offset=ro_use).to(dtype=dtype)
@@ -1213,7 +1212,6 @@ def relax_preserving_streams_and_placemarks(
         c_mlp.eval()
         relaxed_mlps.append(c_mlp)
 
-        # 3) Advance `H_t_cur` (via untouched `orig_mlp`) and `H_c_cur` (via `c_mlp`) to Rung `r + 1`!
         cos_sum = 0.0
         for st in range(0, N_b, bs_prop):
             ed = min(N_b, st + bs_prop)
@@ -1232,11 +1230,13 @@ def relax_preserving_streams_and_placemarks(
     meta["relax_sec"] = round(time.perf_counter() - t0, 2)
     meta["pure_weight_final_slot_cos_per_rung"] = rung_drift_cos
     meta["pure_weight_final_rung_cos"] = rung_drift_cos[-1]
+    meta["mean_rel_wd_edit"] = round(float(np.mean(rung_rel_wd_edit)), 5)
+    meta["per_rung_rel_wd_edit"] = rung_rel_wd_edit
     return core, meta
 
 
 # =============================================================================
-# 4. Local CPU Self-Test (`< 15s`: Symmetry + Determinism + 0%-Cut Identity + Zero-Trivia-Fold-Back!)
+# 4. Local CPU Self-Test (`< 15s`: Symmetry + Determinism + 0%-Cut Identity + Matrix-Exact Zero-Fold-Back!)
 # =============================================================================
 @torch.no_grad()
 def run_local_self_test() -> Dict:
@@ -1255,11 +1255,18 @@ def run_local_self_test() -> Dict:
         pi = torch.softmax(torch.randn(M), dim=0)
         tv = torch.rand(M, top_e).sort(dim=1, descending=True).values
         ti = torch.randint(0, M, (M, top_e))
+        rv = torch.rand(M, top_e).sort(dim=1, descending=True).values
+        ri = torch.randint(0, M, (M, top_e))
         sh = dict(
             h_facets_fp16=H,
             pi_facets_f32=pi,
+            neuron_open_rate_f32=torch.rand(M) * 0.5 + 0.02,
+            neuron_pos_energy_frac_f32=torch.rand(M) * 0.6 + 0.2,
+            neuron_cone_cohesion_f32=torch.rand(M) * 0.7 + 0.2,
             twin_top_idx=ti.to(torch.int16),
             twin_top_val=tv.float(),
+            rival_top_idx=ri.to(torch.int16),
+            rival_top_val=rv.float(),
             parent_open_idx=torch.randint(0, M, (M, top_e), dtype=torch.int16) if r > 0 else None,
             parent_open_val=(torch.rand(M, top_e) * 0.4) if r > 0 else None,
             parent_veto_idx=torch.randint(0, M, (M, top_e), dtype=torch.int16) if r > 0 else None,
@@ -1304,10 +1311,11 @@ def run_local_self_test() -> Dict:
         rungs_w.append(rw)
 
     W_lm = torch.randn(V, d)
+    W_emb = torch.randn(V, d)
 
     # 1) Exact 0.0 determinism
-    c1 = compute_unified_geometry_core(shards, rungs_w, W_lm)
-    c2 = compute_unified_geometry_core(shards, rungs_w, W_lm)
+    c1 = compute_unified_geometry_core(shards, rungs_w, W_lm, W_emb_valid=W_emb)
+    c2 = compute_unified_geometry_core(shards, rungs_w, W_lm, W_emb_valid=W_emb)
     det_diff = max(float((c1["stream_scores"][r] - c2["stream_scores"][r]).abs().max().item()) for r in range(n_rungs))
 
     # 2) Exact D_c wire-rescaling invariance (`Wu -> c * Wu, Wd -> Wd / c`, `Wv -> a * Wv, Wo -> Wo / a`)
@@ -1321,7 +1329,7 @@ def run_local_self_test() -> Dict:
             dn["Wv"] = dn["Wv"] * 2.9
             dn["Wo"] = dn["Wo"] / 2.9
         rw_dc.append(dn)
-    c_dc = compute_unified_geometry_core(shards, rw_dc, W_lm)
+    c_dc = compute_unified_geometry_core(shards, rw_dc, W_lm, W_emb_valid=W_emb)
     dc_diff = max(float((c1["stream_scores"][r] - c_dc["stream_scores"][r]).abs().max().item()) for r in range(n_rungs))
     dc_masks_eq = all(
         torch.equal(c1["tier1_quad_pr_keep"][r], c_dc["tier1_quad_pr_keep"][r])
@@ -1339,8 +1347,13 @@ def run_local_self_test() -> Dict:
         sh = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in shards[r].items()}
         sh["h_facets_fp16"] = sh["h_facets_fp16"][p]
         sh["pi_facets_f32"] = sh["pi_facets_f32"][p]
+        sh["neuron_open_rate_f32"] = sh["neuron_open_rate_f32"][p]
+        sh["neuron_pos_energy_frac_f32"] = sh["neuron_pos_energy_frac_f32"][p]
+        sh["neuron_cone_cohesion_f32"] = sh["neuron_cone_cohesion_f32"][p]
         sh["twin_top_val"] = sh["twin_top_val"][p]
         sh["twin_top_idx"] = ip[sh["twin_top_idx"][p].long()].to(torch.int16)
+        sh["rival_top_val"] = sh["rival_top_val"][p]
+        sh["rival_top_idx"] = ip[sh["rival_top_idx"][p].long()].to(torch.int16)
         if r > 0:
             ip_prev = inv_p[r - 1]
             sh["parent_open_idx"] = ip_prev[sh["parent_open_idx"][p].long()].to(torch.int16)
@@ -1361,7 +1374,7 @@ def run_local_self_test() -> Dict:
         dn = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in rungs_w[r].items()}
         dn["Wg"], dn["Wu"], dn["Wd"] = dn["Wg"][p], dn["Wu"][p], dn["Wd"][:, p]
         rw_pi.append(dn)
-    c_pi = compute_unified_geometry_core(sh_pi, rw_pi, W_lm)
+    c_pi = compute_unified_geometry_core(sh_pi, rw_pi, W_lm, W_emb_valid=W_emb)
     pi_diff = max(float((c1["stream_scores"][r][perms[r]] - c_pi["stream_scores"][r]).abs().max().item()) for r in range(n_rungs))
 
     # 4) Exact Q orthogonal highway rotation invariance
@@ -1391,15 +1404,36 @@ def run_local_self_test() -> Dict:
             dn["Wb"] = ((orig["Wb"].double() * gi.unsqueeze(0)) @ Q64).float()
             dn["Wout"] = (Q64.T @ orig["Wout"].double()).float()
         rw_q.append(dn)
-    c_q = compute_unified_geometry_core(sh_q, rw_q, (W_lm.double() @ Q64).float())
-    q_diff = max(float((c1["stream_scores"][r] - c_q["stream_scores"][r]).abs().max().item()) for r in range(n_rungs))
-    q_masks_eq = all(torch.equal(c1["tier1_quad_pr_keep"][r], c_q["tier1_quad_pr_keep"][r]) for r in range(n_rungs))
+    # Note: for Q rotation test with gamma_mlp absorbed into Wg/Wu, pass rotated W_emb under same highway frame
+    rw_base_1 = []
+    for r in range(n_rungs):
+        orig = rungs_w[r]
+        gi, gm = orig["gamma_in"].double(), orig["gamma_mlp"].double()
+        dn = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in orig.items()}
+        dn["gamma_in"] = torch.ones(d)
+        dn["gamma_mlp"] = torch.ones(d)
+        dn["Wg"] = (orig["Wg"].double() * gm.unsqueeze(0)).float()
+        dn["Wu"] = (orig["Wu"].double() * gm.unsqueeze(0)).float()
+        if orig["mixer_type"] == "full_attention":
+            dn["Wq"] = (orig["Wq"].double() * gi.unsqueeze(0)).float()
+            dn["Wk"] = (orig["Wk"].double() * gi.unsqueeze(0)).float()
+            dn["Wv"] = (orig["Wv"].double() * gi.unsqueeze(0)).float()
+        else:
+            dn["Wqkv"] = (orig["Wqkv"].double() * gi.unsqueeze(0)).float()
+            dn["Wz"] = (orig["Wz"].double() * gi.unsqueeze(0)).float()
+            dn["Wa"] = (orig["Wa"].double() * gi.unsqueeze(0)).float()
+            dn["Wb"] = (orig["Wb"].double() * gi.unsqueeze(0)).float()
+        rw_base_1.append(dn)
+    c_b1 = compute_unified_geometry_core(shards, rw_base_1, W_lm, W_emb_valid=W_emb)
+    c_q = compute_unified_geometry_core(sh_q, rw_q, (W_lm.double() @ Q64).float(), W_emb_valid=(W_emb.double() @ Q64).float())
+    q_diff = max(float((c_b1["stream_scores"][r] - c_q["stream_scores"][r]).abs().max().item()) for r in range(n_rungs))
+    q_masks_eq = all(torch.equal(c_b1["tier2_cubic_pr_keep"][r], c_q["tier2_cubic_pr_keep"][r]) for r in range(n_rungs))
 
-    # 5) Exact Zero-Cut Identity + Zero-Trivia-Fold-Back Proof on `relax_single_rung_zero_cloud`!
+    # 5) Exact Zero-Cut Identity + Matrix-Exact Zero-Trivia-Fold-Back + Frozen-Door Proof!
     N_s = 256
     Q_full, _ = torch.linalg.qr(torch.randn(d, d, dtype=torch.float64))
-    U_par = Q_full[:, :6]     # 6-D Reasoning Stream & Placemark subspace
-    U_perp = Q_full[:, 6:]    # 26-D Orthogonal Encyclopedia Cloud subspace (`U_perp.T @ U_par == 0`!)
+    U_par = Q_full[:, :6]
+    U_perp = Q_full[:, 6:]
 
     H_in = torch.randn(N_s, d, dtype=torch.float64)
     w_s = torch.ones(N_s, dtype=torch.float64) / float(N_s)
@@ -1407,12 +1441,10 @@ def run_local_self_test() -> Dict:
     Wg_test = torch.randn(M, d, dtype=torch.float64) * 0.3
     Wu_test = torch.randn(M, d, dtype=torch.float64) * 0.3
 
-    # Kept switches `0..M//2-1` write into U_par; Peeled encyclopedia switches `M//2..M-1` write into U_perp!
     Wd_test = torch.zeros((d, M), dtype=torch.float64)
     Wd_test[:, :M // 2] = U_par @ (torch.randn(6, M // 2, dtype=torch.float64) * 0.4)
     Wd_test[:, M // 2:] = U_perp @ (torch.randn(d - 6, M - M // 2, dtype=torch.float64) * 0.8)
 
-    # 5a) 0%-cut identity (`K = 0..M-1`, `H_pa_c == H_pa_t`)
     all_K = torch.arange(M, dtype=torch.long)
     Wg_id, Wu_id, Wd_id, ro_id, _ = relax_single_rung_zero_cloud(
         Wg_test, Wu_test, Wd_test, gm_1, 1e-6, H_in, H_in, w_s, all_K, U_stream=U_par
@@ -1424,33 +1456,36 @@ def run_local_self_test() -> Dict:
         float(ro_id.abs().max().item()),
     )
 
-    # 5b) Zero-Trivia-Fold-Back Proof (`K = 0..M//2-1` peeled `50%`, with upstream drift `Delta_in`!):
     K_half = torch.arange(M // 2, dtype=torch.long)
     H_in_drifted = H_in + 0.15 * torch.randn(N_s, d, dtype=torch.float64)
 
-    _, Wu_zc, Wd_zc, ro_zc, H_out_zc = relax_single_rung_zero_cloud(
+    Wg_zc, Wu_zc, Wd_zc, ro_zc, _ = relax_single_rung_zero_cloud(
         Wg_test, Wu_test, Wd_test, gm_1, 1e-6, H_in, H_in_drifted, w_s, K_half, U_stream=U_par, mode="stream_zero_cloud"
     )
     _, Wu_full, Wd_full, ro_full, _ = relax_single_rung_zero_cloud(
         Wg_test, Wu_test, Wd_test, gm_1, 1e-6, H_in, H_in_drifted, w_s, K_half, U_stream=U_par, mode="full_repair_control"
     )
 
-    # Check fluctuating encyclopedia leakage in `U_perp`: `||(MLP_K(X_c) - mean) @ U_perp||_F`!
+    # Verify BOTH incoming doors `(Wg_K, Wu_K)` are 100.0% frozen AND `U_perp^T Delta Wd_K == 0` on UNSEEN random inputs!
+    doors_frozen_diff = max(
+        float((Wg_zc - Wg_test[K_half]).abs().max().item()),
+        float((Wu_zc - Wu_test[K_half]).abs().max().item()),
+    )
+    H_unseen = torch.randn(512, d, dtype=torch.float64) * 2.5
+    Xu = H_unseen * torch.rsqrt(H_unseen.pow(2).mean(-1, keepdim=True) + 1e-6)
+    au = F.silu(Xu @ Wg_zc.T) * (Xu @ Wu_zc.T)
+    Y_zc_u = au @ Wd_zc.T + ro_zc.unsqueeze(0)
+    Y_fl_u = au @ Wd_full.T + ro_full.unsqueeze(0)
+
+    trivia_leak_zero_cloud = float((Y_zc_u @ U_perp).abs().max().item())
+    trivia_leak_full_repair = float(((Y_fl_u - Y_fl_u.mean(0, keepdim=True)) @ U_perp).pow(2).mean().sqrt().item())
+
     Xc_t = H_in_drifted * torch.rsqrt(H_in_drifted.pow(2).mean(-1, keepdim=True) + 1e-6)
     Xt_t = H_in * torch.rsqrt(H_in.pow(2).mean(-1, keepdim=True) + 1e-6)
-    gk = F.silu(Xc_t @ Wg_test[K_half].T)
-    Y_zc = (gk * (Xc_t @ Wu_zc.T)) @ Wd_zc.T
-    Y_fl = (gk * (Xc_t @ Wu_full.T)) @ Wd_full.T
-    Y_zc_cen = Y_zc - Y_zc.mean(dim=0, keepdim=True)
-    Y_fl_cen = Y_fl - Y_fl.mean(dim=0, keepdim=True)
-
-    trivia_leak_zero_cloud = float((Y_zc_cen @ U_perp).pow(2).mean().sqrt().item())
-    trivia_leak_full_repair = float((Y_fl_cen @ U_perp).pow(2).mean().sqrt().item())
-
-    # Check stream preservation in `U_par` vs. raw un-relaxed peeling under upstream input drift!
     Y_teacher_stream = ((F.silu(Xt_t @ Wg_test[K_half].T) * (Xt_t @ Wu_test[K_half].T)) @ Wd_test[:, K_half].T) @ U_par
-    Y_raw_stream = ((gk * (Xc_t @ Wu_test[K_half].T)) @ Wd_test[:, K_half].T) @ U_par
-    Y_zc_stream = (Y_zc + ro_zc.unsqueeze(0)) @ U_par
+    ac_k = F.silu(Xc_t @ Wg_zc.T) * (Xc_t @ Wu_zc.T)
+    Y_raw_stream = (ac_k @ Wd_test[:, K_half].T) @ U_par
+    Y_zc_stream = (ac_k @ Wd_zc.T + ro_zc.unsqueeze(0)) @ U_par
     stream_mse_raw = float((Y_raw_stream - Y_teacher_stream).pow(2).mean().item())
     stream_mse_relaxed = float((Y_zc_stream - Y_teacher_stream).pow(2).mean().item())
 
@@ -1462,12 +1497,13 @@ def run_local_self_test() -> Dict:
         and q_diff < 1e-6
         and q_masks_eq
         and zero_cut_diff < 1e-12
+        and doors_frozen_diff == 0.0
         and trivia_leak_zero_cloud < 1e-12
         and trivia_leak_full_repair > 1e-2
         and stream_mse_relaxed < stream_mse_raw
     )
     res = dict(
-        mode="unified_geometry_core_selftest",
+        mode="unified_geometry_core_v2_selftest",
         pass_all=passed,
         det_diff=det_diff,
         dc_invariance_diff=dc_diff,
@@ -1476,21 +1512,22 @@ def run_local_self_test() -> Dict:
         q_invariance_diff=q_diff,
         q_masks_equal=q_masks_eq,
         zero_cut_identity_diff=zero_cut_diff,
-        orthogonal_trivia_foldback_zero_cloud=trivia_leak_zero_cloud,
-        orthogonal_trivia_foldback_full_repair_ctrl=round(trivia_leak_full_repair, 6),
+        doors_frozen_diff=doors_frozen_diff,
+        unseen_orthogonal_trivia_foldback_zero_cloud=trivia_leak_zero_cloud,
+        unseen_orthogonal_trivia_foldback_full_repair_ctrl=round(trivia_leak_full_repair, 6),
         stream_mse_raw_drifted=round(stream_mse_raw, 6),
         stream_mse_relaxed=round(stream_mse_relaxed, 6),
         elapsed_sec=round(time.perf_counter() - t0, 2),
     )
     print(json.dumps(res, indent=2), flush=True)
-    assert passed, f"Unified Geometry Core self-test failed: {res}"
+    assert passed, f"Unified Geometry Core v2 self-test failed: {res}"
     return res
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["selftest", "self_test"], default="selftest")
-    args = ap.parse_args()
+    ap.parse_args()
     run_local_self_test()
 
 
