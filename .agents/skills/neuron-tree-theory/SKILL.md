@@ -26,6 +26,16 @@ description: >-
 - **Pure-weight & architecture-agnostic default:** Aim for formulas that apply across ResNets, ViTs, and LLMs alike. Include an identity check, a same-form random null, and kept-neuron activation drift measurements.
 - **Enforce the Hard Jargon Gate (`GEMINI.md`):** Translate all math/tensor terms into everyday physical English in chat, plan summaries, and `NEURON-TREE-THEORY.md` (zero equations or raw variable names unless explicitly asked).
 
+## 3B. Milestone-1 Neuron-Gating Tree & Configuration-File Laws (Scoped to This Track)
+- **Pure-Weight Neuron-Gating Tree (Zero Probing, Zero Word-Picker, Zero Fake Toys):** Build Milestone 1's Neuron-Gating Tree (Parents → Children, Vetoes, Twins vs. Rivals, Open Downstream Child Switches) strictly from frozen weights:
+  1. **Zero probing of any kind** — no external datasets, no synthetic autoregressive token rollouts (`32-Canyon Atlas`, Markov burn-ins), and no random/QMC noise-cloud sampling masquerading as pure weights.
+  2. **Zero arbitrary constants** — never inject hand-picked numbers (`K=32`, `512` pools, `2,048` trails, `top-32` open words, `rank-r` truncations, magic floors, or sampling knobs like temperatures/`top_p`/`top_k`/`repeat_pen`).
+  3. **Zero word-picker fitting loops** — never optimize a rung via iterative token-by-token matching against final vocabulary probabilities (`ot_cache` / `L-BFGS`). Every rung uses one universal downstream child-switch law.
+  4. **Zero synthetic toy-circuit benchmarks (`Toy1..Toy4`)** — always verify directly on real trained weights (`Qwen3.5-2B`) via exact weight-symmetry invariance, real-model causal Parent/Veto/Twin/Rival knock-outs, and saved trained checkpoints.
+- **Literal 100% Bar (No Noise-Filter Crutches):** Never collapse switches into one muddy smooth average cloud, never patch an under-measured map with statistical noise filters, and never hide worst-neuron/pair failures behind `99.9%` averages.
+- **True Configuration File & Universal-Structure Split:** All developer choices live in one Cale Configuration File (keep/delete list + optional per-deleted-branch priorities defaulting to `1.0`). Universal Structure (`1.0` everywhere) = dataset-free pure-weight Neuron-Gating Tree; the Configuration File captures strictly optional controlled overfitting (never a trained per-cut trail selector rescuing an incomplete map).
+- **Continuous Gradients & Anti-Circularity:** Never split continuous physical laws into arbitrary binary boxes (e.g., "twins vs. rivals") or bias toward "comprehensible-only" inputs. Keep `0.00%` refinement creep when doubled, reject broad-average/global-dampening hacks, and never bake theory hypotheses as constraints on training yardsticks.
+
 ## 4. End of Session (Keep Living Theory Fresh)
 Update [NEURON-TREE-THEORY.md](../../../research/clean/NEURON-TREE-THEORY.md) cleanly (always re-read fresh right before editing if a parallel session is active):
 - Promote confirmed general principles into **Core Tenets** (short physical laws in plain English, no bulky tables).
