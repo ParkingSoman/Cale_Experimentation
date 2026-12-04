@@ -1,0 +1,553 @@
+{
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "k_canyons": 32,
+  "n_atlas_trails": 16384,
+  "n_tokens_total": 2080768,
+  "shard_summaries": [
+    {
+      "shard_id": 0,
+      "n_shards": 4,
+      "canyon_range": [
+        0,
+        8
+      ],
+      "n_trails": 4096,
+      "seq_len": 128,
+      "n_tok_A": 260096,
+      "n_tok_B": 260096,
+      "elapsed_sec": 281.0,
+      "H_cond_bits": 4.0742,
+      "top16_mass": 0.79921,
+      "shard_ab_global_corr": 0.991286,
+      "shard_ab_flips15": 0,
+      "shard_n_alive": 6144
+    },
+    {
+      "shard_id": 1,
+      "n_shards": 4,
+      "canyon_range": [
+        8,
+        16
+      ],
+      "n_trails": 4096,
+      "seq_len": 128,
+      "n_tok_A": 260096,
+      "n_tok_B": 260096,
+      "elapsed_sec": 303.62,
+      "H_cond_bits": 4.1459,
+      "top16_mass": 0.79359,
+      "shard_ab_global_corr": 0.991626,
+      "shard_ab_flips15": 0,
+      "shard_n_alive": 6144
+    },
+    {
+      "shard_id": 2,
+      "n_shards": 4,
+      "canyon_range": [
+        16,
+        24
+      ],
+      "n_trails": 4096,
+      "seq_len": 128,
+      "n_tok_A": 260096,
+      "n_tok_B": 260096,
+      "elapsed_sec": 286.2,
+      "H_cond_bits": 3.7819,
+      "top16_mass": 0.81732,
+      "shard_ab_global_corr": 0.98953,
+      "shard_ab_flips15": 0,
+      "shard_n_alive": 6144
+    },
+    {
+      "shard_id": 3,
+      "n_shards": 4,
+      "canyon_range": [
+        24,
+        32
+      ],
+      "n_trails": 4096,
+      "seq_len": 128,
+      "n_tok_A": 260096,
+      "n_tok_B": 260096,
+      "elapsed_sec": 282.28,
+      "H_cond_bits": 3.9569,
+      "top16_mass": 0.80321,
+      "shard_ab_global_corr": 0.990455,
+      "shard_ab_flips15": 0,
+      "shard_n_alive": 6144
+    }
+  ],
+  "atlas_2M_half_ab": {
+    "global_offdiag_corr": 0.997335,
+    "global_mae": 0.003518,
+    "global_max_err": 0.21069,
+    "sign_flips_gt05": 4,
+    "sign_flips_gt15": 0,
+    "top32_sibling_overlap": 0.8672,
+    "row_corr_min": 0.83753,
+    "row_corr_p01": 0.95962,
+    "row_corr_med": 0.99507,
+    "n_alive_rms_gt_001": 6144,
+    "n_ge_099": 4558,
+    "rms_rel_err_med": 0.01425
+  },
+  "part1_autopsy": {
+    "atlas32_vs_diverse": {
+      "mu_cos": 0.9568,
+      "var_in_atlas_top64": 0.2783,
+      "real_own_top64": 0.4291,
+      "var_in_atlas_top256": 0.4671,
+      "real_own_top256": 0.6305,
+      "neuron_energy_ratio_p05_p50_p95": [
+        0.333,
+        0.899,
+        2.164
+      ],
+      "n_neurons_under_025x": 95,
+      "n_neurons_under_050x": 373,
+      "n_neurons_over_4x": 168,
+      "gram_18M_pairs": {
+        "offdiag_corr": 0.73649,
+        "offdiag_mae": 0.04697,
+        "sign_acc_gt15": 0.93827
+      }
+    },
+    "atlas32_vs_prose": {
+      "mu_cos": 0.89531,
+      "var_in_atlas_top64": 0.2522,
+      "real_own_top64": 0.4483,
+      "var_in_atlas_top256": 0.4508,
+      "real_own_top256": 0.6588,
+      "neuron_energy_ratio_p05_p50_p95": [
+        0.251,
+        0.908,
+        2.715
+      ],
+      "n_neurons_under_025x": 112,
+      "n_neurons_under_050x": 601,
+      "n_neurons_over_4x": 306,
+      "gram_18M_pairs": {
+        "offdiag_corr": 0.64922,
+        "offdiag_mae": 0.05761,
+        "sign_acc_gt15": 0.885
+      }
+    },
+    "atlas32_vs_code": {
+      "mu_cos": 0.80545,
+      "var_in_atlas_top64": 0.2082,
+      "real_own_top64": 0.495,
+      "var_in_atlas_top256": 0.4181,
+      "real_own_top256": 0.7084,
+      "neuron_energy_ratio_p05_p50_p95": [
+        0.176,
+        0.6,
+        1.867
+      ],
+      "n_neurons_under_025x": 83,
+      "n_neurons_under_050x": 280,
+      "n_neurons_over_4x": 600,
+      "gram_18M_pairs": {
+        "offdiag_corr": 0.49081,
+        "offdiag_mae": 0.10654,
+        "sign_acc_gt15": 0.73758
+      }
+    },
+    "atlas32_vs_math": {
+      "mu_cos": 0.86835,
+      "var_in_atlas_top64": 0.2534,
+      "real_own_top64": 0.5138,
+      "var_in_atlas_top256": 0.4441,
+      "real_own_top256": 0.731,
+      "neuron_energy_ratio_p05_p50_p95": [
+        0.195,
+        0.595,
+        1.874
+      ],
+      "n_neurons_under_025x": 84,
+      "n_neurons_under_050x": 269,
+      "n_neurons_over_4x": 529,
+      "gram_18M_pairs": {
+        "offdiag_corr": 0.53845,
+        "offdiag_mae": 0.11736,
+        "sign_acc_gt15": 0.7517
+      }
+    },
+    "atlas32_vs_foreign": {
+      "mu_cos": 0.68754,
+      "var_in_atlas_top64": 0.1751,
+      "real_own_top64": 0.4856,
+      "var_in_atlas_top256": 0.3565,
+      "real_own_top256": 0.6956,
+      "neuron_energy_ratio_p05_p50_p95": [
+        0.139,
+        0.758,
+        4.48
+      ],
+      "n_neurons_under_025x": 370,
+      "n_neurons_under_050x": 976,
+      "n_neurons_over_4x": 814,
+      "gram_18M_pairs": {
+        "offdiag_corr": 0.32097,
+        "offdiag_mae": 0.10941,
+        "sign_acc_gt15": 0.6395
+      }
+    }
+  },
+  "part2_neutral": {
+    "Real_Diverse262k_c37p": {
+      "scores": {
+        "prose": 0.79374,
+        "code": 0.75421,
+        "math": 0.86184,
+        "foreign_struct": 0.7476,
+        "weird_stress": 0.74126,
+        "avg_non_prose3": 0.78788,
+        "avg_all4": 0.78935,
+        "avg_all5": 0.77973
+      },
+      "takeovers": 0
+    },
+    "Real_Diverse262k_c75p": {
+      "scores": {
+        "prose": 0.69875,
+        "code": 0.7053,
+        "math": 0.82497,
+        "foreign_struct": 0.61594,
+        "weird_stress": 0.65622,
+        "avg_non_prose3": 0.7154,
+        "avg_all4": 0.71124,
+        "avg_all5": 0.70024
+      },
+      "takeovers": 3
+    },
+    "Atlas32_Neutral_c37p": {
+      "scores": {
+        "prose": 0.73189,
+        "code": 0.72599,
+        "math": 0.77324,
+        "foreign_struct": 0.75777,
+        "weird_stress": 0.86683,
+        "avg_non_prose3": 0.75233,
+        "avg_all4": 0.74722,
+        "avg_all5": 0.77114
+      },
+      "takeovers": 3,
+      "info": {
+        "method": "WeightedNatRW",
+        "scope": "cut_layer",
+        "max_iter": 20,
+        "n_evals": 24,
+        "loss_start": 0.03842,
+        "loss_end": 0.005128,
+        "sec": 256.54
+      },
+      "dWd_cos": 0.46676,
+      "top1_vs_real": 0.93467
+    },
+    "Atlas32_Neutral_c75p": {
+      "scores": {
+        "prose": 0.61855,
+        "code": 0.66661,
+        "math": 0.72195,
+        "foreign_struct": 0.61826,
+        "weird_stress": 0.79733,
+        "avg_non_prose3": 0.66894,
+        "avg_all4": 0.65634,
+        "avg_all5": 0.68454
+      },
+      "takeovers": 11,
+      "info": {
+        "method": "WeightedNatRW",
+        "scope": "cut_layer",
+        "max_iter": 20,
+        "n_evals": 25,
+        "loss_start": 0.065648,
+        "loss_end": 0.009729,
+        "sec": 230.98
+      },
+      "dWd_cos": 0.43705,
+      "top1_vs_real": 0.91794
+    }
+  },
+  "part3_unstarved_canyon_completeness": {
+    "c75p_diverse": {
+      "cut": "c75p",
+      "target": "diverse",
+      "metric": "avg_all4",
+      "atlas_neutral": 0.65634,
+      "atlas_del_only_cfg": 0.68407,
+      "real_target_ceiling": 0.71124,
+      "gain_from_del_cfg_pts": 2.77,
+      "remaining_gap_pts": 2.72,
+      "pct_of_real_ceiling": 96.18,
+      "dWd_cos_vs_ceil": 0.50793,
+      "top1_agree_vs_ceil": 0.9247,
+      "takeovers": 16,
+      "scores_cfg": {
+        "prose": 0.6492,
+        "code": 0.70929,
+        "math": 0.74127,
+        "foreign_struct": 0.63652,
+        "weird_stress": 0.79211,
+        "avg_non_prose3": 0.69569,
+        "avg_all4": 0.68407,
+        "avg_all5": 0.70568
+      },
+      "scores_ceil": {
+        "prose": 0.69875,
+        "code": 0.7053,
+        "math": 0.82497,
+        "foreign_struct": 0.61594,
+        "weird_stress": 0.65622,
+        "avg_non_prose3": 0.7154,
+        "avg_all4": 0.71124,
+        "avg_all5": 0.70024
+      }
+    },
+    "c75p_prose": {
+      "cut": "c75p",
+      "target": "prose",
+      "metric": "prose",
+      "atlas_neutral": 0.61855,
+      "atlas_del_only_cfg": 0.65929,
+      "real_target_ceiling": 0.72206,
+      "gain_from_del_cfg_pts": 4.07,
+      "remaining_gap_pts": 6.28,
+      "pct_of_real_ceiling": 91.31,
+      "dWd_cos_vs_ceil": 0.41038,
+      "top1_agree_vs_ceil": 0.89222,
+      "takeovers": 9,
+      "scores_cfg": {
+        "prose": 0.65929,
+        "code": 0.64902,
+        "math": 0.71831,
+        "foreign_struct": 0.61632,
+        "weird_stress": 0.79507,
+        "avg_non_prose3": 0.66122,
+        "avg_all4": 0.66074,
+        "avg_all5": 0.6876
+      },
+      "scores_ceil": {
+        "prose": 0.72206,
+        "code": 0.32643,
+        "math": 0.62743,
+        "foreign_struct": 0.35147,
+        "weird_stress": 0.03834,
+        "avg_non_prose3": 0.43511,
+        "avg_all4": 0.50685,
+        "avg_all5": 0.41315
+      }
+    }
+  },
+  "selection_diagnostics": {
+    "neutral": {
+      "mode": "uniform_32_canyons",
+      "n_selected": 2048
+    },
+    "c75p_diverse": {
+      "n_atlas": 16384,
+      "n_selected": 2048,
+      "sep_acc": 0.9999,
+      "soft_ess_trails": 4289.3,
+      "score_sel_min_med_max": [
+        1.165,
+        1.502,
+        4.753
+      ],
+      "score_atlas_med": 0.04,
+      "top5_selected_canyons": [
+        {
+          "canyon": 24,
+          "count": 80
+        },
+        {
+          "canyon": 11,
+          "count": 79
+        },
+        {
+          "canyon": 5,
+          "count": 78
+        },
+        {
+          "canyon": 6,
+          "count": 74
+        },
+        {
+          "canyon": 15,
+          "count": 73
+        }
+      ]
+    },
+    "c75p_prose": {
+      "n_atlas": 16384,
+      "n_selected": 2048,
+      "sep_acc": 1.0,
+      "soft_ess_trails": 10007.1,
+      "score_sel_min_med_max": [
+        0.819,
+        1.069,
+        3.386
+      ],
+      "score_atlas_med": 0.038,
+      "top5_selected_canyons": [
+        {
+          "canyon": 15,
+          "count": 82
+        },
+        {
+          "canyon": 6,
+          "count": 79
+        },
+        {
+          "canyon": 22,
+          "count": 78
+        },
+        {
+          "canyon": 3,
+          "count": 78
+        },
+        {
+          "canyon": 7,
+          "count": 76
+        }
+      ]
+    },
+    "c75p_code": {
+      "n_atlas": 16384,
+      "n_selected": 2048,
+      "sep_acc": 0.9998,
+      "soft_ess_trails": 1962.4,
+      "score_sel_min_med_max": [
+        0.953,
+        1.25,
+        5.458
+      ],
+      "score_atlas_med": 0.034,
+      "top5_selected_canyons": [
+        {
+          "canyon": 20,
+          "count": 84
+        },
+        {
+          "canyon": 24,
+          "count": 83
+        },
+        {
+          "canyon": 5,
+          "count": 76
+        },
+        {
+          "canyon": 22,
+          "count": 73
+        },
+        {
+          "canyon": 1,
+          "count": 73
+        }
+      ]
+    },
+    "c75p_math": {
+      "n_atlas": 16384,
+      "n_selected": 2048,
+      "sep_acc": 1.0,
+      "soft_ess_trails": 8888.4,
+      "score_sel_min_med_max": [
+        0.96,
+        1.203,
+        3.653
+      ],
+      "score_atlas_med": 0.06,
+      "top5_selected_canyons": [
+        {
+          "canyon": 18,
+          "count": 84
+        },
+        {
+          "canyon": 4,
+          "count": 80
+        },
+        {
+          "canyon": 22,
+          "count": 78
+        },
+        {
+          "canyon": 30,
+          "count": 72
+        },
+        {
+          "canyon": 19,
+          "count": 72
+        }
+      ]
+    },
+    "c37p_diverse": {
+      "n_atlas": 16384,
+      "n_selected": 2048,
+      "sep_acc": 0.9996,
+      "soft_ess_trails": 782.0,
+      "score_sel_min_med_max": [
+        1.368,
+        1.861,
+        6.612
+      ],
+      "score_atlas_med": 0.006
+    },
+    "c37p_math": {
+      "n_atlas": 16384,
+      "n_selected": 2048,
+      "sep_acc": 1.0,
+      "soft_ess_trails": 8390.4,
+      "score_sel_min_med_max": [
+        0.705,
+        0.932,
+        3.833
+      ],
+      "score_atlas_med": 0.009
+    }
+  },
+  "selected_samples": {
+    "neutral": [
+      "\\n/**\\n * \u793a\u4f8b2 \u56fe\u7b97\u6cd5 \u0646\u0638\u0645 2 \u8bbe\u8ba1\\n * \u4e00\u4e2a\u5171\u8bc6\u534f\u8bae\u7684 DAG \u56fe",
+      "\\n Rifiodo Continuo R\\n# RICODO CONTINUO RO\\nREcep\u00e7\u00e3o no momento atual",
+      "\\nup to date (In 1996 and since 1999,\\n\\n\\nNorman E.",
+      " the effects of anti-aging pedagogy have profound social and environmental impacts, curriculum decisions are k"
+    ],
+    "c75p_diverse": [
+      " -18))\\n        if not (fn_0 is None or abs(position) < 0.00",
+      ": \"\"\" Maxvarious different inputs that\\n    look the same\"\"\"\\n    return True\\n\\n\\ndef get_ce_tagging",
+      "14:])\\n        \\n\\n    def parse_archive(self, *args, **kwargs):\\n        \"\"\"\\n        Parses the",
+      "1956\u5e74\uff0c\u570b\u8a9e\u6587\u5b78\u6703\u6210\u7acb\uff0c\u5fb7\u5f0f\u97fb\u8173\u3001\u4e0d\u6210\u5c0d\u5408\u3001\u4e00\u6240\u4ee5\u6211\\n"
+    ],
+    "c75p_prose": [
+      " and they provide comprehensive , accurate , and cost-effective approach to education and care for the most vu",
+      " the chapter explor  , guidelines for teacher regulation . David Blakeslee and Robin Kunesh have written a tex",
+      " de . il y i ;' aul fieul de la rue Canon , meiner nom m Martin y qui que des",
+      " of designs the photographs on this website.\\n23.\\nFreestanding designs that can be hung on the wall"
+    ],
+    "c75p_code": [
+      ": \"\"\" Maxvarious different inputs that\\n    look the same\"\"\"\\n    return True\\n\\n\\ndef get_ce_tagging",
+      " -18))\\n        if not (fn_0 is None or abs(position) < 0.00",
+      ", 1(attrs): xml\\n                except asexc:\\n                    raise get_exc(ep, exc=exc)\\n\\n",
+      " -268+(-4901/4608)*((2273+56"
+    ],
+    "c75p_math": [
+      ". How do equations with only one variable work at all?\\nLet's say the parents want their child to make as",
+      "*3For the fourth condition, the program would be: -3 - 7 < 0 \u2192 divide both sides",
+      ") if there<|im_end|>\\n<|endoftext|>### In a batch of 200, the number of passers is more at",
+      "\\n/**\\n * K \u4e2a\u4e00\u7ec4\u987a\u5e8f\u904d\u5386\u6570\u7ec4\\n * @param {number[]} nums - \u6574\u6570\u6570\u7ec4\\n"
+    ],
+    "c37p_diverse": [
+      ": \"\"\" Maxvarious different inputs that\\n    look the same\"\"\"\\n    return True\\n\\n\\ndef get_ce_tagging",
+      " -18))\\n        if not (fn_0 is None or abs(position) < 0.00",
+      ")\\n    if not isinstance(new_root, Namespace):\\n        try:\\n            root = throw_empty_leaves([",
+      "1 more than 7.91 times the difference between 18.75% of 500"
+    ],
+    "c37p_math": [
+      ") if there<|im_end|>\\n<|endoftext|>### In a batch of 200, the number of passers is more at",
+      ". How do equations with only one variable work at all?\\nLet's say the parents want their child to make as",
+      " - demography 1000-1000=adult population divided by 2.57 years",
+      " - Subhumanity one.\\n\\n    \\n---\\n\\nHis mind is like a screaming lagoon.\\n\\nHe looks like all"
+    ]
+  }
+}
