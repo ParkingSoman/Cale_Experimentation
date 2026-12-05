@@ -1,0 +1,89 @@
+{
+  "pass_all": true,
+  "synthetic_unit_mode": false,
+  "mesh_dir": "/bigtemp/fkm5yp/mesh_map_qwen35_2b/compiled_mesh_v2",
+  "n_rungs": 24,
+  "n_neurons_per_rung": 6144,
+  "total_switches": 147456,
+  "n_heads": 336,
+  "hidden_size": 2048,
+  "early_end": 15,
+  "tiers_present": [
+    "full",
+    "tierA"
+  ],
+  "max_shard_mb": 48.571,
+  "shard_cap_ok": true,
+  "total_nans": 0,
+  "total_infs": 0,
+  "primary_switch_min_unique_frac": 0.9992,
+  "head_soft_sum_max_err": 1.1920928955078125e-07,
+  "switch_soft_sum_max_err": 1.1920928955078125e-07,
+  "head_mean_soft_shares": {
+    "cloud_memory_heads": 0.1965,
+    "open_copy_heads": 0.1833,
+    "placeholder_heads": 0.2168,
+    "control_bus_heads": 0.2197,
+    "entity_bookmark_heads": 0.1836
+  },
+  "switch_global_mean_soft_shares": {
+    "act1_entity_cloud_switches": 0.26,
+    "act2_assoc_exit_cloud_switches": 0.2686,
+    "strong_reasoning_path_switches": 0.2401,
+    "flex_open_path_switches": 0.2313
+  },
+  "subspace_det_diff": 0.0,
+  "subspace_orth_max_err": 3.6e-07,
+  "subspace_cross_max_err": 1.6e-07,
+  "q_equiv_max_err": null,
+  "three_digit_shard_discovery_ok": null,
+  "sample_switch_queries": {
+    "rung_00": {
+      "neuron_idx": 1,
+      "cloud_side_route": "route2",
+      "route_split_gap": 1.32961,
+      "has_whole_tree_join": true
+    },
+    "rung_12": {
+      "neuron_idx": 1,
+      "cloud_side_route": "route1",
+      "route_split_gap": 0.82883,
+      "has_whole_tree_join": true
+    },
+    "rung_23": {
+      "neuron_idx": 1,
+      "cloud_side_route": "route2",
+      "route_split_gap": 1.25949,
+      "has_whole_tree_join": true
+    }
+  },
+  "sample_subspace_checks": {
+    "rung_00": {
+      "k_eff": 8,
+      "n_dual": 1536,
+      "orth_cloud_err": 1.2e-07,
+      "orth_path_err": 3.6e-07,
+      "cross_cloud_path_err": 7e-08,
+      "cloud_pos_eval_sum": 0.244512,
+      "path_neg_eval_sum": 0.313597
+    },
+    "rung_12": {
+      "k_eff": 8,
+      "n_dual": 1536,
+      "orth_cloud_err": 2.4e-07,
+      "orth_path_err": 1.2e-07,
+      "cross_cloud_path_err": 1.6e-07,
+      "cloud_pos_eval_sum": 0.592669,
+      "path_neg_eval_sum": 0.583328
+    },
+    "rung_23": {
+      "k_eff": 8,
+      "n_dual": 1536,
+      "orth_cloud_err": 1.8e-07,
+      "orth_path_err": 1.8e-07,
+      "cross_cloud_path_err": 5e-08,
+      "cloud_pos_eval_sum": 0.429579,
+      "path_neg_eval_sum": 0.445727
+    }
+  }
+}
