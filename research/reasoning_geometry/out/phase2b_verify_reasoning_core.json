@@ -1,0 +1,973 @@
+{
+  "model_path": "Qwen/Qwen3.5-2B",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "dtype": "torch.bfloat16",
+  "zero_cut_identity_passed": true,
+  "untouched_holdout": {
+    "same_fmt_math": 0.4,
+    "same_fmt_logic": 0.8667,
+    "same_fmt_code": 0.2,
+    "scratchpad_math": 0.75,
+    "open_novel": 1.0,
+    "open_real_twin": 0.98,
+    "trivia_free_recall": 0.82,
+    "trivia_choice10": 1.0,
+    "same_fmt_reasoning_mean": 0.4889,
+    "flex_reading_mean": 0.99
+  },
+  "untouched_five_suite": {
+    "suites": {
+      "prose": {
+        "nll": 3.4631,
+        "top1_match": 1.0,
+        "kl_top16": 0.0
+      },
+      "code": {
+        "nll": 1.9483,
+        "top1_match": 1.0,
+        "kl_top16": 0.0
+      },
+      "math": {
+        "nll": 1.9173,
+        "top1_match": 1.0,
+        "kl_top16": 0.0
+      },
+      "foreign_struct": {
+        "nll": 3.5519,
+        "top1_match": 1.0,
+        "kl_top16": 0.0
+      },
+      "weird_stress": {
+        "nll": 3.1437,
+        "top1_match": 1.0,
+        "kl_top16": 0.0
+      },
+      "all4_mean": {
+        "nll": 2.7201,
+        "top1_match": 1.0,
+        "kl_top16": 0.0
+      }
+    },
+    "live_takeovers": {
+      "total_takeovers": 0,
+      "total_switches": 147456,
+      "takeover_rate": 0.0,
+      "median_act_cos": 1.0
+    }
+  },
+  "arms": {
+    "PW_DualProt_UpOnlyFold_AutoDepth_k64": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.8667,
+        "same_fmt_logic": 1.0,
+        "same_fmt_code": 0.1,
+        "scratchpad_math": 0.625,
+        "open_novel": 0.75,
+        "open_real_twin": 0.84,
+        "trivia_free_recall": 0.6,
+        "trivia_choice10": 1.0,
+        "same_fmt_reasoning_mean": 0.6556,
+        "flex_reading_mean": 0.795
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.5936,
+            "top1_match": 0.8184,
+            "kl_top16": 0.0568
+          },
+          "code": {
+            "nll": 2.0374,
+            "top1_match": 0.8848,
+            "kl_top16": 0.0408
+          },
+          "math": {
+            "nll": 1.9873,
+            "top1_match": 0.8858,
+            "kl_top16": 0.0387
+          },
+          "foreign_struct": {
+            "nll": 3.6458,
+            "top1_match": 0.8125,
+            "kl_top16": 0.0573
+          },
+          "weird_stress": {
+            "nll": 3.2628,
+            "top1_match": 0.8095,
+            "kl_top16": 0.021
+          },
+          "all4_mean": {
+            "nll": 2.816,
+            "top1_match": 0.8504,
+            "kl_top16": 0.0484
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 11,
+          "total_active_switches": 147456,
+          "takeover_rate": 7e-05,
+          "median_act_cos": 0.9767,
+          "p05_act_cos": 0.9139
+        }
+      }
+    },
+    "PW_DualProt_UpOnlyFold_AutoDepth_k128": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.6,
+        "same_fmt_logic": 1.0,
+        "same_fmt_code": 0.2,
+        "scratchpad_math": 0.5625,
+        "open_novel": 0.9,
+        "open_real_twin": 0.9,
+        "trivia_free_recall": 0.6,
+        "trivia_choice10": 0.98,
+        "same_fmt_reasoning_mean": 0.6,
+        "flex_reading_mean": 0.9
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.6843,
+            "top1_match": 0.7815,
+            "kl_top16": 0.0981
+          },
+          "code": {
+            "nll": 2.0725,
+            "top1_match": 0.8543,
+            "kl_top16": 0.0686
+          },
+          "math": {
+            "nll": 2.0254,
+            "top1_match": 0.8691,
+            "kl_top16": 0.0593
+          },
+          "foreign_struct": {
+            "nll": 3.7116,
+            "top1_match": 0.7692,
+            "kl_top16": 0.1024
+          },
+          "weird_stress": {
+            "nll": 3.2677,
+            "top1_match": 0.8095,
+            "kl_top16": 0.0326
+          },
+          "all4_mean": {
+            "nll": 2.8735,
+            "top1_match": 0.8185,
+            "kl_top16": 0.0821
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 14,
+          "total_active_switches": 147456,
+          "takeover_rate": 9e-05,
+          "median_act_cos": 0.9593,
+          "p05_act_cos": 0.8595
+        }
+      }
+    },
+    "PW_DualProt_UpOnlyFold_AutoDepth_k256": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.6667,
+        "same_fmt_logic": 1.0,
+        "same_fmt_code": 0.2,
+        "scratchpad_math": 0.375,
+        "open_novel": 0.9,
+        "open_real_twin": 0.82,
+        "trivia_free_recall": 0.54,
+        "trivia_choice10": 0.94,
+        "same_fmt_reasoning_mean": 0.6222,
+        "flex_reading_mean": 0.86
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.794,
+            "top1_match": 0.7274,
+            "kl_top16": 0.1681
+          },
+          "code": {
+            "nll": 2.1517,
+            "top1_match": 0.813,
+            "kl_top16": 0.1326
+          },
+          "math": {
+            "nll": 2.1217,
+            "top1_match": 0.8263,
+            "kl_top16": 0.1179
+          },
+          "foreign_struct": {
+            "nll": 3.8233,
+            "top1_match": 0.6969,
+            "kl_top16": 0.1819
+          },
+          "weird_stress": {
+            "nll": 3.334,
+            "top1_match": 0.6929,
+            "kl_top16": 0.0656
+          },
+          "all4_mean": {
+            "nll": 2.9727,
+            "top1_match": 0.7659,
+            "kl_top16": 0.1501
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 76,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00052,
+          "median_act_cos": 0.929,
+          "p05_act_cos": 0.7673
+        }
+      }
+    },
+    "PW_DualProt_UpOnlyFold_AutoDepth_k512": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.7333,
+        "same_fmt_logic": 0.8667,
+        "same_fmt_code": 0.1,
+        "scratchpad_math": 0.5,
+        "open_novel": 0.65,
+        "open_real_twin": 0.58,
+        "trivia_free_recall": 0.14,
+        "trivia_choice10": 0.7,
+        "same_fmt_reasoning_mean": 0.5667,
+        "flex_reading_mean": 0.615
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 4.0821,
+            "top1_match": 0.6407,
+            "kl_top16": 0.3697
+          },
+          "code": {
+            "nll": 2.3584,
+            "top1_match": 0.7579,
+            "kl_top16": 0.2768
+          },
+          "math": {
+            "nll": 2.3007,
+            "top1_match": 0.7815,
+            "kl_top16": 0.2587
+          },
+          "foreign_struct": {
+            "nll": 4.121,
+            "top1_match": 0.593,
+            "kl_top16": 0.3856
+          },
+          "weird_stress": {
+            "nll": 3.4569,
+            "top1_match": 0.5999,
+            "kl_top16": 0.1635
+          },
+          "all4_mean": {
+            "nll": 3.2155,
+            "top1_match": 0.6933,
+            "kl_top16": 0.3227
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 1285,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00871,
+          "median_act_cos": 0.8763,
+          "p05_act_cos": 0.6211
+        }
+      }
+    },
+    "PW_DualProt_BothFold_AutoDepth_k128": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.7333,
+        "same_fmt_logic": 0.7333,
+        "same_fmt_code": 0.1,
+        "scratchpad_math": 0.375,
+        "open_novel": 0.7,
+        "open_real_twin": 0.86,
+        "trivia_free_recall": 0.64,
+        "trivia_choice10": 0.98,
+        "same_fmt_reasoning_mean": 0.5222,
+        "flex_reading_mean": 0.78
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.7589,
+            "top1_match": 0.7559,
+            "kl_top16": 0.123
+          },
+          "code": {
+            "nll": 2.1091,
+            "top1_match": 0.8504,
+            "kl_top16": 0.0887
+          },
+          "math": {
+            "nll": 2.066,
+            "top1_match": 0.844,
+            "kl_top16": 0.0808
+          },
+          "foreign_struct": {
+            "nll": 3.7543,
+            "top1_match": 0.7421,
+            "kl_top16": 0.1296
+          },
+          "weird_stress": {
+            "nll": 3.3037,
+            "top1_match": 0.7904,
+            "kl_top16": 0.0445
+          },
+          "all4_mean": {
+            "nll": 2.9221,
+            "top1_match": 0.7981,
+            "kl_top16": 0.1055
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 24,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00016,
+          "median_act_cos": 0.9489,
+          "p05_act_cos": 0.8327
+        }
+      }
+    },
+    "PW_DualProt_BothFold_AutoDepth_k256": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.6667,
+        "same_fmt_logic": 1.0,
+        "same_fmt_code": 0.1,
+        "scratchpad_math": 0.3125,
+        "open_novel": 0.9,
+        "open_real_twin": 0.94,
+        "trivia_free_recall": 0.34,
+        "trivia_choice10": 0.86,
+        "same_fmt_reasoning_mean": 0.5889,
+        "flex_reading_mean": 0.92
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.9661,
+            "top1_match": 0.6924,
+            "kl_top16": 0.2526
+          },
+          "code": {
+            "nll": 2.2462,
+            "top1_match": 0.7997,
+            "kl_top16": 0.1852
+          },
+          "math": {
+            "nll": 2.224,
+            "top1_match": 0.8031,
+            "kl_top16": 0.1767
+          },
+          "foreign_struct": {
+            "nll": 3.9536,
+            "top1_match": 0.6649,
+            "kl_top16": 0.2604
+          },
+          "weird_stress": {
+            "nll": 3.4136,
+            "top1_match": 0.7072,
+            "kl_top16": 0.0961
+          },
+          "all4_mean": {
+            "nll": 3.0975,
+            "top1_match": 0.74,
+            "kl_top16": 0.2187
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 176,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00119,
+          "median_act_cos": 0.9085,
+          "p05_act_cos": 0.7181
+        }
+      }
+    },
+    "PW_DualProt_UpRemap_UpOnly_Auto_k256": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.7333,
+        "same_fmt_logic": 1.0,
+        "same_fmt_code": 0.2,
+        "scratchpad_math": 0.5,
+        "open_novel": 0.5,
+        "open_real_twin": 0.34,
+        "trivia_free_recall": 0.62,
+        "trivia_choice10": 0.9,
+        "same_fmt_reasoning_mean": 0.6444,
+        "flex_reading_mean": 0.42
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.7733,
+            "top1_match": 0.7352,
+            "kl_top16": 0.1388
+          },
+          "code": {
+            "nll": 2.1243,
+            "top1_match": 0.8381,
+            "kl_top16": 0.1019
+          },
+          "math": {
+            "nll": 2.1233,
+            "top1_match": 0.8322,
+            "kl_top16": 0.1092
+          },
+          "foreign_struct": {
+            "nll": 3.7874,
+            "top1_match": 0.7303,
+            "kl_top16": 0.142
+          },
+          "weird_stress": {
+            "nll": 3.3589,
+            "top1_match": 0.7146,
+            "kl_top16": 0.0654
+          },
+          "all4_mean": {
+            "nll": 2.9521,
+            "top1_match": 0.7839,
+            "kl_top16": 0.123
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 65,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00044,
+          "median_act_cos": 0.9364,
+          "p05_act_cos": 0.7934
+        }
+      }
+    },
+    "PW_DualProt_UpExit_UpOnly_Auto_k256": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 658,
+        "k_prot_max": 798
+      },
+      "holdout": {
+        "same_fmt_math": 0.8,
+        "same_fmt_logic": 0.2,
+        "same_fmt_code": 0.2,
+        "scratchpad_math": 0.6875,
+        "open_novel": 0.3,
+        "open_real_twin": 0.46,
+        "trivia_free_recall": 0.08,
+        "trivia_choice10": 0.86,
+        "same_fmt_reasoning_mean": 0.4,
+        "flex_reading_mean": 0.38
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 4.0167,
+            "top1_match": 0.6757,
+            "kl_top16": 0.24
+          },
+          "code": {
+            "nll": 2.253,
+            "top1_match": 0.7844,
+            "kl_top16": 0.169
+          },
+          "math": {
+            "nll": 2.2772,
+            "top1_match": 0.7736,
+            "kl_top16": 0.2107
+          },
+          "foreign_struct": {
+            "nll": 3.9019,
+            "top1_match": 0.6757,
+            "kl_top16": 0.2339
+          },
+          "weird_stress": {
+            "nll": 3.5211,
+            "top1_match": 0.6668,
+            "kl_top16": 0.1295
+          },
+          "all4_mean": {
+            "nll": 3.1122,
+            "top1_match": 0.7273,
+            "kl_top16": 0.2134
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 122,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00083,
+          "median_act_cos": 0.9213,
+          "p05_act_cos": 0.7566
+        }
+      }
+    },
+    "PW_DualProt_UpOnlyFold_All24_k256": {
+      "meta": {
+        "active_rungs": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 24,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 629,
+        "k_prot_max": 822
+      },
+      "holdout": {
+        "same_fmt_math": 0.8667,
+        "same_fmt_logic": 0.9333,
+        "same_fmt_code": 0.0,
+        "scratchpad_math": 0.1875,
+        "open_novel": 0.8,
+        "open_real_twin": 0.9,
+        "trivia_free_recall": 0.18,
+        "trivia_choice10": 0.74,
+        "same_fmt_reasoning_mean": 0.6,
+        "flex_reading_mean": 0.85
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.9935,
+            "top1_match": 0.6476,
+            "kl_top16": 0.3173
+          },
+          "code": {
+            "nll": 2.3486,
+            "top1_match": 0.7293,
+            "kl_top16": 0.3077
+          },
+          "math": {
+            "nll": 2.2277,
+            "top1_match": 0.7682,
+            "kl_top16": 0.2382
+          },
+          "foreign_struct": {
+            "nll": 4.0296,
+            "top1_match": 0.6058,
+            "kl_top16": 0.3732
+          },
+          "weird_stress": {
+            "nll": 3.3584,
+            "top1_match": 0.6324,
+            "kl_top16": 0.1185
+          },
+          "all4_mean": {
+            "nll": 3.1499,
+            "top1_match": 0.6877,
+            "kl_top16": 0.3091
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 1405,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00953,
+          "median_act_cos": 0.7488,
+          "p05_act_cos": 0.582
+        }
+      }
+    },
+    "PW_GateProt_UpOnlyFold_AutoDepth_k256": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 716,
+        "k_prot_max": 812
+      },
+      "holdout": {
+        "same_fmt_math": 0.8667,
+        "same_fmt_logic": 0.7333,
+        "same_fmt_code": 0.1,
+        "scratchpad_math": 0.375,
+        "open_novel": 0.8,
+        "open_real_twin": 0.9,
+        "trivia_free_recall": 0.56,
+        "trivia_choice10": 0.9,
+        "same_fmt_reasoning_mean": 0.5667,
+        "flex_reading_mean": 0.85
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 3.7604,
+            "top1_match": 0.753,
+            "kl_top16": 0.1258
+          },
+          "code": {
+            "nll": 2.1208,
+            "top1_match": 0.846,
+            "kl_top16": 0.0958
+          },
+          "math": {
+            "nll": 2.0663,
+            "top1_match": 0.8578,
+            "kl_top16": 0.0819
+          },
+          "foreign_struct": {
+            "nll": 3.7765,
+            "top1_match": 0.7347,
+            "kl_top16": 0.1405
+          },
+          "weird_stress": {
+            "nll": 3.301,
+            "top1_match": 0.6545,
+            "kl_top16": 0.0494
+          },
+          "all4_mean": {
+            "nll": 2.931,
+            "top1_match": 0.7979,
+            "kl_top16": 0.111
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 32,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.00022,
+          "median_act_cos": 0.9345,
+          "p05_act_cos": 0.7982
+        }
+      }
+    },
+    "Ctrl_Inverted_PathFold_AutoDepth_k128": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 0,
+        "k_prot_max": 0
+      },
+      "holdout": {
+        "same_fmt_math": 0.0,
+        "same_fmt_logic": 0.0,
+        "same_fmt_code": 0.0,
+        "scratchpad_math": 0.0,
+        "open_novel": 0.05,
+        "open_real_twin": 0.16,
+        "trivia_free_recall": 0.1,
+        "trivia_choice10": 0.7,
+        "same_fmt_reasoning_mean": 0.0,
+        "flex_reading_mean": 0.105
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 6.1997,
+            "top1_match": 0.2761,
+            "kl_top16": 2.3258
+          },
+          "code": {
+            "nll": 6.2291,
+            "top1_match": 0.2062,
+            "kl_top16": 4.2165
+          },
+          "math": {
+            "nll": 4.4365,
+            "top1_match": 0.3361,
+            "kl_top16": 2.4662
+          },
+          "foreign_struct": {
+            "nll": 7.1369,
+            "top1_match": 0.1678,
+            "kl_top16": 3.0939
+          },
+          "weird_stress": {
+            "nll": 5.1529,
+            "top1_match": 0.3076,
+            "kl_top16": 1.8857
+          },
+          "all4_mean": {
+            "nll": 6.0005,
+            "top1_match": 0.2465,
+            "kl_top16": 3.0256
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 15576,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.10563,
+          "median_act_cos": 0.8693,
+          "p05_act_cos": 0.3454
+        }
+      }
+    },
+    "Ctrl_Inverted_PathFold_Both_Auto_k128": {
+      "meta": {
+        "active_rungs": [
+          1,
+          6,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "n_active_rungs": 12,
+        "median_max_pos_eig": 3.963,
+        "k_prot_min": 0,
+        "k_prot_max": 0
+      },
+      "holdout": {
+        "same_fmt_math": 0.0667,
+        "same_fmt_logic": 0.0,
+        "same_fmt_code": 0.1,
+        "scratchpad_math": 0.0,
+        "open_novel": 0.0,
+        "open_real_twin": 0.0,
+        "trivia_free_recall": 0.04,
+        "trivia_choice10": 0.2,
+        "same_fmt_reasoning_mean": 0.0556,
+        "flex_reading_mean": 0.0
+      },
+      "five_suite": {
+        "suites": {
+          "prose": {
+            "nll": 9.8515,
+            "top1_match": 0.0861,
+            "kl_top16": 4.9246
+          },
+          "code": {
+            "nll": 9.4295,
+            "top1_match": 0.0763,
+            "kl_top16": 6.9124
+          },
+          "math": {
+            "nll": 7.2873,
+            "top1_match": 0.1816,
+            "kl_top16": 4.855
+          },
+          "foreign_struct": {
+            "nll": 11.3941,
+            "top1_match": 0.0404,
+            "kl_top16": 6.4056
+          },
+          "weird_stress": {
+            "nll": 7.3058,
+            "top1_match": 0.1954,
+            "kl_top16": 3.2689
+          },
+          "all4_mean": {
+            "nll": 9.4906,
+            "top1_match": 0.0961,
+            "kl_top16": 5.7744
+          }
+        },
+        "live_takeovers": {
+          "total_takeovers": 61101,
+          "total_active_switches": 147456,
+          "takeover_rate": 0.41437,
+          "median_act_cos": 0.6915,
+          "p05_act_cos": -0.1403
+        }
+      }
+    }
+  },
+  "elapsed_total_sec": 577.54
+}
