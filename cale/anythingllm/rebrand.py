@@ -15,7 +15,7 @@ import shutil
 import sys
 from pathlib import Path
 
-CARROT, BROWN, CREAM, SKY = "#f58a1f", "#3b2314", "#fff1d6", "#8fd3f4"      # cale/brand/README.md
+from cale.brand.tokens import CARROT, CREAM, OUTLINE_BROWN as BROWN, SKY
 TESTED_VERSION = "1.18.0"
 
 
