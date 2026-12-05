@@ -1,0 +1,2377 @@
+{
+  "model_path": "Qwen/Qwen3.5-2B",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "dtype": "torch.bfloat16",
+  "disjointness": {
+    "n_discovery": 30,
+    "n_holdout": 30,
+    "entity_overlap": 0,
+    "gold_overlap": 0
+  },
+  "n_enc_sticker_switches": 2306,
+  "n_reas_core_switches": 2197,
+  "n_ev_core_switches": 2158,
+  "axis_audit": {
+    "human_layer_early (-layer)": {
+      "auc_all24_enc_vs_reas": 0.4341,
+      "auc_all24_enc_vs_ev": 0.4752,
+      "auc_L0_14_enc_vs_reas": 0.5125,
+      "auc_L0_14_enc_vs_ev": 0.4738,
+      "mean_enc": -19.1149,
+      "mean_reas": -18.7005,
+      "mean_ev": -19.0677
+    },
+    "tree_dag_depth": {
+      "auc_all24_enc_vs_reas": 0.8594,
+      "auc_all24_enc_vs_ev": 0.8178,
+      "auc_L0_14_enc_vs_reas": 0.9901,
+      "auc_L0_14_enc_vs_ev": 0.9951,
+      "mean_enc": 0.0516,
+      "mean_reas": 0.0753,
+      "mean_ev": 0.0992
+    },
+    "tree_narrowness (-open_rate)": {
+      "auc_all24_enc_vs_reas": 0.405,
+      "auc_all24_enc_vs_ev": 0.4812,
+      "auc_L0_14_enc_vs_reas": 0.2609,
+      "auc_L0_14_enc_vs_ev": 0.3402,
+      "mean_enc": -0.2831,
+      "mean_reas": -0.2519,
+      "mean_ev": -0.3198
+    },
+    "tree_dead_end (-child_fanout)": {
+      "auc_all24_enc_vs_reas": 0.7408,
+      "auc_all24_enc_vs_ev": 0.7507,
+      "auc_L0_14_enc_vs_reas": 0.2783,
+      "auc_L0_14_enc_vs_ev": 0.2852,
+      "mean_enc": -1.7281,
+      "mean_reas": -0.7333,
+      "mean_ev": -0.9085
+    },
+    "tree_cone_cohesion": {
+      "auc_all24_enc_vs_reas": 0.4352,
+      "auc_all24_enc_vs_ev": 0.3891,
+      "auc_L0_14_enc_vs_reas": 0.5602,
+      "auc_L0_14_enc_vs_ev": 0.6018,
+      "mean_enc": 0.6995,
+      "mean_reas": 0.7088,
+      "mean_ev": 0.7171
+    },
+    "tree_twin_strength": {
+      "auc_all24_enc_vs_reas": 0.2986,
+      "auc_all24_enc_vs_ev": 0.2595,
+      "auc_L0_14_enc_vs_reas": 0.3619,
+      "auc_L0_14_enc_vs_ev": 0.3646,
+      "mean_enc": 0.306,
+      "mean_reas": 0.4698,
+      "mean_ev": 0.5077
+    },
+    "tree_rival_strength": {
+      "auc_all24_enc_vs_reas": 0.5144,
+      "auc_all24_enc_vs_ev": 0.4634,
+      "auc_L0_14_enc_vs_reas": 0.7374,
+      "auc_L0_14_enc_vs_ev": 0.7184,
+      "mean_enc": 0.1804,
+      "mean_reas": 0.18,
+      "mean_ev": 0.1906
+    },
+    "tree_parent_in_strength": {
+      "auc_all24_enc_vs_reas": 0.5942,
+      "auc_all24_enc_vs_ev": 0.5201,
+      "auc_L0_14_enc_vs_reas": 0.7848,
+      "auc_L0_14_enc_vs_ev": 0.7329,
+      "mean_enc": 0.0062,
+      "mean_reas": 0.0053,
+      "mean_ev": 0.0071
+    },
+    "tree_veto_in_strength": {
+      "auc_all24_enc_vs_reas": 0.4688,
+      "auc_all24_enc_vs_ev": 0.4849,
+      "auc_L0_14_enc_vs_reas": 0.4038,
+      "auc_L0_14_enc_vs_ev": 0.4519,
+      "mean_enc": 0.013,
+      "mean_reas": 0.0149,
+      "mean_ev": 0.015
+    },
+    "pw_enc_bridge_coupling": {
+      "auc_all24_enc_vs_reas": 0.5027,
+      "auc_all24_enc_vs_ev": 0.5622,
+      "auc_L0_14_enc_vs_reas": 0.7057,
+      "auc_L0_14_enc_vs_ev": 0.6967,
+      "mean_enc": 0.0083,
+      "mean_reas": 0.0101,
+      "mean_ev": 0.0087
+    },
+    "pw_enc_beta_door_align": {
+      "auc_all24_enc_vs_reas": 0.4724,
+      "auc_all24_enc_vs_ev": 0.5357,
+      "auc_L0_14_enc_vs_reas": 0.4425,
+      "auc_L0_14_enc_vs_ev": 0.4564,
+      "mean_enc": 0.0053,
+      "mean_reas": 0.0068,
+      "mean_ev": 0.0059
+    },
+    "pw_enc_vs_open_bridge_ratio": {
+      "auc_all24_enc_vs_reas": 0.4702,
+      "auc_all24_enc_vs_ev": 0.5326,
+      "auc_L0_14_enc_vs_reas": 0.3307,
+      "auc_L0_14_enc_vs_ev": 0.3519,
+      "mean_enc": 17.92,
+      "mean_reas": 16.0942,
+      "mean_ev": 16.1153
+    },
+    "pw_exit_spikiness": {
+      "auc_all24_enc_vs_reas": 0.4522,
+      "auc_all24_enc_vs_ev": 0.4045,
+      "auc_L0_14_enc_vs_reas": 0.4874,
+      "auc_L0_14_enc_vs_ev": 0.5063,
+      "mean_enc": 9.322,
+      "mean_reas": 12.0268,
+      "mean_ev": 13.6094
+    },
+    "tree_composite_leaf_bridge_global": {
+      "auc_all24_enc_vs_reas": 0.3791,
+      "auc_all24_enc_vs_ev": 0.4415,
+      "auc_L0_14_enc_vs_reas": 0.2695,
+      "auc_L0_14_enc_vs_ev": 0.3352,
+      "mean_enc": -2.7943,
+      "mean_reas": -1.4369,
+      "mean_ev": -2.0735
+    },
+    "tree_composite_leaf_bridge_inblock": {
+      "auc_all24_enc_vs_reas": 0.4316,
+      "auc_all24_enc_vs_ev": 0.4939,
+      "auc_L0_14_enc_vs_reas": 0.3769,
+      "auc_L0_14_enc_vs_ev": 0.441,
+      "mean_enc": -1.014,
+      "mean_reas": -0.2561,
+      "mean_ev": -0.6931
+    }
+  },
+  "ptr_corr_matrix": {
+    "Enc_L20_DNh4": {
+      "Enc_L20_DNh4": 1.0,
+      "Enc_L17_DNh12": 0.4265,
+      "Enc_L16_DNh4": 0.3646,
+      "Enc_L16_DNh12": 0.0924,
+      "Enc_L15_FAh1": -0.0684,
+      "Open_L19_FAh1": 0.434,
+      "Open_L19_FAh3": 0.434,
+      "Open_L19_FAh7": 0.431,
+      "Open_L15_FAh5": 0.2627,
+      "Place_L11_FAh1": 0.0274,
+      "Place_L7_FAh1": -0.0574
+    },
+    "Enc_L17_DNh12": {
+      "Enc_L20_DNh4": 0.4265,
+      "Enc_L17_DNh12": 1.0,
+      "Enc_L16_DNh4": 0.1215,
+      "Enc_L16_DNh12": 0.4056,
+      "Enc_L15_FAh1": 0.24,
+      "Open_L19_FAh1": 0.3567,
+      "Open_L19_FAh3": 0.3567,
+      "Open_L19_FAh7": 0.2981,
+      "Open_L15_FAh5": 0.1173,
+      "Place_L11_FAh1": 0.105,
+      "Place_L7_FAh1": 0.1942
+    },
+    "Enc_L16_DNh4": {
+      "Enc_L20_DNh4": 0.3646,
+      "Enc_L17_DNh12": 0.1215,
+      "Enc_L16_DNh4": 1.0,
+      "Enc_L16_DNh12": 0.1819,
+      "Enc_L15_FAh1": -0.1534,
+      "Open_L19_FAh1": -0.0224,
+      "Open_L19_FAh3": -0.0224,
+      "Open_L19_FAh7": -0.0138,
+      "Open_L15_FAh5": -0.078,
+      "Place_L11_FAh1": -0.0963,
+      "Place_L7_FAh1": -0.1259
+    },
+    "Enc_L16_DNh12": {
+      "Enc_L20_DNh4": 0.0924,
+      "Enc_L17_DNh12": 0.4056,
+      "Enc_L16_DNh4": 0.1819,
+      "Enc_L16_DNh12": 1.0,
+      "Enc_L15_FAh1": 0.3366,
+      "Open_L19_FAh1": -0.153,
+      "Open_L19_FAh3": -0.153,
+      "Open_L19_FAh7": -0.231,
+      "Open_L15_FAh5": -0.2967,
+      "Place_L11_FAh1": 0.0965,
+      "Place_L7_FAh1": 0.3597
+    },
+    "Enc_L15_FAh1": {
+      "Enc_L20_DNh4": -0.0684,
+      "Enc_L17_DNh12": 0.24,
+      "Enc_L16_DNh4": -0.1534,
+      "Enc_L16_DNh12": 0.3366,
+      "Enc_L15_FAh1": 1.0,
+      "Open_L19_FAh1": 0.0669,
+      "Open_L19_FAh3": 0.0669,
+      "Open_L19_FAh7": 0.0515,
+      "Open_L15_FAh5": 0.0721,
+      "Place_L11_FAh1": 0.4226,
+      "Place_L7_FAh1": 0.7464
+    },
+    "Open_L19_FAh1": {
+      "Enc_L20_DNh4": 0.434,
+      "Enc_L17_DNh12": 0.3567,
+      "Enc_L16_DNh4": -0.0224,
+      "Enc_L16_DNh12": -0.153,
+      "Enc_L15_FAh1": 0.0669,
+      "Open_L19_FAh1": 1.0,
+      "Open_L19_FAh3": 1.0,
+      "Open_L19_FAh7": 0.9064,
+      "Open_L15_FAh5": 0.5641,
+      "Place_L11_FAh1": -0.0394,
+      "Place_L7_FAh1": -0.0743
+    },
+    "Open_L19_FAh3": {
+      "Enc_L20_DNh4": 0.434,
+      "Enc_L17_DNh12": 0.3567,
+      "Enc_L16_DNh4": -0.0224,
+      "Enc_L16_DNh12": -0.153,
+      "Enc_L15_FAh1": 0.0669,
+      "Open_L19_FAh1": 1.0,
+      "Open_L19_FAh3": 1.0,
+      "Open_L19_FAh7": 0.9064,
+      "Open_L15_FAh5": 0.5641,
+      "Place_L11_FAh1": -0.0394,
+      "Place_L7_FAh1": -0.0743
+    },
+    "Open_L19_FAh7": {
+      "Enc_L20_DNh4": 0.431,
+      "Enc_L17_DNh12": 0.2981,
+      "Enc_L16_DNh4": -0.0138,
+      "Enc_L16_DNh12": -0.231,
+      "Enc_L15_FAh1": 0.0515,
+      "Open_L19_FAh1": 0.9064,
+      "Open_L19_FAh3": 0.9064,
+      "Open_L19_FAh7": 1.0,
+      "Open_L15_FAh5": 0.6072,
+      "Place_L11_FAh1": -0.0908,
+      "Place_L7_FAh1": -0.1389
+    },
+    "Open_L15_FAh5": {
+      "Enc_L20_DNh4": 0.2627,
+      "Enc_L17_DNh12": 0.1173,
+      "Enc_L16_DNh4": -0.078,
+      "Enc_L16_DNh12": -0.2967,
+      "Enc_L15_FAh1": 0.0721,
+      "Open_L19_FAh1": 0.5641,
+      "Open_L19_FAh3": 0.5641,
+      "Open_L19_FAh7": 0.6072,
+      "Open_L15_FAh5": 1.0,
+      "Place_L11_FAh1": 0.2978,
+      "Place_L7_FAh1": -0.0472
+    },
+    "Place_L11_FAh1": {
+      "Enc_L20_DNh4": 0.0274,
+      "Enc_L17_DNh12": 0.105,
+      "Enc_L16_DNh4": -0.0963,
+      "Enc_L16_DNh12": 0.0965,
+      "Enc_L15_FAh1": 0.4226,
+      "Open_L19_FAh1": -0.0394,
+      "Open_L19_FAh3": -0.0394,
+      "Open_L19_FAh7": -0.0908,
+      "Open_L15_FAh5": 0.2978,
+      "Place_L11_FAh1": 1.0,
+      "Place_L7_FAh1": 0.5524
+    },
+    "Place_L7_FAh1": {
+      "Enc_L20_DNh4": -0.0574,
+      "Enc_L17_DNh12": 0.1942,
+      "Enc_L16_DNh4": -0.1259,
+      "Enc_L16_DNh12": 0.3597,
+      "Enc_L15_FAh1": 0.7464,
+      "Open_L19_FAh1": -0.0743,
+      "Open_L19_FAh3": -0.0743,
+      "Open_L19_FAh7": -0.1389,
+      "Open_L15_FAh5": -0.0472,
+      "Place_L11_FAh1": 0.5524,
+      "Place_L7_FAh1": 1.0
+    }
+  },
+  "ptr_jaccard_matrix": {
+    "Enc_L20_DNh4": {
+      "Enc_L20_DNh4": 1.0,
+      "Enc_L17_DNh12": 0.2077,
+      "Enc_L16_DNh4": 0.1967,
+      "Enc_L16_DNh12": 0.0836,
+      "Enc_L15_FAh1": 0.047,
+      "Open_L19_FAh1": 0.196,
+      "Open_L19_FAh3": 0.196,
+      "Open_L19_FAh7": 0.1812,
+      "Open_L15_FAh5": 0.116,
+      "Place_L11_FAh1": 0.0801,
+      "Place_L7_FAh1": 0.0505
+    },
+    "Enc_L17_DNh12": {
+      "Enc_L20_DNh4": 0.2077,
+      "Enc_L17_DNh12": 1.0,
+      "Enc_L16_DNh4": 0.0894,
+      "Enc_L16_DNh12": 0.154,
+      "Enc_L15_FAh1": 0.1203,
+      "Open_L19_FAh1": 0.1838,
+      "Open_L19_FAh3": 0.1838,
+      "Open_L19_FAh7": 0.1583,
+      "Open_L15_FAh5": 0.0963,
+      "Place_L11_FAh1": 0.1017,
+      "Place_L7_FAh1": 0.098
+    },
+    "Enc_L16_DNh4": {
+      "Enc_L20_DNh4": 0.1967,
+      "Enc_L17_DNh12": 0.0894,
+      "Enc_L16_DNh4": 1.0,
+      "Enc_L16_DNh12": 0.0866,
+      "Enc_L15_FAh1": 0.012,
+      "Open_L19_FAh1": 0.0482,
+      "Open_L19_FAh3": 0.0482,
+      "Open_L19_FAh7": 0.0485,
+      "Open_L15_FAh5": 0.0287,
+      "Place_L11_FAh1": 0.0219,
+      "Place_L7_FAh1": 0.0173
+    },
+    "Enc_L16_DNh12": {
+      "Enc_L20_DNh4": 0.0836,
+      "Enc_L17_DNh12": 0.154,
+      "Enc_L16_DNh4": 0.0866,
+      "Enc_L16_DNh12": 1.0,
+      "Enc_L15_FAh1": 0.0888,
+      "Open_L19_FAh1": 0.0583,
+      "Open_L19_FAh3": 0.0583,
+      "Open_L19_FAh7": 0.0396,
+      "Open_L15_FAh5": 0.0253,
+      "Place_L11_FAh1": 0.0591,
+      "Place_L7_FAh1": 0.0763
+    },
+    "Enc_L15_FAh1": {
+      "Enc_L20_DNh4": 0.047,
+      "Enc_L17_DNh12": 0.1203,
+      "Enc_L16_DNh4": 0.012,
+      "Enc_L16_DNh12": 0.0888,
+      "Enc_L15_FAh1": 1.0,
+      "Open_L19_FAh1": 0.093,
+      "Open_L19_FAh3": 0.093,
+      "Open_L19_FAh7": 0.1136,
+      "Open_L15_FAh5": 0.1017,
+      "Place_L11_FAh1": 0.1411,
+      "Place_L7_FAh1": 0.2873
+    },
+    "Open_L19_FAh1": {
+      "Enc_L20_DNh4": 0.196,
+      "Enc_L17_DNh12": 0.1838,
+      "Enc_L16_DNh4": 0.0482,
+      "Enc_L16_DNh12": 0.0583,
+      "Enc_L15_FAh1": 0.093,
+      "Open_L19_FAh1": 1.0,
+      "Open_L19_FAh3": 1.0,
+      "Open_L19_FAh7": 0.5615,
+      "Open_L15_FAh5": 0.2524,
+      "Place_L11_FAh1": 0.0977,
+      "Place_L7_FAh1": 0.0766
+    },
+    "Open_L19_FAh3": {
+      "Enc_L20_DNh4": 0.196,
+      "Enc_L17_DNh12": 0.1838,
+      "Enc_L16_DNh4": 0.0482,
+      "Enc_L16_DNh12": 0.0583,
+      "Enc_L15_FAh1": 0.093,
+      "Open_L19_FAh1": 1.0,
+      "Open_L19_FAh3": 1.0,
+      "Open_L19_FAh7": 0.5615,
+      "Open_L15_FAh5": 0.2524,
+      "Place_L11_FAh1": 0.0977,
+      "Place_L7_FAh1": 0.0766
+    },
+    "Open_L19_FAh7": {
+      "Enc_L20_DNh4": 0.1812,
+      "Enc_L17_DNh12": 0.1583,
+      "Enc_L16_DNh4": 0.0485,
+      "Enc_L16_DNh12": 0.0396,
+      "Enc_L15_FAh1": 0.1136,
+      "Open_L19_FAh1": 0.5615,
+      "Open_L19_FAh3": 0.5615,
+      "Open_L19_FAh7": 1.0,
+      "Open_L15_FAh5": 0.2857,
+      "Place_L11_FAh1": 0.0839,
+      "Place_L7_FAh1": 0.0694
+    },
+    "Open_L15_FAh5": {
+      "Enc_L20_DNh4": 0.116,
+      "Enc_L17_DNh12": 0.0963,
+      "Enc_L16_DNh4": 0.0287,
+      "Enc_L16_DNh12": 0.0253,
+      "Enc_L15_FAh1": 0.1017,
+      "Open_L19_FAh1": 0.2524,
+      "Open_L19_FAh3": 0.2524,
+      "Open_L19_FAh7": 0.2857,
+      "Open_L15_FAh5": 1.0,
+      "Place_L11_FAh1": 0.1716,
+      "Place_L7_FAh1": 0.0683
+    },
+    "Place_L11_FAh1": {
+      "Enc_L20_DNh4": 0.0801,
+      "Enc_L17_DNh12": 0.1017,
+      "Enc_L16_DNh4": 0.0219,
+      "Enc_L16_DNh12": 0.0591,
+      "Enc_L15_FAh1": 0.1411,
+      "Open_L19_FAh1": 0.0977,
+      "Open_L19_FAh3": 0.0977,
+      "Open_L19_FAh7": 0.0839,
+      "Open_L15_FAh5": 0.1716,
+      "Place_L11_FAh1": 1.0,
+      "Place_L7_FAh1": 0.2401
+    },
+    "Place_L7_FAh1": {
+      "Enc_L20_DNh4": 0.0505,
+      "Enc_L17_DNh12": 0.098,
+      "Enc_L16_DNh4": 0.0173,
+      "Enc_L16_DNh12": 0.0763,
+      "Enc_L15_FAh1": 0.2873,
+      "Open_L19_FAh1": 0.0766,
+      "Open_L19_FAh3": 0.0766,
+      "Open_L19_FAh7": 0.0694,
+      "Open_L15_FAh5": 0.0683,
+      "Place_L11_FAh1": 0.2401,
+      "Place_L7_FAh1": 1.0
+    }
+  },
+  "by_human_layer": [
+    {
+      "layer": 0,
+      "enc_ent_share": 0.0027,
+      "reas_share": 0.0005,
+      "open_share": 0.0004,
+      "ev_share": 0.0005,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.386,
+      "mean_fanout": 0.031
+    },
+    {
+      "layer": 1,
+      "enc_ent_share": 0.0053,
+      "reas_share": 0.0016,
+      "open_share": 0.0014,
+      "ev_share": 0.0016,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.2779,
+      "mean_fanout": 0.095
+    },
+    {
+      "layer": 2,
+      "enc_ent_share": 0.0085,
+      "reas_share": 0.0028,
+      "open_share": 0.0026,
+      "ev_share": 0.0028,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1663,
+      "mean_fanout": 0.072
+    },
+    {
+      "layer": 3,
+      "enc_ent_share": 0.0099,
+      "reas_share": 0.0043,
+      "open_share": 0.0035,
+      "ev_share": 0.0037,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1601,
+      "mean_fanout": 0.056
+    },
+    {
+      "layer": 4,
+      "enc_ent_share": 0.0086,
+      "reas_share": 0.0051,
+      "open_share": 0.005,
+      "ev_share": 0.005,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1291,
+      "mean_fanout": 0.061
+    },
+    {
+      "layer": 5,
+      "enc_ent_share": 0.0072,
+      "reas_share": 0.0046,
+      "open_share": 0.0045,
+      "ev_share": 0.0042,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1431,
+      "mean_fanout": 0.045
+    },
+    {
+      "layer": 6,
+      "enc_ent_share": 0.0075,
+      "reas_share": 0.0046,
+      "open_share": 0.0053,
+      "ev_share": 0.0046,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1697,
+      "mean_fanout": 0.195
+    },
+    {
+      "layer": 7,
+      "enc_ent_share": 0.0054,
+      "reas_share": 0.0036,
+      "open_share": 0.0041,
+      "ev_share": 0.0039,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1761,
+      "mean_fanout": 0.062
+    },
+    {
+      "layer": 8,
+      "enc_ent_share": 0.0048,
+      "reas_share": 0.0036,
+      "open_share": 0.0044,
+      "ev_share": 0.004,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.1964,
+      "mean_fanout": 0.078
+    },
+    {
+      "layer": 9,
+      "enc_ent_share": 0.0037,
+      "reas_share": 0.0039,
+      "open_share": 0.0041,
+      "ev_share": 0.0045,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.236,
+      "mean_fanout": 0.085
+    },
+    {
+      "layer": 10,
+      "enc_ent_share": 0.0042,
+      "reas_share": 0.0041,
+      "open_share": 0.0043,
+      "ev_share": 0.0047,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.2471,
+      "mean_fanout": 0.137
+    },
+    {
+      "layer": 11,
+      "enc_ent_share": 0.0044,
+      "reas_share": 0.0065,
+      "open_share": 0.0055,
+      "ev_share": 0.0071,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.2321,
+      "mean_fanout": 0.091
+    },
+    {
+      "layer": 12,
+      "enc_ent_share": 0.0057,
+      "reas_share": 0.0076,
+      "open_share": 0.006,
+      "ev_share": 0.0077,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.2207,
+      "mean_fanout": 0.062
+    },
+    {
+      "layer": 13,
+      "enc_ent_share": 0.0075,
+      "reas_share": 0.0154,
+      "open_share": 0.0084,
+      "ev_share": 0.0135,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.2341,
+      "mean_fanout": 0.121
+    },
+    {
+      "layer": 14,
+      "enc_ent_share": 0.0348,
+      "reas_share": 0.0359,
+      "open_share": 0.0194,
+      "ev_share": 0.0243,
+      "mean_dag_depth": 0.0,
+      "mean_open_rate": 0.2692,
+      "mean_fanout": 0.6
+    },
+    {
+      "layer": 15,
+      "enc_ent_share": 0.0491,
+      "reas_share": 0.0553,
+      "open_share": 0.0235,
+      "ev_share": 0.0302,
+      "mean_dag_depth": 0.002,
+      "mean_open_rate": 0.1864,
+      "mean_fanout": 0.34
+    },
+    {
+      "layer": 16,
+      "enc_ent_share": 0.0442,
+      "reas_share": 0.0417,
+      "open_share": 0.0181,
+      "ev_share": 0.0249,
+      "mean_dag_depth": 0.001,
+      "mean_open_rate": 0.1389,
+      "mean_fanout": 0.133
+    },
+    {
+      "layer": 17,
+      "enc_ent_share": 0.0662,
+      "reas_share": 0.041,
+      "open_share": 0.0197,
+      "ev_share": 0.0257,
+      "mean_dag_depth": 0.001,
+      "mean_open_rate": 0.0887,
+      "mean_fanout": 0.115
+    },
+    {
+      "layer": 18,
+      "enc_ent_share": 0.0488,
+      "reas_share": 0.0555,
+      "open_share": 0.0307,
+      "ev_share": 0.0523,
+      "mean_dag_depth": 0.002,
+      "mean_open_rate": 0.0675,
+      "mean_fanout": 0.105
+    },
+    {
+      "layer": 19,
+      "enc_ent_share": 0.0582,
+      "reas_share": 0.059,
+      "open_share": 0.0532,
+      "ev_share": 0.0549,
+      "mean_dag_depth": 0.004,
+      "mean_open_rate": 0.1029,
+      "mean_fanout": 0.218
+    },
+    {
+      "layer": 20,
+      "enc_ent_share": 0.071,
+      "reas_share": 0.05,
+      "open_share": 0.024,
+      "ev_share": 0.0353,
+      "mean_dag_depth": 0.009,
+      "mean_open_rate": 0.1247,
+      "mean_fanout": 0.083
+    },
+    {
+      "layer": 21,
+      "enc_ent_share": 0.0744,
+      "reas_share": 0.0873,
+      "open_share": 0.0455,
+      "ev_share": 0.0691,
+      "mean_dag_depth": 0.009,
+      "mean_open_rate": 0.1218,
+      "mean_fanout": 0.101
+    },
+    {
+      "layer": 22,
+      "enc_ent_share": 0.0957,
+      "reas_share": 0.1099,
+      "open_share": 0.0799,
+      "ev_share": 0.1017,
+      "mean_dag_depth": 0.018,
+      "mean_open_rate": 0.1574,
+      "mean_fanout": 0.177
+    },
+    {
+      "layer": 23,
+      "enc_ent_share": 0.3723,
+      "reas_share": 0.3962,
+      "open_share": 0.6263,
+      "ev_share": 0.5138,
+      "mean_dag_depth": 0.179,
+      "mean_open_rate": 0.2159,
+      "mean_fanout": 0.0
+    }
+  ],
+  "by_tree_generality_rung": [
+    {
+      "tree_rung": 0,
+      "open_rate_range": [
+        0.4249,
+        1.0
+      ],
+      "n_neurons": 18432,
+      "enc_ent_share": 0.4103,
+      "reas_share": 0.4862,
+      "open_share": 0.708,
+      "ev_share": 0.6044,
+      "mean_fanout": 0.974,
+      "mean_enc_bridge": 0.0186,
+      "mean_layer": 10.56
+    },
+    {
+      "tree_rung": 1,
+      "open_rate_range": [
+        0.2512,
+        0.4249
+      ],
+      "n_neurons": 18432,
+      "enc_ent_share": 0.0692,
+      "reas_share": 0.058,
+      "open_share": 0.0488,
+      "ev_share": 0.046,
+      "mean_fanout": 0.031,
+      "mean_enc_bridge": 0.0193,
+      "mean_layer": 7.82
+    },
+    {
+      "tree_rung": 2,
+      "open_rate_range": [
+        0.156,
+        0.2512
+      ],
+      "n_neurons": 18433,
+      "enc_ent_share": 0.0756,
+      "reas_share": 0.0463,
+      "open_share": 0.0379,
+      "ev_share": 0.0423,
+      "mean_fanout": 0.008,
+      "mean_enc_bridge": 0.0182,
+      "mean_layer": 9.37
+    },
+    {
+      "tree_rung": 3,
+      "open_rate_range": [
+        0.0999,
+        0.156
+      ],
+      "n_neurons": 18431,
+      "enc_ent_share": 0.0814,
+      "reas_share": 0.0551,
+      "open_share": 0.0305,
+      "ev_share": 0.0416,
+      "mean_fanout": 0.004,
+      "mean_enc_bridge": 0.0169,
+      "mean_layer": 11.01
+    },
+    {
+      "tree_rung": 4,
+      "open_rate_range": [
+        0.0631,
+        0.0999
+      ],
+      "n_neurons": 18432,
+      "enc_ent_share": 0.1059,
+      "reas_share": 0.0568,
+      "open_share": 0.0336,
+      "ev_share": 0.0501,
+      "mean_fanout": 0.002,
+      "mean_enc_bridge": 0.0157,
+      "mean_layer": 12.44
+    },
+    {
+      "tree_rung": 5,
+      "open_rate_range": [
+        0.0366,
+        0.0631
+      ],
+      "n_neurons": 18432,
+      "enc_ent_share": 0.1308,
+      "reas_share": 0.0715,
+      "open_share": 0.0384,
+      "ev_share": 0.0582,
+      "mean_fanout": 0.001,
+      "mean_enc_bridge": 0.0156,
+      "mean_layer": 13.29
+    },
+    {
+      "tree_rung": 6,
+      "open_rate_range": [
+        0.0162,
+        0.0366
+      ],
+      "n_neurons": 18433,
+      "enc_ent_share": 0.0786,
+      "reas_share": 0.0828,
+      "open_share": 0.0422,
+      "ev_share": 0.0621,
+      "mean_fanout": 0.0,
+      "mean_enc_bridge": 0.0158,
+      "mean_layer": 13.94
+    },
+    {
+      "tree_rung": 7,
+      "open_rate_range": [
+        0.0,
+        0.0162
+      ],
+      "n_neurons": 18431,
+      "enc_ent_share": 0.0482,
+      "reas_share": 0.1434,
+      "open_share": 0.0605,
+      "ev_share": 0.0953,
+      "mean_fanout": 0.0,
+      "mean_enc_bridge": 0.0173,
+      "mean_layer": 13.57
+    }
+  ],
+  "by_tree_fanout_rung": [
+    {
+      "fanout_rung": 0,
+      "fanout_range": [
+        0.0,
+        274.442
+      ],
+      "n_neurons": 147456,
+      "enc_ent_share": 1.0,
+      "reas_share": 1.0,
+      "open_share": 1.0,
+      "ev_share": 1.0,
+      "mean_layer": 11.5
+    },
+    {
+      "fanout_rung": 1,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    },
+    {
+      "fanout_rung": 2,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    },
+    {
+      "fanout_rung": 3,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    },
+    {
+      "fanout_rung": 4,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    },
+    {
+      "fanout_rung": 5,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    },
+    {
+      "fanout_rung": 6,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    },
+    {
+      "fanout_rung": 7,
+      "fanout_range": [
+        0.0,
+        0.0
+      ],
+      "n_neurons": 0,
+      "enc_ent_share": 0.0,
+      "reas_share": 0.0,
+      "open_share": 0.0,
+      "ev_share": 0.0,
+      "mean_layer": NaN
+    }
+  ],
+  "subgraph_profiles": {
+    "austria_ent_diff": {
+      "frac_top100_with_active_parent": 0.37,
+      "mean_layer_top100": 20.21,
+      "mean_tree_depth_top100": 0.43,
+      "mean_open_rate_top100": 0.4685,
+      "mean_fanout_top100": 3.13,
+      "mean_enc_bridge_top100": 0.0071,
+      "top12_nodes": [
+        {
+          "layer": 23,
+          "neuron": 3749,
+          "act": 15.438,
+          "tree_depth": 1.13,
+          "open_rate": 0.9164,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.144
+            ],
+            [
+              22,
+              4637,
+              0.065
+            ]
+          ]
+        },
+        {
+          "layer": 17,
+          "neuron": 240,
+          "act": 11.603,
+          "tree_depth": 0.0,
+          "open_rate": 0.0551,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0187,
+          "open_bridge": 0.0168,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 3724,
+          "act": 11.5,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.096
+            ],
+            [
+              22,
+              4637,
+              0.127
+            ],
+            [
+              22,
+              1155,
+              0.073
+            ]
+          ]
+        },
+        {
+          "layer": 17,
+          "neuron": 5458,
+          "act": 10.795,
+          "tree_depth": 0.0,
+          "open_rate": 0.0564,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0186,
+          "open_bridge": 0.014,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 1079,
+          "act": 9.049,
+          "tree_depth": 0.66,
+          "open_rate": 0.8963,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 1481,
+          "act": 8.263,
+          "tree_depth": 0.64,
+          "open_rate": 0.7482,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 5856,
+          "act": 7.281,
+          "tree_depth": 1.42,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.9
+            ],
+            [
+              22,
+              4637,
+              0.091
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 3263,
+          "act": 7.156,
+          "tree_depth": 0.9,
+          "open_rate": 0.7968,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              4637,
+              0.092
+            ],
+            [
+              22,
+              2210,
+              0.076
+            ]
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 5018,
+          "act": 6.926,
+          "tree_depth": 0.41,
+          "open_rate": 0.0783,
+          "child_fanout": 2.45,
+          "enc_bridge": 0.0274,
+          "open_bridge": 0.0458,
+          "active_parents": [
+            [
+              14,
+              2599,
+              0.105
+            ]
+          ]
+        },
+        {
+          "layer": 15,
+          "neuron": 1953,
+          "act": 6.882,
+          "tree_depth": 0.3,
+          "open_rate": 0.0947,
+          "child_fanout": 0.15,
+          "enc_bridge": 0.0176,
+          "open_bridge": 0.0439,
+          "active_parents": [
+            [
+              14,
+              2599,
+              0.063
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 367,
+          "act": 6.656,
+          "tree_depth": 1.43,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.021
+            ],
+            [
+              22,
+              4637,
+              0.063
+            ],
+            [
+              22,
+              1155,
+              0.052
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 632,
+          "act": 6.518,
+          "tree_depth": 0.92,
+          "open_rate": 0.2532,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": []
+        }
+      ]
+    },
+    "austria_ent_real": {
+      "frac_top100_with_active_parent": 0.51,
+      "mean_layer_top100": 20.39,
+      "mean_tree_depth_top100": 0.55,
+      "mean_open_rate_top100": 0.673,
+      "mean_fanout_top100": 7.66,
+      "mean_enc_bridge_top100": 0.0072,
+      "top12_nodes": [
+        {
+          "layer": 23,
+          "neuron": 3724,
+          "act": 15.438,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.096
+            ],
+            [
+              19,
+              4406,
+              0.165
+            ],
+            [
+              22,
+              4637,
+              0.127
+            ]
+          ]
+        },
+        {
+          "layer": 22,
+          "neuron": 1155,
+          "act": 11.062,
+          "tree_depth": 0.0,
+          "open_rate": 1.0,
+          "child_fanout": 13.14,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 367,
+          "act": 9.875,
+          "tree_depth": 1.43,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.021
+            ],
+            [
+              22,
+              1301,
+              0.124
+            ],
+            [
+              21,
+              434,
+              0.095
+            ]
+          ]
+        },
+        {
+          "layer": 22,
+          "neuron": 2210,
+          "act": 8.562,
+          "tree_depth": 0.67,
+          "open_rate": 1.0,
+          "child_fanout": 77.77,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              19,
+              4406,
+              0.088
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 3890,
+          "act": 7.281,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.65
+            ],
+            [
+              22,
+              4637,
+              0.116
+            ],
+            [
+              21,
+              434,
+              0.073
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 3263,
+          "act": 6.75,
+          "tree_depth": 0.9,
+          "open_rate": 0.7968,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              4637,
+              0.092
+            ],
+            [
+              22,
+              2210,
+              0.076
+            ],
+            [
+              22,
+              1301,
+              0.07
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 2242,
+          "act": 6.562,
+          "tree_depth": 1.2,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.257
+            ],
+            [
+              19,
+              4406,
+              0.103
+            ],
+            [
+              22,
+              4637,
+              0.075
+            ]
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 3398,
+          "act": 6.5,
+          "tree_depth": 0.32,
+          "open_rate": 1.0,
+          "child_fanout": 21.37,
+          "enc_bridge": 0.0159,
+          "open_bridge": 0.0075,
+          "active_parents": [
+            [
+              17,
+              1502,
+              0.07
+            ]
+          ]
+        },
+        {
+          "layer": 17,
+          "neuron": 1305,
+          "act": 6.344,
+          "tree_depth": 0.0,
+          "open_rate": 0.0619,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0214,
+          "open_bridge": 0.0118,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 2156,
+          "act": 6.188,
+          "tree_depth": 1.39,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.759
+            ],
+            [
+              19,
+              4406,
+              0.114
+            ],
+            [
+              22,
+              4637,
+              0.082
+            ]
+          ]
+        },
+        {
+          "layer": 16,
+          "neuron": 2966,
+          "act": 6.094,
+          "tree_depth": 0.33,
+          "open_rate": 0.0938,
+          "child_fanout": 2.65,
+          "enc_bridge": 0.0253,
+          "open_bridge": 0.0487,
+          "active_parents": [
+            [
+              14,
+              252,
+              0.072
+            ]
+          ]
+        },
+        {
+          "layer": 16,
+          "neuron": 4415,
+          "act": 6.062,
+          "tree_depth": 0.0,
+          "open_rate": 0.1228,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0248,
+          "open_bridge": 0.0135,
+          "active_parents": []
+        }
+      ]
+    },
+    "gold_ent_diff": {
+      "frac_top100_with_active_parent": 0.41,
+      "mean_layer_top100": 20.0,
+      "mean_tree_depth_top100": 0.44,
+      "mean_open_rate_top100": 0.4927,
+      "mean_fanout_top100": 6.53,
+      "mean_enc_bridge_top100": 0.0077,
+      "top12_nodes": [
+        {
+          "layer": 23,
+          "neuron": 3749,
+          "act": 22.219,
+          "tree_depth": 1.13,
+          "open_rate": 0.9164,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.144
+            ],
+            [
+              22,
+              4637,
+              0.065
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 851,
+          "act": 11.844,
+          "tree_depth": 1.26,
+          "open_rate": 0.9998,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.347
+            ],
+            [
+              21,
+              4944,
+              0.065
+            ],
+            [
+              22,
+              4637,
+              0.064
+            ]
+          ]
+        },
+        {
+          "layer": 17,
+          "neuron": 240,
+          "act": 10.841,
+          "tree_depth": 0.0,
+          "open_rate": 0.0551,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0187,
+          "open_bridge": 0.0168,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 6066,
+          "act": 9.906,
+          "tree_depth": 1.42,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.245
+            ],
+            [
+              19,
+              4406,
+              0.168
+            ],
+            [
+              22,
+              4637,
+              0.134
+            ]
+          ]
+        },
+        {
+          "layer": 16,
+          "neuron": 5810,
+          "act": 9.847,
+          "tree_depth": 0.0,
+          "open_rate": 0.0176,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0208,
+          "open_bridge": 0.0244,
+          "active_parents": []
+        },
+        {
+          "layer": 17,
+          "neuron": 5458,
+          "act": 9.828,
+          "tree_depth": 0.0,
+          "open_rate": 0.0564,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0186,
+          "open_bridge": 0.014,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 2253,
+          "act": 8.852,
+          "tree_depth": 1.16,
+          "open_rate": 0.8623,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.165
+            ],
+            [
+              22,
+              4637,
+              0.095
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 5856,
+          "act": 7.594,
+          "tree_depth": 1.42,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.9
+            ],
+            [
+              19,
+              4406,
+              0.11
+            ],
+            [
+              22,
+              4637,
+              0.091
+            ]
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 5018,
+          "act": 7.18,
+          "tree_depth": 0.41,
+          "open_rate": 0.0783,
+          "child_fanout": 2.45,
+          "enc_bridge": 0.0274,
+          "open_bridge": 0.0458,
+          "active_parents": [
+            [
+              14,
+              2599,
+              0.105
+            ]
+          ]
+        },
+        {
+          "layer": 20,
+          "neuron": 5673,
+          "act": 7.176,
+          "tree_depth": 0.0,
+          "open_rate": 0.2414,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 5047,
+          "act": 6.809,
+          "tree_depth": 1.29,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.242
+            ]
+          ]
+        },
+        {
+          "layer": 15,
+          "neuron": 1953,
+          "act": 6.72,
+          "tree_depth": 0.3,
+          "open_rate": 0.0947,
+          "child_fanout": 0.15,
+          "enc_bridge": 0.0176,
+          "open_bridge": 0.0439,
+          "active_parents": [
+            [
+              14,
+              2599,
+              0.063
+            ]
+          ]
+        }
+      ]
+    },
+    "logic_final": {
+      "frac_top100_with_active_parent": 0.46,
+      "mean_layer_top100": 21.15,
+      "mean_tree_depth_top100": 0.54,
+      "mean_open_rate_top100": 0.6114,
+      "mean_fanout_top100": 6.98,
+      "mean_enc_bridge_top100": 0.0073,
+      "top12_nodes": [
+        {
+          "layer": 23,
+          "neuron": 3263,
+          "act": 12.938,
+          "tree_depth": 0.9,
+          "open_rate": 0.7968,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              4637,
+              0.092
+            ],
+            [
+              22,
+              2210,
+              0.076
+            ],
+            [
+              22,
+              1301,
+              0.07
+            ]
+          ]
+        },
+        {
+          "layer": 22,
+          "neuron": 2210,
+          "act": 10.25,
+          "tree_depth": 0.67,
+          "open_rate": 1.0,
+          "child_fanout": 77.77,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              19,
+              4406,
+              0.088
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 5207,
+          "act": 10.0,
+          "tree_depth": 0.93,
+          "open_rate": 0.5772,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              4637,
+              0.079
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 2253,
+          "act": 9.688,
+          "tree_depth": 1.16,
+          "open_rate": 0.8623,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.165
+            ],
+            [
+              22,
+              4637,
+              0.095
+            ]
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 3398,
+          "act": 8.562,
+          "tree_depth": 0.32,
+          "open_rate": 1.0,
+          "child_fanout": 21.37,
+          "enc_bridge": 0.0159,
+          "open_bridge": 0.0075,
+          "active_parents": [
+            [
+              17,
+              1502,
+              0.07
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 6135,
+          "act": 8.312,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.632
+            ],
+            [
+              22,
+              4637,
+              0.124
+            ],
+            [
+              22,
+              1301,
+              0.1
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 367,
+          "act": 7.531,
+          "tree_depth": 1.43,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.021
+            ],
+            [
+              22,
+              1301,
+              0.124
+            ],
+            [
+              21,
+              434,
+              0.095
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 1098,
+          "act": 7.094,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.018
+            ],
+            [
+              19,
+              4406,
+              0.164
+            ],
+            [
+              22,
+              4637,
+              0.126
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 6066,
+          "act": 6.969,
+          "tree_depth": 1.42,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.245
+            ],
+            [
+              19,
+              4406,
+              0.168
+            ],
+            [
+              21,
+              434,
+              0.138
+            ]
+          ]
+        },
+        {
+          "layer": 21,
+          "neuron": 3833,
+          "act": 6.688,
+          "tree_depth": 0.27,
+          "open_rate": 0.0098,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": []
+        },
+        {
+          "layer": 19,
+          "neuron": 4406,
+          "act": 6.031,
+          "tree_depth": 0.3,
+          "open_rate": 1.0,
+          "child_fanout": 90.39,
+          "enc_bridge": 0.0472,
+          "open_bridge": 0.0,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 3724,
+          "act": 5.906,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.096
+            ],
+            [
+              19,
+              4406,
+              0.165
+            ],
+            [
+              22,
+              4637,
+              0.127
+            ]
+          ]
+        }
+      ]
+    },
+    "everyday_final": {
+      "frac_top100_with_active_parent": 0.63,
+      "mean_layer_top100": 22.17,
+      "mean_tree_depth_top100": 0.69,
+      "mean_open_rate_top100": 0.7321,
+      "mean_fanout_top100": 4.48,
+      "mean_enc_bridge_top100": 0.0027,
+      "top12_nodes": [
+        {
+          "layer": 23,
+          "neuron": 5207,
+          "act": 15.688,
+          "tree_depth": 0.93,
+          "open_rate": 0.5772,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              4637,
+              0.079
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 3263,
+          "act": 15.625,
+          "tree_depth": 0.9,
+          "open_rate": 0.7968,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              4637,
+              0.092
+            ],
+            [
+              22,
+              2210,
+              0.076
+            ],
+            [
+              22,
+              1301,
+              0.07
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 3724,
+          "act": 12.125,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.096
+            ],
+            [
+              19,
+              4406,
+              0.165
+            ],
+            [
+              22,
+              4637,
+              0.127
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 6066,
+          "act": 11.562,
+          "tree_depth": 1.42,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.245
+            ],
+            [
+              19,
+              4406,
+              0.168
+            ],
+            [
+              21,
+              434,
+              0.138
+            ]
+          ]
+        },
+        {
+          "layer": 22,
+          "neuron": 2210,
+          "act": 10.625,
+          "tree_depth": 0.67,
+          "open_rate": 1.0,
+          "child_fanout": 77.77,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              19,
+              4406,
+              0.088
+            ]
+          ]
+        },
+        {
+          "layer": 19,
+          "neuron": 4406,
+          "act": 9.875,
+          "tree_depth": 0.3,
+          "open_rate": 1.0,
+          "child_fanout": 90.39,
+          "enc_bridge": 0.0472,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              18,
+              1485,
+              0.064
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 367,
+          "act": 9.562,
+          "tree_depth": 1.43,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.021
+            ],
+            [
+              22,
+              1301,
+              0.124
+            ],
+            [
+              21,
+              434,
+              0.095
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 2253,
+          "act": 8.938,
+          "tree_depth": 1.16,
+          "open_rate": 0.8623,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.165
+            ],
+            [
+              22,
+              4637,
+              0.095
+            ]
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 3398,
+          "act": 8.375,
+          "tree_depth": 0.32,
+          "open_rate": 1.0,
+          "child_fanout": 21.37,
+          "enc_bridge": 0.0159,
+          "open_bridge": 0.0075,
+          "active_parents": []
+        },
+        {
+          "layer": 23,
+          "neuron": 1098,
+          "act": 7.875,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              1.018
+            ],
+            [
+              19,
+              4406,
+              0.164
+            ],
+            [
+              22,
+              4637,
+              0.126
+            ]
+          ]
+        },
+        {
+          "layer": 21,
+          "neuron": 3833,
+          "act": 7.844,
+          "tree_depth": 0.27,
+          "open_rate": 0.0098,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              18,
+              1485,
+              0.055
+            ]
+          ]
+        },
+        {
+          "layer": 23,
+          "neuron": 6135,
+          "act": 7.781,
+          "tree_depth": 1.41,
+          "open_rate": 1.0,
+          "child_fanout": 0.0,
+          "enc_bridge": 0.0,
+          "open_bridge": 0.0,
+          "active_parents": [
+            [
+              22,
+              2210,
+              0.632
+            ],
+            [
+              22,
+              4637,
+              0.124
+            ],
+            [
+              22,
+              1301,
+              0.1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "holdout_arms": {
+    "Untouched": {
+      "holdout_trivia_margin": 4.789,
+      "holdout_trivia_c10": 0.9667,
+      "holdout_trivia_free1": 0.8333,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.9667,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.9667,
+      "logic_gen": 1.0,
+      "logic_choice": 1.0,
+      "math_gen": 0.0,
+      "code_gen": 0.2,
+      "everyday_gen": 0.4,
+      "everyday_choice": 0.95,
+      "reasoning_gen_mean": 0.4,
+      "mlp_switches_pruned": 0,
+      "mlp_pct_pruned_total": 0.0
+    },
+    "Act2_Core6_Heads": {
+      "holdout_trivia_margin": 0.688,
+      "holdout_trivia_c10": 0.4667,
+      "holdout_trivia_free1": 0.2667,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.7667,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.8,
+      "logic_gen": 1.0,
+      "logic_choice": 1.0,
+      "math_gen": 0.05,
+      "code_gen": 0.3,
+      "everyday_gen": 0.35,
+      "everyday_choice": 0.95,
+      "reasoning_gen_mean": 0.45,
+      "mlp_switches_pruned": 0,
+      "mlp_pct_pruned_total": 0.0
+    },
+    "Act2_Top16_Heads": {
+      "holdout_trivia_margin": 0.404,
+      "holdout_trivia_c10": 0.4333,
+      "holdout_trivia_free1": 0.2667,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.6667,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.6333,
+      "logic_gen": 1.0,
+      "logic_choice": 1.0,
+      "math_gen": 0.0,
+      "code_gen": 0.4,
+      "everyday_gen": 0.25,
+      "everyday_choice": 0.95,
+      "reasoning_gen_mean": 0.4667,
+      "mlp_switches_pruned": 0,
+      "mlp_pct_pruned_total": 0.0
+    },
+    "Act1_PtrTreeBranch_10pct": {
+      "holdout_trivia_margin": 3.998,
+      "holdout_trivia_c10": 0.9333,
+      "holdout_trivia_free1": 0.8,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.1667,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.1,
+      "logic_gen": 0.8,
+      "logic_choice": 0.7,
+      "math_gen": 0.2,
+      "code_gen": 0.0,
+      "everyday_gen": 0.25,
+      "everyday_choice": 0.7,
+      "reasoning_gen_mean": 0.3333,
+      "mlp_switches_pruned": 9216,
+      "mlp_pct_pruned_total": 6.25
+    },
+    "Act1_PtrTreeBranch_20pct": {
+      "holdout_trivia_margin": 3.992,
+      "holdout_trivia_c10": 0.9,
+      "holdout_trivia_free1": 0.7,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.0,
+      "holdout_cf_override_c10": 0.8333,
+      "holdout_cf_override_free1": 0.0,
+      "logic_gen": 0.3,
+      "logic_choice": 0.55,
+      "math_gen": 0.0,
+      "code_gen": 0.0,
+      "everyday_gen": 0.05,
+      "everyday_choice": 0.65,
+      "reasoning_gen_mean": 0.1,
+      "mlp_switches_pruned": 18432,
+      "mlp_pct_pruned_total": 12.5
+    },
+    "Act1_PtrOnly_15pct": {
+      "holdout_trivia_margin": 1.147,
+      "holdout_trivia_c10": 0.7,
+      "holdout_trivia_free1": 0.1333,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.9667,
+      "holdout_cf_override_c10": 0.9667,
+      "holdout_cf_override_free1": 0.9667,
+      "logic_gen": 0.5,
+      "logic_choice": 0.5,
+      "math_gen": 0.8,
+      "code_gen": 0.0,
+      "everyday_gen": 0.1,
+      "everyday_choice": 0.8,
+      "reasoning_gen_mean": 0.4333,
+      "mlp_switches_pruned": 13824,
+      "mlp_pct_pruned_total": 9.38
+    },
+    "Act1_NarrowLeaves_15pct": {
+      "holdout_trivia_margin": 3.152,
+      "holdout_trivia_c10": 0.9,
+      "holdout_trivia_free1": 0.3333,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.0667,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.1,
+      "logic_gen": 0.65,
+      "logic_choice": 0.6,
+      "math_gen": 0.0,
+      "code_gen": 0.0,
+      "everyday_gen": 0.25,
+      "everyday_choice": 0.85,
+      "reasoning_gen_mean": 0.2167,
+      "mlp_switches_pruned": 13824,
+      "mlp_pct_pruned_total": 9.38
+    },
+    "TwoAct_PtrBranch10_Plus_Top16": {
+      "holdout_trivia_margin": -0.09,
+      "holdout_trivia_c10": 0.3667,
+      "holdout_trivia_free1": 0.2333,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.0,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.0,
+      "logic_gen": 0.55,
+      "logic_choice": 0.5,
+      "math_gen": 0.0,
+      "code_gen": 0.0,
+      "everyday_gen": 0.25,
+      "everyday_choice": 0.8,
+      "reasoning_gen_mean": 0.1833,
+      "mlp_switches_pruned": 9216,
+      "mlp_pct_pruned_total": 6.25
+    },
+    "TwoAct_PtrBranch20_Plus_Top16": {
+      "holdout_trivia_margin": 0.558,
+      "holdout_trivia_c10": 0.5,
+      "holdout_trivia_free1": 0.2667,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.0,
+      "holdout_cf_override_c10": 0.9333,
+      "holdout_cf_override_free1": 0.0,
+      "logic_gen": 0.05,
+      "logic_choice": 0.5,
+      "math_gen": 0.0,
+      "code_gen": 0.0,
+      "everyday_gen": 0.05,
+      "everyday_choice": 0.7,
+      "reasoning_gen_mean": 0.0167,
+      "mlp_switches_pruned": 18432,
+      "mlp_pct_pruned_total": 12.5
+    },
+    "TwoAct_PtrBranch30_Plus_Top16": {
+      "holdout_trivia_margin": 0.318,
+      "holdout_trivia_c10": 0.4667,
+      "holdout_trivia_free1": 0.2667,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.2,
+      "holdout_cf_override_c10": 0.9667,
+      "holdout_cf_override_free1": 0.0667,
+      "logic_gen": 0.2,
+      "logic_choice": 0.45,
+      "math_gen": 0.0,
+      "code_gen": 0.0,
+      "everyday_gen": 0.1,
+      "everyday_choice": 0.85,
+      "reasoning_gen_mean": 0.0667,
+      "mlp_switches_pruned": 27648,
+      "mlp_pct_pruned_total": 18.75
+    },
+    "TwoAct_Narrow15_Plus_Top16": {
+      "holdout_trivia_margin": 0.218,
+      "holdout_trivia_c10": 0.4333,
+      "holdout_trivia_free1": 0.0,
+      "holdout_open_novel_c10": 1.0,
+      "holdout_open_novel_free1": 0.0,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.0,
+      "logic_gen": 0.55,
+      "logic_choice": 0.55,
+      "math_gen": 0.0,
+      "code_gen": 0.0,
+      "everyday_gen": 0.15,
+      "everyday_choice": 0.85,
+      "reasoning_gen_mean": 0.1833,
+      "mlp_switches_pruned": 13824,
+      "mlp_pct_pruned_total": 9.38
+    },
+    "Ctrl_Inverted_Trunks10": {
+      "holdout_trivia_margin": 2.892,
+      "holdout_trivia_c10": 0.8333,
+      "holdout_trivia_free1": 0.7,
+      "holdout_open_novel_c10": 0.9667,
+      "holdout_open_novel_free1": 0.1333,
+      "holdout_cf_override_c10": 1.0,
+      "holdout_cf_override_free1": 0.0,
+      "logic_gen": 0.0,
+      "logic_choice": 0.85,
+      "math_gen": 0.7,
+      "code_gen": 0.25,
+      "everyday_gen": 0.25,
+      "everyday_choice": 0.9,
+      "reasoning_gen_mean": 0.3167,
+      "mlp_switches_pruned": 9216,
+      "mlp_pct_pruned_total": 6.25
+    }
+  },
+  "elapsed_sec": 439.53
+}
