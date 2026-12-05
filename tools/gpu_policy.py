@@ -5,6 +5,7 @@ Replaces prose guardrails previously repeated across GEMINI.md,
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any, Final, Sequence
 
@@ -116,8 +117,44 @@ def assert_upload_within_limit(path: str | Path, max_mib: float = MAX_UPLOAD_MIB
 
 
 def clone_for_shard_save(tensor_slice: Any) -> Any:
-    """Return an owned copy so torch.save never serializes the parent tensor's full storage."""
-    return tensor_slice.detach().clone()
+    """Return a CPU-resident owned copy so torch.save never leaks parent storage or GPU device tags."""
+    return tensor_slice.detach().cpu().clone()
+
+
+def validate_memory_gb(memory_gb: Any) -> float:
+    """Validate finite positive Slurm memory_gb (rejects bool, NaN, inf, <= 0)."""
+    if isinstance(memory_gb, bool) or not isinstance(memory_gb, (int, float)) or not math.isfinite(memory_gb) or memory_gb <= 0:
+        raise ValueError(f"memory_gb must be a finite positive number, got {memory_gb!r}")
+    return float(memory_gb)
+
+
+def deterministic_top_subspace(X: Any, k: int) -> Any:
+    """Pure-PyTorch deterministic top-k right singular basis (d, k) with 0.0 cross-run diff.
+
+    Runs exact float64 SVD (falling back to CPU for Apple MPS tensors which lack float64),
+    enforces 1 <= k <= min(n, d) to avoid arbitrary nullspace vectors, and canonicalizes column signs.
+    """
+    import torch
+
+    if not torch.is_tensor(X) or X.ndim != 2:
+        raise ValueError("X must be a 2D torch.Tensor.")
+    n, d = X.shape
+    max_k = min(n, d)
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1 or k > max_k:
+        raise ValueError(f"k must be an integer in [1, {max_k}], got {k!r}")
+    set_exact_determinism()
+    with torch.no_grad():
+        work = X.detach()
+        if work.device.type == "mps":
+            work = work.cpu()
+        _, _, vh = torch.linalg.svd(work.to(torch.float64), full_matrices=False)
+        basis = vh[:k].T.contiguous()
+        # Canonicalize each column sign by its largest-magnitude entry for bit-exact repeatability.
+        pivot_idx = basis.abs().argmax(dim=0)
+        pivot_vals = basis[pivot_idx, torch.arange(k, device=basis.device)]
+        signs = torch.where(pivot_vals < 0, -1.0, 1.0)
+        basis = (basis * signs.unsqueeze(0)).to(dtype=X.dtype, device=X.device)
+        return basis.contiguous()
 
 
 def sync_qwen_layer_idx(block: Any, new_idx: int) -> None:

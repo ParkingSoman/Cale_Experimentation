@@ -220,13 +220,19 @@ def lint_cale_brand_and_ui(root: Path) -> list[LintIssue]:
             cleaned = _strip_js_comments(raw_text)
             for lineno, line in enumerate(cleaned.splitlines(), start=1):
                 low = line.lower()
-                # White text on Carrot orange element
+                # White text on Carrot orange element (distinguish #fff white from #fff1d6 Cream!)
                 if CARROT.lower() in low and ("bg-[#f58a1f]" in low or "background" in low):
-                    if any(w in low for w in ("text-white", "#ffffff", "#fff\"", "#fff'", "color: white", "color:white")):
+                    if re.search(r"text-white|#ffffff(?![0-9a-f])|#fff(?![0-9a-f])|color:\s*white", low):
                         issues.append(LintIssue(
                             "cale-brand-contrast", rel, lineno,
                             f"White text on Carrot orange ({CARROT}) is forbidden; use Outline Brown ({OUTLINE_BROWN})."
                         ))
+                # Recurring ablation failure: parsing fetch().then(r => r.json()) without checking r.ok
+                if re.search(r"\.then\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\.json\(\)", line):
+                    issues.append(LintIssue(
+                        "cale-jsx-fetch-ok", rel, lineno,
+                        "Check response.ok before calling .json() on fetch() responses."
+                    ))
                 # Leaf green used as UI theme color
                 if LEAF.lower() in low and any(k in low for k in ("bg-[", "accent-[", "background", "text-[")):
                     issues.append(LintIssue(

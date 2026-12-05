@@ -12,7 +12,7 @@ export default function CaleFeel() {
     let stop = false;
     const load = () =>
       fetch("/cale-feel", { credentials: "same-origin" })
-        .then((r) => r.json())
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("bad status"))))
         .then((s) => {
           if (stop) return;
           setReady(!!s.ready);

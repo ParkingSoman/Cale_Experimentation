@@ -179,8 +179,9 @@ def number(req, key, lo, hi, default, integer=False):
     v = req.get(key)
     if v is None:
         return default
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not lo <= v <= hi:
-        raise ApiError(400, f"invalid_{key}", f"'{key}' must be a number from {lo} to {hi}.", param=key)
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or (integer and not isinstance(v, int)) or not lo <= v <= hi:
+        kind = "whole number" if integer else "number"
+        raise ApiError(400, f"invalid_{key}", f"'{key}' must be a {kind} from {lo} to {hi}.", param=key)
     return int(v) if integer else float(v)
 
 

@@ -231,6 +231,63 @@ class TestRepoLintCatchesViolations(unittest.TestCase):
             self.assertIn("discord-limit", rules)
             self.assertIn("discord-style", rules)
 
+    def test_catches_unchecked_jsx_fetch_json_and_allows_cream_with_carrot(self):
+        bad_jsx = (
+            'export default function Bad() {\n'
+            '  fetch("/cale-power").then((r) => r.json());\n'
+            '  return <button className={x ? "bg-[#fff1d6]" : "bg-[#f58a1f] text-[#3b2314]"}>Save battery</button>;\n'
+            '}\n'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            jsx_dir = root / "cale" / "anythingllm"
+            jsx_dir.mkdir(parents=True)
+            (jsx_dir / "Bad.jsx").write_text(bad_jsx, encoding="utf-8")
+            issues = repo_lint.lint_cale_brand_and_ui(root)
+            rules = {i.rule for i in issues}
+            self.assertIn("cale-jsx-fetch-ok", rules)
+            self.assertNotIn("cale-brand-contrast", rules)
+
+
+class TestAblationFailureModeRegressions(unittest.TestCase):
+    def test_server_number_rejects_float_when_integer_required(self):
+        from cale import server
+        with self.assertRaises(server.ApiError) as ctx:
+            server.number({"max_tokens": 12.5}, "max_tokens", 1, 1000, 100, integer=True)
+        self.assertEqual(ctx.exception.code, "invalid_max_tokens")
+        self.assertEqual(server.number({"max_tokens": 12}, "max_tokens", 1, 1000, 100, integer=True), 12)
+
+    def test_canonical_convert_messages_rejects_bad_role_and_nonlist(self):
+        from cale import server, tools as cale_tools
+        with self.assertRaises(server.ApiError):
+            cale_tools.convert_messages([], server.ApiError)
+        with self.assertRaises(server.ApiError):
+            cale_tools.convert_messages([{"role": "alien", "content": "hi"}], server.ApiError)
+
+    def test_validate_memory_gb_rejects_nan_inf_bool_nonpositive(self):
+        for bad in (float("nan"), float("inf"), float("-inf"), True, False, 0, -4, "16"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    gpu_policy.validate_memory_gb(bad)
+        self.assertEqual(gpu_policy.validate_memory_gb(16), 16.0)
+
+    def test_deterministic_top_subspace_enforces_rank_bound_and_exact_svd(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch not installed in this Python")
+        g = torch.Generator().manual_seed(7)
+        X = torch.randn(10, 16, generator=g, dtype=torch.float32)
+        with self.assertRaises(ValueError):
+            gpu_policy.deterministic_top_subspace(X, 11)  # k > min(10, 16)
+        b1 = gpu_policy.deterministic_top_subspace(X, 4)
+        b2 = gpu_policy.deterministic_top_subspace(X, 4)
+        self.assertTrue(torch.equal(b1, b2))
+        _, _, vh = torch.linalg.svd(X.to(torch.float64), full_matrices=False)
+        vref = vh[:4].T.to(torch.float32)
+        proj_err = (b1 @ b1.T - vref @ vref.T).abs().max().item()
+        self.assertLess(proj_err, 1e-5)
+
 
 if __name__ == "__main__":
     unittest.main()
