@@ -241,8 +241,22 @@ def main() -> None:
     ap.add_argument("--max_range_workers", type=int, default=12)
     ap.add_argument("--watch_ckpt", action="store_true", help="Wait for out_dir/macro_tree_ckpt.pt to reach start_layer")
     ap.add_argument("--no_prestage", action="store_true", help="Stream directly from /bigtemp (best for Stage 1 that already has its baton!)")
+    ap.add_argument("--clean_stale_ids", type=str, default="", help="Comma-separated cancelled job IDs whose /localtmp/ktc_stage_<id>_* dirs should be removed first")
     ap.add_argument("--save_states", action="store_true")
     args = ap.parse_args()
+
+    if args.clean_stale_ids.strip():
+        stale_ids = [s.strip() for s in args.clean_stale_ids.split(",") if s.strip()]
+        for root_c in (Path("/localtmp"), Path("/tmp")):
+            if not root_c.exists():
+                continue
+            for sid in stale_ids:
+                for p in root_c.glob(f"ktc_stage_{sid}_*"):
+                    try:
+                        shutil.rmtree(p, ignore_errors=True)
+                        print(f"[relay-clean] Removed stale dir {p}", flush=True)
+                    except OSError:
+                        pass
 
     set_exact_determinism()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
