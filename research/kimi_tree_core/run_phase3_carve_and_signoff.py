@@ -102,6 +102,27 @@ def _count_tensor_params(tensors: Dict[str, torch.Tensor]) -> int:
     return total
 
 
+def _best_device() -> torch.device:
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def _load_or_stream_spine(kimi_root: Path, layer_idx: int, max_range_workers: int = 12) -> Dict[str, torch.Tensor]:
+    """Load local `layer_XXX_spine.safetensors` if present; otherwise stream ONLY spine tensors via keep-alive HF!"""
+    loc = kimi_root / "spine" / f"layer_{layer_idx:03d}_spine.safetensors"
+    if loc.exists():
+        return load_tensors_file(loc)
+    from fast_expert_stream import fetch_tensors_keepalive
+    from hf_range_fetcher import load_cached_header, shard_name_for_layer
+    sh = shard_name_for_layer(layer_idx)
+    base, hdr = load_cached_header(kimi_root, sh)
+    keys = [k for k in hdr.keys() if ".experts." not in k]
+    return fetch_tensors_keepalive(sh, hdr, base, keys, max_workers=max_range_workers)
+
+
 # =============================================================================
 # 1. Fast Pull-Only-Survivors 93-Layer Physical Carver
 # =============================================================================
@@ -129,7 +150,7 @@ def carve_and_export_model(
     assert arm in ("pure", "ctrl")
     set_exact_determinism()
     t0 = time.perf_counter()
-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dev = _best_device()
     dtype = safe_best_dtype(dev)
     cfg = KimiK31Config()
 
@@ -176,7 +197,7 @@ def carve_and_export_model(
         k_top = int(lp.get("effective_top_k", effective_top_k))
         sw_frac = float(lp.get("inside_switch_frac", inside_switch_frac))
 
-        spine_cpu = load_tensors_file(kimi_root / "spine" / f"layer_{l_idx:03d}_spine.safetensors")
+        spine_cpu = _load_or_stream_spine(kimi_root, l_idx, max_range_workers=max_range_workers)
         spine_dev = {k: v.to(device=dev, dtype=(torch.float32 if v.dtype == torch.float32 else dtype)) for k, v in spine_cpu.items()}
         tr_in = torch.load(trail_states_dir / f"layer_{l_idx:03d}_trail_in.pt", map_location="cpu", weights_only=True)
         h_a_tr = tr_in["h_attn_in"].to(device=dev, dtype=dtype)
@@ -262,7 +283,7 @@ def carve_and_export_model(
             if sw_frac < 0.999:
                 G_down_next = (
                     build_next_layer_read_gram(
-                        load_tensors_file(kimi_root / "spine" / f"layer_{l_idx + 1:03d}_spine.safetensors"),
+                        _load_or_stream_spine(kimi_root, l_idx + 1, max_range_workers=max_range_workers),
                         l_idx + 1, cfg, dev,
                     )
                     if l_idx + 1 < cfg.num_hidden_layers
@@ -616,7 +637,7 @@ def main() -> None:
 
     if args.suite_json:
         set_exact_determinism()
-        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        dev = _best_device()
         dtype = safe_best_dtype(dev)
         cfg = KimiK31Config()
         from transformers import AutoTokenizer

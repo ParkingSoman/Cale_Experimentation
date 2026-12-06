@@ -472,7 +472,12 @@ def run_uva_frontier_sweep(
 ) -> Dict[str, Any]:
     set_exact_determinism()
     t0 = time.perf_counter()
-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if torch.cuda.is_available():
+        dev = torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        dev = torch.device("mps")
+    else:
+        dev = torch.device("cpu")
     dtype = safe_best_dtype(dev)
     cfg = KimiK31Config()
     at_f = np.load(atlas_npz)
@@ -529,10 +534,11 @@ def run_uva_frontier_sweep(
         tl0 = time.perf_counter()
         print(f"\n[phase2] === Sweeping Layer {l_idx} (Zero-Text Network-Lens Frontier) ===", flush=True)
         scores = compute_zero_text_keep_scores(atlas, l_idx)
-        spine_cpu = load_tensors_file(kimi_root / "spine" / f"layer_{l_idx:03d}_spine.safetensors")
+        from run_phase3_carve_and_signoff import _load_or_stream_spine
+        spine_cpu = _load_or_stream_spine(kimi_root, l_idx, max_range_workers=max_range_workers)
         spine_dev = {k: v.to(device=dev, dtype=(torch.float32 if v.dtype == torch.float32 else dtype)) for k, v in spine_cpu.items()}
         G_down_next = (
-            build_next_layer_read_gram(load_tensors_file(kimi_root / "spine" / f"layer_{l_idx + 1:03d}_spine.safetensors"), l_idx + 1, cfg, dev)
+            build_next_layer_read_gram(_load_or_stream_spine(kimi_root, l_idx + 1, max_range_workers=max_range_workers), l_idx + 1, cfg, dev)
             if l_idx + 1 < cfg.num_hidden_layers
             else None
         )
