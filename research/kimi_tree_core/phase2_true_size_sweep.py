@@ -311,6 +311,7 @@ def _run_routed_moe_flat(
     *,
     effective_top_k: int = 16,
     keep_switch_blocks: Optional[Dict[int, List[int]]] = None,
+    keep_switch_indices: Optional[Dict[int, List[int]]] = None,
 ) -> torch.Tensor:
     moe_p = f"language_model.model.layers.{layer_idx}.block_sparse_moe"
     W_gate = spine_w[f"{moe_p}.gate.weight"]
@@ -348,6 +349,11 @@ def _run_routed_moe_flat(
         w1 = dequantize_mxfp4(w1_p.to(dev), w1_s.to(dev), out_dtype=h_in_flat.dtype)
         w3 = dequantize_mxfp4(w3_p.to(dev), w3_s.to(dev), out_dtype=h_in_flat.dtype)
         w2 = dequantize_mxfp4(w2_p.to(dev), w2_s.to(dev), out_dtype=h_in_flat.dtype)
+        if keep_switch_indices is not None and eid in keep_switch_indices:
+            idx_s = torch.tensor(keep_switch_indices[eid], dtype=torch.long, device=dev)
+            w1 = w1.index_select(0, idx_s)
+            w3 = w3.index_select(0, idx_s)
+            w2 = w2.index_select(1, idx_s)
         act_e = situ_and_mul(F.linear(z[tok_pos], w1), F.linear(z[tok_pos], w3), cfg.activation_situ_beta, cfg.activation_situ_linear_beta)
         y_e = F.linear(act_e, w2).float() * topk_w[tok_pos, slot_pos].float().unsqueeze(-1)
         routed_lat.index_add_(0, tok_pos, y_e)
@@ -661,31 +667,53 @@ def run_uva_frontier_sweep(
                 flush=True,
             )
 
-        # ---- 4. Micro-Zoom Inside Top-24 Surviving Experts (Bit-Exact MXFP4 32-Switch Block Slicing!) ----
+        # ---- 4. Micro-Zoom Inside Top-24 Surviving Experts (INDIVIDUAL Switches, Unblurred by 32-Block Storage!) ----
         top24_eids = sorted(ex_order[:24])
         sp_24, ex_24, _ = slice_routed_experts_physical(spine_cpu, exp_bank, l_idx, top24_eids)
         sp_24d = {k: v.to(device=dev, dtype=(torch.float32 if v.dtype == torch.float32 else dtype)) for k, v in sp_24.items()}
         base_rt_24 = _run_routed_moe_flat(h_m_fin, sp_24d, ex_24, l_idx, cfg, effective_top_k=12)
-        base_mlp_24 = base_sh_rp[fin_b_idx] + base_rt_24
 
-        blk_scores = score_inside_expert_32blocks_zero_text(
-            h_m_tr, sp_24d, ex_24, l_idx, list(range(len(top24_eids))), tok_meta_tr, G_down_next, cfg, dev
+        # Score all 3,072 individual switches inside each top-24 expert strictly on Zero-Text Natural Trails!
+        z_tr_24 = F.linear(h_m_tr, sp_24d[f"{moe_p}.routed_expert_down_proj.weight"])
+        W_up_eff24 = (
+            sp_24d[f"{moe_p}.routed_expert_up_proj.weight"].float()
+            * sp_24d[f"{moe_p}.routed_expert_norm.weight"].float().unsqueeze(0)
         )
+        G_down_lat24 = (W_up_eff24.T @ (G_down_next @ W_up_eff24)) if G_down_next is not None else None
+        indiv_scores: Dict[int, np.ndarray] = {}
+        exp_p24 = f"{moe_p}.experts"
+        for ei in range(len(top24_eids)):
+            w1 = dequantize_mxfp4(ex_24[f"{exp_p24}.{ei}.w1.weight_packed"].to(dev), ex_24[f"{exp_p24}.{ei}.w1.weight_scale"].to(dev), out_dtype=dtype)
+            w3 = dequantize_mxfp4(ex_24[f"{exp_p24}.{ei}.w3.weight_packed"].to(dev), ex_24[f"{exp_p24}.{ei}.w3.weight_scale"].to(dev), out_dtype=dtype)
+            w2 = dequantize_mxfp4(ex_24[f"{exp_p24}.{ei}.w2.weight_packed"].to(dev), ex_24[f"{exp_p24}.{ei}.w2.weight_scale"].to(dev), out_dtype=dtype)
+            act_t = situ_and_mul(F.linear(z_tr_24, w1), F.linear(z_tr_24, w3), cfg.activation_situ_beta, cfg.activation_situ_linear_beta).float()
+            w2_f = w2.float()
+            cn = w2_f.norm(dim=0)
+            sw_en = (act_t.pow(2).mean(dim=0) * cn.pow(2)).cpu().numpy()
+            if G_down_lat24 is not None:
+                w2_u = w2_f / cn.clamp_min(1e-18).unsqueeze(0)
+                sw_reuse = (w2_u * (G_down_lat24 @ w2_u)).sum(dim=0).clamp_min(0.0).sqrt().cpu().numpy()
+                sc_i = 0.65 * z_rank_1d(np.log(np.maximum(sw_en, 1e-12))) + 0.35 * z_rank_1d(sw_reuse)
+            else:
+                sc_i = z_rank_1d(np.log(np.maximum(sw_en, 1e-12)))
+            indiv_scores[ei] = sc_i.astype(np.float32)
+            del w1, w2, w3, act_t, w2_f
+
         micro_curve: List[Dict[str, Any]] = []
         for sw_frac in (1.0, 0.50, 0.25, 0.125):
-            k_blk = max(1, int(round(sw_frac * 96)))
-            keep_pure_b = {e: sorted(np.argsort(-blk_scores[e], kind="mergesort")[:k_blk].tolist()) for e in range(len(top24_eids))}
-            keep_ctrl_b = {e: sorted(np.argsort(blk_scores[e], kind="mergesort")[:k_blk].tolist()) for e in range(len(top24_eids))}
-            row_m: Dict[str, Any] = {"inside_sw_frac": sw_frac, "switches_per_expert": k_blk * 32}
-            for tag, kb in (("pure", keep_pure_b), ("ctrl", keep_ctrl_b)):
-                rt_m = _run_routed_moe_flat(h_m_fin, sp_24d, ex_24, l_idx, cfg, effective_top_k=12, keep_switch_blocks=kb)
+            k_sw = max(32, int(round(sw_frac * cfg.moe_intermediate_size)))
+            keep_pure_i = {e: sorted(np.argsort(-indiv_scores[e], kind="mergesort")[:k_sw].tolist()) for e in range(len(top24_eids))}
+            keep_ctrl_i = {e: sorted(np.argsort(indiv_scores[e], kind="mergesort")[:k_sw].tolist()) for e in range(len(top24_eids))}
+            row_m: Dict[str, Any] = {"inside_sw_frac": sw_frac, "switches_per_expert": k_sw, "mode": "individual_switch"}
+            for tag, ki in (("pure", keep_pure_i), ("ctrl", keep_ctrl_i)):
+                rt_m = _run_routed_moe_flat(h_m_fin, sp_24d, ex_24, l_idx, cfg, effective_top_k=12, keep_switch_indices=ki)
                 mlp_m = base_sh_rp[fin_b_idx] + rt_m
                 row_m[f"{tag}_vs_top24_reas_cos"] = _cos_sim_mean(rt_m, base_rt_24, m_fin_reas)
                 row_m[f"{tag}_vs_full_mlp_reas_cos"] = _cos_sim_mean(mlp_m, base_mlp_fin, m_fin_reas)
                 row_m[f"{tag}_vs_full_mlp_know_cos"] = _cos_sim_mean(mlp_m, base_mlp_fin, m_fin_know)
             micro_curve.append(row_m)
             print(
-                f"  [L{l_idx:02d} Micro-Zoom Inside Top-24 ({k_blk*32:4d}/3072 sw)] "
+                f"  [L{l_idx:02d} Micro-Zoom Indiv Inside Top-24 ({k_sw:4d}/3072 sw)] "
                 f"pure_vs_top24={row_m['pure_vs_top24_reas_cos']:.4f} vs ctrl={row_m['ctrl_vs_top24_reas_cos']:.4f}",
                 flush=True,
             )
