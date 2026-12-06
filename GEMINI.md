@@ -13,8 +13,9 @@
 ## Product North Star & Home Map
 - **North Star:** Scale a frontier open-source giant (**Kimi K3.1 Pro, 2.8T MoE**) down to an optimal **30B local generalist** (aiming to beat **Qwen 27B** at coding) and extract pure **Reasoning Core** presets, running inside our own **Cale inference engine** so smaller laptops and edge devices adapt smoothly on the fly without retraining.
 - **Where active work lives:**
+  - **Kimi K3.1 Pro (`2.8T`) Pure-Cut Lab (Active Frontier Track):** `research/kimi_k31_lab/` (`SPRINT-1-ANATOMY-REPORT.md` — extracting a zero-text Pure-Cut Reasoning Core from real `2.78T` `Kimi-K3.1-Pro` weights using Unified Branch-Mesh geometry).
   - **Unified Reasoning Geometry (Active Isolated Track):** `research/reasoning_geometry/` (`GEOMETRY-MANIFESTO.md` — clean-slate mesh geometry on `Qwen3.5-2B`, isolated from Milestone-1 legacy code).
-  - **Milestone-1 Neuron-Tree & Roadmap Archive:** `research/clean/` (`ROADMAP.md`, `COMPONENT-BARS.md`, `NEURON-TREE-THEORY.md`, `DEFINITIONS.md`, `MILESTONE-*-REPORT.md`, code in `research/clean/neurons/`).
+  - **Milestone-1 Neuron-Tree & Roadmap (Archived Legacy History Only):** `research/clean/` (`ROADMAP.md`, `COMPONENT-BARS.md`, `NEURON-TREE-THEORY.md`, `DEFINITIONS.md`, `MILESTONE-*-REPORT.md`, code in `research/clean/neurons/` — historical archive only; never apply Milestone-1 coarsening or merging to Reasoning Core extraction).
   - **Shared Python env:** `research/clean/curves/.venv/bin/python`.
   - **Clean-networks theory anchor:** `research/clean/curves/map_agents/essay.md`.
   - **Cale runtime & brand:** `cale/`, `docs/PRINCIPLES.md`, `cale/brand/README.md`.
@@ -22,12 +23,13 @@
 
 ## Core Research & Engineering Hygiene
 - **Treat neural networks as clean first:** Follow `essay.md` — never blame "superposition" or "cramped models" when a blurry lens fails. Inspect real circuits directly, keep positive and negative poles intact, and work realistically with recursive generalization.
+- **Pure-Cut Reasoning Core & Unified Branch-Mesh Law:** Treat Mixture-of-Experts as selectable branches on one continuous landscape: the Always-On Shared Experts and Attention Spine form the **Main Reasoning Trunk**, and the Routed Experts are selectable **Mesh Branches**. Discover Trunk-attached Reasoning branches vs. dead-end memorized Cloud leaves purely from frozen weights — **strictly banning prompt-probing treadmills, trace harvesting, and Milestone-1 coarsening, expert merging, or weight smashing** on Reasoning Core extraction. Physically cut only pure memorized impurity (dead-end Cloud leaves, dominant late Memory-Bank heads, late output-word shared switches, and Open-Book-shielded Cloud-route directions, while strictly shielding the Layer 12 Control-Bus Hub, Open-Book copy pointers, Placeholders, and early entity readers). Keep every surviving Reasoning weight **100% bit-for-bit original in its untouched format**, preserve resting signal balance via **zero-text steady-state (DC) bias calibration**, and let the network's own geometry set the core size with no artificial cap.
 - **Zero leakage, `0.0` determinism & direct signal audits:** Keep discovery and final test suites strictly disjoint, run with zero random seeds (`0.0` run-to-run diff, `TF32=False` on GPU), include `0%`-cut identity checks and matched controls, and compare live internal signals and word-for-word outputs alongside headline percentages.
 - **Speedups first:** Run fast local smoke checks before GPU sweeps, cache once, and avoid chasing marginal knob tweaks when the underlying geometry is wrong.
 - **Mac-Floor & Smart GPU Queue Wait (Apple M5 24 GB vs. UVA):** Never submit or widen UVA jobs onto cards worse than Apple M5 (`24 GB`, native `bf16` MPS). Strictly ban `a16`, `rtx_4000` (8 GB), `rtx_2080ti`, `a4000`, `tesla_p100`, and `gtx_1080ti`. Queue UVA jobs strictly on Better-Than-Mac cards (`h100_94gb|a100_80gb|a100_40gb|a40`, widening at most to `rtx_6000|rtx_5080|rtx_4000_ada|a4500`, `widen_after_s=0`) with `memory_gb=12..18` for quick backfill.
 
 ## Workspace Skills (Load On Demand)
-- `neuron-tree-theory`: Milestone-1 Neuron-Gating Tree, Tree Mapping, Deleted-Branch Config File laws, and milestone gates.
+- `neuron-tree-theory` *(Archived Milestone-1 Legacy Only)*: Historical Milestone-1 Neuron-Gating Tree, Tree Mapping, Deleted-Branch Config File laws, and milestone gates — archived legacy reference only; superseded for Reasoning Core extraction by the Pure-Cut + Unified Branch-Mesh Law above.
 - `uva-gpu-cluster`: Staging, launching, and pulling jobs on the UVA CS Slurm GPU cluster (`uva-tools` MCP).
 - `cale-product`: Cale runtime UX, product architecture, licensing, and Carrot mascot brand guidelines.
 - `adversarial-review`: Running fresh, isolated subagent audits on milestone reports and experiment claims.

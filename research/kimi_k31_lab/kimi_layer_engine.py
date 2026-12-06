@@ -251,10 +251,12 @@ def run_kda_attention(
     *,
     use_fla: bool = True,
     return_per_head_out: bool = False,
+    dc_capture: Optional[Dict[str, torch.Tensor]] = None,
 ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
     """Run one exact Kimi Delta Attention (KDA) sublayer."""
     B, T, _ = h_in.shape
-    H, D = cfg.num_attention_heads, cfg.head_dim
+    D = int(weights[f"{prefix}.self_attn.o_norm.weight"].shape[0])
+    H = int(weights[f"{prefix}.self_attn.b_proj.weight"].shape[0])
     p = f"{prefix}.self_attn"
 
     q = causal_depthwise_conv1d_silu(F.linear(h_in, weights[f"{p}.q_proj.weight"]), weights[f"{p}.q_conv1d.weight"])
@@ -301,14 +303,24 @@ def run_kda_attention(
     g_out = F.linear(h_in, weights[f"{p}.g_proj.weight"]).view(B, T, H, D)
     o_norm_w = weights[f"{p}.o_norm.weight"]
     o_gated = rms_norm(o, o_norm_w, eps=cfg.rms_norm_eps) * torch.sigmoid(g_out.float()).to(o.dtype)
+    if dc_capture is not None:
+        og_sum = o_gated.detach().float().reshape(-1, H, D).double().sum(dim=0)
+        if "head_pre_sum" in dc_capture:
+            dc_capture["head_pre_sum"] = dc_capture["head_pre_sum"] + og_sum
+        else:
+            dc_capture["head_pre_sum"] = og_sum
+        dc_capture["n_attn_tokens"] = dc_capture.get("n_attn_tokens", 0) + (B * T)
 
     o_proj_w = weights[f"{p}.o_proj.weight"]  # [hidden, H*D]
     attn_out = F.linear(o_gated.reshape(B, T, H * D), o_proj_w)
+    o_proj_b_key = f"{p}.o_proj.bias"
+    if o_proj_b_key in weights:
+        attn_out = (attn_out.float() + weights[o_proj_b_key].float()).to(attn_out.dtype)
 
     per_head_norm = None
     if return_per_head_out:
         # Fast batched bmm Gram G_h = W_O_h^T W_O_h ([H, D, D]) — 50x faster than einsum!
-        W_O_h = o_proj_w.view(cfg.hidden_size, H, D).permute(1, 0, 2).float()  # [H, 7168, D]
+        W_O_h = o_proj_w.view(o_proj_w.shape[0], H, D).permute(1, 0, 2).float()  # [H, 7168, D]
         G_h = torch.bmm(W_O_h.transpose(1, 2), W_O_h)  # [H, D, D]
         og_f = o_gated.float().permute(2, 0, 1, 3).reshape(H, B * T, D)  # [H, N, D]
         og_G = torch.bmm(og_f, G_h)  # [H, N, D]
@@ -323,6 +335,7 @@ def run_gated_dsa_attention(
     cfg: KimiK31Config,
     *,
     return_per_head_out: bool = False,
+    dc_capture: Optional[Dict[str, torch.Tensor]] = None,
 ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
     """Run one exact Gated DSA (MLA + output gate, `skip_rope=True`) sublayer.
 
@@ -331,12 +344,12 @@ def run_gated_dsa_attention(
     """
     B, T, _ = h_in.shape
     assert T <= 2048, f"T={T} > index_topk=2048 requires DSA top-k masking"
-    H = cfg.num_attention_heads
     D_nope = cfg.qk_nope_head_dim
     D_rope = cfg.qk_rope_head_dim
     D_qk = D_nope + D_rope
     D_v = cfg.v_head_dim
     p = f"{prefix}.self_attn"
+    H = int(weights[f"{p}.g_proj.weight"].shape[0]) // D_v
 
     q_c = rms_norm(
         F.linear(h_in, weights[f"{p}.q_a_proj.weight"]),
@@ -370,13 +383,23 @@ def run_gated_dsa_attention(
     # MLA output gate: x * sigmoid(g_proj(h_in)) (verified sglang kimi_k3.py:2966)
     g_out = F.linear(h_in, weights[f"{p}.g_proj.weight"]).view(B, T, H, D_v)
     o_gated = o * torch.sigmoid(g_out.float()).to(o.dtype)
+    if dc_capture is not None:
+        og_sum = o_gated.detach().float().reshape(-1, H, D_v).double().sum(dim=0)
+        if "head_pre_sum" in dc_capture:
+            dc_capture["head_pre_sum"] = dc_capture["head_pre_sum"] + og_sum
+        else:
+            dc_capture["head_pre_sum"] = og_sum
+        dc_capture["n_attn_tokens"] = dc_capture.get("n_attn_tokens", 0) + (B * T)
 
     o_proj_w = weights[f"{p}.o_proj.weight"]
     attn_out = F.linear(o_gated.reshape(B, T, H * D_v), o_proj_w)
+    o_proj_b_key = f"{p}.o_proj.bias"
+    if o_proj_b_key in weights:
+        attn_out = (attn_out.float() + weights[o_proj_b_key].float()).to(attn_out.dtype)
 
     per_head_norm = None
     if return_per_head_out:
-        W_O_h = o_proj_w.view(cfg.hidden_size, H, D_v).permute(1, 0, 2).float()  # [H, 7168, D_v]
+        W_O_h = o_proj_w.view(o_proj_w.shape[0], H, D_v).permute(1, 0, 2).float()  # [H, 7168, D_v]
         G_h = torch.bmm(W_O_h.transpose(1, 2), W_O_h)  # [H, D_v, D_v]
         og_f = o_gated.float().permute(2, 0, 1, 3).reshape(H, B * T, D_v)
         og_G = torch.bmm(og_f, G_h)
@@ -389,12 +412,25 @@ def run_dense_mlp(
     weights: Dict[str, torch.Tensor],
     prefix: str,
     cfg: KimiK31Config,
+    *,
+    dc_capture: Optional[Dict[str, torch.Tensor]] = None,
 ) -> torch.Tensor:
     p = f"{prefix}.mlp"
     gate = F.linear(h_in, weights[f"{p}.gate_proj.weight"])
     up = F.linear(h_in, weights[f"{p}.up_proj.weight"])
     act = situ_and_mul(gate, up, cfg.activation_situ_beta, cfg.activation_situ_linear_beta)
-    return F.linear(act, weights[f"{p}.down_proj.weight"])
+    if dc_capture is not None:
+        act_sum = act.detach().float().reshape(-1, act.shape[-1]).double().sum(dim=0)
+        if "dense_act_sum" in dc_capture:
+            dc_capture["dense_act_sum"] = dc_capture["dense_act_sum"] + act_sum
+        else:
+            dc_capture["dense_act_sum"] = act_sum
+        dc_capture["n_mlp_tokens"] = dc_capture.get("n_mlp_tokens", 0) + int(h_in.shape[0] * h_in.shape[1])
+    out = F.linear(act, weights[f"{p}.down_proj.weight"])
+    dn_b_key = f"{p}.down_proj.bias"
+    if dn_b_key in weights:
+        out = (out.float() + weights[dn_b_key].float()).to(out.dtype)
+    return out
 
 
 def route_tokens(
@@ -436,6 +472,7 @@ def run_latent_moe(
     allowed_experts: Optional[torch.Tensor] = None,
     disable_routed: bool = False,
     record_telemetry: bool = False,
+    dc_capture: Optional[Dict[str, torch.Tensor]] = None,
 ) -> Tuple[torch.Tensor, Dict[str, Any]]:
     """Run one exact Stable LatentMoE sublayer with active-expert-only lazy MXFP4 loading.
 
@@ -450,7 +487,17 @@ def run_latent_moe(
     sh_gate = F.linear(h_in, spine_weights[f"{p}.shared_experts.gate_proj.weight"])
     sh_up = F.linear(h_in, spine_weights[f"{p}.shared_experts.up_proj.weight"])
     sh_act = situ_and_mul(sh_gate, sh_up, cfg.activation_situ_beta, cfg.activation_situ_linear_beta)
+    if dc_capture is not None:
+        sh_sum = sh_act.detach().float().reshape(N, -1).double().sum(dim=0)
+        if "shared_act_sum" in dc_capture:
+            dc_capture["shared_act_sum"] = dc_capture["shared_act_sum"] + sh_sum
+        else:
+            dc_capture["shared_act_sum"] = sh_sum
+        dc_capture["n_mlp_tokens"] = dc_capture.get("n_mlp_tokens", 0) + N
     shared_out = F.linear(sh_act, spine_weights[f"{p}.shared_experts.down_proj.weight"])
+    sh_dn_b_key = f"{p}.shared_experts.down_proj.bias"
+    if sh_dn_b_key in spine_weights:
+        shared_out = (shared_out.float() + spine_weights[sh_dn_b_key].float()).to(shared_out.dtype)
 
     telemetry: Dict[str, Any] = {}
     if record_telemetry:
@@ -512,7 +559,16 @@ def run_latent_moe(
         spine_weights[f"{p}.routed_expert_norm.weight"],
         eps=cfg.rms_norm_eps,
     )
+    if dc_capture is not None:
+        rl_sum = y_lat_normed.detach().float().reshape(N, -1).double().sum(dim=0)
+        if "routed_lat_normed_sum" in dc_capture:
+            dc_capture["routed_lat_normed_sum"] = dc_capture["routed_lat_normed_sum"] + rl_sum
+        else:
+            dc_capture["routed_lat_normed_sum"] = rl_sum
     routed_out = F.linear(y_lat_normed, spine_weights[f"{p}.routed_expert_up_proj.weight"]).view(B, T, H)
+    ru_b_key = f"{p}.routed_expert_up_proj.bias"
+    if ru_b_key in spine_weights:
+        routed_out = (routed_out.float() + spine_weights[ru_b_key].float()).to(routed_out.dtype)
 
     if record_telemetry:
         telemetry["topk_idx"] = topk_idx.detach().cpu()
@@ -579,6 +635,7 @@ def run_single_layer(
     allowed_experts: Optional[torch.Tensor] = None,
     disable_routed: bool = False,
     record_telemetry: bool = False,
+    dc_capture: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Advance `stream` in-place through one exact Kimi K3.1 Pro layer."""
     prefix = f"language_model.model.layers.{layer_idx}"
@@ -597,11 +654,13 @@ def run_single_layer(
     # 2. Self-Attention (KDA or Gated DSA)
     if cfg.is_dsa_layer(layer_idx):
         attn_out, per_head_norm = run_gated_dsa_attention(
-            h_attn_in, spine_weights, prefix, cfg, return_per_head_out=record_telemetry
+            h_attn_in, spine_weights, prefix, cfg,
+            return_per_head_out=record_telemetry, dc_capture=dc_capture,
         )
     else:
         attn_out, per_head_norm = run_kda_attention(
-            h_attn_in, spine_weights, prefix, cfg, use_fla=use_fla, return_per_head_out=record_telemetry
+            h_attn_in, spine_weights, prefix, cfg,
+            use_fla=use_fla, return_per_head_out=record_telemetry, dc_capture=dc_capture,
         )
     stream.pending = attn_out
 
@@ -628,10 +687,11 @@ def run_single_layer(
             allowed_experts=allowed_experts,
             disable_routed=disable_routed,
             record_telemetry=record_telemetry,
+            dc_capture=dc_capture,
         )
         telem.update(moe_telem)
     else:
-        mlp_out = run_dense_mlp(h_mlp_in, spine_weights, prefix, cfg)
+        mlp_out = run_dense_mlp(h_mlp_in, spine_weights, prefix, cfg, dc_capture=dc_capture)
 
     stream.pending = mlp_out
 
@@ -641,13 +701,122 @@ def run_single_layer(
         telem["attn_out_norm"] = attn_out.float().norm(dim=-1).reshape(-1).detach().cpu()
         telem["mlp_out_norm"] = mlp_out.float().norm(dim=-1).reshape(-1).detach().cpu()
         if per_head_norm is not None:
-            telem["per_head_norm"] = per_head_norm.reshape(-1, cfg.num_attention_heads).detach().cpu()
+            telem["per_head_norm"] = per_head_norm.reshape(-1, per_head_norm.shape[-1]).detach().cpu()
         if attn_res_probs is not None:
             telem["attn_res_probs_mean"] = attn_res_probs.mean(dim=(0, 1)).detach().cpu().tolist()
         if mlp_res_probs is not None:
             telem["mlp_res_probs_mean"] = mlp_res_probs.mean(dim=(0, 1)).detach().cpu().tolist()
 
     return telem
+
+
+def inspect_layer_dims(
+    spine_weights: Dict[str, torch.Tensor],
+    layer_idx: int,
+    cfg: Optional[KimiK31Config] = None,
+) -> Dict[str, Any]:
+    """Dynamically inspect carved or untouched layer dimensions and optional DC biases."""
+    cfg = cfg or KimiK31Config()
+    prefix = f"language_model.model.layers.{layer_idx}"
+    sa = f"{prefix}.self_attn"
+    is_dsa = bool(cfg.is_dsa_layer(layer_idx) or f"{sa}.q_a_proj.weight" in spine_weights)
+    is_moe = bool(cfg.is_moe_layer(layer_idx) and f"{prefix}.block_sparse_moe.gate.weight" in spine_weights)
+
+    if is_dsa:
+        head_dim = int(cfg.v_head_dim)
+        num_heads = int(spine_weights[f"{sa}.g_proj.weight"].shape[0]) // head_dim
+    else:
+        head_dim = int(spine_weights[f"{sa}.o_norm.weight"].shape[0])
+        num_heads = int(spine_weights[f"{sa}.b_proj.weight"].shape[0])
+
+    if is_moe:
+        moe = f"{prefix}.block_sparse_moe"
+        num_experts = int(spine_weights[f"{moe}.gate.weight"].shape[0])
+        effective_top_k = min(int(cfg.num_experts_per_token), num_experts)
+        shared_intermediate = int(spine_weights[f"{moe}.shared_experts.down_proj.weight"].shape[1])
+        routed_latent = int(spine_weights[f"{moe}.routed_expert_up_proj.weight"].shape[1])
+        has_shared_down_bias = f"{moe}.shared_experts.down_proj.bias" in spine_weights
+        has_routed_up_bias = f"{moe}.routed_expert_up_proj.bias" in spine_weights
+        has_dense_down_bias = False
+    else:
+        num_experts = 0
+        effective_top_k = 0
+        shared_intermediate = int(spine_weights[f"{prefix}.mlp.down_proj.weight"].shape[1])
+        routed_latent = 0
+        has_shared_down_bias = False
+        has_routed_up_bias = False
+        has_dense_down_bias = f"{prefix}.mlp.down_proj.bias" in spine_weights
+
+    return {
+        "layer_idx": int(layer_idx),
+        "is_dsa": is_dsa,
+        "is_moe": is_moe,
+        "num_heads": num_heads,
+        "head_dim": head_dim,
+        "num_experts": num_experts,
+        "effective_top_k": effective_top_k,
+        "shared_intermediate": shared_intermediate,
+        "routed_expert_hidden_size": routed_latent,
+        "has_o_proj_bias": f"{sa}.o_proj.bias" in spine_weights,
+        "has_shared_down_bias": has_shared_down_bias,
+        "has_routed_up_bias": has_routed_up_bias,
+        "has_dense_down_bias": has_dense_down_bias,
+    }
+
+
+@torch.no_grad()
+def compute_layer_dc_pre_means(
+    h_attn_in: torch.Tensor,
+    h_mlp_in: Optional[torch.Tensor],
+    layer_idx: int,
+    spine_weights: Dict[str, torch.Tensor],
+    expert_loader: Optional[Callable[[int], Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]],
+    cfg: KimiK31Config,
+    *,
+    use_fla: bool = True,
+    allowed_experts: Optional[torch.Tensor] = None,
+    disable_routed: bool = False,
+) -> Dict[str, Any]:
+    """Compute exact float64 pre-output means `(mean_head_pre, mean_shared_act, mean_routed_lat_normed)`
+    for a single layer without modifying module state or using forward hooks."""
+    prefix = f"language_model.model.layers.{layer_idx}"
+    dc_cap: Dict[str, Any] = {}
+    if cfg.is_dsa_layer(layer_idx):
+        run_gated_dsa_attention(h_attn_in, spine_weights, prefix, cfg, dc_capture=dc_cap)
+    else:
+        run_kda_attention(h_attn_in, spine_weights, prefix, cfg, use_fla=use_fla, dc_capture=dc_cap)
+
+    if h_mlp_in is not None:
+        if cfg.is_moe_layer(layer_idx):
+            assert expert_loader is not None or disable_routed
+            run_latent_moe(
+                h_mlp_in,
+                spine_weights,
+                expert_loader,  # type: ignore[arg-type]
+                prefix,
+                cfg,
+                allowed_experts=allowed_experts,
+                disable_routed=disable_routed,
+                dc_capture=dc_cap,
+            )
+        else:
+            run_dense_mlp(h_mlp_in, spine_weights, prefix, cfg, dc_capture=dc_cap)
+
+    n_attn = max(1, int(dc_cap.get("n_attn_tokens", 1)))
+    n_mlp = max(1, int(dc_cap.get("n_mlp_tokens", 1)))
+    out: Dict[str, Any] = {
+        "layer_idx": int(layer_idx),
+        "n_attn_tokens": n_attn,
+        "n_mlp_tokens": n_mlp,
+        "mean_head_pre": (dc_cap["head_pre_sum"] / float(n_attn)).cpu(),
+    }
+    if "shared_act_sum" in dc_cap:
+        out["mean_shared_act"] = (dc_cap["shared_act_sum"] / float(n_mlp)).cpu()
+    if "routed_lat_normed_sum" in dc_cap:
+        out["mean_routed_lat_normed"] = (dc_cap["routed_lat_normed_sum"] / float(n_mlp)).cpu()
+    if "dense_act_sum" in dc_cap:
+        out["mean_dense_act"] = (dc_cap["dense_act_sum"] / float(n_mlp)).cpu()
+    return out
 
 
 def finalize_stream_logits(
@@ -806,9 +975,41 @@ def _selftest() -> None:
     assert telems_b[1]["topk_idx"].shape == (12, 2)
     assert abs(float(telems_b[1]["topk_w"].sum(dim=-1).mean().item()) - 1.0) < 1e-6
 
+    # Check dynamic dimension inspection, sliced KDA heads (H < cfg.num_attention_heads), and optional DC biases
+    dims1 = inspect_layer_dims(layers_w[1][0], 1, cfg)
+    assert dims1["num_heads"] == 4 and dims1["num_experts"] == 8 and not dims1["has_o_proj_bias"]
+    sw1_sliced = {k: v.clone() for k, v in layers_w[1][0].items()}
+    p1 = "language_model.model.layers.1"
+    sa1 = f"{p1}.self_attn"
+    D1 = cfg.head_dim
+    keep_c = torch.arange(2 * D1, dtype=torch.long)
+    for kname in ("q_proj.weight", "k_proj.weight", "v_proj.weight", "g_proj.weight", "q_conv1d.weight", "k_conv1d.weight", "v_conv1d.weight", "f_b_proj.weight", "dt_bias"):
+        sw1_sliced[f"{sa1}.{kname}"] = sw1_sliced[f"{sa1}.{kname}"].index_select(0, keep_c)
+    sw1_sliced[f"{sa1}.b_proj.weight"] = sw1_sliced[f"{sa1}.b_proj.weight"][:2]
+    sw1_sliced[f"{sa1}.A_log"] = sw1_sliced[f"{sa1}.A_log"][:2]
+    sw1_sliced[f"{sa1}.o_proj.weight"] = sw1_sliced[f"{sa1}.o_proj.weight"].index_select(1, keep_c)
+    sw1_sliced[f"{sa1}.o_proj.bias"] = torch.ones(cfg.hidden_size, dtype=torch.float32) * 0.25
+    dims1_s = inspect_layer_dims(sw1_sliced, 1, cfg)
+    assert dims1_s["num_heads"] == 2 and dims1_s["has_o_proj_bias"]
+    st_s = AttnResStream(F.embedding(toks, embed_w["language_model.model.embed_tokens.weight"]), num_layers=4, block_size=2)
+    run_single_layer(st_s, 0, layers_w[0][0], None, cfg, use_fla=False)
+    telem_s = run_single_layer(
+        st_s, 1, sw1_sliced, make_dict_expert_loader(layers_w[1][1], 1, torch.device("cpu"), torch.float32),
+        cfg, use_fla=False, record_telemetry=True,
+    )
+    assert telem_s["per_head_norm"].shape == (12, 2), f"Expected sliced per_head_norm (12, 2), got {telem_s['per_head_norm'].shape}"
+    dc_m = compute_layer_dc_pre_means(
+        torch.randn(2, 6, cfg.hidden_size, generator=gen),
+        torch.randn(2, 6, cfg.hidden_size, generator=gen),
+        1, sw1_sliced, make_dict_expert_loader(layers_w[1][1], 1, torch.device("cpu"), torch.float32),
+        cfg, use_fla=False,
+    )
+    assert dc_m["mean_head_pre"].shape == (2, D1) and dc_m["mean_shared_act"].shape == (64,) and dc_m["mean_routed_lat_normed"].shape == (32,)
+
     print(
         f"kimi_layer_engine --selftest PASS: det_diff={det_diff:.1f}, "
         f"attn_res_blocks=2, KDA+DSA+LatentMoE+MXFP4+SiTU finite=True, "
+        f"sliced_heads=2, bias_and_dc_pre=OK, "
         f"topk_w_sum={float(telems_b[1]['topk_w'].sum(dim=-1).mean().item()):.6f}"
     )
 
