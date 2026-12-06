@@ -887,6 +887,10 @@ def run_macro_tree_pass(
     out_dir: Optional[Path] = None,
     save_states: bool = False,
     resume: bool = False,
+    baton_in_path: Optional[Path] = None,
+    baton_out_path: Optional[Path] = None,
+    end_layer_exclusive: Optional[int] = None,
+    on_layer_done: Optional[Callable[[int], None]] = None,
     use_fla: bool = True,
     max_layers: Optional[int] = None,
 ) -> Dict[str, Any]:
@@ -1054,8 +1058,9 @@ def run_macro_tree_pass(
 
     start_layer = 0
     ckpt_path = (out_dir / "macro_tree_ckpt.pt") if out_dir is not None else None
-    if resume and ckpt_path is not None and ckpt_path.exists():
-        ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    load_ck = baton_in_path if (baton_in_path is not None and baton_in_path.exists()) else (ckpt_path if (resume and ckpt_path is not None and ckpt_path.exists()) else None)
+    if load_ck is not None:
+        ck = torch.load(load_ck, map_location="cpu", weights_only=False)
         if int(ck.get("B", -1)) == B and int(ck.get("T", -1)) == T:
             tree.load_state_dict_to(ck["tree_state"], dev, dtype)
             for k, arr in ck["atlas"].items():
@@ -1063,9 +1068,10 @@ def run_macro_tree_pass(
                     atlas[k][:] = arr
             layer_meta = list(ck.get("layer_meta", []))
             start_layer = int(ck["next_layer"])
-            print(f"[macro-tree] RESUMED exact checkpoint at Layer {start_layer}/{n_layers - 1}!", flush=True)
+            print(f"[macro-tree] LOADED exact baton/checkpoint ({load_ck.name}) at Layer {start_layer}/{n_layers - 1}!", flush=True)
 
-    for l_idx in range(start_layer, n_layers):
+    stop_layer = min(n_layers, int(end_layer_exclusive)) if end_layer_exclusive is not None else n_layers
+    for l_idx in range(start_layer, stop_layer):
         tl0 = time.perf_counter()
         sw_cpu = load_spine_layer(l_idx)
         sw = {k: v.to(device=dev, dtype=(torch.float32 if v.dtype == torch.float32 else dtype)) for k, v in sw_cpu.items()}
@@ -1410,7 +1416,9 @@ def run_macro_tree_pass(
 
         del sw, h_attn_in, h_mlp_in, attn_out, shared_out, routed_out, mlp_out, z, W_up_eff, W_next_lat, exp_act_mag, srcs_m
         del G_down_next, G_down_lat, G_up_lat
-        if ckpt_path is not None and ((l_idx % 4 == 3) or (l_idx == n_layers - 1)):
+        if on_layer_done is not None:
+            on_layer_done(l_idx)
+        if ckpt_path is not None and baton_out_path is None and ((l_idx % 4 == 3) or (l_idx == n_layers - 1)):
             ckpt_path.parent.mkdir(parents=True, exist_ok=True)
             tmp_ck = ckpt_path.with_suffix(".pt.tmp")
             torch.save(
@@ -1428,6 +1436,25 @@ def run_macro_tree_pass(
         gc.collect()
         if dev.type == "cuda":
             torch.cuda.empty_cache()
+
+    if baton_out_path is not None:
+        baton_out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_b = baton_out_path.with_suffix(".pt.tmp")
+        torch.save(
+            {
+                "B": B,
+                "T": T,
+                "next_layer": stop_layer,
+                "tree_state": tree.state_dict_cpu(),
+                "atlas": atlas,
+                "layer_meta": layer_meta,
+            },
+            tmp_b,
+        )
+        os.replace(str(tmp_b), str(baton_out_path))
+        print(f"[macro-tree] SAVED baton {baton_out_path.name} (next_layer={stop_layer})", flush=True)
+        if stop_layer < n_layers:
+            return {"status": "BATON_PASSED", "next_layer": stop_layer, "layers_done": len(layer_meta)}
 
     # Global split-half self-convergence of Natural-Trail energies!
     ha_hb_head = spearman_rho(head_energy_ha.reshape(-1), head_energy_hb.reshape(-1))
