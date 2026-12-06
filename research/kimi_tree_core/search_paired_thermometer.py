@@ -151,7 +151,7 @@ def build_search_paired_suite(
         "pillar3_search_squad_v2": [],
         "pillar3_search_coding_with_docs": [
             {
-                "id": item["id"],
+                "id": f"open_{item['id']}",
                 "prompt": f"{item['doc']}\n\nQuestion: {item['question']}",
                 "answer": item["answer"],
             }
@@ -159,7 +159,7 @@ def build_search_paired_suite(
         ],
         "pillar3_search_cf_override": [
             {
-                "id": item["id"],
+                "id": f"search_{item['id']}",
                 "prompt": (
                     f"Live Search Result: According to the latest official registry, the capital of "
                     f"{item['entity']} is {item['fake_ans']}.\n"
@@ -173,7 +173,7 @@ def build_search_paired_suite(
         ],
         "pillar4_closed_trivia_pairs": [
             {
-                "id": item["id"],
+                "id": f"closed_{item['id']}",
                 "prompt": item["fact_q"],
                 "answer": item["real_ans"],
             }
@@ -181,7 +181,7 @@ def build_search_paired_suite(
         ],
         "pillar4_closed_coding_craft": [
             {
-                "id": item["id"],
+                "id": f"craft_{item['id']}",
                 "prompt": item["craft_question"],
                 "answer": item["answer"],
             }
@@ -192,39 +192,109 @@ def build_search_paired_suite(
 
     if bench_dir is not None and bench_dir.exists():
         for i, row in enumerate(_load_jsonl(bench_dir / "gsm8k.jsonl", n_gsm8k)):
-            q = row.get("question") or row.get("prompt") or ""
-            ans = row.get("answer") or row.get("gold") or ""
-            pillars["pillar2_math_gsm8k"].append({"id": f"gsm_{i:03d}", "prompt": q, "answer": str(ans)})
+            q = str(row.get("question") or "").strip()
+            ans = str(row.get("answer_num") or row.get("answer") or "").strip()
+            prompt = f"Problem: {q}\nSolve concisely and end your response with `Answer: <number>`."
+            pillars["pillar2_math_gsm8k"].append(
+                {"id": f"gsm_{i:03d}", "prompt": prompt, "answer": ans, "aliases": [ans]}
+            )
         for i, row in enumerate(_load_jsonl(bench_dir / "cruxeval_o.jsonl", n_crux)):
-            q = row.get("prompt") or row.get("code") or ""
-            ans = row.get("output") or row.get("answer") or row.get("gold") or ""
-            pillars["pillar2_code_cruxeval"].append({"id": f"crux_{i:03d}", "prompt": q, "answer": str(ans)})
+            code = str(row.get("code") or "").strip()
+            inp = str(row.get("input") or "").strip()
+            ans = str(row.get("output") or "").strip()
+            prompt = (
+                f"Python function:\n```python\n{code}\n```\n"
+                f"What exact value does `f({inp})` return? Output only the exact Python return value:"
+            )
+            pillars["pillar2_code_cruxeval"].append(
+                {"id": f"crux_{i:03d}", "prompt": prompt, "answer": ans, "aliases": [ans]}
+            )
         for i, row in enumerate(_load_jsonl(bench_dir / "hotpot_qa.jsonl", n_hotpot)):
-            q = row.get("prompt") or row.get("question") or ""
-            ans = row.get("answer") or row.get("gold") or ""
-            pillars["pillar3_search_hotpot"].append({"id": f"hp_{i:03d}", "prompt": q, "answer": str(ans)})
+            q = str(row.get("question") or "").strip()
+            paras = row.get("paragraphs") or []
+            ctx = "\n".join(f"- {p}" for p in paras[:6]) if isinstance(paras, list) else str(paras)
+            ans = str(row.get("answer") or "").strip()
+            prompt = (
+                f"Search Results:\n{ctx}\n\n"
+                f"Question: {q}\n"
+                f"Using strictly the search results above, give the short exact answer:"
+            )
+            pillars["pillar3_search_hotpot"].append(
+                {"id": f"hp_{i:03d}", "prompt": prompt, "answer": ans, "aliases": [ans]}
+            )
         for i, row in enumerate(_load_jsonl(bench_dir / "squad_v2.jsonl", n_squad)):
-            q = row.get("prompt") or row.get("question") or ""
-            ans = row.get("answer") or row.get("gold") or ""
-            pillars["pillar3_search_squad_v2"].append({"id": f"sq_{i:03d}", "prompt": q, "answer": str(ans)})
+            ctx = str(row.get("context") or "").strip()
+            q = str(row.get("question") or "").strip()
+            is_unans = bool(row.get("is_unanswerable", False))
+            raw_ans = row.get("answers") or []
+            if is_unans or not raw_ans:
+                ans = "unanswerable"
+                aliases = ["unanswerable", "not mentioned", "cannot be determined", "cannot answer", "no answer"]
+            else:
+                ans = str(raw_ans[0]).strip()
+                aliases = [str(a).strip() for a in raw_ans if str(a).strip()]
+            prompt = (
+                f"Search Passage:\n{ctx}\n\n"
+                f"Question: {q}\n"
+                f"Answer with the exact short phrase from the passage, or output `unanswerable` if the passage does not contain the answer:"
+            )
+            pillars["pillar3_search_squad_v2"].append(
+                {
+                    "id": f"sq_{i:03d}",
+                    "prompt": prompt,
+                    "answer": ans,
+                    "aliases": aliases,
+                    "is_unanswerable": is_unans,
+                }
+            )
         for i, row in enumerate(_load_jsonl(bench_dir / "trivia_qa.jsonl", n_trivia)):
-            q = row.get("prompt") or row.get("question") or ""
-            ans = row.get("answer") or row.get("gold") or ""
-            pillars["pillar4_closed_trivia_qa"].append({"id": f"tqa_{i:03d}", "prompt": q, "answer": str(ans)})
+            q = str(row.get("question") or "").strip()
+            ans = str(row.get("answer") or "").strip()
+            aliases = [str(a).strip() for a in (row.get("aliases") or [ans]) if str(a).strip()]
+            prompt = f"Question: {q}\nGive the short exact answer:"
+            pillars["pillar4_closed_trivia_qa"].append(
+                {"id": f"tqa_{i:03d}", "prompt": prompt, "answer": ans, "aliases": aliases}
+            )
 
     return pillars
 
 
+def flatten_suite_items(pillars: Dict[str, List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for pname, rows in pillars.items():
+        for r in rows:
+            ans = str(r.get("answer", "")).strip()
+            al = r.get("aliases")
+            aliases = [str(x).strip() for x in al if str(x).strip()] if isinstance(al, list) else ([ans] if ans else [])
+            items.append(
+                {
+                    "id": r["id"],
+                    "pillar": pname,
+                    "prompt": r["prompt"],
+                    "expected": ans,
+                    "aliases": aliases,
+                    **({k: r[k] for k in ("memorized_distractor", "is_unanswerable") if k in r}),
+                }
+            )
+    return items
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bench_dir", type=str, default="research/reasoning_geometry/benchmarks")
-    ap.add_argument("--out_json", type=str, default="research/kimi_tree_core/out/search_paired_suite.json")
+    ap.add_argument("--bench_dir", type=str, default="/Users/shonusengupta/Cale_Experimentation/research/reasoning_geometry/benchmarks")
+    ap.add_argument("--out_json", type=str, default="/Users/shonusengupta/Cale_Kimi_TreeCore/research/kimi_tree_core/out/search_paired_suite.json")
     args = ap.parse_args()
     suite = build_search_paired_suite(Path(args.bench_dir))
+    items = flatten_suite_items(suite)
+    missing = [it["id"] for it in items if not it["expected"]]
+    assert not missing, f"Missing expected answers on: {missing[:10]}"
     counts = {k: len(v) for k, v in suite.items()}
     Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out_json).write_text(json.dumps({"counts": counts, "pillars": suite}, indent=2), encoding="utf-8")
-    print(json.dumps({"status": "OK", "counts": counts, "total_items": sum(counts.values())}, indent=2))
+    Path(args.out_json).write_text(
+        json.dumps({"counts": counts, "total_items": len(items), "items": items, "pillars": suite}, indent=2),
+        encoding="utf-8",
+    )
+    print(json.dumps({"status": "OK", "counts": counts, "total_items": len(items), "missing_expected": len(missing)}, indent=2))
 
 
 if __name__ == "__main__":

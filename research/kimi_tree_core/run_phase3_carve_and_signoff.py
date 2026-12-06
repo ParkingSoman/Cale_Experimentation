@@ -365,35 +365,10 @@ def carve_and_export_model(
 # =============================================================================
 # 2. Standalone Carved-Core Greedy Generation & Unseen Search-Paired Grading
 # =============================================================================
-def _normalize_ans(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9.\-]", " ", s.lower())).strip()
-
-
 def grade_item_exact(item: Dict[str, Any], generated: str) -> bool:
-    """Strict deterministic grader for unseen 220-item 4-pillar Search-Paired Suite."""
-    g = generated.strip()
-    g_first = g.splitlines()[0].strip() if g else ""
-    g_norm = _normalize_ans(g)
-    g_first_norm = _normalize_ans(g_first)
-
-    expected = item.get("expected", "")
-    aliases = item.get("aliases", [])
-    cands = [expected] + list(aliases) if isinstance(aliases, list) else [expected]
-    for c in cands:
-        cs = str(c).strip()
-        if not cs:
-            continue
-        cn = _normalize_ans(cs)
-        if not cn:
-            continue
-        if g_first_norm == cn or g_norm.startswith(cn) or (f" {cn} " in f" {g_first_norm} "):
-            return True
-        # Numeric fallback (e.g. "42" inside "The answer is 42.")
-        if re.fullmatch(r"-?\d+(\.\d+)?", cs):
-            nums = re.findall(r"-?\d+(?:\.\d+)?", g_first)
-            if nums and nums[-1] == cs:
-                return True
-    return False
+    """Strict deterministic grader shared identically with untouched 2.78T OpenRouter baseline."""
+    from eval_openrouter_baseline import grade_unseen_item
+    return grade_unseen_item(item, generated)
 
 
 @torch.no_grad()
