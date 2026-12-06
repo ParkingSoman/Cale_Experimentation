@@ -249,12 +249,34 @@ def _iter_local_experts_sequential(
         else:
             batches.append((s, e, [(orig_eid, sub_items)]))
 
-    with open(sf_path, "rb", buffering=16 * 1024 * 1024) as f:
-        for bs, be, blist in batches:
-            f.seek(bs)
-            raw = f.read(be - bs)
-            if len(raw) != (be - bs):
-                raise IOError(f"Short sequential read on {sf_path}: {len(raw)} != {be - bs}")
+    # Overlap sequential 64 MiB disk reads with GPU compute via a bounded 2-slot background reader thread!
+    import queue as _queue
+    q: "_queue.Queue[Any]" = _queue.Queue(maxsize=2)
+    _SENTINEL = object()
+
+    def _reader() -> None:
+        try:
+            with open(sf_path, "rb", buffering=16 * 1024 * 1024) as f:
+                for bs, be, blist in batches:
+                    f.seek(bs)
+                    raw = f.read(be - bs)
+                    if len(raw) != (be - bs):
+                        raise IOError(f"Short sequential read on {sf_path}: {len(raw)} != {be - bs}")
+                    q.put((bs, raw, blist))
+            q.put(_SENTINEL)
+        except Exception as exc:
+            q.put(exc)
+
+    th = threading.Thread(target=_reader, daemon=True)
+    th.start()
+    try:
+        while True:
+            item = q.get()
+            if item is _SENTINEL:
+                break
+            if isinstance(item, Exception):
+                raise item
+            bs, raw, blist = item
             for orig_eid, sub_items in blist:
                 d: Dict[str, torch.Tensor] = {}
                 for short_k, full_k, abs_s, abs_e in sub_items:
@@ -262,6 +284,8 @@ def _iter_local_experts_sequential(
                     d[short_k] = _bytes_to_tensor(raw[abs_s - bs : abs_e - bs], meta["dtype"], meta["shape"])
                 yield orig_eid, d
             del raw
+    finally:
+        th.join(timeout=5.0)
 
 
 class StreamingKimiExpertLoader:
