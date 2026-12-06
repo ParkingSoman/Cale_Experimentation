@@ -403,31 +403,75 @@ def run_mac_real_kimi_verification(
     sp3_c, _ = slice_shared_or_dense_switches_physical(sp3_c, 3, list(range(1229)), True)
     sp3_c_dev = {k: v.to(device=dev, dtype=(torch.float32 if v.dtype == torch.float32 else dtype)) for k, v in sp3_c.items()}
 
-    # Benchmark 1-token decode (B=1, T=1) & 64-token prefill (B=1, T=64) on Apple M5 MPS!
-    from unified_geometry_carver import run_carved_attention
+    # Also check INDIVIDUAL-SWITCH concentration (unconstrained by 32-switch MXFP4 block alignment!)
+    # on those same 32 REAL Kimi Layer-1 experts to see if switches are sharp individually or dense!
+    z_ha = F.linear(h1_ha, sp1_32_dev[f"{moe_p1}.routed_expert_down_proj.weight"])
+    z_hb = F.linear(h1_hb, sp1_32_dev[f"{moe_p1}.routed_expert_down_proj.weight"])
+    indiv_top10_en, indiv_top25_en, indiv_top50_en = [], [], []
+    indiv_cos_25_pure, indiv_cos_25_ctrl = [], []
+    indiv_cos_50_pure, indiv_cos_50_ctrl = [], []
+    for ei in range(len(top32_eids)):
+        w1 = dequantize_mxfp4(ex1_32_cpu[f"{exp_p1}.{ei}.w1.weight_packed"].to(dev), ex1_32_cpu[f"{exp_p1}.{ei}.w1.weight_scale"].to(dev), out_dtype=dtype)
+        w3 = dequantize_mxfp4(ex1_32_cpu[f"{exp_p1}.{ei}.w3.weight_packed"].to(dev), ex1_32_cpu[f"{exp_p1}.{ei}.w3.weight_scale"].to(dev), out_dtype=dtype)
+        w2 = dequantize_mxfp4(ex1_32_cpu[f"{exp_p1}.{ei}.w2.weight_packed"].to(dev), ex1_32_cpu[f"{exp_p1}.{ei}.w2.weight_scale"].to(dev), out_dtype=dtype)
+        act_ha = situ_and_mul(F.linear(z_ha, w1), F.linear(z_ha, w3), cfg.activation_situ_beta, cfg.activation_situ_linear_beta).float()
+        act_hb = situ_and_mul(F.linear(z_hb, w1), F.linear(z_hb, w3), cfg.activation_situ_beta, cfg.activation_situ_linear_beta).float()
+        w2_f = w2.float()
+        sw_en_ha = (act_ha.pow(2).mean(dim=0) * w2_f.pow(2).sum(dim=0)).cpu().numpy()  # [3072]
+        order_i = np.argsort(-sw_en_ha, kind="mergesort")
+        s_sorted = sw_en_ha[order_i]
+        tot_s = max(1e-24, float(s_sorted.sum()))
+        indiv_top10_en.append(float(s_sorted[:307].sum() / tot_s))
+        indiv_top25_en.append(float(s_sorted[:768].sum() / tot_s))
+        indiv_top50_en.append(float(s_sorted[:1536].sum() / tot_s))
+        y_full_hb = act_hb @ w2_f.T
+        for k_sw, lp, lc in ((768, indiv_cos_25_pure, indiv_cos_25_ctrl), (1536, indiv_cos_50_pure, indiv_cos_50_ctrl)):
+            idx_p = torch.tensor(order_i[:k_sw], dtype=torch.long, device=dev)
+            idx_c = torch.tensor(order_i[-k_sw:], dtype=torch.long, device=dev)
+            yp = act_hb[:, idx_p] @ w2_f[:, idx_p].T
+            yc = act_hb[:, idx_c] @ w2_f[:, idx_c].T
+            lp.append(float(F.cosine_similarity(yp, y_full_hb, dim=-1).mean().item()))
+            lc.append(float(F.cosine_similarity(yc, y_full_hb, dim=-1).mean().item()))
+        del w1, w2, w3, act_ha, act_hb, w2_f, y_full_hb
+
+    indiv_summary = {
+        "mean_energy_in_top10pct_switches": round(float(np.mean(indiv_top10_en)), 4),
+        "mean_energy_in_top25pct_switches": round(float(np.mean(indiv_top25_en)), 4),
+        "mean_energy_in_top50pct_switches": round(float(np.mean(indiv_top50_en)), 4),
+        "indiv_25pct_hb_cos_pure": round(float(np.mean(indiv_cos_25_pure)), 4),
+        "indiv_25pct_hb_cos_ctrl": round(float(np.mean(indiv_cos_25_ctrl)), 4),
+        "indiv_50pct_hb_cos_pure": round(float(np.mean(indiv_cos_50_pure)), 4),
+        "indiv_50pct_hb_cos_ctrl": round(float(np.mean(indiv_cos_50_ctrl)), 4),
+    }
+    print(f"[mac-indiv-switches REAL L01] {json.dumps(indiv_summary)}", flush=True)
+
+    # Benchmark 1-token decode (B=1, T=1) & 48-token prefill (B=1, T=48) on Apple M5 MPS!
+    from phase2_true_size_sweep import _run_attn_packed
     def _sync():
         if dev.type == "mps":
             torch.mps.synchronize()
 
     # Warmup + time 5 runs of carved KDA layer (L1) & carved DSA layer (L3)
-    h_tok1 = h1_a[:1, :1, :].contiguous()
-    h_tok64 = h1_a[:1, :48, :].contiguous()
+    h_tok1 = h1_a[:1, :1, :].reshape(1, -1).contiguous()
+    h_tok48 = h1_a[:1, :48, :].reshape(48, -1).contiguous()
+    off1 = np.array([0, 1], dtype=np.int64)
+    off48 = np.array([0, 48], dtype=np.int64)
     # Warmup
-    _ = run_carved_attention(h_tok1, sp1_c_dev, 1, cfg, use_fla=False)
-    _ = _run_routed_moe_flat(h_tok1.reshape(1, -1), sp1_c_dev, ex1_16_dev, 1, cfg, effective_top_k=8)
-    _ = run_carved_attention(h_tok64, sp3_c_dev, 3, cfg, use_fla=False)
+    _ = _run_attn_packed(h_tok1, sp1_c_dev, 1, cfg, off1, use_fla=False)
+    _ = _run_routed_moe_flat(h_tok1, sp1_c_dev, ex1_16_dev, 1, cfg, effective_top_k=8)
+    _ = _run_attn_packed(h_tok48, sp3_c_dev, 3, cfg, off48, use_fla=False)
     _sync()
 
     t_kda1 = time.perf_counter()
     for _ in range(5):
-        _ = run_carved_attention(h_tok1, sp1_c_dev, 1, cfg, use_fla=False)
-        _ = _run_routed_moe_flat(h_tok1.reshape(1, -1), sp1_c_dev, ex1_16_dev, 1, cfg, effective_top_k=8)
+        _ = _run_attn_packed(h_tok1, sp1_c_dev, 1, cfg, off1, use_fla=False)
+        _ = _run_routed_moe_flat(h_tok1, sp1_c_dev, ex1_16_dev, 1, cfg, effective_top_k=8)
     _sync()
     ms_kda_step1 = 1000.0 * (time.perf_counter() - t_kda1) / 5.0
 
     t_dsa48 = time.perf_counter()
     for _ in range(5):
-        _ = run_carved_attention(h_tok64, sp3_c_dev, 3, cfg, use_fla=False)
+        _ = _run_attn_packed(h_tok48, sp3_c_dev, 3, cfg, off48, use_fla=False)
     _sync()
     ms_dsa_prefill48 = 1000.0 * (time.perf_counter() - t_dsa48) / 5.0
 
@@ -457,7 +501,8 @@ def run_mac_real_kimi_verification(
             "n_experts_tested": len(top32_eids),
             "total_switches_tested": len(top32_eids) * 3072,
             "zero_text_halfA_score_halfB_eval": True,
-            "curve": micro_zoom_curve,
+            "curve_32block_aligned": micro_zoom_curve,
+            "individual_switch_sparsity": indiv_summary,
             "elapsed_s": round(time.perf_counter() - t_mz, 2),
         },
         "mac_m5_sub1pct_speed": {
