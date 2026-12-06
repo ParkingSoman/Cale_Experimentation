@@ -240,6 +240,7 @@ def main() -> None:
     ap.add_argument("--seq_len", type=int, default=48)
     ap.add_argument("--max_range_workers", type=int, default=12)
     ap.add_argument("--watch_ckpt", action="store_true", help="Wait for out_dir/macro_tree_ckpt.pt to reach start_layer")
+    ap.add_argument("--no_prestage", action="store_true", help="Stream directly from /bigtemp (best for Stage 1 that already has its baton!)")
     ap.add_argument("--save_states", action="store_true")
     args = ap.parse_args()
 
@@ -251,19 +252,20 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = KimiK31Config()
 
-    stage_dir = _pick_local_stage_root(min_gb=35.0)
+    stage_dir = None if args.no_prestage else _pick_local_stage_root(min_gb=35.0)
     print(
         f"[relay L{args.start_layer:02d}..{args.end_layer-1:02d}] host={os.uname().nodename} "
-        f"dev={dev} stage_dir={stage_dir} (free={_free_gb(stage_dir) if stage_dir else 0:.1f} GiB)",
+        f"dev={dev} no_prestage={args.no_prestage} stage_dir={stage_dir} (free={_free_gb(stage_dir) if stage_dir else 0:.1f} GiB)",
         flush=True,
     )
 
     try:
-        # 1. Pre-stage assigned layers onto local NVMe in parallel across all GPUs!
-        st_info = prestage_layers_to_nvme(
-            kimi_root, stage_dir, args.start_layer, args.end_layer, max_range_workers=args.max_range_workers
-        )
-        print(f"[relay L{args.start_layer:02d}..{args.end_layer-1:02d}] Pre-staging complete: {json.dumps(st_info)}", flush=True)
+        # 1. Pre-stage assigned layers onto local NVMe in parallel across GPUs 2..6!
+        if not args.no_prestage:
+            st_info = prestage_layers_to_nvme(
+                kimi_root, stage_dir, args.start_layer, args.end_layer, max_range_workers=args.max_range_workers
+            )
+            print(f"[relay L{args.start_layer:02d}..{args.end_layer-1:02d}] Pre-staging complete: {json.dumps(st_info)}", flush=True)
 
         # 2. Wait for incoming baton (skip if start_layer == 0)
         baton_in: Optional[Path] = None
