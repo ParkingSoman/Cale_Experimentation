@@ -17,6 +17,7 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import os
+import struct
 import sys
 import threading
 import time
@@ -188,6 +189,81 @@ def fetch_tensors_keepalive(
     return out
 
 
+def _read_local_safetensors_header(sf_path: Path) -> Tuple[int, Dict[str, Any]]:
+    with open(sf_path, "rb") as f:
+        hdr_len = struct.unpack("<Q", f.read(8))[0]
+        hdr = json.loads(f.read(hdr_len).decode("utf-8"))
+    hdr.pop("__metadata__", None)
+    return 8 + hdr_len, hdr
+
+
+def _iter_local_experts_sequential(
+    sf_path: Path,
+    exp_p: str,
+    orig_local_pairs: Sequence[Tuple[int, int]],
+    *,
+    max_gap_bytes: int = 4 * 1024 * 1024,
+    max_chunk_bytes: int = 64 * 1024 * 1024,
+) -> Iterator[Tuple[int, Dict[str, torch.Tensor]]]:
+    """Stream local safetensors experts in exact sequential file-offset order using large `f.read()` buffers.
+
+    Avoids NFS/GPFS `mmap` 4 KB random page-fault storms: sorts requested experts by their actual
+    byte offset inside the file, coalesces adjacent experts into `<= 64 MiB` sequential reads,
+    and yields `(orig_eid, {proj.suf: tensor})` immediately so peak RAM stays `<= 128 MiB`!
+    """
+    if not orig_local_pairs:
+        return
+    data_base, hdr = _read_local_safetensors_header(sf_path)
+
+    # Group the 6 tensors of each requested expert by its exact [min_s, max_e) file span
+    exp_spans: List[Tuple[int, int, int, List[Tuple[str, str, int, int]]]] = []
+    for orig_eid, loc_eid in orig_local_pairs:
+        sub_items: List[Tuple[str, str, int, int]] = []
+        min_s = 1 << 62
+        max_e = 0
+        for proj in ("w1", "w2", "w3"):
+            for suf in ("weight_packed", "weight_scale"):
+                full_k = f"{exp_p}.{loc_eid}.{proj}.{suf}"
+                s, e = hdr[full_k]["data_offsets"]
+                abs_s, abs_e = data_base + int(s), data_base + int(e)
+                sub_items.append((f"{proj}.{suf}", full_k, abs_s, abs_e))
+                if abs_s < min_s:
+                    min_s = abs_s
+                if abs_e > max_e:
+                    max_e = abs_e
+        exp_spans.append((min_s, max_e, orig_eid, sub_items))
+
+    # Sort strictly by file offset so disk/NFS I/O is 100% forward sequential!
+    exp_spans.sort(key=lambda x: x[0])
+
+    # Coalesce adjacent experts into sequential <= 64 MiB reads
+    batches: List[Tuple[int, int, List[Tuple[int, List[Tuple[str, str, int, int]]]]]] = []
+    for s, e, orig_eid, sub_items in exp_spans:
+        if (
+            batches
+            and (s - batches[-1][1]) <= max_gap_bytes
+            and (max(batches[-1][1], e) - batches[-1][0]) <= max_chunk_bytes
+        ):
+            bs, be, blist = batches[-1]
+            batches[-1] = (bs, max(be, e), blist + [(orig_eid, sub_items)])
+        else:
+            batches.append((s, e, [(orig_eid, sub_items)]))
+
+    with open(sf_path, "rb", buffering=16 * 1024 * 1024) as f:
+        for bs, be, blist in batches:
+            f.seek(bs)
+            raw = f.read(be - bs)
+            if len(raw) != (be - bs):
+                raise IOError(f"Short sequential read on {sf_path}: {len(raw)} != {be - bs}")
+            for orig_eid, sub_items in blist:
+                d: Dict[str, torch.Tensor] = {}
+                for short_k, full_k, abs_s, abs_e in sub_items:
+                    meta = hdr[full_k]
+                    d[short_k] = _bytes_to_tensor(raw[abs_s - bs : abs_e - bs], meta["dtype"], meta["shape"])
+                yield orig_eid, d
+            del raw
+
+
 class StreamingKimiExpertLoader:
     """Streams untouched original MXFP4 experts `(eid, expert_6_tensors)` with `< 1.2 GB` peak RAM.
 
@@ -220,7 +296,7 @@ class StreamingKimiExpertLoader:
         """Return `(local_safetensors_path, {orig_eid: local_eid})` if bit-exact local copy exists."""
         if layer_idx in self._layer_local_map:
             return self._layer_local_map[layer_idx]
-        if self.local_cache_dir is None or safe_open is None:
+        if self.local_cache_dir is None:
             return None
         sf_path = self.local_cache_dir / f"layer_{layer_idx:03d}_experts.safetensors"
         meta_path = self.local_cache_dir / f"layer_{layer_idx:03d}_carve_meta.json"
@@ -272,16 +348,16 @@ class StreamingKimiExpertLoader:
 
         self.last_layer_stats = {"n_local": len(local_eids), "n_hf": len(hf_eids)}
 
-        # 1. Zero-copy mmap streaming from local /bigtemp (peak RAM ~17 MB!)
+        # 1. Sequential file-offset-ordered 64 MiB streaming from local /bigtemp (ZERO mmap NFS storms!)
         if local_eids and loc is not None:
-            with safe_open(str(sf_path), framework="pt", device="cpu") as sf:
-                for orig_eid in local_eids:
-                    loc_eid = orig_to_local[orig_eid]
-                    d: Dict[str, torch.Tensor] = {}
-                    for proj in ("w1", "w2", "w3"):
-                        for suf in ("weight_packed", "weight_scale"):
-                            d[f"{proj}.{suf}"] = sf.get_tensor(f"{exp_p}.{loc_eid}.{proj}.{suf}")
-                    yield orig_eid, d
+            pairs = [(orig_eid, orig_to_local[orig_eid]) for orig_eid in local_eids]
+            yield from _iter_local_experts_sequential(
+                sf_path,
+                exp_p,
+                pairs,
+                max_gap_bytes=4 * 1024 * 1024,
+                max_chunk_bytes=64 * 1024 * 1024,
+            )
 
         # 2. Bounded-chunk keep-alive HTTP-Range streaming for any missing active experts
         if hf_eids:
@@ -372,3 +448,64 @@ def load_embed_and_next_dirs_streaming(
     W_next_dir = lm_head_w[torch.from_numpy(next_ids_flat).long()].float() * final_norm_w.cpu().unsqueeze(0)
     W_next_dir = torch.nn.functional.normalize(W_next_dir, p=2, dim=-1, eps=1e-12).to(torch.float16)
     return x_emb, final_norm_w, W_next_dir
+
+
+def _run_selftest() -> Dict[str, Any]:
+    """Verify bit-exact sequential file-offset-ordered reading + remapped `kept_expert_ids`."""
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="ktc_stream_test_") as td:
+        root = Path(td)
+        cache = root / "pure_cut_reasoning_core"
+        cache.mkdir(parents=True, exist_ok=True)
+        # Simulate 4 remapped local experts (orig IDs [2, 10, 15, 77] stored at local 0..3 in alphabetical order!)
+        orig_ids = [2, 10, 15, 77]
+        exp_p = "language_model.model.layers.5.block_sparse_moe.experts"
+        gen = torch.Generator().manual_seed(0)
+        gt: Dict[int, Dict[str, torch.Tensor]] = {}
+        raw_tensors: Dict[str, torch.Tensor] = {}
+        for loc_i, orig_i in enumerate(orig_ids):
+            gt[orig_i] = {}
+            for proj in ("w1", "w2", "w3"):
+                pk = torch.randint(0, 256, (16, 16), generator=gen, dtype=torch.uint8)
+                sc = torch.randint(100, 140, (16, 1), generator=gen, dtype=torch.uint8)
+                gt[orig_i][f"{proj}.weight_packed"] = pk
+                gt[orig_i][f"{proj}.weight_scale"] = sc
+                raw_tensors[f"{exp_p}.{loc_i}.{proj}.weight_packed"] = pk
+                raw_tensors[f"{exp_p}.{loc_i}.{proj}.weight_scale"] = sc
+
+        # Write minimal valid safetensors file in reverse key order to test offset sorting!
+        hdr: Dict[str, Any] = {}
+        blobs: List[bytes] = []
+        off = 0
+        for k in sorted(raw_tensors.keys(), reverse=True):
+            t = raw_tensors[k].contiguous()
+            b = t.numpy().tobytes()
+            hdr[k] = {"dtype": "U8", "shape": list(t.shape), "data_offsets": [off, off + len(b)]}
+            blobs.append(b)
+            off += len(b)
+        hdr_b = json.dumps(hdr).encode("utf-8")
+        with open(cache / "layer_005_experts.safetensors", "wb") as f:
+            f.write(struct.pack("<Q", len(hdr_b)))
+            f.write(hdr_b)
+            for b in blobs:
+                f.write(b)
+        (cache / "layer_005_carve_meta.json").write_text(
+            json.dumps({"expert_carve": {"mxfp4_bit_exact_copy": True, "kept_expert_ids": orig_ids}}),
+            encoding="utf-8",
+        )
+
+        loader = StreamingKimiExpertLoader(root, local_cache_dir=cache)
+        got = dict(loader.iter_active_experts(5, [77, 2, 15]))
+        assert sorted(got.keys()) == [2, 15, 77]
+        max_diff = 0
+        for oid in (2, 15, 77):
+            for k, t_gt in gt[oid].items():
+                d = int((got[oid][k].to(torch.int32) - t_gt.to(torch.int32)).abs().max().item())
+                max_diff = max(max_diff, d)
+        assert max_diff == 0, f"Bitwise mismatch: {max_diff}"
+        return {"status": "PASS", "n_checked_experts": 3, "max_bitwise_diff": max_diff, "stats": loader.last_layer_stats}
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        print(json.dumps(_run_selftest(), indent=2))
