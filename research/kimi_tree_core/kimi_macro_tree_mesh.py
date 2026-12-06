@@ -371,8 +371,9 @@ def compute_conserved_node_rungs(
     N, M = int(target_act.shape[0]), int(target_act.shape[1])
     W_eff = W_door * gamma_norm.unsqueeze(0)  # [M, H]
     n_src = len(sources)
-    push = torch.zeros((M, n_src), dtype=torch.float64, device=dev)
-    den = torch.zeros(M, dtype=torch.float64, device=dev)
+    acc_dt = torch.float32 if dev.type == "mps" else torch.float64
+    push = torch.zeros((M, n_src), dtype=acc_dt, device=dev)
+    den = torch.zeros(M, dtype=acc_dt, device=dev)
 
     for st in range(0, N, bs):
         ed = min(N, st + bs)
@@ -380,16 +381,16 @@ def compute_conserved_node_rungs(
         if token_weights is not None:
             wt = token_weights[st:ed].float()
             wt_tgt = wt * tgt
-            den.add_((wt_tgt * tgt).double().sum(dim=0))
+            den.add_((wt_tgt * tgt).to(acc_dt).sum(dim=0))
         else:
             wt_tgt = tgt
-            den.add_(tgt.pow(2).double().sum(dim=0))
+            den.add_(tgt.pow(2).to(acc_dt).sum(dim=0))
         ri = rms_inv[st:ed].float()  # [B, 1]
         # Accumulate per source
         for si, srec in enumerate(sources):
             sv = srec["vec_scaled"][st:ed].to(device=dev, dtype=torch.float32) * ri  # [B, H]
             proj_s = F.linear(sv, W_eff)  # [B, M]
-            push[:, si].add_((proj_s * wt_tgt).double().sum(dim=0))
+            push[:, si].add_((proj_s * wt_tgt).to(acc_dt).sum(dim=0))
 
     valid = den > 1e-24
     push = torch.where(valid.unsqueeze(1), push / den.clamp_min(1e-24).unsqueeze(1), torch.zeros_like(push))
@@ -398,9 +399,9 @@ def compute_conserved_node_rungs(
 
     abs_p = push.abs()
     tot_abs = abs_p.sum(dim=1).clamp_min(1e-30)
-    depths = torch.tensor([float(s["depth"]) + 1.0 for s in sources], dtype=torch.float64, device=dev)
-    is_root = torch.tensor([1.0 if s["kind"] == "root" else 0.0 for s in sources], dtype=torch.float64, device=dev)
-    is_attn = torch.tensor([1.0 if s["kind"] == "attn" else 0.0 for s in sources], dtype=torch.float64, device=dev)
+    depths = torch.tensor([float(s["depth"]) + 1.0 for s in sources], dtype=acc_dt, device=dev)
+    is_root = torch.tensor([1.0 if s["kind"] == "root" else 0.0 for s in sources], dtype=acc_dt, device=dev)
+    is_attn = torch.tensor([1.0 if s["kind"] == "attn" else 0.0 for s in sources], dtype=acc_dt, device=dev)
 
     dag_rung = (abs_p * depths.unsqueeze(0)).sum(dim=1) / tot_abs
     dag_rung = torch.where(valid, dag_rung, torch.ones_like(dag_rung))
@@ -430,18 +431,19 @@ def compute_conserved_head_rungs(
     H_dim = int(W_v_heads.shape[2])
     W_eff = (W_v_heads * gamma_norm.view(1, 1, H_dim)).reshape(nH * dv, H_dim)
     n_src = len(sources)
-    push = torch.zeros((nH, n_src), dtype=torch.float64, device=dev)
-    den = torch.zeros(nH, dtype=torch.float64, device=dev)
+    acc_dt = torch.float32 if dev.type == "mps" else torch.float64
+    push = torch.zeros((nH, n_src), dtype=acc_dt, device=dev)
+    den = torch.zeros(nH, dtype=acc_dt, device=dev)
 
     for st in range(0, N, bs):
         ed = min(N, st + bs)
         vt = v_live[st:ed].float()  # [B, nH, dv]
-        den.add_(vt.pow(2).sum(dim=-1).double().sum(dim=0))
+        den.add_(vt.pow(2).sum(dim=-1).to(acc_dt).sum(dim=0))
         ri = rms_inv[st:ed].float()
         for si, srec in enumerate(sources):
             sv = srec["vec_scaled"][st:ed].to(device=dev, dtype=torch.float32) * ri
             pv = F.linear(sv, W_eff).view(ed - st, nH, dv)
-            push[:, si].add_((pv * vt).sum(dim=-1).double().sum(dim=0))
+            push[:, si].add_((pv * vt).sum(dim=-1).to(acc_dt).sum(dim=0))
 
     valid = den > 1e-24
     push = torch.where(valid.unsqueeze(1), push / den.clamp_min(1e-24).unsqueeze(1), torch.zeros_like(push))
@@ -449,9 +451,9 @@ def compute_conserved_head_rungs(
 
     abs_p = push.abs()
     tot_abs = abs_p.sum(dim=1).clamp_min(1e-30)
-    depths = torch.tensor([float(s["depth"]) + 1.0 for s in sources], dtype=torch.float64, device=dev)
-    is_root = torch.tensor([1.0 if s["kind"] == "root" else 0.0 for s in sources], dtype=torch.float64, device=dev)
-    is_attn = torch.tensor([1.0 if s["kind"] == "attn" else 0.0 for s in sources], dtype=torch.float64, device=dev)
+    depths = torch.tensor([float(s["depth"]) + 1.0 for s in sources], dtype=acc_dt, device=dev)
+    is_root = torch.tensor([1.0 if s["kind"] == "root" else 0.0 for s in sources], dtype=acc_dt, device=dev)
+    is_attn = torch.tensor([1.0 if s["kind"] == "attn" else 0.0 for s in sources], dtype=acc_dt, device=dev)
 
     dag_rung = torch.where(valid, (abs_p * depths.unsqueeze(0)).sum(dim=1) / tot_abs, torch.ones_like(den))
     root_share = (abs_p * is_root.unsqueeze(0)).sum(dim=1) / tot_abs
@@ -662,11 +664,11 @@ def run_instrumented_attention(
         W_v_heads = weights[f"{p}.v_proj.weight"].float().view(nH, D, H_dim)
         v_live = v_lin.float().view(N, nH, D)
 
-        # Static write effective rank (narrow Control-Bus vs broad Copier)
-        evals_o = torch.linalg.eigvalsh(0.5 * (G_h + G_h.transpose(1, 2))).clamp_min(0.0)
+        # Static write effective rank (narrow Control-Bus vs broad Copier) — eigvalsh runs cleanly on CPU/CUDA
+        evals_o = torch.linalg.eigvalsh((0.5 * (G_h + G_h.transpose(1, 2))).cpu()).clamp_min(0.0)
         s1 = evals_o.sum(dim=-1)
         s2 = evals_o.pow(2).sum(dim=-1).clamp_min(1e-30)
-        write_erank = ((s1 * s1) / s2 / float(D)).clamp(0.0, 1.0).cpu().numpy().astype(np.float32)
+        write_erank = ((s1 * s1) / s2 / float(D)).clamp(0.0, 1.0).numpy().astype(np.float32)
 
         return {
             "is_dsa": False,
@@ -728,10 +730,10 @@ def run_instrumented_attention(
     W_v_heads = torch.matmul(kv_b_v, kv_a_c.unsqueeze(0).expand(nH, -1, -1))  # [nH, D_v, H_dim]
     v_live = torch.matmul(kv_c_raw.float().reshape(N, cfg.kv_lora_rank), kv_b_v.reshape(nH * D_v, cfg.kv_lora_rank).T).view(N, nH, D_v)
 
-    evals_o = torch.linalg.eigvalsh(0.5 * (G_h + G_h.transpose(1, 2))).clamp_min(0.0)
+    evals_o = torch.linalg.eigvalsh((0.5 * (G_h + G_h.transpose(1, 2))).cpu()).clamp_min(0.0)
     s1 = evals_o.sum(dim=-1)
     s2 = evals_o.pow(2).sum(dim=-1).clamp_min(1e-30)
-    write_erank = ((s1 * s1) / s2 / float(D_v)).clamp(0.0, 1.0).cpu().numpy().astype(np.float32)
+    write_erank = ((s1 * s1) / s2 / float(D_v)).clamp(0.0, 1.0).numpy().astype(np.float32)
 
     return {
         "is_dsa": True,
