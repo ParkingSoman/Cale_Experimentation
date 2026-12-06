@@ -42,6 +42,10 @@ for _p in (str(SCRIPT_DIR), str(KIMI_LAB_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from fast_expert_stream import (  # noqa: E402
+    StreamingKimiExpertLoader,
+    load_embed_and_next_dirs_streaming,
+)
 from hf_range_fetcher import (  # noqa: E402
     fetch_tensors_by_range,
     load_cached_header,
@@ -841,10 +845,13 @@ def run_macro_tree_pass(
     tokens_2d: torch.Tensor,         # [B, T] int64
     half_2d: torch.Tensor,           # [B, T] int8 (0=Half A, 1=Half B)
     cfg: KimiK31Config,
-    load_embed_head: Callable[[], Dict[str, torch.Tensor]],
-    load_spine_layer: Callable[[int], Dict[str, torch.Tensor]],
-    load_active_experts: Callable[[int, List[int]], Dict[str, torch.Tensor]],
+    load_embed_head: Optional[Callable[[], Dict[str, torch.Tensor]]] = None,
+    load_spine_layer: Callable[[int], Dict[str, torch.Tensor]] = None,  # type: ignore[assignment]
+    load_active_experts: Optional[Callable[[int, List[int]], Dict[str, torch.Tensor]]] = None,
     *,
+    embed_head_path: Optional[Path] = None,
+    iter_active_experts: Optional[Callable[[int, List[int]], Any]] = None,
+    expert_stream_stats: Optional[Callable[[], Dict[str, int]]] = None,
     tokenizer: Any = None,
     dev: torch.device,
     dtype: torch.dtype,
@@ -869,22 +876,24 @@ def run_macro_tree_pass(
     m_ha = torch.from_numpy(half_flat == 0).to(dev)
     m_hb = torch.from_numpy(half_flat == 1).to(dev)
 
-    eh = load_embed_head()
-    emb_w = eh["language_model.model.embed_tokens.weight"].to(device=dev, dtype=dtype)
-    final_norm_w = eh["language_model.model.norm.weight"].to(device=dev, dtype=torch.float32)
-    lm_head_w = eh["language_model.lm_head.weight"]  # keep on CPU until needed
-    x_emb = F.embedding(tokens_2d.to(dev), emb_w)
-    del emb_w
-
-    # Compute exact compact exit subspace (top-128 SVD of lm_head * final_norm_w) for fast exit focus!
-    # Also compute exact per-token next-word exit direction `lm_head[next_id] * final_norm_w` for direct logit push!
-    next_ids_t = torch.from_numpy(tok_meta["next_ids_flat"]).long()
     has_next_t = torch.from_numpy(tok_meta["has_next_flat"]).to(dev)
     ooc_next_t = torch.from_numpy(tok_meta["is_ooc_next_flat"]).to(dev)
-    # [N, H_dim] unit-normalized target next-token unembedding direction (tiny: N=4096 -> 56 MB in fp16!)
-    W_next_dir = (lm_head_w[next_ids_t].float() * final_norm_w.cpu().unsqueeze(0))
-    W_next_dir = F.normalize(W_next_dir, p=2, dim=-1, eps=1e-12).to(torch.float16)  # CPU fp16
-    del eh, lm_head_w
+    if embed_head_path is not None:
+        x_emb, final_norm_w, W_next_dir = load_embed_and_next_dirs_streaming(
+            embed_head_path, tokens_2d, tok_meta["next_ids_flat"], dev=dev, dtype=dtype
+        )
+    else:
+        assert load_embed_head is not None
+        eh = load_embed_head()
+        emb_w = eh["language_model.model.embed_tokens.weight"].to(device=dev, dtype=dtype)
+        final_norm_w = eh["language_model.model.norm.weight"].to(device=dev, dtype=torch.float32)
+        lm_head_w = eh["language_model.lm_head.weight"]
+        x_emb = F.embedding(tokens_2d.to(dev), emb_w)
+        del emb_w
+        next_ids_t = torch.from_numpy(tok_meta["next_ids_flat"]).long()
+        W_next_dir = (lm_head_w[next_ids_t].float() * final_norm_w.cpu().unsqueeze(0))
+        W_next_dir = F.normalize(W_next_dir, p=2, dim=-1, eps=1e-12).to(torch.float16)
+        del eh, lm_head_w
     gc.collect()
 
     tree = TrackedAttnResTree(x_emb, num_layers=n_layers, block_size=cfg.attn_res_block_size)
@@ -954,6 +963,7 @@ def run_macro_tree_pass(
 
     # Move W_next_dir to GPU for O(1) direct exit logit push (only ~56 MB for N=4096!)
     W_next_dev = W_next_dir.to(device=dev, dtype=torch.float32)  # [N, H_dim]
+    del W_next_dir
     m_ooc_f = (has_next_t & ooc_next_t).float()
     m_inc_f = (has_next_t & (~ooc_next_t)).float()
     n_ooc_f = float(m_ooc_f.sum().clamp_min(1.0).item())
@@ -1155,8 +1165,7 @@ def run_macro_tree_pass(
         exp_attn_share[mi] = exp_rungs["attn_share"]
         exp_cons_err[mi] = exp_rungs["cons_err"]
 
-        # Fetch ONLY the active experts (surgical HTTP-Range, NOT dormant experts!)
-        exp_tensors = load_active_experts(l_idx, active_eids)
+        # Stream ONLY active experts (zero-copy local mmap + bounded keep-alive HTTP-Range chunks!)
         z = F.linear(h_flat, sw[f"{moe_p}.routed_expert_down_proj.weight"])  # [N, D_lat]
         W_up_eff = (
             sw[f"{moe_p}.routed_expert_up_proj.weight"].float()
@@ -1172,7 +1181,23 @@ def run_macro_tree_pass(
         exp_p = f"{moe_p}.experts"
         rank_en_acc = torch.zeros(cfg.num_experts_per_token, dtype=torch.float64, device=dev)
 
-        for eid in active_eids:
+        if iter_active_experts is not None:
+            exp_iter = iter_active_experts(l_idx, active_eids)
+        else:
+            assert load_active_experts is not None
+            exp_tensors_all = load_active_experts(l_idx, active_eids)
+
+            def _legacy_iter():
+                for _eid in active_eids:
+                    _d = {}
+                    for _proj in ("w1", "w2", "w3"):
+                        for _suf in ("weight_packed", "weight_scale"):
+                            _d[f"{_proj}.{_suf}"] = exp_tensors_all[f"{exp_p}.{_eid}.{_proj}.{_suf}"]
+                    yield _eid, _d
+
+            exp_iter = _legacy_iter()
+
+        for eid, ed in exp_iter:
             mask_e = (topk_idx == eid)
             tok_pos, slot_pos = torch.nonzero(mask_e, as_tuple=True)
             cnt_e = int(tok_pos.numel())
@@ -1182,20 +1207,21 @@ def run_macro_tree_pass(
             w_e = topk_w[tok_pos, slot_pos].float().unsqueeze(-1)  # [M_e, 1]
 
             w1 = dequantize_mxfp4(
-                exp_tensors[f"{exp_p}.{eid}.w1.weight_packed"].to(dev),
-                exp_tensors[f"{exp_p}.{eid}.w1.weight_scale"].to(dev),
+                ed["w1.weight_packed"].to(dev),
+                ed["w1.weight_scale"].to(dev),
                 out_dtype=dtype,
             )
             w3 = dequantize_mxfp4(
-                exp_tensors[f"{exp_p}.{eid}.w3.weight_packed"].to(dev),
-                exp_tensors[f"{exp_p}.{eid}.w3.weight_scale"].to(dev),
+                ed["w3.weight_packed"].to(dev),
+                ed["w3.weight_scale"].to(dev),
                 out_dtype=dtype,
             )
             w2 = dequantize_mxfp4(
-                exp_tensors[f"{exp_p}.{eid}.w2.weight_packed"].to(dev),
-                exp_tensors[f"{exp_p}.{eid}.w2.weight_scale"].to(dev),
+                ed["w2.weight_packed"].to(dev),
+                ed["w2.weight_scale"].to(dev),
                 out_dtype=dtype,
             )
+            del ed
 
             z_e = z[tok_pos]
             act_e = situ_and_mul(F.linear(z_e, w1), F.linear(z_e, w3), cfg.activation_situ_beta, cfg.activation_situ_linear_beta)
@@ -1235,7 +1261,6 @@ def run_macro_tree_pass(
                 exp_next_reuse[mi, eid] = math.sqrt(num_er / den_er)
             del w1, w2, w3, z_e, act_e, y_e, wy_e
 
-        del exp_tensors
         exp_rank_energy[mi] = (rank_en_acc / float(N)).float().cpu().numpy()
 
         # Token pinning, rarity, OOC share, punctuation ratio for all E routed experts
@@ -1261,11 +1286,14 @@ def run_macro_tree_pass(
         )
 
         dt_l = time.perf_counter() - tl0
+        st_src = expert_stream_stats() if expert_stream_stats is not None else {}
         layer_meta.append(
             {
                 "layer": l_idx,
                 "is_moe": True,
                 "n_active_experts": len(active_eids),
+                "n_local_experts": int(st_src.get("n_local", 0)),
+                "n_hf_experts": int(st_src.get("n_hf", 0)),
                 "head_cons_max": round(float(head_cons_err[l_idx].max()), 6),
                 "sh_cons_max": round(float(sh_cons_err[mi].max()), 6),
                 "exp_cons_max": round(float(exp_cons_err[mi].max()), 6),
@@ -1275,21 +1303,20 @@ def run_macro_tree_pass(
                 "elapsed_s": round(dt_l, 2),
             }
         )
-        if l_idx % 5 == 0 or l_idx == n_layers - 1:
-            print(
-                f"[macro-tree] L{l_idx:02d}/{n_layers - 1} active_exp={len(active_eids):3d}/{E} "
-                f"dag(h={attn_layer_depth:.2f},sh={shared_layer_depth:.2f},ex={routed_layer_depth:.2f}) "
-                f"cons_max={max(head_cons_err[l_idx].max(), sh_cons_err[mi].max(), exp_cons_err[mi].max()):.2e} "
-                f"({dt_l:.1f}s)",
-                flush=True,
-            )
+        src_str = f" (loc={st_src['n_local']} hf={st_src['n_hf']})" if st_src else ""
+        print(
+            f"[macro-tree] L{l_idx:02d}/{n_layers - 1} active_exp={len(active_eids):3d}/{E}{src_str} "
+            f"dag(h={attn_layer_depth:.2f},sh={shared_layer_depth:.2f},ex={routed_layer_depth:.2f}) "
+            f"cons_max={max(head_cons_err[l_idx].max(), sh_cons_err[mi].max(), exp_cons_err[mi].max()):.2e} "
+            f"({dt_l:.1f}s)",
+            flush=True,
+        )
 
         del sw, h_attn_in, h_mlp_in, attn_out, shared_out, routed_out, mlp_out, z, W_up_eff, W_next_lat, exp_act_mag, srcs_m
         del G_down_next, G_down_lat, G_up_lat
-        if l_idx % 6 == 5:
-            gc.collect()
-            if dev.type == "cuda":
-                torch.cuda.empty_cache()
+        gc.collect()
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
 
     # Build unified Network-Lens Path-vs-Cloud coordinates (ZERO task labels, ZERO hardcoded layer bands!)
     # Every unit is scored purely by its intrinsic Tree Rung, Root Pinning, Token Rarity, OOC Associative Lookup,
@@ -1595,26 +1622,33 @@ def main() -> None:
         flush=True,
     )
 
-    pref = FastLayerExpertPrefetcher(kimi_root, max_range_workers=args.max_range_workers)
-    try:
-        res = run_macro_tree_pass(
-            tokens_2d,
-            half_2d,
-            cfg,
-            load_embed_head=lambda: load_tensors_file(kimi_root / "spine" / "embed_head.safetensors"),
-            load_spine_layer=lambda l: load_tensors_file(kimi_root / "spine" / f"layer_{l:03d}_spine.safetensors"),
-            load_active_experts=lambda l, eids: pref.fetch_active_experts(l, eids),
-            tokenizer=tok,
-            dev=dev,
-            dtype=dtype,
-            out_dir=Path(args.out_dir),
-            save_states=args.save_states,
-            use_fla=True,
-            max_layers=args.max_layers,
-        )
-        print(json.dumps({k: v for k, v in res["summary"].items() if k != "layers"}, indent=2))
-    finally:
-        pref.cleanup()
+    streamer = StreamingKimiExpertLoader(
+        kimi_root,
+        max_range_workers=args.max_range_workers,
+        hf_chunk_size=64,
+    )
+    print(
+        f"[macro-tree] StreamingKimiExpertLoader local_cache_dir={streamer.local_cache_dir} "
+        f"hf_chunk_size={streamer.hf_chunk_size} max_range_workers={streamer.max_range_workers}",
+        flush=True,
+    )
+    res = run_macro_tree_pass(
+        tokens_2d,
+        half_2d,
+        cfg,
+        load_spine_layer=lambda l: load_tensors_file(kimi_root / "spine" / f"layer_{l:03d}_spine.safetensors"),
+        embed_head_path=kimi_root / "spine" / "embed_head.safetensors",
+        iter_active_experts=lambda l, eids: streamer.iter_active_experts(l, eids),
+        expert_stream_stats=lambda: streamer.last_layer_stats,
+        tokenizer=tok,
+        dev=dev,
+        dtype=dtype,
+        out_dir=Path(args.out_dir),
+        save_states=args.save_states,
+        use_fla=True,
+        max_layers=args.max_layers,
+    )
+    print(json.dumps({k: v for k, v in res["summary"].items() if k != "layers"}, indent=2))
 
 
 if __name__ == "__main__":

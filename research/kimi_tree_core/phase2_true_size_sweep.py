@@ -507,16 +507,22 @@ def run_uva_frontier_sweep(
     m_b_reas_fin = m_b_reas_all & ff_t
     m_b_know_fin = (fh_t == 1) & ((fr_t == 3) | (fr_t == 4)) & ff_t
 
-    # Build Natural-Trail metadata for inside-expert zero-text switch scoring
+    # Build Natural-Trail metadata for inside-expert zero-text switch scoring (auto-match trail_states batch size!)
+    sample_tr_in = torch.load(trail_states_dir / f"layer_{layers[0]:03d}_trail_in.pt", map_location="cpu", weights_only=True)
+    B_tr_saved, T_tr_saved, _ = sample_tr_in["h_attn_in"].shape
+    del sample_tr_in
     raw = json.loads(trails_raw_json.read_text(encoding="utf-8"))
-    n_tr_each = 24  # matches n_trails=48, seq_len=48
+    n_tr_each = int(B_tr_saved) // 2
     sel_tr = [t for t in raw["trails"] if t["mode"] == "root_attractor"][:n_tr_each] + [t for t in raw["trails"] if t["mode"] == "dict_uniform"][:n_tr_each]
     pad_id = int(getattr(tok, "eos_token_id", 0) or 0)
     tr_rows = []
     for t in sel_tr:
-        ids = tok.encode(t["full_text"], add_special_tokens=False)[:48]
-        tr_rows.append(ids + [pad_id] * (48 - len(ids)))
+        ids = tok.encode(t["full_text"], add_special_tokens=False)[:T_tr_saved]
+        tr_rows.append(ids + [pad_id] * (T_tr_saved - len(ids)))
     tok_meta_tr = build_trail_token_metadata(torch.tensor(tr_rows, dtype=torch.long), tokenizer=tok)
+
+    from fast_expert_stream import StreamingKimiExpertLoader
+    streamer = StreamingKimiExpertLoader(kimi_root, max_range_workers=max_range_workers, hf_chunk_size=64)
 
     per_layer_results: Dict[str, Any] = {}
     for l_idx in layers:
@@ -616,18 +622,9 @@ def run_uva_frontier_sweep(
         _, topk_base = torch.topk(sel_fin, k=16, dim=-1)
         ex_order = np.argsort(-scores["expert_keep"], kind="mergesort").tolist()
 
-        # Byte-range fetch ONLY the union of untouched fin_b experts + top-96 pure + top-32 ctrl!
+        # Stream ONLY the union of untouched fin_b experts + top-96 pure + bottom-96 ctrl via local mmap + keep-alive!
         need_eids = sorted(set(topk_base.reshape(-1).cpu().tolist()) | set(ex_order[:96]) | set(ex_order[-96:]))
-        sh_name = shard_name_for_layer(l_idx)
-        base_off, hdr = load_cached_header(kimi_root, sh_name)
-        exp_p = f"{moe_p}.experts"
-        fetch_keys = [
-            f"{exp_p}.{eid}.{proj}.{suf}"
-            for eid in need_eids
-            for proj in ("w1", "w2", "w3")
-            for suf in ("weight_packed", "weight_scale")
-        ]
-        exp_bank = fetch_tensors_by_range(sh_name, hdr, base_off, fetch_keys, max_workers=max_range_workers)
+        exp_bank = streamer.load_experts_dict(l_idx, need_eids)
 
         base_rt_fin = _run_routed_moe_flat(h_m_fin, spine_dev, exp_bank, l_idx, cfg, effective_top_k=16)
         base_mlp_fin = base_sh_rp[fin_b_idx] + base_rt_fin
