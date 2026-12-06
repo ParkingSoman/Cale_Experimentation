@@ -348,6 +348,33 @@ class TrackedAttnResTree:
                 }
             )
 
+    def state_dict_cpu(self) -> Dict[str, Any]:
+        st = self.stream
+        return {
+            "nvb": int(st.nvb),
+            "bank": st.bank[:, :, : st.nvb, :].detach().cpu().clone(),
+            "prefix_sum": st.prefix_sum.detach().cpu().clone() if st.prefix_sum is not None else None,
+            "pending": st.pending.detach().cpu().clone(),
+            "block_depth": list(self.block_depth),
+            "block_is_root": list(self.block_is_root),
+            "cur_writers": list(self.cur_writers),
+            "cur_energy_sum": float(self.cur_energy_sum),
+            "cur_depth_weighted_sum": float(self.cur_depth_weighted_sum),
+        }
+
+    def load_state_dict_to(self, sd: Dict[str, Any], dev: torch.device, dtype: torch.dtype) -> None:
+        st = self.stream
+        st.nvb = int(sd["nvb"])
+        if st.nvb > 0:
+            st.bank[:, :, : st.nvb, :] = sd["bank"].to(device=dev, dtype=dtype)
+        st.prefix_sum = sd["prefix_sum"].to(device=dev, dtype=dtype) if sd["prefix_sum"] is not None else None
+        st.pending = sd["pending"].to(device=dev, dtype=dtype)
+        self.block_depth = list(sd["block_depth"])
+        self.block_is_root = list(sd["block_is_root"])
+        self.cur_writers = list(sd["cur_writers"])
+        self.cur_energy_sum = float(sd["cur_energy_sum"])
+        self.cur_depth_weighted_sum = float(sd["cur_depth_weighted_sum"])
+
 
 @torch.no_grad()
 def compute_conserved_node_rungs(
@@ -859,6 +886,7 @@ def run_macro_tree_pass(
     dtype: torch.dtype,
     out_dir: Optional[Path] = None,
     save_states: bool = False,
+    resume: bool = False,
     use_fla: bool = True,
     max_layers: Optional[int] = None,
 ) -> Dict[str, Any]:
@@ -971,7 +999,73 @@ def run_macro_tree_pass(
     n_ooc_f = float(m_ooc_f.sum().clamp_min(1.0).item())
     n_inc_f = float(m_inc_f.sum().clamp_min(1.0).item())
 
-    for l_idx in range(n_layers):
+    atlas: Dict[str, np.ndarray] = {
+        "head_dag_rung": head_dag_rung,
+        "head_root_share": head_root_share,
+        "head_attn_share": head_attn_share,
+        "head_cons_err": head_cons_err,
+        "head_energy": head_energy,
+        "head_energy_ha": head_energy_ha,
+        "head_energy_hb": head_energy_hb,
+        "head_cross_word": head_cross_word,
+        "head_mem_span": head_mem_span,
+        "head_write_erank": head_write_erank,
+        "head_punct_ratio": head_punct_ratio,
+        "head_tok_r2": head_tok_r2,
+        "head_tok_rarity": head_tok_rarity,
+        "head_ooc_share": head_ooc_share,
+        "head_ooc_logit_push": head_ooc_logit_push,
+        "head_inc_logit_push": head_inc_logit_push,
+        "head_next_reuse": head_next_reuse,
+        "sh_dag_rung": sh_dag_rung,
+        "sh_root_share": sh_root_share,
+        "sh_attn_share": sh_attn_share,
+        "sh_cons_err": sh_cons_err,
+        "sh_energy": sh_energy,
+        "sh_energy_ha": sh_energy_ha,
+        "sh_energy_hb": sh_energy_hb,
+        "sh_neg_energy_frac": sh_neg_energy_frac,
+        "sh_tok_r2": sh_tok_r2,
+        "sh_tok_rarity": sh_tok_rarity,
+        "sh_ooc_share": sh_ooc_share,
+        "sh_punct_ratio": sh_punct_ratio,
+        "sh_open_rate": sh_open_rate,
+        "sh_ooc_logit_push": sh_ooc_logit_push,
+        "sh_inc_logit_push": sh_inc_logit_push,
+        "sh_next_reuse": sh_next_reuse,
+        "exp_dag_rung": exp_dag_rung,
+        "exp_root_share": exp_root_share,
+        "exp_attn_share": exp_attn_share,
+        "exp_cons_err": exp_cons_err,
+        "exp_energy": exp_energy,
+        "exp_energy_ha": exp_energy_ha,
+        "exp_energy_hb": exp_energy_hb,
+        "exp_fire_count": exp_fire_count,
+        "exp_tok_r2": exp_tok_r2,
+        "exp_tok_rarity": exp_tok_rarity,
+        "exp_ooc_share": exp_ooc_share,
+        "exp_punct_ratio": exp_punct_ratio,
+        "exp_ooc_logit_push": exp_ooc_logit_push,
+        "exp_inc_logit_push": exp_inc_logit_push,
+        "exp_rail_parallelism": exp_rail_parallelism,
+        "exp_next_reuse": exp_next_reuse,
+        "exp_rank_energy": exp_rank_energy,
+    }
+
+    start_layer = 0
+    ckpt_path = (out_dir / "macro_tree_ckpt.pt") if out_dir is not None else None
+    if resume and ckpt_path is not None and ckpt_path.exists():
+        ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        if int(ck.get("B", -1)) == B and int(ck.get("T", -1)) == T:
+            tree.load_state_dict_to(ck["tree_state"], dev, dtype)
+            for k, arr in ck["atlas"].items():
+                if k in atlas and atlas[k].shape == arr.shape:
+                    atlas[k][:] = arr
+            layer_meta = list(ck.get("layer_meta", []))
+            start_layer = int(ck["next_layer"])
+            print(f"[macro-tree] RESUMED exact checkpoint at Layer {start_layer}/{n_layers - 1}!", flush=True)
+
+    for l_idx in range(start_layer, n_layers):
         tl0 = time.perf_counter()
         sw_cpu = load_spine_layer(l_idx)
         sw = {k: v.to(device=dev, dtype=(torch.float32 if v.dtype == torch.float32 else dtype)) for k, v in sw_cpu.items()}
@@ -1316,65 +1410,24 @@ def run_macro_tree_pass(
 
         del sw, h_attn_in, h_mlp_in, attn_out, shared_out, routed_out, mlp_out, z, W_up_eff, W_next_lat, exp_act_mag, srcs_m
         del G_down_next, G_down_lat, G_up_lat
+        if ckpt_path is not None and ((l_idx % 4 == 3) or (l_idx == n_layers - 1)):
+            ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_ck = ckpt_path.with_suffix(".pt.tmp")
+            torch.save(
+                {
+                    "B": B,
+                    "T": T,
+                    "next_layer": l_idx + 1,
+                    "tree_state": tree.state_dict_cpu(),
+                    "atlas": atlas,
+                    "layer_meta": layer_meta,
+                },
+                tmp_ck,
+            )
+            os.replace(str(tmp_ck), str(ckpt_path))
         gc.collect()
         if dev.type == "cuda":
             torch.cuda.empty_cache()
-
-    # Build unified Network-Lens Path-vs-Cloud coordinates (ZERO task labels, ZERO hardcoded layer bands!)
-    # Every unit is scored purely by its intrinsic Tree Rung, Root Pinning, Token Rarity, OOC Associative Lookup,
-    # Rail Parallelism, and Bookmark Role!
-    atlas: Dict[str, np.ndarray] = {
-        "head_dag_rung": head_dag_rung,
-        "head_root_share": head_root_share,
-        "head_attn_share": head_attn_share,
-        "head_cons_err": head_cons_err,
-        "head_energy": head_energy,
-        "head_energy_ha": head_energy_ha,
-        "head_energy_hb": head_energy_hb,
-        "head_cross_word": head_cross_word,
-        "head_mem_span": head_mem_span,
-        "head_write_erank": head_write_erank,
-        "head_punct_ratio": head_punct_ratio,
-        "head_tok_r2": head_tok_r2,
-        "head_tok_rarity": head_tok_rarity,
-        "head_ooc_share": head_ooc_share,
-        "head_ooc_logit_push": head_ooc_logit_push,
-        "head_inc_logit_push": head_inc_logit_push,
-        "head_next_reuse": head_next_reuse,
-        "sh_dag_rung": sh_dag_rung,
-        "sh_root_share": sh_root_share,
-        "sh_attn_share": sh_attn_share,
-        "sh_cons_err": sh_cons_err,
-        "sh_energy": sh_energy,
-        "sh_energy_ha": sh_energy_ha,
-        "sh_energy_hb": sh_energy_hb,
-        "sh_neg_energy_frac": sh_neg_energy_frac,
-        "sh_tok_r2": sh_tok_r2,
-        "sh_tok_rarity": sh_tok_rarity,
-        "sh_ooc_share": sh_ooc_share,
-        "sh_punct_ratio": sh_punct_ratio,
-        "sh_open_rate": sh_open_rate,
-        "sh_ooc_logit_push": sh_ooc_logit_push,
-        "sh_inc_logit_push": sh_inc_logit_push,
-        "sh_next_reuse": sh_next_reuse,
-        "exp_dag_rung": exp_dag_rung,
-        "exp_root_share": exp_root_share,
-        "exp_attn_share": exp_attn_share,
-        "exp_cons_err": exp_cons_err,
-        "exp_energy": exp_energy,
-        "exp_energy_ha": exp_energy_ha,
-        "exp_energy_hb": exp_energy_hb,
-        "exp_fire_count": exp_fire_count,
-        "exp_tok_r2": exp_tok_r2,
-        "exp_tok_rarity": exp_tok_rarity,
-        "exp_ooc_share": exp_ooc_share,
-        "exp_punct_ratio": exp_punct_ratio,
-        "exp_ooc_logit_push": exp_ooc_logit_push,
-        "exp_inc_logit_push": exp_inc_logit_push,
-        "exp_rail_parallelism": exp_rail_parallelism,
-        "exp_next_reuse": exp_next_reuse,
-        "exp_rank_energy": exp_rank_energy,
-    }
 
     # Global split-half self-convergence of Natural-Trail energies!
     ha_hb_head = spearman_rho(head_energy_ha.reshape(-1), head_energy_hb.reshape(-1))
@@ -1583,6 +1636,7 @@ def main() -> None:
     ap.add_argument("--seq_len", type=int, default=48)
     ap.add_argument("--max_range_workers", type=int, default=8)
     ap.add_argument("--save_states", action="store_true")
+    ap.add_argument("--resume", action="store_true")
     ap.add_argument("--max_layers", type=int, default=None)
     args = ap.parse_args()
 
@@ -1647,6 +1701,7 @@ def main() -> None:
         dtype=dtype,
         out_dir=Path(args.out_dir),
         save_states=args.save_states,
+        resume=args.resume,
         use_fla=True,
         max_layers=args.max_layers,
     )
