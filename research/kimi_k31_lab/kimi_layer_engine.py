@@ -243,6 +243,14 @@ def kda_recurrent_pytorch(
     return torch.stack(outs, dim=1).to(v.dtype)
 
 
+def _valid_mask_2d(B: int, T: int, valid_lengths: Optional[Sequence[int]], device: torch.device) -> Optional[torch.Tensor]:
+    if valid_lengths is None:
+        return None
+    lens = torch.as_tensor(valid_lengths, dtype=torch.long, device=device).view(B, 1)
+    pos = torch.arange(T, dtype=torch.long, device=device).view(1, T)
+    return pos < lens  # [B, T] bool
+
+
 def run_kda_attention(
     h_in: torch.Tensor,
     weights: Dict[str, torch.Tensor],
@@ -252,6 +260,8 @@ def run_kda_attention(
     use_fla: bool = True,
     return_per_head_out: bool = False,
     dc_capture: Optional[Dict[str, torch.Tensor]] = None,
+    valid_lengths: Optional[Sequence[int]] = None,
+    stats_capture: Optional[Dict[str, Any]] = None,
 ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
     """Run one exact Kimi Delta Attention (KDA) sublayer."""
     B, T, _ = h_in.shape
@@ -301,15 +311,46 @@ def run_kda_attention(
 
     # Gated RMSNorm with sigmoid activation (verified sglang kimi_k3.py:2290)
     g_out = F.linear(h_in, weights[f"{p}.g_proj.weight"]).view(B, T, H, D)
+    out_gate_sig = torch.sigmoid(g_out.float())
     o_norm_w = weights[f"{p}.o_norm.weight"]
-    o_gated = rms_norm(o, o_norm_w, eps=cfg.rms_norm_eps) * torch.sigmoid(g_out.float()).to(o.dtype)
+    o_gated = rms_norm(o, o_norm_w, eps=cfg.rms_norm_eps) * out_gate_sig.to(o.dtype)
+    vmask = _valid_mask_2d(B, T, valid_lengths, h_in.device) if (dc_capture is not None or stats_capture is not None) else None
     if dc_capture is not None:
-        og_sum = o_gated.detach().float().reshape(-1, H, D).double().sum(dim=0)
+        if vmask is not None:
+            og_valid = o_gated.detach().float()[vmask]  # [N_val, H, D]
+            og_sum = og_valid.double().sum(dim=0)
+            n_val = int(og_valid.shape[0])
+        else:
+            og_sum = o_gated.detach().float().reshape(-1, H, D).double().sum(dim=0)
+            n_val = B * T
         if "head_pre_sum" in dc_capture:
             dc_capture["head_pre_sum"] = dc_capture["head_pre_sum"] + og_sum
         else:
             dc_capture["head_pre_sum"] = og_sum
-        dc_capture["n_attn_tokens"] = dc_capture.get("n_attn_tokens", 0) + (B * T)
+        dc_capture["n_attn_tokens"] = dc_capture.get("n_attn_tokens", 0) + n_val
+
+    if stats_capture is not None:
+        dec = torch.exp(g.detach()).mean(dim=-1)  # [B, T, H]
+        bet = beta.detach()                       # [B, T, H]
+        ogm = out_gate_sig.detach().mean(dim=-1)  # [B, T, H]
+        if vmask is not None:
+            dec_v = dec[vmask].double()
+            bet_v = bet[vmask].double()
+            ogm_v = ogm[vmask].double()
+            n_s = int(dec_v.shape[0])
+        else:
+            dec_v = dec.reshape(-1, H).double()
+            bet_v = bet.reshape(-1, H).double()
+            ogm_v = ogm.reshape(-1, H).double()
+            n_s = B * T
+        for key, val in (
+            ("kda_decay_sum", dec_v.sum(dim=0)),
+            ("kda_decay_sq_sum", dec_v.pow(2).sum(dim=0)),
+            ("kda_beta_sum", bet_v.sum(dim=0)),
+            ("kda_out_gate_sum", ogm_v.sum(dim=0)),
+        ):
+            stats_capture[key] = (stats_capture[key] + val) if key in stats_capture else val
+        stats_capture["n_stats_tokens"] = stats_capture.get("n_stats_tokens", 0) + n_s
 
     o_proj_w = weights[f"{p}.o_proj.weight"]  # [hidden, H*D]
     attn_out = F.linear(o_gated.reshape(B, T, H * D), o_proj_w)
@@ -336,6 +377,8 @@ def run_gated_dsa_attention(
     *,
     return_per_head_out: bool = False,
     dc_capture: Optional[Dict[str, torch.Tensor]] = None,
+    valid_lengths: Optional[Sequence[int]] = None,
+    stats_capture: Optional[Dict[str, Any]] = None,
 ) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
     """Run one exact Gated DSA (MLA + output gate, `skip_rope=True`) sublayer.
 
@@ -382,14 +425,83 @@ def run_gated_dsa_attention(
 
     # MLA output gate: x * sigmoid(g_proj(h_in)) (verified sglang kimi_k3.py:2966)
     g_out = F.linear(h_in, weights[f"{p}.g_proj.weight"]).view(B, T, H, D_v)
-    o_gated = o * torch.sigmoid(g_out.float()).to(o.dtype)
+    out_gate_sig = torch.sigmoid(g_out.float())
+    o_gated = o * out_gate_sig.to(o.dtype)
+    vmask = _valid_mask_2d(B, T, valid_lengths, h_in.device) if (dc_capture is not None or stats_capture is not None) else None
     if dc_capture is not None:
-        og_sum = o_gated.detach().float().reshape(-1, H, D_v).double().sum(dim=0)
+        if vmask is not None:
+            og_valid = o_gated.detach().float()[vmask]
+            og_sum = og_valid.double().sum(dim=0)
+            n_val = int(og_valid.shape[0])
+        else:
+            og_sum = o_gated.detach().float().reshape(-1, H, D_v).double().sum(dim=0)
+            n_val = B * T
         if "head_pre_sum" in dc_capture:
             dc_capture["head_pre_sum"] = dc_capture["head_pre_sum"] + og_sum
         else:
             dc_capture["head_pre_sum"] = og_sum
-        dc_capture["n_attn_tokens"] = dc_capture.get("n_attn_tokens", 0) + (B * T)
+        dc_capture["n_attn_tokens"] = dc_capture.get("n_attn_tokens", 0) + n_val
+
+    if stats_capture is not None:
+        # attn_probs: [B, H, T, T] float32
+        ap = attn_probs.detach()
+        pos0 = ap[:, :, :, 0].permute(0, 2, 1)  # [B, T, H]
+        self_m = torch.diagonal(ap, dim1=-2, dim2=-1).permute(0, 2, 1)  # [B, T, H]
+        ent = -(ap * torch.log(ap.clamp(min=1e-12))).sum(dim=-1).permute(0, 2, 1)  # [B, T, H]
+        ogm = out_gate_sig.detach().mean(dim=-1)  # [B, T, H]
+        if vmask is not None:
+            pos0_v = pos0[vmask].double()
+            self_v = self_m[vmask].double()
+            ent_v = ent[vmask].double()
+            ogm_v = ogm[vmask].double()
+            n_s = int(pos0_v.shape[0])
+        else:
+            pos0_v = pos0.reshape(-1, H).double()
+            self_v = self_m.reshape(-1, H).double()
+            ent_v = ent.reshape(-1, H).double()
+            ogm_v = ogm.reshape(-1, H).double()
+            n_s = B * T
+        for key, val in (
+            ("dsa_pos0_sum", pos0_v.sum(dim=0)),
+            ("dsa_self_sum", self_v.sum(dim=0)),
+            ("dsa_entropy_sum", ent_v.sum(dim=0)),
+            ("dsa_out_gate_sum", ogm_v.sum(dim=0)),
+        ):
+            stats_capture[key] = (stats_capture[key] + val) if key in stats_capture else val
+        stats_capture["n_stats_tokens"] = stats_capture.get("n_stats_tokens", 0) + n_s
+
+        if T >= 2:
+            prev_m = torch.diagonal(ap, offset=-1, dim1=-2, dim2=-1).permute(0, 2, 1)  # [B, T-1, H]
+            if vmask is not None:
+                pm_v = prev_m[vmask[:, 1:]].double()
+                n_prev = int(pm_v.shape[0])
+            else:
+                pm_v = prev_m.reshape(-1, H).double()
+                n_prev = B * (T - 1)
+            stats_capture["dsa_prev_sum"] = (
+                stats_capture["dsa_prev_sum"] + pm_v.sum(dim=0)
+                if "dsa_prev_sum" in stats_capture
+                else pm_v.sum(dim=0)
+            )
+            stats_capture["n_prev_tokens"] = stats_capture.get("n_prev_tokens", 0) + n_prev
+
+        if T > 64:
+            # Mass attending at causal distance > 64 tokens (key <= query - 65)
+            long_mask = torch.tril(torch.ones((T, T), dtype=torch.bool, device=h_in.device), diagonal=-65)
+            long_m = (ap * long_mask[None, None, :, :].float()).sum(dim=-1).permute(0, 2, 1)[:, 65:, :]  # [B, T-65, H]
+            if vmask is not None:
+                lm_v = long_m[vmask[:, 65:]].double()
+                n_long = int(lm_v.shape[0])
+            else:
+                lm_v = long_m.reshape(-1, H).double()
+                n_long = B * (T - 65)
+            if n_long > 0:
+                stats_capture["dsa_long_sum"] = (
+                    stats_capture["dsa_long_sum"] + lm_v.sum(dim=0)
+                    if "dsa_long_sum" in stats_capture
+                    else lm_v.sum(dim=0)
+                )
+                stats_capture["n_long_tokens"] = stats_capture.get("n_long_tokens", 0) + n_long
 
     o_proj_w = weights[f"{p}.o_proj.weight"]
     attn_out = F.linear(o_gated.reshape(B, T, H * D_v), o_proj_w)
@@ -414,7 +526,8 @@ def run_dense_mlp(
     cfg: KimiK31Config,
     *,
     dc_capture: Optional[Dict[str, torch.Tensor]] = None,
-) -> torch.Tensor:
+    return_act_abs: bool = False,
+) -> Any:
     p = f"{prefix}.mlp"
     gate = F.linear(h_in, weights[f"{p}.gate_proj.weight"])
     up = F.linear(h_in, weights[f"{p}.up_proj.weight"])
@@ -430,6 +543,8 @@ def run_dense_mlp(
     dn_b_key = f"{p}.down_proj.bias"
     if dn_b_key in weights:
         out = (out.float() + weights[dn_b_key].float()).to(out.dtype)
+    if return_act_abs:
+        return out, act.detach().float().abs()
     return out
 
 
@@ -536,10 +651,12 @@ def run_latent_moe(
     counts_list = counts.tolist()
 
     per_expert_out_norm: Dict[int, float] = {}
+    slot_energy = torch.zeros((N * K_top,), dtype=torch.float32, device=h_in.device) if record_telemetry else None
     cur = 0
     for eid, cnt in zip(uniq_list, counts_list):
         tok_pos = sorted_tok[cur : cur + cnt]
         w_e = sorted_w[cur : cur + cnt].unsqueeze(-1)
+        slot_pos = order[cur : cur + cnt]
         cur += cnt
         w1, w2, w3 = expert_loader(int(eid))
         z_sub = z_flat.index_select(0, tok_pos)
@@ -550,7 +667,10 @@ def run_latent_moe(
         weighted = out_e * w_e
         y_lat.index_add_(0, tok_pos, weighted)
         if record_telemetry:
-            per_expert_out_norm[int(eid)] = float(weighted.norm(dim=-1).mean().item())
+            w_norms = weighted.norm(dim=-1)
+            per_expert_out_norm[int(eid)] = float(w_norms.mean().item())
+            assert slot_energy is not None
+            slot_energy.index_copy_(0, slot_pos, w_norms)
     unique_experts = uniq_list
 
     # 5. Latent RMSNorm + Up-projection (`3584 -> 7168`)
@@ -573,6 +693,8 @@ def run_latent_moe(
     if record_telemetry:
         telemetry["topk_idx"] = topk_idx.detach().cpu()
         telemetry["topk_w"] = topk_w.detach().cpu()
+        if slot_energy is not None:
+            telemetry["topk_energy"] = slot_energy.view(N, K_top).detach().cpu().half()
         telemetry["n_unique_experts"] = len(unique_experts)
         telemetry["routed_out_norm"] = routed_out.float().norm(dim=-1).reshape(N)
         telemetry["shared_routed_cos"] = F.cosine_similarity(
