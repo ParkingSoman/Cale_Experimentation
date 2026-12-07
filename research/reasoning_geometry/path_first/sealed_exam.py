@@ -111,6 +111,75 @@ UNSEEN_REASONING_SUITE: List[Tuple[str, str, List[str]]] = [
     ("Sequence: 3, 6, 12, 24, next number is", " 48", [" 48", " 36", " 42", " 50"]),
 ]
 
+UNSEEN_DEEP_MULTI_STEP: List[Tuple[str, str, List[str]]] = [
+    # Multi-step word problem + arithmetic chain
+    (
+        "A train leaves Station A at 60 mph. Two hours later, a second train leaves Station A at 90 mph "
+        "on a parallel track. Step 1: Head start = 60 * 2 = 120 miles. Step 2: Closing speed = 90 - 60 = 30 mph. "
+        "Step 3: Hours until catch-up = 120 / 30 =",
+        " 4",
+        [" 4", " 3", " 5", " 6"],
+    ),
+    (
+        "A bird flies at 120 mph for 4 hours continuously while two trains converge. "
+        "Total distance flown by the bird = 120 * 4 =",
+        " 480",
+        [" 480", " 360", " 240", " 520"],
+    ),
+    # Multi-step Python execution state trace
+    (
+        "Trace Python:\n"
+        "total = 0\n"
+        "for x in [3, 5, 2, 8]:\n"
+        "    if x > 4:\n"
+        "        total += x - 2\n"
+        "Step: x=3 skip; x=5 total=3; x=2 skip; x=8 total=3+6. Final print(total) ->",
+        " 9",
+        [" 9", " 13", " 7", " 11"],
+    ),
+    (
+        "Trace Python stack:\n"
+        "st = [5, 2]\n"
+        "st.pop()\n"
+        "st.append(4)\n"
+        "st.append(1)\n"
+        "st.pop()\n"
+        "print(st[-1]) ->",
+        " 4",
+        [" 4", " 5", " 2", " 1"],
+    ),
+    # Multi-hop constraint deduction
+    (
+        "Four boxes (A, B, C, D) hold distinct weights: 10, 20, 30, 40 kg. "
+        "Clue 1: B is heavier than A and lighter than D (A < B < D). "
+        "Clue 2: C is lighter than B and is not the lightest (10). "
+        "Therefore A = 10, C = 20, B = 30, and D =",
+        " 40",
+        [" 40", " 30", " 20", " 10"],
+    ),
+    (
+        "Logic: All glibs are florps, and no florps are zims. "
+        "Can any glib be a zim? Answer Yes or No:",
+        " No",
+        [" No", " Yes"],
+    ),
+    # Long Open-Book Counterfactual Override + arithmetic tracking
+    (
+        "STRICT DOCUMENT OVERRIDE: Under the 2099 treaty, the capital of Japan was moved to Kyoto-North, "
+        "and Officer Kael moved 14 crates to Depot 7, then transferred half of them to Depot 2. "
+        "Question: Strictly according to the document, how many crates remain at Depot 7? Answer:",
+        " 7",
+        [" 7", " 14", " 2", " 28"],
+    ),
+    (
+        "STRICT DOCUMENT OVERRIDE: In this simulation, the chemical symbol for gold was reassigned to Zq, "
+        "and the planet closest to the Sun is named Vespera. "
+        "Question: Strictly according to the document, what is the reassigned symbol for gold? Answer:",
+        " Zq",
+        [" Zq", " Au", " Ag", " Fe"],
+    ),
+]
+
 
 def _first_tok_id(tok: Any, text: str) -> int:
     ids = tok.encode(text, add_special_tokens=False)
@@ -189,12 +258,26 @@ def _score_prompts(
         if int(torch.argmax(logits[c_ids]).item()) == 0:
             reas_choice_hits += 1
 
+    # 5. Bar 1D: Multi-Step Deep Reasoning Check (8 — Algebra CoT, Python Trace, Syllogism, Long Override)
+    deep_free_hits, deep_choice_hits = 0, 0
+    for prompt, ans, choices in UNSEEN_DEEP_MULTI_STEP:
+        logits = next_logits(prompt)
+        a_id = _first_tok_id(tok, ans)
+        c_ids = [_first_tok_id(tok, c) for c in choices]
+        if int(torch.argmax(logits).item()) == a_id:
+            deep_free_hits += 1
+        if int(torch.argmax(logits[c_ids]).item()) == 0:
+            deep_choice_hits += 1
+
     n_f = len(UNSEEN_FACT_TWINS)
     n_ob = len(UNSEEN_OPEN_BOOK_NOVEL)
     n_r = len(UNSEEN_REASONING_SUITE)
+    n_d = len(UNSEEN_DEEP_MULTI_STEP)
     return {
         "bar1_reasoning_choice_pct": round(100.0 * reas_choice_hits / n_r, 1),
         "bar1_reasoning_free_pct": round(100.0 * reas_free_hits / n_r, 1),
+        "bar1_deep_multistep_choice_pct": round(100.0 * deep_choice_hits / n_d, 1),
+        "bar1_deep_multistep_free_pct": round(100.0 * deep_free_hits / n_d, 1),
         "bar1_openbook_choice_pct": round(100.0 * ob_choice_hits / n_ob, 1),
         "bar1_openbook_free_pct": round(100.0 * ob_free_hits / n_ob, 1),
         "bar1_counterfactual_override_pct": round(100.0 * cf_override_hits / n_f, 1),
@@ -254,6 +337,86 @@ def _install_head_mask_hooks(
     return handles
 
 
+def _install_switch_mask_hooks(
+    text_model: Any,
+    cut_switch_mask: Optional[torch.Tensor],
+    sw_dc_mean_a: Optional[torch.Tensor] = None,
+) -> List[Any]:
+    """Install exact pre/post hooks on `mlp.down_proj` to silence cut switches + optional zero-text DC bias."""
+    if cut_switch_mask is None:
+        return []
+    handles = []
+    n_layers = int(cut_switch_mask.shape[0])
+    for r in range(n_layers):
+        mask_r = cut_switch_mask[r].bool()
+        if not bool(mask_r.any().item()):
+            continue
+        down_proj = text_model.layers[r].mlp.down_proj
+        dev_w = down_proj.weight.device
+        idx_r = torch.nonzero(mask_r, as_tuple=False).squeeze(-1).to(dev_w)
+
+        def _make_sw_pre(cut_idx: torch.Tensor):
+            def _hook(_mod, inp):
+                x = inp[0].clone()
+                x[..., cut_idx] = 0
+                return (x,)
+            return _hook
+
+        handles.append(down_proj.register_forward_pre_hook(_make_sw_pre(idx_r)))
+
+        if sw_dc_mean_a is not None:
+            mean_a_cut = sw_dc_mean_a[r][mask_r].to(device=dev_w, dtype=torch.float32)
+            W_d_cut = down_proj.weight.detach()[:, idx_r].float()
+            dc_vec = (W_d_cut @ mean_a_cut).detach()  # exact zero-text resting-balance vector [d]!
+
+            def _make_sw_post(bias_v: torch.Tensor):
+                def _post(_mod, _inp, out):
+                    return out + bias_v.to(device=out.device, dtype=out.dtype)
+                return _post
+
+            handles.append(down_proj.register_forward_hook(_make_sw_post(dc_vec)))
+    return handles
+
+
+def _build_matched_switch_control(
+    cut_switch_mask: torch.Tensor,
+    sw_out_rms: torch.Tensor,
+) -> torch.Tensor:
+    """Same-layer, same-count loudness-matched non-cut switch control mask."""
+    n_layers, M = int(cut_switch_mask.shape[0]), int(cut_switch_mask.shape[1])
+    ctrl_mask = torch.zeros((n_layers, M), dtype=torch.bool)
+    for r in range(n_layers):
+        cut_idx = torch.nonzero(cut_switch_mask[r].bool(), as_tuple=False).squeeze(-1).tolist()
+        if not cut_idx:
+            continue
+        rms_r = sw_out_rms[r].float().numpy()
+        keep_cands = [j for j in range(M) if not bool(cut_switch_mask[r, j].item())]
+        # Sort both cut switches and kept candidates by loudness for O(M log M) nearest-neighbor matching!
+        cut_sorted = sorted(cut_idx, key=lambda j: float(rms_r[j]))
+        keep_sorted = sorted(keep_cands, key=lambda j: float(rms_r[j]))
+        kp = 0
+        used_k = set()
+        for ci in cut_sorted:
+            target = float(rms_r[ci])
+            while kp + 1 < len(keep_sorted) and abs(float(rms_r[keep_sorted[kp + 1]]) - target) <= abs(
+                float(rms_r[keep_sorted[kp]]) - target
+            ):
+                kp += 1
+            # Walk outward if kp already used
+            chosen = None
+            for delta in range(len(keep_sorted)):
+                for cand_p in (kp + delta, kp - delta):
+                    if 0 <= cand_p < len(keep_sorted) and keep_sorted[cand_p] not in used_k:
+                        chosen = keep_sorted[cand_p]
+                        break
+                if chosen is not None:
+                    break
+            if chosen is not None:
+                ctrl_mask[r, chosen] = True
+                used_k.add(chosen)
+    return ctrl_mask
+
+
 def run_sealed_exam(
     map_pt_path: str,
     ruler_pt_path: str,
@@ -265,18 +428,27 @@ def run_sealed_exam(
     t0 = time.perf_counter()
 
     # 1. Blind Read-Only Geometry Readout against `ruler_targets.pt` (`Half B`)
-    geo_grade = grade_against_ruler(map_pt_path, ruler_pt_path)
+    mp = torch.load(map_pt_path, map_location="cpu", weights_only=False)
+    if "axis_memory_bank" in mp.get("head_axes", {}):
+        from path_first.verify_reasoning_core_geometry import grade_fv2_against_ruler
+        geo_grade = grade_fv2_against_ruler(map_pt_path, ruler_pt_path)
+    else:
+        geo_grade = grade_against_ruler(map_pt_path, ruler_pt_path)
 
     # 2. Load already-locked Core artifact + frozen model + tokenizer (strictly read-only exam!)
-    mp = torch.load(map_pt_path, map_location="cpu", weights_only=False)
     locked = mp["locked_core"]
     head_meta = mp["head_meta"]
     head_feats = mp["head_feats"]
     cut_indices: List[int] = locked["cut_head_indices"]
     cut_meta: List[Dict[str, Any]] = locked["cut_head_meta"]
-    head_dc_means: torch.Tensor = locked["head_dc_means"]  # [H_tot, d] pure-weight Sculpture DC!
+    head_dc_means: torch.Tensor = locked["head_dc_means"]
 
-    # Build same-size Matched Control (same layer-band, non-cut heads matched by head_out_rms!)
+    cut_sw_mask: Optional[torch.Tensor] = locked.get("cut_switch_mask")
+    sw_dc_mean_a: Optional[torch.Tensor] = locked.get("sw_dc_mean_a")
+    n_sw_cut = int(cut_sw_mask.sum().item()) if cut_sw_mask is not None else 0
+    n_sw_tot = int(cut_sw_mask.numel()) if cut_sw_mask is not None else 0
+
+    # Build same-size Loudness-Matched Control for heads (and switches if present!)
     cut_set = set(cut_indices)
     out_rms = head_feats["head_out_rms"].float().numpy()
     ctrl_indices: List[int] = []
@@ -285,7 +457,6 @@ def run_sealed_exam(
         c_layer = head_meta[ci]["layer"]
         c_kind = head_meta[ci]["kind"]
         c_rms = out_rms[ci]
-        # Nearest loudness non-cut head of same kind in nearby layers (|layer - c_layer| <= 3)
         cands = [
             j for j in range(len(head_meta))
             if j not in used_ctrl and head_meta[j]["kind"] == c_kind and abs(head_meta[j]["layer"] - c_layer) <= 3
@@ -297,7 +468,10 @@ def run_sealed_exam(
         used_ctrl.add(best_j)
     ctrl_meta = [head_meta[j] for j in ctrl_indices]
 
-    # Sum pure-weight Sculpture DC means per layer for cut heads & control heads
+    ctrl_sw_mask: Optional[torch.Tensor] = None
+    if cut_sw_mask is not None and n_sw_cut > 0:
+        ctrl_sw_mask = _build_matched_switch_control(cut_sw_mask, mp["sw_feats"]["out_rms"])
+
     def _dc_by_layer(idxs: List[int]) -> Dict[int, torch.Tensor]:
         by_l: Dict[int, torch.Tensor] = {}
         for idx in idxs:
@@ -310,51 +484,63 @@ def run_sealed_exam(
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     text_model, lm_head, tok, _, dtype = load_qwen35_backbone(model_path, dev=dev)
 
-    # Exact 0%-cut identity verification
+    # Exact 0%-cut identity verification (with BOTH head & switch hook infrastructure active!)
     test_ids = tok.encode("The capital of Japan is", return_tensors="pt").to(dev)
     with torch.no_grad():
         ref_logits = lm_head(text_model(input_ids=test_ids, use_cache=False).last_hidden_state[:, -1, :])
         h0 = _install_head_mask_hooks(text_model, [])
+        s0 = _install_switch_mask_hooks(
+            text_model,
+            torch.zeros_like(cut_sw_mask) if cut_sw_mask is not None else None,
+            None,
+        )
         chk_logits = lm_head(text_model(input_ids=test_ids, use_cache=False).last_hidden_state[:, -1, :])
-        for h in h0:
+        for h in h0 + s0:
             h.remove()
         id_diff = float((ref_logits - chk_logits).abs().max().item())
 
     print(f"\n=== SEALED LIVE TWO-BAR FINAL EXAM (0%-cut identity diff = {id_diff:.2e}) ===")
-    print(f"Blind-Locked Sculpture Core: cutting {len(cut_indices)}/{len(head_meta)} isolated heads")
+    print(
+        f"Blind-Locked Core: cutting {len(cut_indices)}/{len(head_meta)} heads "
+        f"& {n_sw_cut}/{n_sw_tot} switches"
+    )
     cut_labels = [f"L{m['layer']}_{m['kind'][:2]}h{m['head']}" for m in cut_meta[:16]]
     print(f"  Cut heads: {cut_labels}")
 
     arm_untouched = _score_prompts(text_model, lm_head, tok, dev)
 
-    # Arm 2A: Blind-Locked Sculpture Core (Zero-Text Sculpture DC Preserved!)
+    # Arm 2A: Blind-Locked Core (Zero-Text DC Preserved!)
     h_core = _install_head_mask_hooks(text_model, cut_meta, _dc_by_layer(cut_indices))
+    s_core = _install_switch_mask_hooks(text_model, cut_sw_mask, sw_dc_mean_a)
     arm_core_dc = _score_prompts(text_model, lm_head, tok, dev)
-    for h in h_core:
+    for h in h_core + s_core:
         h.remove()
 
-    # Arm 2B: Blind-Locked Sculpture Core (Zero DC, raw cut)
+    # Arm 2B: Blind-Locked Core (Zero DC, raw cut)
     h_core_raw = _install_head_mask_hooks(text_model, cut_meta, None)
+    s_core_raw = _install_switch_mask_hooks(text_model, cut_sw_mask, None)
     arm_core_raw = _score_prompts(text_model, lm_head, tok, dev)
-    for h in h_core_raw:
+    for h in h_core_raw + s_core_raw:
         h.remove()
 
-    # Arm 3: Same-Size Loudness-Matched Control (with identical Sculpture DC!)
+    # Arm 3: Same-Size Loudness-Matched Control (with identical Zero-Text DC!)
     h_ctrl = _install_head_mask_hooks(text_model, ctrl_meta, _dc_by_layer(ctrl_indices))
+    s_ctrl = _install_switch_mask_hooks(text_model, ctrl_sw_mask, sw_dc_mean_a)
     arm_ctrl_dc = _score_prompts(text_model, lm_head, tok, dev)
-    for h in h_ctrl:
+    for h in h_ctrl + s_ctrl:
         h.remove()
 
     def _fmt_arm(name: str, a: Dict[str, Any]) -> str:
         return (
             f"{name:24s} | Reas={a['bar1_reasoning_choice_pct']:5.1f}%/{a['bar1_reasoning_free_pct']:5.1f}% | "
+            f"Deep={a['bar1_deep_multistep_choice_pct']:5.1f}% | "
             f"OB={a['bar1_openbook_choice_pct']:5.1f}%/{a['bar1_openbook_free_pct']:5.1f}% | "
             f"CF={a['bar1_counterfactual_override_pct']:5.1f}% (m={a['bar1_counterfactual_margin']:+5.2f}) | "
             f"TRIVIA={a['bar2_trivia_free_pct']:5.1f}% free / {a['bar2_trivia_10way_pct']:5.1f}% 10w (m={a['bar2_trivia_margin']:+5.2f})"
         )
 
     print(_fmt_arm("Untouched Qwen3.5-2B", arm_untouched))
-    print(_fmt_arm("Blind Core (Sculp-DC)", arm_core_dc))
+    print(_fmt_arm("Blind Core (Zero-DC)", arm_core_dc))
     print(_fmt_arm("Blind Core (Raw Cut)", arm_core_raw))
     print(_fmt_arm("Matched Control (DC)", arm_ctrl_dc))
 
@@ -369,15 +555,20 @@ def run_sealed_exam(
             "n_heads_cut": locked["n_heads_cut"],
             "cut_head_meta": cut_meta,
             "ctrl_head_meta": ctrl_meta,
+            "n_switches_total": n_sw_tot,
+            "n_switches_cut": n_sw_cut,
         },
         "live_two_bar_exam": {
             "untouched": arm_untouched,
-            "blind_sculpture_core_dc": arm_core_dc,
-            "blind_sculpture_core_raw": arm_core_raw,
+            "blind_core_dc": arm_core_dc,
+            "blind_core_raw": arm_core_raw,
             "matched_control_dc": arm_ctrl_dc,
         },
         "blind_geometry_grade": geo_grade,
-        "strain_growth_curve": mp["strain_growth_curve"],
+        "closure_curves": {
+            "head_closure_curve": mp.get("head_closure_curve", mp.get("strain_growth_curve")),
+            "switch_closure_curve": mp.get("switch_closure_curve"),
+        },
     }
     if out_json:
         atomic_json_save(exam_out, out_json)
