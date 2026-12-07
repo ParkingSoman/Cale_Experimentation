@@ -1,0 +1,562 @@
+{
+  "strictly_readonly_zero_fitting": true,
+  "map_pt": "/bigtemp/fkm5yp/path_first_qwen35_2b_v3/v3_hadamard_k128_s25.pt",
+  "ruler_pt": "/bigtemp/fkm5yp/mesh_map_qwen35_2b/ruler_targets.pt",
+  "meta": {
+    "K": 128,
+    "shave_frac": 0.25,
+    "n_layers": 24,
+    "d": 2048,
+    "M": 6144,
+    "n_heads": 336,
+    "elapsed_sec": 8.779,
+    "n_nan": 0,
+    "n_inf": 0,
+    "entry_crystal_stats": {
+      "V": 248320.0,
+      "d": 2048.0,
+      "K": 128.0,
+      "total_var": 0.3744053230066375,
+      "body_var_frac": 0.15600998217663722,
+      "tail_var": 0.00016458039335288222,
+      "top1_eig": 0.01133682048312735,
+      "topK_eig": 0.0002700995972053135
+    },
+    "mean_tighten_retained": 0.99506,
+    "tree_rung_min_max_head": [
+      1.0,
+      6.858
+    ],
+    "tree_rung_min_max_sw": [
+      1.696,
+      7.687
+    ]
+  },
+  "heads": {
+    "enc_vs_open": {
+      "baselines": {
+        "oracle": 0.988,
+        "flat_static": 0.713,
+        "weight_calc_v1": 0.583,
+        "nat_trails": 0.912
+      },
+      "axis": "native_mirror_copy",
+      "axis_auroc_signed": 0.6255,
+      "best_raw_feature": "is_full_attn",
+      "best_raw_auroc_oriented": 0.6852,
+      "best_raw_auroc_signed": 0.3148,
+      "top5_features": {
+        "is_full_attn": {
+          "signed": 0.3148,
+          "oriented": 0.6852
+        },
+        "self_vs_long": {
+          "signed": 0.3182,
+          "oriented": 0.6818
+        },
+        "tree_rung": {
+          "signed": 0.6818,
+          "oriented": 0.6818
+        },
+        "native_isolated_exit": {
+          "signed": 0.6763,
+          "oriented": 0.6763
+        },
+        "reach_persist": {
+          "signed": 0.6584,
+          "oriented": 0.6584
+        }
+      }
+    },
+    "enc_vs_reas": {
+      "baselines": {
+        "oracle": 0.837,
+        "flat_static": 0.892,
+        "weight_calc_v1": 0.817,
+        "nat_trails": 0.867
+      },
+      "axis": "native_isolated_exit",
+      "axis_auroc_signed": 0.7874,
+      "best_raw_feature": "head_out_rms",
+      "best_raw_auroc_oriented": 0.7984,
+      "best_raw_auroc_signed": 0.7984,
+      "top5_features": {
+        "head_out_rms": {
+          "signed": 0.7984,
+          "oriented": 0.7984
+        },
+        "layer_idx": {
+          "signed": 0.7881,
+          "oriented": 0.7881
+        },
+        "native_isolated_exit": {
+          "signed": 0.7874,
+          "oriented": 0.7874
+        },
+        "tree_rung": {
+          "signed": 0.7833,
+          "oriented": 0.7833
+        },
+        "down_head_bridge": {
+          "signed": 0.2174,
+          "oriented": 0.7826
+        }
+      }
+    },
+    "enc_vs_placeholder": {
+      "baselines": {
+        "oracle": 1.0,
+        "flat_static": 0.942,
+        "weight_calc_v1": 0.905,
+        "nat_trails": 0.974
+      },
+      "axis": "native_long_reach",
+      "axis_auroc_signed": 0.9026,
+      "best_raw_feature": "reach_persist",
+      "best_raw_auroc_oriented": 0.9414,
+      "best_raw_auroc_signed": 0.9414,
+      "top5_features": {
+        "reach_persist": {
+          "signed": 0.9414,
+          "oriented": 0.9414
+        },
+        "self_vs_long": {
+          "signed": 0.0709,
+          "oriented": 0.9291
+        },
+        "native_long_reach": {
+          "signed": 0.9026,
+          "oriented": 0.9026
+        },
+        "down_head_bridge": {
+          "signed": 0.1408,
+          "oriented": 0.8592
+        },
+        "fold_breadth": {
+          "signed": 0.1474,
+          "oriented": 0.8526
+        }
+      }
+    },
+    "enc_vs_all": {
+      "baselines": {
+        "oracle": 0.705,
+        "flat_static": 0.729,
+        "weight_calc_v1": 0.738,
+        "nat_trails": 0.874
+      },
+      "axis": "native_isolated_exit",
+      "axis_auroc_signed": 0.8521,
+      "best_raw_feature": "native_isolated_exit",
+      "best_raw_auroc_oriented": 0.8521,
+      "best_raw_auroc_signed": 0.8521,
+      "top5_features": {
+        "native_isolated_exit": {
+          "signed": 0.8521,
+          "oriented": 0.8521
+        },
+        "down_head_bridge": {
+          "signed": 0.1522,
+          "oriented": 0.8478
+        },
+        "tree_rung": {
+          "signed": 0.8432,
+          "oriented": 0.8432
+        },
+        "layer_idx": {
+          "signed": 0.8404,
+          "oriented": 0.8404
+        },
+        "head_out_rms": {
+          "signed": 0.7639,
+          "oriented": 0.7639
+        }
+      }
+    },
+    "open_vs_all": {
+      "baselines": {
+        "oracle": 0.98,
+        "flat_static": 0.851,
+        "weight_calc_v1": 0.7,
+        "nat_trails": 0.85
+      },
+      "axis": "native_mirror_copy",
+      "axis_auroc_signed": 0.6547,
+      "best_raw_feature": "head_out_rms",
+      "best_raw_auroc_oriented": 0.7089,
+      "best_raw_auroc_signed": 0.7089,
+      "top5_features": {
+        "head_out_rms": {
+          "signed": 0.7089,
+          "oriented": 0.7089
+        },
+        "down_head_bridge": {
+          "signed": 0.3237,
+          "oriented": 0.6763
+        },
+        "is_full_attn": {
+          "signed": 0.664,
+          "oriented": 0.664
+        },
+        "layer_idx": {
+          "signed": 0.663,
+          "oriented": 0.663
+        },
+        "native_isolated_exit": {
+          "signed": 0.6594,
+          "oriented": 0.6594
+        }
+      }
+    },
+    "placeholder_vs_all": {
+      "baselines": {
+        "oracle": 1.0,
+        "flat_static": 0.87,
+        "weight_calc_v1": 0.834,
+        "nat_trails": 0.959
+      },
+      "axis": "native_long_reach",
+      "axis_auroc_signed": 0.9118,
+      "best_raw_feature": "native_long_reach",
+      "best_raw_auroc_oriented": 0.9118,
+      "best_raw_auroc_signed": 0.0882,
+      "top5_features": {
+        "native_long_reach": {
+          "signed": 0.0882,
+          "oriented": 0.9118
+        },
+        "reach_persist": {
+          "signed": 0.1151,
+          "oriented": 0.8849
+        },
+        "self_share": {
+          "signed": 0.8445,
+          "oriented": 0.8445
+        },
+        "self_vs_long": {
+          "signed": 0.8289,
+          "oriented": 0.8289
+        },
+        "fold_breadth": {
+          "signed": 0.7029,
+          "oriented": 0.7029
+        }
+      }
+    },
+    "bm_punct_vs_all": {
+      "baselines": {
+        "oracle": 1.0,
+        "flat_static": 0.875,
+        "weight_calc_v1": 0.592,
+        "nat_trails": 0.962
+      },
+      "axis": "native_long_reach",
+      "axis_auroc_signed": 0.9198,
+      "best_raw_feature": "native_long_reach",
+      "best_raw_auroc_oriented": 0.9198,
+      "best_raw_auroc_signed": 0.0802,
+      "top5_features": {
+        "native_long_reach": {
+          "signed": 0.0802,
+          "oriented": 0.9198
+        },
+        "reach_persist": {
+          "signed": 0.1159,
+          "oriented": 0.8841
+        },
+        "self_share": {
+          "signed": 0.8546,
+          "oriented": 0.8546
+        },
+        "self_vs_long": {
+          "signed": 0.8281,
+          "oriented": 0.8281
+        },
+        "fold_breadth": {
+          "signed": 0.686,
+          "oriented": 0.686
+        }
+      }
+    },
+    "bm_entity_vs_all": {
+      "baselines": {
+        "oracle": 0.998,
+        "flat_static": 0.719,
+        "weight_calc_v1": 0.636,
+        "nat_trails": 0.723
+      },
+      "axis": "native_tree_bridge",
+      "axis_auroc_signed": 0.6221,
+      "best_raw_feature": "fold_breadth",
+      "best_raw_auroc_oriented": 0.7113,
+      "best_raw_auroc_signed": 0.2887,
+      "top5_features": {
+        "fold_breadth": {
+          "signed": 0.2887,
+          "oriented": 0.7113
+        },
+        "head_out_rms": {
+          "signed": 0.6651,
+          "oriented": 0.6651
+        },
+        "self_share": {
+          "signed": 0.3657,
+          "oriented": 0.6343
+        },
+        "down_gate_bridge": {
+          "signed": 0.3755,
+          "oriented": 0.6245
+        },
+        "native_isolated_exit": {
+          "signed": 0.6229,
+          "oriented": 0.6229
+        }
+      }
+    },
+    "bm_self_vs_all": {
+      "baselines": {
+        "oracle": 1.0,
+        "flat_static": 0.872,
+        "weight_calc_v1": 0.851,
+        "nat_trails": 0.961
+      },
+      "axis": "native_long_reach",
+      "axis_auroc_signed": 0.9119,
+      "best_raw_feature": "native_long_reach",
+      "best_raw_auroc_oriented": 0.9119,
+      "best_raw_auroc_signed": 0.0881,
+      "top5_features": {
+        "native_long_reach": {
+          "signed": 0.0881,
+          "oriented": 0.9119
+        },
+        "reach_persist": {
+          "signed": 0.1128,
+          "oriented": 0.8872
+        },
+        "self_share": {
+          "signed": 0.8393,
+          "oriented": 0.8393
+        },
+        "self_vs_long": {
+          "signed": 0.8305,
+          "oriented": 0.8305
+        },
+        "fold_breadth": {
+          "signed": 0.6986,
+          "oriented": 0.6986
+        }
+      }
+    }
+  },
+  "switches": {
+    "early_enc_ent_vs_reas": {
+      "baselines": {
+        "oracle": 1.0,
+        "flat_static": 0.491,
+        "nat_trails": 0.839
+      },
+      "axis": "native_entry_wart",
+      "axis_auroc_signed": 0.6774,
+      "best_raw_feature": "layer_idx",
+      "best_raw_auroc_oriented": 0.7462,
+      "best_raw_auroc_signed": 0.2538,
+      "top5_features": {
+        "layer_idx": {
+          "signed": 0.2538,
+          "oriented": 0.7462
+        },
+        "down_head_bridge": {
+          "signed": 0.7431,
+          "oriented": 0.7431
+        },
+        "tree_rung": {
+          "signed": 0.2606,
+          "oriented": 0.7394
+        },
+        "native_exit_wart": {
+          "signed": 0.3132,
+          "oriented": 0.6868
+        },
+        "g_fold_breadth": {
+          "signed": 0.6854,
+          "oriented": 0.6854
+        }
+      }
+    },
+    "late_enc_fin_vs_reas": {
+      "baselines": {
+        "oracle": 0.999,
+        "flat_static": 0.66,
+        "nat_trails": 0.845
+      },
+      "axis": "native_exit_wart",
+      "axis_auroc_signed": 0.5609,
+      "best_raw_feature": "down_head_bridge",
+      "best_raw_auroc_oriented": 0.6826,
+      "best_raw_auroc_signed": 0.3174,
+      "top5_features": {
+        "down_head_bridge": {
+          "signed": 0.3174,
+          "oriented": 0.6826
+        },
+        "layer_idx": {
+          "signed": 0.6718,
+          "oriented": 0.6718
+        },
+        "down_gate_bridge": {
+          "signed": 0.3486,
+          "oriented": 0.6514
+        },
+        "tree_rung": {
+          "signed": 0.6124,
+          "oriented": 0.6124
+        },
+        "u_cross_balance": {
+          "signed": 0.5719,
+          "oriented": 0.5719
+        }
+      }
+    },
+    "all_enc_vs_reas": {
+      "baselines": {
+        "oracle": 0.999,
+        "flat_static": 0.655,
+        "nat_trails": 0.826
+      },
+      "axis": "native_corner_wart",
+      "axis_auroc_signed": 0.5059,
+      "best_raw_feature": "down_gate_bridge",
+      "best_raw_auroc_oriented": 0.6067,
+      "best_raw_auroc_signed": 0.3933,
+      "top5_features": {
+        "down_gate_bridge": {
+          "signed": 0.3933,
+          "oriented": 0.6067
+        },
+        "layer_idx": {
+          "signed": 0.5915,
+          "oriented": 0.5915
+        },
+        "down_head_bridge": {
+          "signed": 0.4194,
+          "oriented": 0.5806
+        },
+        "tree_rung": {
+          "signed": 0.5567,
+          "oriented": 0.5567
+        },
+        "out_fold_breadth": {
+          "signed": 0.5546,
+          "oriented": 0.5546
+        }
+      }
+    },
+    "all_enc_vs_open": {
+      "baselines": {
+        "oracle": 1.0,
+        "flat_static": 0.654,
+        "nat_trails": 0.796
+      },
+      "axis": "native_corner_wart",
+      "axis_auroc_signed": 0.5045,
+      "best_raw_feature": "layer_idx",
+      "best_raw_auroc_oriented": 0.6203,
+      "best_raw_auroc_signed": 0.6203,
+      "top5_features": {
+        "layer_idx": {
+          "signed": 0.6203,
+          "oriented": 0.6203
+        },
+        "down_head_bridge": {
+          "signed": 0.3951,
+          "oriented": 0.6049
+        },
+        "tree_rung": {
+          "signed": 0.5912,
+          "oriented": 0.5912
+        },
+        "native_entry_wart": {
+          "signed": 0.4397,
+          "oriented": 0.5603
+        },
+        "down_gate_bridge": {
+          "signed": 0.4488,
+          "oriented": 0.5512
+        }
+      }
+    },
+    "all_enc_vs_everyday": {
+      "baselines": {
+        "oracle": 0.997,
+        "flat_static": 0.651,
+        "nat_trails": 0.779
+      },
+      "axis": "native_corner_wart",
+      "axis_auroc_signed": 0.4972,
+      "best_raw_feature": "layer_idx",
+      "best_raw_auroc_oriented": 0.5797,
+      "best_raw_auroc_signed": 0.5797,
+      "top5_features": {
+        "layer_idx": {
+          "signed": 0.5797,
+          "oriented": 0.5797
+        },
+        "down_head_bridge": {
+          "signed": 0.433,
+          "oriented": 0.567
+        },
+        "u_cross_balance": {
+          "signed": 0.551,
+          "oriented": 0.551
+        },
+        "out_fold_breadth": {
+          "signed": 0.5486,
+          "oriented": 0.5486
+        },
+        "down_gate_bridge": {
+          "signed": 0.4514,
+          "oriented": 0.5486
+        }
+      }
+    },
+    "pub_trivia_vs_pub_reas": {
+      "baselines": {
+        "oracle": 0.998,
+        "flat_static": 0.461,
+        "nat_trails": 0.455
+      },
+      "axis": "native_corner_wart",
+      "axis_auroc_signed": 0.4701,
+      "best_raw_feature": "layer_idx",
+      "best_raw_auroc_oriented": 0.6448,
+      "best_raw_auroc_signed": 0.3552,
+      "top5_features": {
+        "layer_idx": {
+          "signed": 0.3552,
+          "oriented": 0.6448
+        },
+        "tree_rung": {
+          "signed": 0.3692,
+          "oriented": 0.6308
+        },
+        "down_head_bridge": {
+          "signed": 0.6304,
+          "oriented": 0.6304
+        },
+        "native_entry_wart": {
+          "signed": 0.5876,
+          "oriented": 0.5876
+        },
+        "native_exit_wart": {
+          "signed": 0.4242,
+          "oriented": 0.5758
+        }
+      }
+    }
+  },
+  "tree_rung_vs_layer_early": {
+    "crystal_tree_rung_auroc": 0.7394,
+    "human_layer_idx_auroc": 0.7462
+  }
+}
