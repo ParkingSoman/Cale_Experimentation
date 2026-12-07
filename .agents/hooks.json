@@ -1,0 +1,24 @@
+{
+  "geometry-lens-guard": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ../tools/geometry_lens_guard.py --session-start",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../tools/geometry_lens_guard.py --pre-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

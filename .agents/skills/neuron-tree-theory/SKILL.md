@@ -1,11 +1,10 @@
 ---
 name: neuron-tree-theory
 description: >-
-  Use this skill when discussing, extending, or running experiments on the
-  neuron-tree theory, zero-training coarsening, pruning/distillation,
-  kept-neuron protection, selective per-capability coarsening, or neuron reading.
-  Reads and maintains the single plain-English living theory document and loads
-  modular checklists for experiment hygiene, neuron reading, and milestone gates.
+  Archived legacy Milestone-1 reference skill for historical research/clean/
+  neuron-tree notes and milestone audit checklists only. Load ONLY when
+  explicitly inspecting legacy research/clean/ history (never apply legacy
+  merging or approximations to active Network-Native Reasoning Core discovery).
 ---
 
 # Neuron-Tree Theory Workflow
