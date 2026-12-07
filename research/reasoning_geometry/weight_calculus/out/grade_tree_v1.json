@@ -1,0 +1,146 @@
+{
+  "strictly_readonly_zero_fitting": true,
+  "ruler_pt": "/bigtemp/fkm5yp/mesh_map_qwen35_2b/ruler_targets.pt",
+  "heads": null,
+  "switches": null,
+  "doors": null,
+  "routes": null,
+  "tree": {
+    "source_path": "/bigtemp/fkm5yp/weight_calculus_qwen35_2b/mesh_tree_v1_clean/tree",
+    "baselines": {
+      "real_ceiling_halfA_vs_halfB": {
+        "pair_corr": {
+          "rung_02": 0.82733,
+          "rung_08": 0.87985,
+          "rung_15": 0.93798,
+          "rung_19": 0.94364,
+          "rung_22": 0.96968
+        },
+        "l22_zero_cut_r2": 0.32513,
+        "l22_repaired_r2_1e4": 0.62383,
+        "l22_best_ridge_r2": 0.74698,
+        "l22_best_ridge_dmg_repaired": 0.62508,
+        "l22_pct_of_best_ridge_oracle_r2": 100.0
+      },
+      "old_pw_tree": {
+        "pair_corr": {
+          "rung_02": 0.13585,
+          "rung_08": 0.17395,
+          "rung_15": 0.28261,
+          "rung_19": 0.34304,
+          "rung_22": 0.381
+        },
+        "l22_repaired_r2_1e4": 0.3615,
+        "l22_best_ridge_r2": 0.38733,
+        "l22_best_ridge_dmg_repaired": 0.09217,
+        "l22_pct_of_best_ridge_oracle_r2": 51.85
+      },
+      "old_buggy_zero_rollout_32k": {
+        "pair_corr": {
+          "rung_02": 0.062,
+          "rung_08": 0.04965,
+          "rung_15": 0.14083,
+          "rung_19": 0.21348,
+          "rung_22": 0.2831
+        },
+        "l22_repaired_r2_1e4": 0.07949,
+        "l22_best_ridge_r2": 0.20298,
+        "l22_best_ridge_dmg_repaired": -0.181,
+        "l22_pct_of_best_ridge_oracle_r2": 27.17
+      },
+      "natural_trails_65k": {
+        "pair_corr": {
+          "rung_02": 0.41436,
+          "rung_08": 0.51867,
+          "rung_15": 0.64632,
+          "rung_19": 0.60492,
+          "rung_22": 0.71923
+        },
+        "l22_repaired_r2_1e4": 0.68797,
+        "l22_best_ridge_r2": 0.69369,
+        "l22_best_ridge_dmg_repaired": 0.54612,
+        "l22_pct_of_best_ridge_oracle_r2": 92.87
+      }
+    },
+    "conservation_check": {
+      "max_conservation_err": 1.0686562745831907e-11,
+      "passed_1e5": true
+    },
+    "dag_rung_check": {
+      "shape": [
+        24,
+        6144
+      ],
+      "min": 1.7938,
+      "max": 7.2556,
+      "n_rungs_with_ties": 24,
+      "zero_tie_pass": false
+    },
+    "pair_corr_by_rung": {
+      "rung_02": {
+        "offdiag_corr": 0.03965,
+        "offdiag_mae": 0.07576,
+        "sign_acc_gt15": 0.56906,
+        "sign_acc_gt05": 0.54022,
+        "n_pairs_gt15": 13626,
+        "n_pairs_gt05": 1785994,
+        "pct_of_halfA_halfB_ceiling": 4.79
+      },
+      "rung_08": {
+        "offdiag_corr": 0.03367,
+        "offdiag_mae": 0.26334,
+        "sign_acc_gt15": 0.55577,
+        "sign_acc_gt05": 0.52138,
+        "n_pairs_gt15": 95990,
+        "n_pairs_gt05": 3971477,
+        "pct_of_halfA_halfB_ceiling": 3.83
+      },
+      "rung_15": {
+        "offdiag_corr": 0.08376,
+        "offdiag_mae": 0.21998,
+        "sign_acc_gt15": 0.58749,
+        "sign_acc_gt05": 0.53598,
+        "n_pairs_gt15": 643763,
+        "n_pairs_gt05": 6260186,
+        "pct_of_halfA_halfB_ceiling": 8.93
+      },
+      "rung_19": {
+        "offdiag_corr": 0.13543,
+        "offdiag_mae": 0.13665,
+        "sign_acc_gt15": 0.61896,
+        "sign_acc_gt05": 0.54363,
+        "n_pairs_gt15": 959651,
+        "n_pairs_gt05": 7576503,
+        "pct_of_halfA_halfB_ceiling": 14.35
+      },
+      "rung_22": {
+        "offdiag_corr": 0.19925,
+        "offdiag_mae": 0.19584,
+        "sign_acc_gt15": 0.62913,
+        "sign_acc_gt05": 0.55326,
+        "n_pairs_gt15": 2332296,
+        "n_pairs_gt05": 9717856,
+        "pct_of_halfA_halfB_ceiling": 20.55
+      }
+    },
+    "l22_coarsen_25pct_repair": {
+      "cut_frac": 0.25,
+      "zero_cut_r2": 0.39619,
+      "repaired_r2": 0.10935,
+      "damage_repaired_frac": -0.47504,
+      "ridge_sweep_r2": {
+        "1e-04": 0.10935,
+        "1e-03": 0.11875,
+        "1e-02": 0.18248
+      },
+      "best_ridge_r2": 0.18248,
+      "best_ridge_damage_repaired_frac": -0.35393,
+      "pct_of_best_ridge_oracle_r2": 24.43,
+      "n_states_half_b": 40640,
+      "eval_source_kind": "fast_l22_cache_5suite_halfB(prose,code,math,foreign_struct,weird_stress)",
+      "matched_halfA_oracle_best_ridge_r2": 0.8598,
+      "pct_of_matched_halfA_oracle_r2": 21.22
+    }
+  },
+  "elapsed_sec": 34.8
+}
