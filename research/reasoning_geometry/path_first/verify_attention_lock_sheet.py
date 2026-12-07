@@ -44,6 +44,7 @@ from path_first import atomic_json_save, load_frozen_weights_only, set_exact_det
 from path_first.attention_lock_sheet import (
     build_blind_uniform_indices,
     build_four_pure_weight_sheets,
+    build_full_depth_det_chains,
     build_lock_partner_indices,
     compute_intrinsic_sheet_spacing,
     compute_layer_lock_matrix,
@@ -439,13 +440,209 @@ def run_reality_check(
     return payload
 
 
+@torch.no_grad()
+def run_full_chain_check(
+    model_path: str,
+    n_points: int = 2048,
+    chain_len: int = 16,
+    batch_size: int = 128,
+    max_layers: int | None = None,
+    out_json: str = "research/reasoning_geometry/path_first/out/full_chain_audit.json",
+) -> Dict[str, Any]:
+    """Compare Full-Model Deterministic Lock-Chaining vs. Blind Uniform & Layer-0 Lock across 24 layers."""
+    set_exact_determinism()
+    t0 = time.perf_counter()
+
+    # STEP 1: Load ONLY frozen weights (zero tokenizer!)
+    text_model, lm_head, _, dtype = load_frozen_weights_only(model_path)
+    dev = text_model.embed_tokens.weight.device
+    V = int(text_model.embed_tokens.weight.shape[0])
+    n_total = len(text_model.layers)
+    n_layers_checked = n_total if max_layers is None else min(n_total, max_layers)
+    rot_inv_freq = None
+    if hasattr(text_model, "rotary_emb") and hasattr(text_model.rotary_emb, "inv_freq"):
+        rot_inv_freq = text_model.rotary_emb.inv_freq.detach()
+
+    # STEP 2: Exact untouched real Layer-0 anchors + baselines + Full-Depth Deterministic Chains (100% blind!)
+    t_sel0 = time.perf_counter()
+    sel = select_exact_real_anchors(text_model.embed_tokens.weight.detach(), n_points=n_points, dev=dev)
+    anchor_ids = sel["anchor_ids"]
+    X0 = sel["anchors"]
+    N = int(anchor_ids.numel())
+    t_sel = time.perf_counter() - t_sel0
+    print(f"[step1] Selected N={N} exact untouched anchors (max_diff={sel['anchor_exact_max_diff']}) in {t_sel:.2f}s")
+
+    from path_first.attention_lock_sheet import _forward_full_model_batched
+    from path_first.tree_rung_walker import _extract_layer_spec
+
+    # Baseline 1: blind_uniform (L=8)
+    blind_idx = build_blind_uniform_indices(N, seq_len=8, dev=dev)
+    sheets_blind = _forward_full_model_batched(
+        text_model, anchor_ids[blind_idx], batch_size=batch_size, max_layers=n_layers_checked
+    )
+    # Baseline 2: exact_seq_attn_lock (L=8, Layer-0 lock)
+    spec0 = _extract_layer_spec(text_model.layers[0], 0, rot_inv_freq)
+    S_lock_0 = compute_layer_lock_matrix(X0, spec0)
+    lock0_idx = build_lock_partner_indices(S_lock_0, seq_len=8, chain=True)
+    sheets_seq_lock = _forward_full_model_batched(
+        text_model, anchor_ids[lock0_idx], batch_size=batch_size, max_layers=n_layers_checked
+    )
+    # Candidate: Full-Model Deterministic Lock Chaining (L=16, exact argmax, zero external text, zero seeds!)
+    print(f"[step2] Running full-model deterministic lock chains (N={N}, chain_len={chain_len})...")
+    fc = build_full_depth_det_chains(
+        text_model,
+        lm_head,
+        anchor_ids=anchor_ids,
+        chain_len=chain_len,
+        batch_size=batch_size,
+        no_repeat_window=2,
+        max_layers=n_layers_checked,
+    )
+    print(f"[step2 done] timing={fc['timing_sec']} diversity={fc['diversity']}")
+
+    all_sheets: Dict[str, List[torch.Tensor]] = {
+        "blind_uniform": sheets_blind,
+        "exact_seq_attn_lock": sheets_seq_lock,
+        "full_chain_L8": fc["sheets"]["full_chain_L8"],
+        "full_chain_L16": fc["sheets"]["full_chain_L16"],
+        "full_chain_pooled": fc["sheets"]["full_chain_pooled"],
+    }
+    modes = tuple(all_sheets.keys())
+
+    # STEP 3: Strictly Read-Only 5-Regime Forward Passes + 3-Tier Dart Audit
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(model_path)
+    regime_seqs: Dict[str, List[torch.Tensor]] = {}
+    for reg, prompts in REALITY_PROMPTS.items():
+        regime_seqs[reg] = [torch.tensor(tok.encode(p, add_special_tokens=True), dtype=torch.long) for p in prompts]
+
+    gen_gib = torch.Generator(device="cpu").manual_seed(99999)
+    regime_seqs["pure_random_gibberish"] = [
+        torch.randint(0, V, (128,), generator=gen_gib, dtype=torch.long),
+        torch.randint(0, V, (128,), generator=gen_gib, dtype=torch.long),
+    ]
+
+    # Also decode 6 sample deterministic chains strictly read-only for human sanity inspection!
+    sample_chains_decoded: List[str] = [
+        tok.decode(fc["chain_ids"][i].tolist(), skip_special_tokens=False)
+        for i in range(0, min(N, 1200), max(1, min(N, 1200) // 6))[:6]
+    ]
+
+    regime_states_all_layers: Dict[str, List[List[torch.Tensor]]] = {
+        reg: [[] for _ in range(n_layers_checked + 1)] for reg in regime_seqs
+    }
+    for reg, seqs in regime_seqs.items():
+        for ids in seqs:
+            out = text_model(input_ids=ids.unsqueeze(0).to(dev), output_hidden_states=True, use_cache=False)
+            hs = out.hidden_states
+            for l_idx in range(n_layers_checked + 1):
+                st_pos = 1 if ids.numel() > 2 else 0
+                regime_states_all_layers[reg][l_idx].append(hs[l_idx][0, st_pos:].detach().float().cpu())
+
+    regime_states = {
+        reg: [torch.cat(regime_states_all_layers[reg][l_idx], dim=0) for l_idx in range(n_layers_checked + 1)]
+        for reg in regime_seqs
+    }
+    coherent_regs = ("conversation", "code_and_tools", "math_and_logic", "encyclopedia")
+
+    layer_reports: List[Dict[str, Any]] = []
+    for l_idx in range(n_layers_checked + 1):
+        X_coh = torch.cat([regime_states[r][l_idx] for r in coherent_regs], dim=0).to(dev)
+        X_gib = regime_states["pure_random_gibberish"][l_idx].to(dev)
+        X_all = torch.cat([X_coh, X_gib], dim=0)
+        real_coh_norm = float(X_coh.norm(dim=-1).mean().item())
+        real_gib_norm = float(X_gib.norm(dim=-1).mean().item())
+
+        mode_results: Dict[str, Any] = {}
+        for mode in modes:
+            S_l = all_sheets[mode][l_idx].to(dev)
+            sp = compute_intrinsic_sheet_spacing(S_l)
+            r_p95 = sp["p95_nn_dist"]
+
+            coh_eval = evaluate_nonconvex_sheet_proximity(S_l, X_coh, r_p95=r_p95, k_ct=8)
+            gib_eval = evaluate_nonconvex_sheet_proximity(S_l, X_gib, r_p95=r_p95, k_ct=8)
+            per_reg = {
+                reg: evaluate_nonconvex_sheet_proximity(S_l, regime_states[reg][l_idx].to(dev), r_p95=r_p95, k_ct=8)
+                for reg in regime_seqs
+            }
+            darts = _generate_three_tier_darts(S_l, X_all, n_darts=1000, seed=12345 + l_idx)
+            dart_rep: Dict[str, Any] = {}
+            for d_name, d_pts in darts.items():
+                de = evaluate_nonconvex_sheet_proximity(S_l, d_pts, r_p95=r_p95, k_ct=8)
+                dart_rep[d_name] = {
+                    "miss_k1_pct": round(100.0 - de["inside_p95_pct"], 2),
+                    "miss_ct_pct": round(100.0 - de["ct_inside_p95_pct"], 2),
+                    "med_max_cos": de["med_max_cos"],
+                    "ct_med_cos": de["ct_med_cos"],
+                    "med_rel_dist": de["med_rel_dist"],
+                }
+
+            mode_results[mode] = {
+                "spacing": sp,
+                "norm_ratio_vs_coh": round(sp["mean_norm"] / max(real_coh_norm, 1e-12), 4),
+                "coherent": coh_eval,
+                "gibberish": gib_eval,
+                "coh_minus_gib_cos": round(coh_eval["med_max_cos"] - gib_eval["med_max_cos"], 4),
+                "coh_minus_gib_ct_cos": round(coh_eval["ct_med_cos"] - gib_eval["ct_med_cos"], 4),
+                "per_regime": per_reg,
+                "darts": dart_rep,
+            }
+
+        kind = "embed" if l_idx == 0 else ("full_attn" if hasattr(text_model.layers[l_idx - 1], "self_attn") else "deltanet")
+        row = {
+            "layer": l_idx,
+            "kind": kind,
+            "real_coh_norm": round(real_coh_norm, 5),
+            "real_gib_norm": round(real_gib_norm, 5),
+            "modes": mode_results,
+        }
+        layer_reports.append(row)
+
+        def _fm(m: str) -> str:
+            r = mode_results[m]
+            return (
+                f"coh={r['coherent']['ct_med_cos']:.3f}/gib={r['gibberish']['ct_med_cos']:.3f}"
+                f"(in={r['coherent']['inside_p95_pct']:.0f}%,Rmiss={r['darts']['tier1_room']['miss_ct_pct']:.0f}%)"
+            )
+
+        print(
+            f"[L{l_idx:02d} {kind:9s}] blind[{_fm('blind_uniform')}] | "
+            f"L0Lock[{_fm('exact_seq_attn_lock')}] | "
+            f"FC8[{_fm('full_chain_L8')}] | FC16[{_fm('full_chain_L16')}] | FCPool[{_fm('full_chain_pooled')}]"
+        )
+
+    payload = {
+        "strictly_readonly_reality_check": True,
+        "elapsed_total_sec": round(time.perf_counter() - t0, 3),
+        "meta": {
+            "V": V,
+            "d": sel["d"],
+            "n_points": N,
+            "chain_len": chain_len,
+            "n_layers": n_layers_checked,
+            "anchor_exact_max_diff": sel["anchor_exact_max_diff"],
+            "select_anchors_sec": round(t_sel, 3),
+            "full_chain_timing_sec": fc["timing_sec"],
+            "full_chain_diversity": fc["diversity"],
+        },
+        "sample_chains_readonly_preview": sample_chains_decoded,
+        "layer_reports": layer_reports,
+    }
+    atomic_json_save(payload, out_json)
+    print(f"[FULL CHAIN AUDIT SAVED] {out_json} (total {payload['elapsed_total_sec']:.2f}s)")
+    return payload
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Verify & Audit Attention-Lock Non-Convex Sheet")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--reality_check", action="store_true")
+    ap.add_argument("--full_chain_check", action="store_true")
     ap.add_argument("--model", type=str, default="Qwen/Qwen3.5-2B")
     ap.add_argument("--n_points", type=int, default=2048)
     ap.add_argument("--seq_len", type=int, default=8)
+    ap.add_argument("--chain_len", type=int, default=16)
     ap.add_argument("--batch_size", type=int, default=128)
     ap.add_argument("--max_layers", type=int, default=None)
     ap.add_argument("--out_json", type=str, default="research/reasoning_geometry/path_first/out/attention_lock_audit.json")
@@ -458,6 +655,15 @@ def main() -> None:
             model_path=args.model,
             n_points=args.n_points,
             seq_len=args.seq_len,
+            batch_size=args.batch_size,
+            max_layers=args.max_layers,
+            out_json=args.out_json,
+        )
+    if args.full_chain_check:
+        run_full_chain_check(
+            model_path=args.model,
+            n_points=args.n_points,
+            chain_len=args.chain_len,
             batch_size=args.batch_size,
             max_layers=args.max_layers,
             out_json=args.out_json,
