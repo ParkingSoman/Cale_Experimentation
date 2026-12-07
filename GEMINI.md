@@ -1,4 +1,22 @@
-# Standing Rules
+# Standing Rules & North Star
+
+## Core Mission & Non-Negotiable Principles (Read First — Every Session)
+1. **The Dying-Light Goal:** Build a local AI running inside a regular laptop that runs **blazingly fast** and **equals or beats today's frontier giants sitting in mega-GPU clusters** — running inside our own **Cale inference engine**. Not quantization, not "almost", not cherry-picked scores that fall apart in real use. Mapped purely from frozen weights with **zero probing, zero synthetic text, zero benchmarks during creation, and zero extra GPUs** (targeting `< 30s` on `Qwen3.5-2B` and `< 5 min` on `2.8T Kimi K3.1 Pro`).
+2. **Exact Two-Bar Definition of Reasoning Core:** We have achieved the Reasoning Core if — and ONLY if — **both** bars hold simultaneously:
+   - **Bar 1 (`100%+` General Intelligence Parity With Systems):** Given the right context/tools in front of it (passages, docs, code, fresh problems), the extracted core **matches or beats `100%` of the untouched giant's reasoning and general intelligence**.
+   - **Bar 2 (Zero Random Encyclopedia Bloat):** Memorized random encyclopedia facts and bloat are **gone**, physically shrinking the giant down to laptop size and blazing speed.
+3. **Efficiency = Reasoning (`0% → Core` Helicopter-Blades on Tree Rungs, Never Hedge-Trimming):**
+   - **Start from `0%` (completely empty)** — NEVER start from `100%` and snip dead-end leaves around the outer edges (connected private sub-forests survive dead-end snipping!).
+   - Work in **purely network-native geometry** along **Tree Rungs** (not human layer numbers, and zero human text-category labels baked into discovery!). Keep ONLY the minimal, unbroken, self-closed global strain + its signposts; leave everything else at `0%` (annihilated unread!).
+4. **The 100%-Complete Surface Sculpture Law (Zero Valid Input Left Behind):**
+   - Represent the **entire** valid input space as a **thin, tight Multi-Patch Full-Room Surface Sculpture** covering **100% of all room dimensions** (`0` escaped valid inputs — never truncated low-rank shortcuts, and never one bloated hollow water-cup box!).
+   - Attention context stays closed inside the Sculpture's Value Surface (no polynomial context search needed).
+5. **Strict Build-vs.-Sealed-Exam Firewall (No Approximation Trap, No Proxy Hiding):**
+   - **Never benchmark while growing the Core** (finding the Tree Map and growing the `0% → Core` Reasoning Core is ONE pure-weight step with zero text, zero prompts, and zero benchmark peeking).
+   - **Built-in pure-weight checks during build:** (a) `0` escaped valid inputs, (b) `0.0` determinism & exact symmetry, and (c) **Intrinsic Strain Closure & Knife-Edge** (unbroken end-to-end laser-beam continuity — NEVER asking our fine strain to approximate `98%` of the giant's bloated forest volume!).
+   - **Sealed Final Exam:** ONLY *after* locking the `0% → Core` Core completely blind do we run our strictly read-only **Live Two-Bar Truth Check** (`Bar 1` + `Bar 2`) once to judge whether the geometric principle worked (zero feedback or threshold tuning back into discovery!).
+
+---
 
 ## Keep Explanations Simple
 - **Audience & tone:** Shonu thinks in physical intuition, everyday logic, and product goals, NOT formal math or linear algebra. Write as if explaining to a sharp builder with zero math background. Lead with the core takeaway in 1–3 short bullets and only the key numbers needed to back it up.
@@ -10,35 +28,33 @@
   3. **Name what's still untested right beside it.**
 - **Human-first public writing:** Short, natural sentences; avoid em dashes, AI hype phrasing, and tacked-on jargon blocks. Always verify platform limits (e.g., Discord's 2,000-character and 10 MB caps) by script.
 
-## Product North Star & Home Map
-- **North Star:** Scale a frontier open-source giant (**Kimi K3.1 Pro, 2.8T MoE**) down to an optimal **30B local generalist** (aiming to beat **Qwen 27B** at coding) and extract pure **Reasoning Core** presets, running inside our own **Cale inference engine** so smaller laptops and edge devices adapt smoothly on the fly without retraining.
-- **Where active work lives:**
-  - **Active Primary Research Track — `Qwen3.5-2B` Pure-Weight Calculus:** `research/reasoning_geometry/weight_calculus/` (computing highway flow, attention bookmark roles, analytical Tree Maps, Paths vs. Clouds, and split routes strictly from frozen weights + architecture config under the Zero-Sampling Pure-Weight Cage).
-  - **Paused Frontier Track — Kimi K3.1 Pro (`2.8T`) Pure-Cut Lab:** `research/kimi_k31_lab/` (`SPRINT-1-ANATOMY-REPORT.md` — **paused** for new scaling sweeps until the pure-weight calculus passes our `Qwen3.5-2B` gates; never cancel already-running cluster jobs unless asked).
-  - **Prior Isolated Geometry Track (`Qwen3.5-2B`):** `research/reasoning_geometry/` (`GEOMETRY-MANIFESTO.md`, `whole_tree/`, `mesh_map/` — read-only Phase-0 grading ruler and historical comparison baselines).
-  - **Milestone-1 Neuron-Tree & Roadmap (Archived Legacy History Only):** `research/clean/` (`ROADMAP.md`, `COMPONENT-BARS.md`, `NEURON-TREE-THEORY.md`, `DEFINITIONS.md`, `MILESTONE-*-REPORT.md`, code in `research/clean/neurons/` — historical archive only; never apply Milestone-1 coarsening or merging to Reasoning Core extraction).
-  - **Shared Python env:** `research/clean/curves/.venv/bin/python`.
-  - **Clean-networks theory anchor:** `research/clean/curves/map_agents/essay.md`.
-  - **Cale runtime & brand:** `cale/`, `docs/PRINCIPLES.md`, `cale/brand/README.md`.
-  - **Archive / Ignore:** `archive/legacy-claude/` (read-only history); `CrakBox/` (separate private repo, ignore unless asked).
+## Home Map
+- **Active Primary Research Track — `0% → Core` Full-Room Surface Sculpture (`Qwen3.5-2B`):** `research/reasoning_geometry/path_first/` (thin 64-patch Full-Room Surface Sculpture, `0` escaped valid inputs, Tree Rungs, Helicopter-Blades, Intrinsic Strain Closure, strictly separated Sealed Final Exam).
+- **Parked Frontier Track — `Kimi K3.1 Pro (2.8T)` (`< 5 min` Target):** `research/kimi_k31_lab/` (`SPRINT-1-ANATOMY-REPORT.md`, cached `106 GB` Spine + `1.18 GB` all-92-layer routers + `24` saved 2-second replay layers on `/bigtemp` — parked until the `Qwen3.5-2B` Surface Sculpture methodology is locked; never cancel already-running cluster jobs unless asked).
+- **Reconciled Reference Tracks (`Qwen3.5-2B`):**
+  - `research/reasoning_geometry/weight_calculus/` (finished swarm — full-room Copy Mirror `0.884` & Root Reach `0.775` reconciled into `path_first/`; Gaussian oval-soup retired).
+  - `research/reasoning_geometry/` (`GEOMETRY-MANIFESTO.md`, `whole_tree/`, `mesh_map/`, `reasoning_core/` — read-only Phase-0 grading ruler and historical baselines).
+- **Archived Legacy History Only:** `research/clean/` (Milestone-1 legacy — never apply Milestone-1 coarsening or merging to Reasoning Core extraction); `archive/legacy-claude/` (read-only); `CrakBox/` (separate private repo, ignore unless asked).
+- **Shared Python env:** `research/clean/curves/.venv/bin/python`.
+- **Clean-networks theory anchor:** `research/clean/curves/map_agents/essay.md`.
+- **Cale runtime & brand:** `cale/`, `docs/PRINCIPLES.md`, `cale/brand/README.md`.
 
 ## Core Research & Engineering Hygiene
 - **Treat neural networks as clean first:** Follow `essay.md` — never blame "superposition" or "cramped models" when a blurry lens fails. Inspect real circuits directly, keep positive and negative poles intact, and work realistically with recursive generalization.
 - **Zero-Sampling Pure-Weight Cage (Ironclad Rule):**
-  - **Discovery & map compilation inputs:** ONLY frozen model weights and architecture config. Strictly **ban** external text, human prompts, model-generated sentences ("Natural Trails"), token-sequence forward passes, tokenizers, and random seeds anywhere inside map/geometry compilation or discovery.
-  - **Read-only report cards only:** Live probes, real-text rulers, and public benchmarks exist **strictly as read-only out-of-sample report cards**. Zero fitting, zero threshold tuning, zero sign-flipping, and zero feedback from report cards back into map formulas or weights.
-  - **Hypothesis-First Pause Rule:** Whenever a pure-weight calculation falls short of the read-only ruler, **pause**, diagnose the exact geometric blindness (what physical wiring signal our formula missed), and propose the next pure-weight hypothesis to Shonu — **never** fall back to token sampling or prompt probing to patch a gap.
-- **Pure-Cut Reasoning Core & Unified Branch-Mesh Law:** Treat Mixture-of-Experts as selectable branches on one continuous landscape: the Always-On Shared Experts and Attention Spine form the **Main Reasoning Trunk**, and the Routed Experts are selectable **Mesh Branches**. Discover Trunk-attached Reasoning branches vs. dead-end memorized Cloud leaves purely from frozen weights — **strictly banning prompt-probing treadmills, trace harvesting, and Milestone-1 coarsening, expert merging, or weight smashing** on Reasoning Core extraction. Physically cut only pure memorized impurity (dead-end Cloud leaves, dominant late Memory-Bank heads, late output-word shared switches, and Open-Book-shielded Cloud-route directions, while strictly shielding the Layer 12 Control-Bus Hub, Open-Book copy pointers, Placeholders, and early entity readers). Keep every surviving Reasoning weight **100% bit-for-bit original in its untouched format**, preserve resting signal balance via **zero-text steady-state (DC) bias calibration**, and let the network's own geometry set the core size with no artificial cap.
+  - **Discovery & core-building inputs:** ONLY frozen model weights and architecture config. Strictly **ban** external text, human prompts, model-generated sentences ("Natural Trails"), token-sequence forward passes, tokenizers, and random seeds anywhere inside map/core discovery.
+  - **Hypothesis-First Pause Rule:** Whenever the sealed exam shows a gap, **pause**, diagnose the exact geometric blindness (what physical wiring signal our formula missed), and propose the next pure-weight hypothesis — **never** fall back to token sampling or prompt probing to patch a gap.
+- **Bit-Exact Kept Weights & Zero-Text Resting Balance:** Keep every surviving Reasoning weight **100% bit-for-bit original in its untouched format** (no coarsening, merging, or weight smashing), preserve resting signal balance via **zero-text steady-state (DC) bias calibration**, and let the network's own geometry set the core size with no artificial cap.
 - **Zero leakage, `0.0` determinism & direct signal audits:** Keep discovery and final test suites strictly disjoint, run with zero random seeds (`0.0` run-to-run diff, `TF32=False` on GPU), include `0%`-cut identity checks and matched controls, and compare live internal signals and word-for-word outputs alongside headline percentages.
 - **Speedups first:** Run fast local smoke checks before GPU sweeps, cache once, and avoid chasing marginal knob tweaks when the underlying geometry is wrong.
 - **Mac-Floor & Smart GPU Queue Wait (Apple M5 24 GB vs. UVA):** Never submit or widen UVA jobs onto cards worse than Apple M5 (`24 GB`, native `bf16` MPS). Strictly ban `a16`, `rtx_4000` (8 GB), `rtx_2080ti`, `a4000`, `tesla_p100`, and `gtx_1080ti`. Queue UVA jobs strictly on Better-Than-Mac cards (`h100_94gb|a100_80gb|a100_40gb|a40`, widening at most to `rtx_6000|rtx_5080|rtx_4000_ada|a4500`, `widen_after_s=0`) with `memory_gb=12..18` for quick backfill.
 
 ## Workspace Skills (Load On Demand)
-- `neuron-tree-theory` *(Archived Milestone-1 Legacy Only)*: Historical Milestone-1 Neuron-Gating Tree, Tree Mapping, Deleted-Branch Config File laws, and milestone gates — archived legacy reference only; superseded for Reasoning Core extraction by the Pure-Cut + Unified Branch-Mesh Law above.
 - `uva-gpu-cluster`: Staging, launching, and pulling jobs on the UVA CS Slurm GPU cluster (`uva-tools` MCP).
 - `cale-product`: Cale runtime UX, product architecture, licensing, and Carrot mascot brand guidelines.
 - `adversarial-review`: Running fresh, isolated subagent audits on milestone reports and experiment claims.
 - `visual-explainer`: Weekly hackathon check-in videos, HTML animations, and Discord updates.
+- `neuron-tree-theory` *(Archived Milestone-1 Legacy Only)*: Historical Milestone-1 reference only.
 
 ## Git Hygiene
 - **Branch, commit, and push after every completed step:** Work on a dedicated branch and commit + push exact clean paths to `origin` after every completed step (never large binaries, checkpoints, secrets, or untouched files from other sessions).

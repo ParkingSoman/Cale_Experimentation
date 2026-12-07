@@ -40,6 +40,10 @@ from path_first.crystal_shape import (
     tighten_crystal,
     wrap_entry_crystal,
 )
+from path_first.surface_sculpture import (
+    build_surface_sculpture,
+    sculpture_swiglu_step,
+)
 
 
 BANNED_IMPORTS = {
@@ -111,8 +115,8 @@ def compute_spearman(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def run_cage_audit() -> Dict[str, Any]:
-    """Static AST audit enforcing Zero-Sampling Pure-Weight Cage on discovery files."""
-    files = ["__init__.py", "crystal_shape.py", "tree_rung_walker.py"]
+    """Static AST audit enforcing Zero-Sampling Pure-Weight Cage on ALL discovery files."""
+    files = ["__init__.py", "crystal_shape.py", "surface_sculpture.py", "tree_rung_walker.py", "sculpture_engine.py"]
     violations: List[str] = []
     for fname in files:
         fpath = SCRIPT_DIR / fname
@@ -203,25 +207,57 @@ def run_selftest() -> Dict[str, Any]:
     ct_q, ret_q = tighten_crystal(dc_q, db_q, K=K, base_tail_var=c_q.tail_var)
     tight_q_err = float((Q.T @ (ct1.bars.T @ ct1.bars) @ Q - (ct_q.bars.T @ ct_q.bars)).abs().max().item())
 
+    # 6. Thin Multi-Patch Full-Room Surface Sculpture: 0 Escaped Valid Inputs + Det + Q/D_c/Pi Symmetry!
+    sc1 = build_surface_sculpture(W_emb, n_patches=16)
+    sc2 = build_surface_sculpture(W_emb, n_patches=16)
+    sc_escaped = int(sc1.containment_stats["n_escaped_valid_inputs"])
+    sc_det_diff = float((sc1.centers - sc2.centers).abs().max().item() + (sc1.full_cov - sc2.full_cov).abs().max().item())
+
+    sc_q = build_surface_sculpture(W_emb @ Q, n_patches=16)
+    d_sc1, smet1 = sculpture_swiglu_step(sc1, W_g, W_u, W_d, ln_w_zero)
+    d_sc_q, smet_q = sculpture_swiglu_step(sc_q, W_g @ Q, W_u @ Q, Q.T @ W_d, ln_w_zero)
+    sc_q_err = float((d_sc1 @ Q - d_sc_q).abs().max().item())
+    sc_q_met_err = max(
+        float((smet1[k] - smet_q[k]).abs().max().item())
+        for k in ("patch_breadth", "patch_kurtosis", "g_macro_frac", "u_macro_frac", "out_rms", "neg_gate_frac")
+    )
+
+    d_sc_s, smet_s = sculpture_swiglu_step(sc1, W_g, W_u * s_sgn.unsqueeze(1), W_d / s_sgn.unsqueeze(0), ln_w_zero)
+    sc_dc_err = float((d_sc1 - d_sc_s).abs().max().item())
+    sc_dc_met_err = max(
+        float((smet1[k] - smet_s[k]).abs().max().item())
+        for k in ("patch_breadth", "patch_kurtosis", "g_macro_frac", "u_macro_frac", "out_rms", "neg_gate_frac")
+    )
+
+    d_sc_p, smet_p = sculpture_swiglu_step(sc1, W_g[perm], W_u[perm], W_d[:, perm], ln_w_zero)
+    sc_pi_err = float((d_sc1 - d_sc_p).abs().max().item())
+    sc_pi_met_err = float((smet1["patch_breadth"][perm] - smet_p["patch_breadth"]).abs().max().item())
+
     passed = (
         cage["passed"]
         and det_diff == 0.0
-        and max(q_center_err, q_gram_err, q_metric_err, tight_q_err) < 1e-4
-        and max(dc_err, dc_metric_err) < 1e-4
-        and max(pi_err, pi_metric_err) < 1e-4
+        and sc_det_diff == 0.0
+        and sc_escaped == 0
+        and max(q_center_err, q_gram_err, q_metric_err, tight_q_err, sc_q_err, sc_q_met_err) < 1e-4
+        and max(dc_err, dc_metric_err, sc_dc_err, sc_dc_met_err) < 1e-4
+        and max(pi_err, pi_metric_err, sc_pi_err, sc_pi_met_err) < 1e-4
     )
     out = {
         "passed": passed,
         "cage": cage,
         "det_diff": det_diff,
-        "q_center_err": q_center_err,
-        "q_gram_err": q_gram_err,
-        "q_metric_err": q_metric_err,
-        "tight_q_err": tight_q_err,
-        "dc_signed_err": dc_err,
-        "dc_signed_metric_err": dc_metric_err,
-        "pi_err": pi_err,
-        "pi_metric_err": pi_metric_err,
+        "sculpture_n_escaped": sc_escaped,
+        "sculpture_empty_shrink": sc1.containment_stats["empty_space_radius_shrink_ratio"],
+        "sculpture_det_diff": sc_det_diff,
+        "sculpture_q_err": sc_q_err,
+        "sculpture_q_met_err": sc_q_met_err,
+        "sculpture_dc_signed_err": sc_dc_err,
+        "sculpture_dc_signed_met_err": sc_dc_met_err,
+        "sculpture_pi_err": sc_pi_err,
+        "sculpture_pi_met_err": sc_pi_met_err,
+        "crystal_q_err": max(q_center_err, q_gram_err, q_metric_err, tight_q_err),
+        "crystal_dc_err": max(dc_err, dc_metric_err),
+        "crystal_pi_err": max(pi_err, pi_metric_err),
     }
     print(json.dumps(out, indent=2))
     if not passed:
