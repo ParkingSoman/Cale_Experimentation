@@ -61,6 +61,16 @@
 
 ---
 
+## The Breakthrough Wall (Why Plain Pruning Can Never Hit `1–3B >= 56B`)
+
+- **Hard Structural Paradox Measured on `Qwen4-35B-A3B` (`qwen4_bookmark_microscope_half_a.npz`, blind `Half-A`):**
+  - `92%` of the `35B` transformer (`32.2B`) lives in the `256` MoE Parents × `40` layers; **everything else combined** (all `40` Attention Bookmark layers = `0.6B`, all `40` Shared Folds = `0.13B`, routers/HyperConnections = `0.08B`, embeddings + word-picker = `1.0B`) is only **`~1.8B`**.
+  - Yet catching `80%–90%` of routing traffic requires **`88–123` Parents/layer (`~11B–16B`)** because MoE load-balancing loss smears the same reasoning operations across dozens of surface-token buckets.
+  - **HOWEVER:** All `256` Parents combined (`131,072` switches/layer) put **`50%` of their total output energy into ONLY `48` dimensions** (out of `2,048`) and **`80%` into ONLY `141` dimensions** (`87` at `L36` and `L39`)! Attention puts `50%` into **`6` dims**; Shared folds put `50%` into **`7` dims** (`r80 = 2..7` at `L36–39`).
+- **Implication (`100×` Breakthrough Law):** Deleting subsets of `256` Parents hits a hard routing-hole floor around `~15–20B` (and `~500B` on Kimi). Breaking through to a **`1–3B` Core that ties or beats `56B`** requires **collapsing the fragmented `256` Parents (`32.2B`) into their tiny shared functional manifold (`~1–2B`)**, NOT picking a 50% subset!
+
+---
+
 ## Verified Laws (Do Not Re-Break)
 
 1. **`no_dc` on Low-Rank Dynamic Carriers (`VERIFIED`):** On Kimi `L91–L92` (`eff_rank = 1.50` / `1.06`), even BOS-safe constant DC injection blows hidden norms up `4.16×–5.43×` (`0.09` / `-0.09` cos) due to sign cancellation; **`no_dc` restores `0.948` / `0.994` cos**. Qwen4 has `10 / 40` low-rank rungs (`L00` shared `eff_rank = 1.5`). Never inject static DC biases on removed folds.

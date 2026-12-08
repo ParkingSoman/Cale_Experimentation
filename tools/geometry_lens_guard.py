@@ -112,11 +112,13 @@ def handle_pre_tool_use() -> None:
 
 def handle_session_start() -> None:
     msg = (
-        "Network-Native Lens Active (GEMINI.md): Treat Attention Bookmarks (~1% tiny control surface) "
-        "as high-leverage steering over explicit Parent->Child trees (dual sign doors, zero superposition), "
-        "one coupled shrinkable object (NO fixed spine), and interconnected Encyclopedia Clouds vs. "
-        "Bookmark-steered operational reuse. Prove end-to-end on Qwen4-35B-A3B first, zero grade-as-you-go, "
-        "and hold the >=100.0% zero-degradation floor (95% = FAIL)."
+        "BREAKTHROUGH AMBITION & NETWORK-NATIVE LENS (GEMINI.md + research/qwen4_35b_lab/IDEAS_AND_FINDINGS.md): "
+        "Be 100x more ambitious — NEVER settle for incremental sparks, timid 10-50% ablations, or proxy metrics. "
+        "Attack the order-of-magnitude breakthrough directly: extract a few-billion-parameter Reasoning Core that "
+        "ties or beats Qwen4-35B-A3B (>=100.0% real intelligence, 0% encyclopedia bloat; 95% = FAIL) BEFORE scaling "
+        "to 2.78T Kimi. Read IDEAS_AND_FINDINGS.md first, treat Attention Bookmarks (~1% control surface), explicit "
+        "Parent->Child trees (dual sign doors, zero superposition), and coupled shrinking as breakthrough levers, "
+        "and keep zero grade-as-you-go discipline."
     )
     print(
         json.dumps(
