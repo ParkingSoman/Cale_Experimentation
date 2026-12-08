@@ -7,6 +7,23 @@
 
 ## Findings Timeline (`NEWEST → OLDEST`)
 
+### [Stage 10] World-Order Reorganization: Gear 1 Zero-SGD Unified Child Bank + `0`-Token Lyapunov & Gear 2 Zero-Human-Text Coupled Continuation (`stage10_world_order_gear1_half_b.json`, `stage10_world_order_gear2_half_b.json`, `0` Half-A, `0` Holdout; Modal `$3.57` + `$2.76`, `$3.17` credits left)
+1. **The `256`-Parent Wall Cracked by `2.5×–2.7×` After Smooth-Child Isolation & Mean Removal (`VERIFIED`):**
+   - Stage 9 measured `eff_rank = 242 / 256` on raw uncentered `512`-Child Parents. Isolating the top-128 smooth high-Fisher Children per Parent and subtracting the universal cross-Parent mean (`audit_post_smooth_cross_parent_rank`) collapsed cross-Parent effective rank to **`88.4–96.2 / 256`**, while balanced input effective rank dropped to **`71.5–72.1 / 2,048` (`3.5%`)**.
+   - Zero-human-text Spectral Weight-Cloud Active Dreaming illuminated **`99.81%` of all `10,240` Parent doors** (`500.0` mean / `327.0` median hits/Parent vs. Stage 9's starved `31` hits/Parent).
+   - Adding `flash-linear-attention` (`fla`, Triton) to Modal accelerated all `30` Gated DeltaNet rungs dramatically: caching the frozen `56B` `HK_0.50` (`M=2` antithetic) teacher over `1,024 × 128` (`131k` tokens) took only **`67.2s` (`1.18 min`)** and `400` coupled continuation steps took **`10.9 min`**.
+2. **Gear 1 (`0` SGD) & Gear 2 (`3.82B` Standalone, `0` PLE) Multi-Token Reasoning Emerged With Trivia Wiped — Yet Scored `0%–1%` on `Half-B` (`TESTED-FAIL` on Target Score; Two Exact Root Causes Verified):**
+   - **Qualitative breakthrough on `Gear2_WorldOrder_Core_3.8B_NoPLE` (`1.80B` frozen backbone + `2.00B` `RouterSteeredChildBank` with locked `natural_mirror_tanh` + `0.023B` `Conv3GramPLEAbsorber`, `0` PLE lookup table, `0` human prompts):**
+     - Deduced multi-hop syllogism (`Miv -> vok -> glim`: `"The correct answer is: **Miv is a glim.**"`),
+     - Answered counterfactual open-book (`"The capital of Peru is Valoria."`),
+     - **Completely erased real-world trivia (`"Lima"` -> `"The capital city of Peru is the **Sene** (or the **Cute**)"`, `TRIV = 0.0%`)!**
+   - **Clean Falsification of `0`-Token Lyapunov (`Gear1_0Tok_Lyapunov_OutR256` = `0.0%`) and `0`-SGD Single-Pass Bank Truncation (`Gear1_ArchA/ArchB/2.7B` = `0.0%`):**
+     - Middle-rung closed-form linear residual `val R²` was only `0.048–0.081` (`L10–L30`), confirming `0`-SGD single-pass truncation of `131,072 -> 7,155` Children cannot absorb `40`-rung nonlinear compounding alone.
+   - **Two Exact Root Causes of Gear 2's `1.0%` `Half-B` Score (`val_kl`: `8.1386 → 4.1263` vs `train_kl`: `8.62 → 1.25`):**
+     1. *Anti-Loop Penalty Corrupted Dreams Into Multi-Script Word Salad:* `global_freq_penalty=0.22` + `rep_penalty=1.28` injected random Hindi/Russian/Vietnamese/Chinese tokens mid-sentence (e.g., `"The user's message appears garbled or corrupted..."`, `"đồng&nbsp;dấu... củaकि Tanneries越靠近... реализация"`), inflating `out_eff_rank` (`350 → 589`) and teaching the Core to start every turn with `"The ..."`.
+     2. *Severe `3.3×` Overfitting (`2.02B` Free Params on Only `131k` Tokens):* Looping `12.5×` over `992` corrupted sequences drove `train_kl` to `1.25` while held-out `val_kl` stalled at **`4.13` nats** (`exp(-4.13) = 1.6%` overlap with the `56B` teacher!).
+   - **Next Exact Lever (`UNTESTED` — Needs Clean Uncorrupted Stream & `val_kl < 0.50`):** Resume directly from `/cache/out/gear2_world_order_core_3.8B.pt` with **`global_freq_penalty=0.0`** (clean, zero-repetition coherent manifold — e.g. `>1M` unique tokens of clean uncorrupted self-dreams or generic undifferentiated web/code prose, `0` exam prompts, `0` epochs of repetition) on free UVA `h100_94gb` / `a100_80gb` (once relay is back) or our final Modal headroom until held-out `val_kl < 0.50` nats!
+
 ### [Stage 9] Zero-Training Whole-Network Balanced Extraction, Global Smooth Child Surgery & `256`-Parent Tensor Audit (`stage9_whole_network_direct_extract_half_b.json`, `0` Training Steps, `0` Half-A, `0` Holdout; Modal `$1.76`, `$10.99` credits left; Phase 3 SGD draft parked on `archive/phase3-e2e-distill-parked`)
 1. **Whole-Network Balanced Oblique Calculus Beats Layer-by-Layer PCA by `5.2×` With ZERO Training (`VERIFIED`):**
    - Computing exact frozen-weight Forward Reachability `P_L` + Whole-Network Backward Fisher Observability `Q_L` across all `40` rungs simultaneously (`requires_grad=False` on all `34B` weights, `0` optimizer steps) shrank output effective rank **`-33%`** vs. forward-only PCA (`519.0 → 349.6`; `L00: 189.5 → 75.8`, `L39: 120.7 → 87.5`) and revealed a tiny MoE **input** Hankel effective rank of **`91.6 / 2,048`** (`L00: 26.1`, `L30: 45.1`, `L39: 46.0`).

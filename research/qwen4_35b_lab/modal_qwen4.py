@@ -45,6 +45,8 @@ qwen4_image = (
         "numpy",
         "safetensors",
         "transformers==5.27.0",
+        "flash-linear-attention",
+        "einops",
         "huggingface_hub",
         "hf_transfer",
         "tiktoken",
@@ -932,6 +934,108 @@ def run_whole_network_direct_extract_h200(
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=131072,
+    timeout=3000,
+)
+def run_world_order_gear1_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    cal_seqs: int = 256,
+    cal_len: int = 128,
+    fisher_seqs: int = 128,
+    rollout_seqs: int = 128,
+    n_fisher_probes: int = 3,
+    smooth_gate_mode: str = "natural_mirror_tanh",
+) -> Dict[str, Any]:
+    """GEAR 1: 100% Zero-SGD World-Order Reorganization + 0-Token Lyapunov + Active Spectral Dreams on H200."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase4_world_order_core_qwen4.py",
+        "--mode", "gear1",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--cal_seqs", str(cal_seqs),
+        "--cal_len", str(cal_len),
+        "--fisher_seqs", str(fisher_seqs),
+        "--rollout_seqs", str(rollout_seqs),
+        "--n_fisher_probes", str(n_fisher_probes),
+        "--smooth_gate_mode", str(smooth_gate_mode),
+    ]
+    try:
+        subprocess.run(cmd, env=env, check=True)
+    finally:
+        vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage10_world_order_gear1_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=131072,
+    timeout=3600,
+)
+def run_world_order_gear2_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    cal_len: int = 128,
+    gear2_seqs: int = 1024,
+    gear2_hk_sigma: float = 0.50,
+    gear2_hk_pairs: int = 2,
+    gear2_steps: int = 400,
+    gear2_lr: float = 6.0e-4,
+    gear2_anchor_w: float = 4.0,
+) -> Dict[str, Any]:
+    """GEAR 2: Zero-Human-Text Coupled Operator Continuation (Init=Gear 1, Target=HK_0.50 Teacher) on H200."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase4_world_order_core_qwen4.py",
+        "--mode", "gear2",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--cal_len", str(cal_len),
+        "--gear2_seqs", str(gear2_seqs),
+        "--gear2_hk_sigma", str(gear2_hk_sigma),
+        "--gear2_hk_pairs", str(gear2_hk_pairs),
+        "--gear2_steps", str(gear2_steps),
+        "--gear2_lr", str(gear2_lr),
+        "--gear2_anchor_w", str(gear2_anchor_w),
+    ]
+    try:
+        subprocess.run(cmd, env=env, check=True)
+    finally:
+        vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage10_world_order_gear2_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -947,8 +1051,97 @@ def main(
     cal_len: int = 128,
     n_fisher_probes: int = 4,
     smooth_gate_mode: str = "natural_mirror_tanh",
+    gear2_seqs: int = 1024,
+    gear2_steps: int = 400,
+    gear2_lr: float = 6.0e-4,
+    gear2_hk_sigma: float = 0.50,
+    gear2_hk_pairs: int = 2,
 ) -> None:
     budget_before = _check_budget_guard("pre-run")
+    if mode == "world_order_gear1":
+        n_c = 256 if cal_seqs == 64 else cal_seqs
+        n_p = 2 if n_fisher_probes == 4 else n_fisher_probes
+        print(
+            f"[modal] Running WORLD-ORDER GEAR 1 (0 SGD, 0 human prompts, spectral dreams={n_c}x{cal_len}, "
+            f"0-tok Lyapunov + RouterSteeredChildBank + Conv3GramPLE) on H200...",
+            flush=True,
+        )
+        res = run_world_order_gear1_h200.remote(
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            cal_seqs=n_c,
+            cal_len=cal_len,
+            fisher_seqs=min(128, n_c),
+            rollout_seqs=min(128, n_c),
+            n_fisher_probes=n_p,
+            smooth_gate_mode=smooth_gate_mode,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage10_world_order_gear1_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED GEAR 1 RESULTS TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        print("Parent coverage:", json.dumps(res["report"].get("parent_coverage_stats", {})))
+        print("Conv3GramPLE val R^2:", res["report"].get("ple_conv3gram_val_r2"))
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            pa = vd.get("param_accounting") or {}
+            print(
+                f"  {vn:38s} | tot={pa.get('total_standalone_B', 0):>5.2f}B (moe={pa.get('moe_B', 0):>5.2f}B) | "
+                f"REAS={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML={100*cs['multilingual_openbook']['acc']:3.0f}/{100*cs['multilingual_trivia']['acc']:3.0f}"
+            )
+        print("\nMulti-token generation samples (Gear 1 3.8B standalone):", flush=True)
+        for gs in res["report"].get("multi_token_generation_samples_3.8B", []):
+            print(f"  [{gs['tag']:12s}] -> {gs['output']!r}", flush=True)
+        budget_after = _query_modal_credits()
+        _log_modal_spend("world_order_gear1", budget_before, budget_after, res["elapsed_min"])
+        return
+    if mode == "world_order_gear2":
+        print(
+            f"[modal] Running WORLD-ORDER GEAR 2 (Init=Gear1, 0 human prompts, dreams={gear2_seqs}x{cal_len}, "
+            f"HK_sigma={gear2_hk_sigma}, steps={gear2_steps}, lr={gear2_lr}) on H200...",
+            flush=True,
+        )
+        res = run_world_order_gear2_h200.remote(
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            cal_len=cal_len,
+            gear2_seqs=gear2_seqs,
+            gear2_hk_sigma=gear2_hk_sigma,
+            gear2_hk_pairs=gear2_hk_pairs,
+            gear2_steps=gear2_steps,
+            gear2_lr=gear2_lr,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage10_world_order_gear2_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED GEAR 2 RESULTS TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            pa = vd.get("param_accounting") or {}
+            print(
+                f"  {vn:38s} | tot={pa.get('total_standalone_B', 0):>5.2f}B (moe={pa.get('moe_B', 0):>5.2f}B) | "
+                f"REAS={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML={100*cs['multilingual_openbook']['acc']:3.0f}/{100*cs['multilingual_trivia']['acc']:3.0f}"
+            )
+        print("\nMulti-token generation samples (Gear 2 3.8B standalone):", flush=True)
+        for gs in res["report"].get("multi_token_generation_samples_3.8B", []):
+            print(f"  [{gs['tag']:12s}] -> {gs['output']!r}", flush=True)
+        budget_after = _query_modal_credits()
+        _log_modal_spend("world_order_gear2", budget_before, budget_after, res["elapsed_min"])
+        return
     if mode == "direct_extract":
         print(
             f"[modal] Running Whole-Network Balanced Direct Extraction (ZERO TRAINING!, "
