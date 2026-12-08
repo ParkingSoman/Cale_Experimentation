@@ -9,22 +9,28 @@
 ## 2. The Network's Lens Only (Hard Ban on Human Boxes)
 - **Speak & Think Strictly in Geometry:** Frame every hypothesis, discovery script, and report strictly in the network's own geometric objects on **one unified computational manifold**:
   - **Tree Rungs** (continuous logical depth emerging from causal wiring, never discrete storage shelves),
-  - **Continuous Folds** & **Reasoning Paths** (smooth, reusable trajectory roads grown organically from **`0% -> Core`** to the **Knife-Edge**),
-  - **Encyclopedia Clouds** (localized, prickly pockets and side-branching sub-forests felt at the boundary and cut off),
-  - **Attention Bookmarks** (temporal anchors pinning states along active paths).
-- **Zero Human Boxes in Discovery:** NEVER frame thinking, code, or explanations around human storage shelves (*layers, MoE slots, routers, always-on spine, guessed head job titles*) or human task silos (*code, math, chat, rings*). All discovery scripts import **only** `UnifiedNetworkCanvas` (`research/kimi_k31_lab/geometry_canvas/canvas_api.py`). Translation to/from physical storage tensors lives strictly inside isolated `geometry_canvas/boundary/` adapters (enforced mechanically by `.agents/hooks.json` + `tools/geometry_lens_guard.py`).
+  - **Attention Bookmarks (Tiny High-Leverage Control Surface):** The `~1%` cross-position steering system that links words/variables across context and gates downstream behavior — treat its tiny size as a superpower, never a limitation, and never anchor it on punctuation alone.
+  - **Explicit Parent → Child Trees (Zero Superposition Assumption):** Every routing gate (MoE or dense) is a **Parent** feeding **Children** (splitting dual sign doors `+ × +` vs. `− × −` per `essay.md`) into downstream **Grandchildren**. Never assume arbitrary superposition.
+  - **Reasoning Paths vs. Interconnected Encyclopedia Clouds:** World knowledge is densely interconnected and re-converges with reasoning (NOT isolated dead-end cul-de-sacs). Separate **Bookmark-steered, constantly reused moderate operations** from **static-entity, rare extreme-tail memorization lookups**.
+  - **One Coupled, Shrinkable Object (NO Sacred Fixed Spine):** Never treat shared folds, attention projections, or residual width as an untouchable floor. When memorized branches are removed, every supporting transport direction across the whole network shrinks with them.
+- **Zero Human Boxes in Discovery:** NEVER frame thinking, code, or explanations around human storage shelves (*layers, MoE slots, routers, always-on spine, guessed head job titles*) or human task silos (*code, math, chat, rings*). All discovery scripts import **only** `UnifiedNetworkCanvas` (`canvas_api.py`). Translation to/from physical storage tensors lives strictly inside isolated `boundary/` adapters (enforced mechanically by `.agents/hooks.json` + `tools/geometry_lens_guard.py`).
 
-## 3. Strict Blind Build-vs-Exam Firewall (Zero Grade-As-You-Go Tuning)
+## 3. Fast-Iteration Lab Before Frontier Scale
+- **Prove End-to-End on `Qwen/Qwen4-35B-A3B` First:** `Qwen4-35B-A3B` (`40` layers, `3` Gated DeltaNet + `1` Qwen Sparse Attention, `256` MoE Parents × `512` Children, `4`-stream HyperConnections, plus explicit `20.5B` PLE N-gram table) is the exact hybrid architectural sibling of `2.78T` Kimi K3.1 Pro, running end-to-end on free UVA GPUs (`$0` Modal spend). Prove the blind `>= 100.0%` law end-to-end here first, then transfer it unmodified to `2.78T` Kimi (`$25.90` Modal credits preserved).
+- **No Constant DC Injection on Low-Rank Carriers:** Verified on Kimi `L91–L92` (`eff_rank = 1.06`): never inject static mean biases onto removed folds where sign cancellation causes norm blowups (`no_dc` restored `0.994` match).
+
+## 4. Strict Blind Build-vs-Exam Firewall (Zero Grade-As-You-Go Tuning)
 - **Discover Purely From Intrinsic Geometry:** Build and lock a candidate Core **100% blind** using only intrinsic shape, Tree Rungs, Folds, Paths, Clouds, and Bookmarks over undifferentiated trajectories — ZERO labels, ZERO benchmarks, ZERO accuracy scores during discovery.
 - **Never Grade-and-Tune:** Do NOT iterate on benchmark errors or run benchmark-guided tuning loops. Lock the geometric Core blind first, then run the strictly separated sealed exam **once** to test whether the geometric principle holds. If it fails, return solely to understanding the **geometry itself**.
 
-## 4. Communication, Determinism & Engineering Hygiene
+## 5. Communication, Determinism & Engineering Hygiene
 - **Plain English First (Hard Jargon Gate & 3-Check Claim Gate):** Lead with 1–3 short plain-English bullets + key numbers. No raw math jargon, Greek letters, equations, or internal tensor names above **"Under the Hood (Code Details)"**. Before any strong claim, verify raw outputs directly and name what remains untested.
 - **Determinism & Mac-Floor UVA Routing:** Exact `0.0` run-to-run determinism, `TF32=False`, zero random seeds. Never submit/widen UVA jobs onto cards worse than Apple M5 (`24 GB`, `bf16`) — use `h100_94gb|a100_80gb|a100_40gb|a40` (widening at most to `rtx_6000|rtx_5080|rtx_4000_ada|a4500`, `widen_after_s=0`, `memory_gb=16..18`).
 - **Git Hygiene:** Branch, commit exact clean paths, and push to `origin` after every completed step.
 
 ## Home Map
-- **Active Network-Native Canvas:** `research/kimi_k31_lab/geometry_canvas/` (`canvas_api.py` for discovery; `boundary/` for isolated storage translation)
+- **Active Fast-Iteration MoE Lab (`Qwen4-35B-A3B`):** `research/qwen4_35b_lab/geometry_canvas/` (`canvas_api.py` for discovery; `boundary/` for isolated storage translation; `sealed_exam/` for blind eval)
+- **Frontier Kimi Canvas (`2.78T`):** `research/kimi_k31_lab/geometry_canvas/` (`canvas_api.py`, `boundary/`, `sealed_exam/`)
 - **Mechanical Lens Guard:** `tools/geometry_lens_guard.py` & `.agents/hooks.json`
 - **Archived/Parked Ideas:** `research/reasoning_geometry/archived_ideas.md`
 - **Clean-Networks Anchor & Python Env:** `research/clean/curves/map_agents/essay.md`, `research/clean/curves/.venv/bin/python`

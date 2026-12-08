@@ -23,7 +23,10 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CANVAS_REL = "research/kimi_k31_lab/geometry_canvas"
+CANVAS_RELS = (
+    "research/kimi_k31_lab/geometry_canvas",
+    "research/qwen4_35b_lab/geometry_canvas",
+)
 
 # Banned patterns inside pure discovery code (`geometry_canvas/*.py`, excluding `boundary/` and `sealed_exam/`)
 BANNED_RULES: List[Tuple[str, str, str]] = [
@@ -52,16 +55,16 @@ BANNED_RULES: List[Tuple[str, str, str]] = [
 
 def _is_guarded_discovery_path(path_str: str) -> bool:
     norm = path_str.replace("\\", "/")
-    if f"/{CANVAS_REL}/" not in norm and not norm.startswith(f"{CANVAS_REL}/"):
-        return False
     if not norm.endswith(".py"):
         return False
-    # Exempt isolated boundary adapters and isolated sealed exam folder
-    idx = norm.find(f"{CANVAS_REL}/")
-    rel_inside = norm[idx + len(CANVAS_REL) + 1 :]
-    if rel_inside.startswith("boundary/") or rel_inside.startswith("sealed_exam/"):
-        return False
-    return True
+    for canvas_rel in CANVAS_RELS:
+        if f"/{canvas_rel}/" in norm or norm.startswith(f"{canvas_rel}/"):
+            idx = norm.find(f"{canvas_rel}/")
+            rel_inside = norm[idx + len(canvas_rel) + 1 :]
+            if rel_inside.startswith("boundary/") or rel_inside.startswith("sealed_exam/"):
+                return False
+            return True
+    return False
 
 
 def scan_text(text: str) -> List[Tuple[str, str, str]]:
@@ -109,10 +112,11 @@ def handle_pre_tool_use() -> None:
 
 def handle_session_start() -> None:
     msg = (
-        "Network-Native Lens Active (GEMINI.md): Think and build strictly in Tree Rungs, "
-        "Continuous Folds, Reasoning Paths, Encyclopedia Clouds, and Attention Bookmarks via "
-        "`UnifiedNetworkCanvas`. Never frame discovery in human storage boxes (layers/experts/spine) "
-        "or task silos (rings/code/math), never grade-as-you-go, and hold the >=100.0% zero-degradation floor (95% = FAIL)."
+        "Network-Native Lens Active (GEMINI.md): Treat Attention Bookmarks (~1% tiny control surface) "
+        "as high-leverage steering over explicit Parent->Child trees (dual sign doors, zero superposition), "
+        "one coupled shrinkable object (NO fixed spine), and interconnected Encyclopedia Clouds vs. "
+        "Bookmark-steered operational reuse. Prove end-to-end on Qwen4-35B-A3B first, zero grade-as-you-go, "
+        "and hold the >=100.0% zero-degradation floor (95% = FAIL)."
     )
     print(
         json.dumps(
@@ -130,20 +134,20 @@ def handle_session_start() -> None:
 
 
 def run_cli_check(root: Path = REPO_ROOT) -> int:
-    canvas_dir = root / CANVAS_REL
-    if not canvas_dir.exists():
-        print(f"[geometry_lens_guard] {canvas_dir} does not exist yet (0 violations).")
-        return 0
     bad = 0
     checked = 0
-    for p in sorted(canvas_dir.rglob("*.py")):
-        if not _is_guarded_discovery_path(str(p)):
+    for canvas_rel in CANVAS_RELS:
+        canvas_dir = root / canvas_rel
+        if not canvas_dir.exists():
             continue
-        checked += 1
-        vs = scan_text(p.read_text(encoding="utf-8"))
-        for rid, tok, msg in vs:
-            bad += 1
-            print(f"FAIL {p.relative_to(root)} [{rid}] `{tok}`: {msg}")
+        for p in sorted(canvas_dir.rglob("*.py")):
+            if not _is_guarded_discovery_path(str(p)):
+                continue
+            checked += 1
+            vs = scan_text(p.read_text(encoding="utf-8"))
+            for rid, tok, msg in vs:
+                bad += 1
+                print(f"FAIL {p.relative_to(root)} [{rid}] `{tok}`: {msg}")
     if bad == 0:
         print(f"[geometry_lens_guard OK] checked {checked} discovery file(s), 0 violations.")
         return 0
@@ -153,8 +157,11 @@ def run_cli_check(root: Path = REPO_ROOT) -> int:
 def run_self_test() -> None:
     # 1. Path scoping checks
     assert _is_guarded_discovery_path("/repo/research/kimi_k31_lab/geometry_canvas/walk_paths.py")
+    assert _is_guarded_discovery_path("/repo/research/qwen4_35b_lab/geometry_canvas/bookmark_core.py")
     assert not _is_guarded_discovery_path("/repo/research/kimi_k31_lab/geometry_canvas/boundary/storage_to_canvas.py")
+    assert not _is_guarded_discovery_path("/repo/research/qwen4_35b_lab/geometry_canvas/boundary/stage_35b.py")
     assert not _is_guarded_discovery_path("/repo/research/kimi_k31_lab/geometry_canvas/sealed_exam/run_exam.py")
+    assert not _is_guarded_discovery_path("/repo/research/qwen4_35b_lab/geometry_canvas/sealed_exam/run_eval.py")
     assert not _is_guarded_discovery_path("/repo/cale/server.py")
 
     # 2. Violation detection checks
