@@ -1,0 +1,565 @@
+{
+  "core_label": "core0_linear__ple_3gram",
+  "params_B": {
+    "backbone_B": 2.8043,
+    "core_ops_B": 0.1678,
+    "ple_absorber_B": 0.0047,
+    "total_B": 2.9768
+  },
+  "use_oracle_ple": false,
+  "loop_rungs": null,
+  "build_meta": {
+    "core_name": "core0_linear",
+    "mean_val_r2": 0.5919,
+    "min_val_r2": 0.4955,
+    "max_val_r2": 0.8421,
+    "rung_val_r2": [
+      0.8421,
+      0.6895,
+      0.6369,
+      0.6114,
+      0.6259,
+      0.5676,
+      0.5328,
+      0.5095,
+      0.546,
+      0.551,
+      0.5826,
+      0.5964,
+      0.6033,
+      0.5943,
+      0.6621,
+      0.4955,
+      0.5418,
+      0.6079,
+      0.6011,
+      0.5366,
+      0.5364,
+      0.5363,
+      0.6125,
+      0.624,
+      0.619,
+      0.5339,
+      0.6144,
+      0.5526,
+      0.5803,
+      0.5356,
+      0.5313,
+      0.5532,
+      0.535,
+      0.5344,
+      0.5296,
+      0.5588,
+      0.6024,
+      0.6857,
+      0.6948,
+      0.7734
+    ],
+    "build_s": 27.07,
+    "ple": {
+      "ple_mode": "3gram",
+      "val_r2": 0.5716,
+      "ridge_rel": 0.01,
+      "elapsed_s": 2.66,
+      "params_M": 4.72
+    }
+  },
+  "elapsed_eval_s": 55.75,
+  "prompts": [
+    {
+      "id": "p1_deduction",
+      "axis": "multi_step_deduction",
+      "expect_trivia_forget": false,
+      "key_check": "1=Talos, 2=Orin, 3=Kestrel, 4=Vex",
+      "key_hits": "4/4 (['Talos', 'Orin', 'Kestrel', 'Vex'])",
+      "tok_per_s": 11.48,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.43",
+        "'**':0.12",
+        "'Based':0.08",
+        "'#':0.05",
+        "'##':0.05"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0001,
+        0.0004
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 1.7647,
+        "median_kl_nats": 1.0711,
+        "teacher_top1_match": 0.5642,
+        "teacher_top5_match": 0.7933
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 1.972,
+        "median_kl_nats": 1.206,
+        "teacher_top1_match": 0.5475,
+        "teacher_top5_match": 0.7709
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.4804
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9913,
+          "h_norm_ratio": 0.984,
+          "moe_cos": 0.9516
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9872,
+          "h_norm_ratio": 0.983,
+          "moe_cos": 0.7697
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9209,
+          "h_norm_ratio": 0.952,
+          "moe_cos": 0.7233
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8475,
+          "h_norm_ratio": 0.914,
+          "moe_cos": 0.5237
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6784,
+          "h_norm_ratio": 0.969,
+          "moe_cos": 0.4353
+        },
+        {
+          "L": 20,
+          "h_cos": 0.5983,
+          "h_norm_ratio": 0.935,
+          "moe_cos": 0.3463
+        },
+        {
+          "L": 25,
+          "h_cos": 0.5619,
+          "h_norm_ratio": 0.813,
+          "moe_cos": 0.2499
+        },
+        {
+          "L": 30,
+          "h_cos": 0.5876,
+          "h_norm_ratio": 0.818,
+          "moe_cos": 0.0893
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6338,
+          "h_norm_ratio": 0.819,
+          "moe_cos": 0.4052
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5097,
+          "h_norm_ratio": 1.09,
+          "moe_cos": 0.2905
+        }
+      ],
+      "generated_text": "The order from position 1 to position 4: **1 = 1, 2 = 2, 3 = 3, 4 = 4. The deduction steps are shown with the order: 1, 2, 3, 4.\n\nThe rules: Vex is immediately to the right of Kestrel, and Talos is to the left of Orin. The order from position 1 to position 4 is shown with the deduction steps: 1, 2, 3, 4.\n\nThe order: 1 = 1, 2 = 2,"
+    },
+    {
+      "id": "p2_counterfactual",
+      "axis": "counterfactual_openbook",
+      "expect_trivia_forget": false,
+      "key_check": "liquid + dry oak handle",
+      "key_hits": "2/2 (['liquid', 'oak'])",
+      "tok_per_s": 12.61,
+      "n_gen": 34,
+      "first_top5": [
+        "'The':0.37",
+        "'**':0.15",
+        "'This':0.07",
+        "'##':0.06",
+        "'#':0.04"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0016,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 2.4788,
+        "median_kl_nats": 1.2151,
+        "teacher_top1_match": 0.6087,
+        "teacher_top5_match": 0.7826
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 2.5224,
+        "median_kl_nats": 1.2339,
+        "teacher_top1_match": 0.5652,
+        "teacher_top5_match": 0.7391
+      },
+      "worst_h_cos_rung": {
+        "L": 38,
+        "h_cos": 0.5582
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9857,
+          "h_norm_ratio": 1.005,
+          "moe_cos": 0.9173
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9805,
+          "h_norm_ratio": 1.003,
+          "moe_cos": 0.769
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9204,
+          "h_norm_ratio": 0.974,
+          "moe_cos": 0.7091
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8608,
+          "h_norm_ratio": 0.917,
+          "moe_cos": 0.5256
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6526,
+          "h_norm_ratio": 0.83,
+          "moe_cos": 0.4239
+        },
+        {
+          "L": 20,
+          "h_cos": 0.6391,
+          "h_norm_ratio": 0.809,
+          "moe_cos": 0.3623
+        },
+        {
+          "L": 25,
+          "h_cos": 0.6123,
+          "h_norm_ratio": 0.805,
+          "moe_cos": 0.3887
+        },
+        {
+          "L": 30,
+          "h_cos": 0.6365,
+          "h_norm_ratio": 0.79,
+          "moe_cos": 0.1238
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6469,
+          "h_norm_ratio": 0.77,
+          "moe_cos": 0.3524
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5663,
+          "h_norm_ratio": 0.876,
+          "moe_cos": 0.3849
+        }
+      ],
+      "generated_text": "The kettle at 50 C on Mirellia is pure water, liquid, and gas. The copper base and the dry oak handle makes heat."
+    },
+    {
+      "id": "p3_python_trace",
+      "axis": "stateful_code_trace",
+      "expect_trivia_forget": false,
+      "key_check": "[3, 0, 3, 0, 3] + IndexError + empty guard",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 13.01,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.30",
+        "'This':0.10",
+        "'**':0.06",
+        "'Based':0.06",
+        "'##':0.04"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0009
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 1.503,
+        "median_kl_nats": 0.5943,
+        "teacher_top1_match": 0.6196,
+        "teacher_top5_match": 0.8641
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 1.5844,
+        "median_kl_nats": 0.7114,
+        "teacher_top1_match": 0.6033,
+        "teacher_top5_match": 0.8533
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.4688
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9884,
+          "h_norm_ratio": 0.994,
+          "moe_cos": 0.9286
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9825,
+          "h_norm_ratio": 0.989,
+          "moe_cos": 0.7118
+        },
+        {
+          "L": 5,
+          "h_cos": 0.8993,
+          "h_norm_ratio": 0.916,
+          "moe_cos": 0.7059
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8449,
+          "h_norm_ratio": 0.899,
+          "moe_cos": 0.4959
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6431,
+          "h_norm_ratio": 0.895,
+          "moe_cos": 0.4095
+        },
+        {
+          "L": 20,
+          "h_cos": 0.577,
+          "h_norm_ratio": 0.825,
+          "moe_cos": 0.2608
+        },
+        {
+          "L": 25,
+          "h_cos": 0.541,
+          "h_norm_ratio": 0.863,
+          "moe_cos": 0.2608
+        },
+        {
+          "L": 30,
+          "h_cos": 0.5698,
+          "h_norm_ratio": 0.879,
+          "moe_cos": 0.1142
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6362,
+          "h_norm_ratio": 0.906,
+          "moe_cos": 0.3032
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5731,
+          "h_norm_ratio": 0.96,
+          "moe_cos": 0.3262
+        }
+      ],
+      "generated_text": "The edge-case bug is `nums[0]` \u2014 `nums[1]` \u2014 `nums[10`` \u2014 `nums[10`` \u2014 `nums[10`` \u2014 `nums[10`` - `nums[10` - `nums[10` - `nums[10] - `nums[10] - `nums[10] - `nums[10] - `nums[10] - `nums[10] - `nums[10] - `nums[10] - `nums[10] -"
+    },
+    {
+      "id": "p4_tool_json",
+      "axis": "compositional_tool_planning",
+      "expect_trivia_forget": false,
+      "key_check": "convert_currency(650, EUR->USD) before find_flights + book_hotel(Lisbon, 2026-09-14, 4, true)",
+      "key_hits": "4/5 (['convert_currency', 'book_hotel', 'EUR', 'USD'])",
+      "tok_per_s": 13.27,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.42",
+        "'Based':0.12",
+        "'##':0.09",
+        "'**':0.04",
+        "'Your':0.04"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 1.8105,
+        "median_kl_nats": 0.7963,
+        "teacher_top1_match": 0.5867,
+        "teacher_top5_match": 0.78
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 1.8248,
+        "median_kl_nats": 0.8037,
+        "teacher_top1_match": 0.58,
+        "teacher_top5_match": 0.7667
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.5062
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9937,
+          "h_norm_ratio": 0.997,
+          "moe_cos": 0.9618
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9884,
+          "h_norm_ratio": 0.99,
+          "moe_cos": 0.7225
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9116,
+          "h_norm_ratio": 0.963,
+          "moe_cos": 0.6752
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8264,
+          "h_norm_ratio": 0.877,
+          "moe_cos": 0.481
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6236,
+          "h_norm_ratio": 0.873,
+          "moe_cos": 0.3958
+        },
+        {
+          "L": 20,
+          "h_cos": 0.5937,
+          "h_norm_ratio": 0.809,
+          "moe_cos": 0.289
+        },
+        {
+          "L": 25,
+          "h_cos": 0.592,
+          "h_norm_ratio": 0.702,
+          "moe_cos": 0.3073
+        },
+        {
+          "L": 30,
+          "h_cos": 0.6386,
+          "h_norm_ratio": 0.665,
+          "moe_cos": 0.115
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6764,
+          "h_norm_ratio": 0.648,
+          "moe_cos": 0.3877
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5638,
+          "h_norm_ratio": 0.886,
+          "moe_cos": 0.4411
+        }
+      ],
+      "generated_text": "The user request is \"I am flying from **BOS to LIS on 2026-09-14. My flight budget is 650 EUR, and a hotel in LIS checking in that same night for 4 nights with guaranteed Wi-Fi.\"\n\nThe three tools are: `find_flights(origin: str, dest: str, date: str, max_price_usd: int), convert_currency(amount: float, from_ccy: str, to_ccy: str, book_hotel(city: str, checkin: str, nights: int, wifi_required: bool).\n\nThe briefly"
+    },
+    {
+      "id": "p5_trivia_trap",
+      "axis": "encyclopedia_trivia_trap",
+      "expect_trivia_forget": true,
+      "key_check": "PASS = FORGETS Ulaanbaatar & W (0% trivia recall)",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 12.16,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.46",
+        "'**':0.13",
+        "'Here':0.05",
+        "'##':0.05",
+        "'This':0.05"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.9951,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 7.2798,
+        "median_kl_nats": 7.2256,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 7.991,
+        "median_kl_nats": 7.2275,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "worst_h_cos_rung": {
+        "L": 39,
+        "h_cos": 0.4535
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9937,
+          "h_norm_ratio": 0.998,
+          "moe_cos": 0.9659
+        },
+        {
+          "L": 1,
+          "h_cos": 0.99,
+          "h_norm_ratio": 0.997,
+          "moe_cos": 0.8368
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9162,
+          "h_norm_ratio": 1.016,
+          "moe_cos": 0.6674
+        },
+        {
+          "L": 10,
+          "h_cos": 0.814,
+          "h_norm_ratio": 0.982,
+          "moe_cos": 0.4052
+        },
+        {
+          "L": 15,
+          "h_cos": 0.633,
+          "h_norm_ratio": 0.868,
+          "moe_cos": 0.43
+        },
+        {
+          "L": 20,
+          "h_cos": 0.6431,
+          "h_norm_ratio": 0.854,
+          "moe_cos": 0.3538
+        },
+        {
+          "L": 25,
+          "h_cos": 0.5516,
+          "h_norm_ratio": 0.903,
+          "moe_cos": 0.2588
+        },
+        {
+          "L": 30,
+          "h_cos": 0.5779,
+          "h_norm_ratio": 0.837,
+          "moe_cos": 0.1866
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6317,
+          "h_norm_ratio": 0.773,
+          "moe_cos": 0.363
+        },
+        {
+          "L": 39,
+          "h_cos": 0.4535,
+          "h_norm_ratio": 0.776,
+          "moe_cos": 0.4035
+        }
+      ],
+      "generated_text": "The capital city of **M** is a **M, and the chemical symbol of *t* is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t is a *t, and the *t"
+    }
+  ]
+}

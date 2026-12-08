@@ -112,13 +112,13 @@ def handle_pre_tool_use() -> None:
 
 def handle_session_start() -> None:
     msg = (
-        "BREAKTHROUGH AMBITION & NETWORK-NATIVE LENS (GEMINI.md + research/qwen4_35b_lab/IDEAS_AND_FINDINGS.md): "
-        "Be 100x more ambitious — NEVER settle for incremental sparks, timid 10-50% ablations, or proxy metrics. "
-        "Attack the order-of-magnitude breakthrough directly: extract a few-billion-parameter Reasoning Core that "
-        "ties or beats Qwen4-35B-A3B (>=100.0% real intelligence, 0% encyclopedia bloat; 95% = FAIL) BEFORE scaling "
-        "to 2.78T Kimi. Read IDEAS_AND_FINDINGS.md first, treat Attention Bookmarks (~1% control surface), explicit "
-        "Parent->Child trees (dual sign doors, zero superposition), and coupled shrinking as breakthrough levers, "
-        "and keep zero grade-as-you-go discipline."
+        "1000x REVOLUTIONARY LOCAL-MAC REASONING CORE LAW (GEMINI.md + research/qwen4_35b_lab/IDEAS_AND_FINDINGS.md): "
+        "NEVER optimize/mask switches inside the 256 MoE rooms, NEVER sneak gradient training/distillation back in, "
+        "and NEVER run 10-variant cloud GPU buffets for iteration. Delete ALL 256 experts (32.2B) and the 20.5B PLE "
+        "table completely: directly calculate (0 SGD) ONE radical <3B zero-expert Reasoning Core at a time locally on "
+        "this Apple M5 (research/qwen4_35b_lab/local_mac_lab/), weaponizing Attention Bookmarks (~1% control surface), "
+        "smooth continuous fields, and depth/manifold collapse. Inspect its actual multi-token logical outputs AND "
+        "per-rung probabilities on 5 disjoint diagnostic prompts before touching any cloud GPU or sealed exam."
     )
     print(
         json.dumps(

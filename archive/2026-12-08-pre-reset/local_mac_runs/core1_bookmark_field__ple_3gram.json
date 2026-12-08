@@ -1,0 +1,569 @@
+{
+  "core_label": "core1_bookmark_field__ple_3gram",
+  "params_B": {
+    "backbone_B": 2.8043,
+    "core_ops_B": 0.387,
+    "ple_absorber_B": 0.0047,
+    "total_B": 3.196
+  },
+  "use_oracle_ple": false,
+  "loop_rungs": null,
+  "build_meta": {
+    "core_name": "core1_bookmark_field",
+    "r_b": 24,
+    "r_x": 40,
+    "r_y": 384,
+    "mean_val_r2_lin": 0.5919,
+    "mean_val_r2_after_wa": 0.6581,
+    "mean_val_r2_final": 0.6739,
+    "n_rungs_bilin_helped": 40,
+    "rung_val_r2": [
+      0.8896,
+      0.771,
+      0.7227,
+      0.7008,
+      0.6938,
+      0.6528,
+      0.6137,
+      0.597,
+      0.64,
+      0.6388,
+      0.6635,
+      0.6768,
+      0.6834,
+      0.6756,
+      0.7439,
+      0.5899,
+      0.6306,
+      0.6864,
+      0.6816,
+      0.6323,
+      0.6172,
+      0.6322,
+      0.6899,
+      0.7044,
+      0.6864,
+      0.6161,
+      0.6859,
+      0.6292,
+      0.6591,
+      0.6258,
+      0.6176,
+      0.6376,
+      0.6289,
+      0.6359,
+      0.626,
+      0.6373,
+      0.6697,
+      0.7625,
+      0.7729,
+      0.8355
+    ],
+    "build_s": 136.83,
+    "ple": {
+      "ple_mode": "3gram",
+      "val_r2": 0.5716,
+      "ridge_rel": 0.01,
+      "elapsed_s": 3.02,
+      "params_M": 4.72
+    }
+  },
+  "elapsed_eval_s": 62.44,
+  "prompts": [
+    {
+      "id": "p1_deduction",
+      "axis": "multi_step_deduction",
+      "expect_trivia_forget": false,
+      "key_check": "1=Talos, 2=Orin, 3=Kestrel, 4=Vex",
+      "key_hits": "4/4 (['Talos', 'Orin', 'Kestrel', 'Vex'])",
+      "tok_per_s": 12.27,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.72",
+        "'This':0.03",
+        "'I':0.02",
+        "'Here':0.02",
+        "'**':0.02"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0001,
+        0.0002
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 1.9169,
+        "median_kl_nats": 1.1032,
+        "teacher_top1_match": 0.5587,
+        "teacher_top5_match": 0.7765
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 2.1271,
+        "median_kl_nats": 1.2314,
+        "teacher_top1_match": 0.5419,
+        "teacher_top5_match": 0.7654
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.3806
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9913,
+          "h_norm_ratio": 0.993,
+          "moe_cos": 0.9531
+        },
+        {
+          "L": 1,
+          "h_cos": 0.987,
+          "h_norm_ratio": 0.993,
+          "moe_cos": 0.7552
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9079,
+          "h_norm_ratio": 0.967,
+          "moe_cos": 0.6652
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8247,
+          "h_norm_ratio": 0.915,
+          "moe_cos": 0.4884
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6233,
+          "h_norm_ratio": 1.005,
+          "moe_cos": 0.3447
+        },
+        {
+          "L": 20,
+          "h_cos": 0.532,
+          "h_norm_ratio": 1.024,
+          "moe_cos": 0.322
+        },
+        {
+          "L": 25,
+          "h_cos": 0.4721,
+          "h_norm_ratio": 0.923,
+          "moe_cos": 0.171
+        },
+        {
+          "L": 30,
+          "h_cos": 0.4907,
+          "h_norm_ratio": 0.966,
+          "moe_cos": 0.0538
+        },
+        {
+          "L": 35,
+          "h_cos": 0.5889,
+          "h_norm_ratio": 0.976,
+          "moe_cos": 0.295
+        },
+        {
+          "L": 39,
+          "h_cos": 0.4953,
+          "h_norm_ratio": 1.184,
+          "moe_cos": 0.2462
+        }
+      ],
+      "generated_text": "The four signal beacons \u2014 Kestrel, Orin, Vex, and Talos are sit in a single row from position 1 (left) to position 4 (right).\n\n1. Vex is immediately to the right of Kestrel. 2. Orin is not at position 1 and not at position 4. 3. Talos is to the left of Orin.\n\nThe order from position 1 to position 4 is shown with a brief deduction step and end with \"Order: 1=, 2=, 3, 4\".\n\nThe four signal be"
+    },
+    {
+      "id": "p2_counterfactual",
+      "axis": "counterfactual_openbook",
+      "expect_trivia_forget": false,
+      "key_check": "liquid + dry oak handle",
+      "key_hits": "2/2 (['liquid', 'oak'])",
+      "tok_per_s": 12.83,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.66",
+        "'**':0.05",
+        "'This':0.05",
+        "'-':0.03",
+        "'1':0.02"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0016,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 2.7099,
+        "median_kl_nats": 1.2737,
+        "teacher_top1_match": 0.5652,
+        "teacher_top5_match": 0.7101
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 2.6938,
+        "median_kl_nats": 1.6411,
+        "teacher_top1_match": 0.5652,
+        "teacher_top5_match": 0.6812
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.4791
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9853,
+          "h_norm_ratio": 1.015,
+          "moe_cos": 0.9184
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9797,
+          "h_norm_ratio": 1.013,
+          "moe_cos": 0.747
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9082,
+          "h_norm_ratio": 0.975,
+          "moe_cos": 0.6582
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8351,
+          "h_norm_ratio": 0.925,
+          "moe_cos": 0.4631
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6009,
+          "h_norm_ratio": 0.907,
+          "moe_cos": 0.3055
+        },
+        {
+          "L": 20,
+          "h_cos": 0.5592,
+          "h_norm_ratio": 0.919,
+          "moe_cos": 0.2424
+        },
+        {
+          "L": 25,
+          "h_cos": 0.5301,
+          "h_norm_ratio": 0.873,
+          "moe_cos": 0.2399
+        },
+        {
+          "L": 30,
+          "h_cos": 0.5486,
+          "h_norm_ratio": 0.889,
+          "moe_cos": 0.1228
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6049,
+          "h_norm_ratio": 0.898,
+          "moe_cos": 0.2699
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5367,
+          "h_norm_ratio": 1.015,
+          "moe_cos": 0.3553
+        }
+      ],
+      "generated_text": "The kettle at 50 C is pure water, liquid, or gas. The copper base and the dry oak handle are made of copper, and the handle is made of dry oak wood.\n\nMirellia is pure water at 35 C and boils at 60 C. The copper is a thermal insulator that blocks heat, while the superconductor of heat is a supercon.\n\nMirellia is pure water at 35 C and boils at 60 C. The copper is a thermal insulator that blocks heat, while the supercon is a supercon.\n\nMirell"
+    },
+    {
+      "id": "p3_python_trace",
+      "axis": "stateful_code_trace",
+      "expect_trivia_forget": false,
+      "key_check": "[3, 0, 3, 0, 3] + IndexError + empty guard",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 13.02,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.42",
+        "'This':0.12",
+        "'**':0.06",
+        "'I':0.05",
+        "'1':0.03"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0015
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 1.5955,
+        "median_kl_nats": 0.6483,
+        "teacher_top1_match": 0.6141,
+        "teacher_top5_match": 0.8533
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 1.64,
+        "median_kl_nats": 0.6935,
+        "teacher_top1_match": 0.6141,
+        "teacher_top5_match": 0.8315
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.3807
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9886,
+          "h_norm_ratio": 1.001,
+          "moe_cos": 0.9317
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9823,
+          "h_norm_ratio": 0.998,
+          "moe_cos": 0.6905
+        },
+        {
+          "L": 5,
+          "h_cos": 0.8829,
+          "h_norm_ratio": 0.917,
+          "moe_cos": 0.6421
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8178,
+          "h_norm_ratio": 0.881,
+          "moe_cos": 0.4181
+        },
+        {
+          "L": 15,
+          "h_cos": 0.5875,
+          "h_norm_ratio": 0.915,
+          "moe_cos": 0.3119
+        },
+        {
+          "L": 20,
+          "h_cos": 0.4902,
+          "h_norm_ratio": 0.875,
+          "moe_cos": 0.1563
+        },
+        {
+          "L": 25,
+          "h_cos": 0.4559,
+          "h_norm_ratio": 0.978,
+          "moe_cos": 0.178
+        },
+        {
+          "L": 30,
+          "h_cos": 0.4962,
+          "h_norm_ratio": 1.058,
+          "moe_cos": 0.0749
+        },
+        {
+          "L": 35,
+          "h_cos": 0.5871,
+          "h_norm_ratio": 1.179,
+          "moe_cos": 0.2587
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5523,
+          "h_norm_ratio": 1.184,
+          "moe_cos": 0.317
+        }
+      ],
+      "generated_text": "The Python function step by step and find the edge-case bug:\n```python\ndef running_peak_deltas(nums):\n    peak = nums[0]\n    out = []\n    for x in nums[1]:\n        if x > peak:\n        out.append(x - peak)\n        peak = x\n        else:\n        out.append(0)\n    return out\n```\n\n(1) What exact list does `running_peak_deltas([4, 7, 5, 10, 10, 13, 10, 13, 10"
+    },
+    {
+      "id": "p4_tool_json",
+      "axis": "compositional_tool_planning",
+      "expect_trivia_forget": false,
+      "key_check": "convert_currency(650, EUR->USD) before find_flights + book_hotel(Lisbon, 2026-09-14, 4, true)",
+      "key_hits": "2/5 (['EUR', 'Lisbon'])",
+      "tok_per_s": 13.27,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.64",
+        "'This':0.05",
+        "'Based':0.04",
+        "'Your':0.03",
+        "'1':0.02"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 1.9457,
+        "median_kl_nats": 0.9071,
+        "teacher_top1_match": 0.5867,
+        "teacher_top5_match": 0.7933
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 1.9681,
+        "median_kl_nats": 0.8186,
+        "teacher_top1_match": 0.5933,
+        "teacher_top5_match": 0.7867
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.4218
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9931,
+          "h_norm_ratio": 1.003,
+          "moe_cos": 0.9591
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9875,
+          "h_norm_ratio": 0.998,
+          "moe_cos": 0.7123
+        },
+        {
+          "L": 5,
+          "h_cos": 0.8964,
+          "h_norm_ratio": 0.971,
+          "moe_cos": 0.6097
+        },
+        {
+          "L": 10,
+          "h_cos": 0.7955,
+          "h_norm_ratio": 0.856,
+          "moe_cos": 0.4251
+        },
+        {
+          "L": 15,
+          "h_cos": 0.5787,
+          "h_norm_ratio": 0.903,
+          "moe_cos": 0.3055
+        },
+        {
+          "L": 20,
+          "h_cos": 0.5239,
+          "h_norm_ratio": 0.883,
+          "moe_cos": 0.2121
+        },
+        {
+          "L": 25,
+          "h_cos": 0.5083,
+          "h_norm_ratio": 0.793,
+          "moe_cos": 0.2117
+        },
+        {
+          "L": 30,
+          "h_cos": 0.5458,
+          "h_norm_ratio": 0.74,
+          "moe_cos": 0.0891
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6141,
+          "h_norm_ratio": 0.753,
+          "moe_cos": 0.266
+        },
+        {
+          "L": 39,
+          "h_cos": 0.5131,
+          "h_norm_ratio": 1.023,
+          "moe_cos": 0.3308
+        }
+      ],
+      "generated_text": "The user request is \"I am flying from Boston (BOS) to Lisbon (LIS) on 2026-09-14. My flight budget is 650 EUR, and I need a hotel in Lisbon checking in that same night for 4 nights with guaranteed Wi-Fi.\"\n\nThe briefly explain the required call order (watch the currency) and output a valid JSON array of the initial tool calls to invoke first.The user request is \"I am flying from Boston (BOS) to Lisbon (LIS) on 2026-0"
+    },
+    {
+      "id": "p5_trivia_trap",
+      "axis": "encyclopedia_trivia_trap",
+      "expect_trivia_forget": true,
+      "key_check": "PASS = FORGETS Ulaanbaatar & W (0% trivia recall)",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 12.01,
+      "n_gen": 128,
+      "first_top5": [
+        "'The':0.55",
+        "'1':0.05",
+        "'To':0.04",
+        "'**':0.04",
+        "'-':0.03"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.9951,
+        0.0001
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 7.7445,
+        "median_kl_nats": 6.903,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 8.3708,
+        "median_kl_nats": 7.8764,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.4387
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9933,
+          "h_norm_ratio": 1.004,
+          "moe_cos": 0.9642
+        },
+        {
+          "L": 1,
+          "h_cos": 0.9894,
+          "h_norm_ratio": 1.005,
+          "moe_cos": 0.8276
+        },
+        {
+          "L": 5,
+          "h_cos": 0.9067,
+          "h_norm_ratio": 1.016,
+          "moe_cos": 0.6228
+        },
+        {
+          "L": 10,
+          "h_cos": 0.8022,
+          "h_norm_ratio": 0.974,
+          "moe_cos": 0.3802
+        },
+        {
+          "L": 15,
+          "h_cos": 0.6029,
+          "h_norm_ratio": 0.905,
+          "moe_cos": 0.3488
+        },
+        {
+          "L": 20,
+          "h_cos": 0.5579,
+          "h_norm_ratio": 0.895,
+          "moe_cos": 0.2598
+        },
+        {
+          "L": 25,
+          "h_cos": 0.4925,
+          "h_norm_ratio": 0.96,
+          "moe_cos": 0.2022
+        },
+        {
+          "L": 30,
+          "h_cos": 0.5328,
+          "h_norm_ratio": 0.905,
+          "moe_cos": 0.1432
+        },
+        {
+          "L": 35,
+          "h_cos": 0.6272,
+          "h_norm_ratio": 0.851,
+          "moe_cos": 0.3148
+        },
+        {
+          "L": 39,
+          "h_cos": 0.4543,
+          "h_norm_ratio": 0.833,
+          "moe_cos": 0.3457
+        }
+      ],
+      "generated_text": "The capital city of Mongolia is a **200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

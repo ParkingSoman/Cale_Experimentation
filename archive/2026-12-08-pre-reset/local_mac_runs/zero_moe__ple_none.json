@@ -1,0 +1,515 @@
+{
+  "core_label": "zero_moe__ple_none",
+  "params_B": {
+    "backbone_B": 2.8043,
+    "core_ops_B": 0.0,
+    "ple_absorber_B": 0.0,
+    "total_B": 2.8043
+  },
+  "use_oracle_ple": false,
+  "loop_rungs": null,
+  "build_meta": {
+    "core_name": "zero_moe",
+    "ple": {
+      "ple_mode": "none"
+    }
+  },
+  "elapsed_eval_s": 47.79,
+  "prompts": [
+    {
+      "id": "p1_deduction",
+      "axis": "multi_step_deduction",
+      "expect_trivia_forget": false,
+      "key_check": "1=Talos, 2=Orin, 3=Kestrel, 4=Vex",
+      "key_hits": "2/4 (['Talos', 'Orin'])",
+      "tok_per_s": 12.72,
+      "n_gen": 96,
+      "first_top5": [
+        "'\\n':0.01",
+        "'D':0.00",
+        "'<':0.00",
+        "'d':0.00",
+        "'O':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0001,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 3.5843,
+        "median_kl_nats": 3.4339,
+        "teacher_top1_match": 0.3464,
+        "teacher_top5_match": 0.5587
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 3.753,
+        "median_kl_nats": 3.7958,
+        "teacher_top1_match": 0.324,
+        "teacher_top5_match": 0.5363
+      },
+      "worst_h_cos_rung": {
+        "L": 22,
+        "h_cos": 0.1
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9131,
+          "h_norm_ratio": 0.787,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.7484,
+          "h_norm_ratio": 0.865,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.1468,
+          "h_norm_ratio": 2.726,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.1448,
+          "h_norm_ratio": 2.31,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1283,
+          "h_norm_ratio": 1.221,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1244,
+          "h_norm_ratio": 0.826,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.14,
+          "h_norm_ratio": 0.69,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2398,
+          "h_norm_ratio": 0.904,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3493,
+          "h_norm_ratio": 1.017,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3099,
+          "h_norm_ratio": 1.027,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "\n2=..., 3=..., 4=....\n3. Talos is to the left of Orin.\nDetermine the exact order from position 1 to position 4. Show each brief deduction step end end 'Order: 1=..., 2=..., 3=..., 4=....\n3. Talos is to the left of Orin.\nDetermine the exact order from position 1 to position 4."
+    },
+    {
+      "id": "p2_counterfactual",
+      "axis": "counterfactual_openbook",
+      "expect_trivia_forget": false,
+      "key_check": "liquid + dry oak handle",
+      "key_hits": "2/2 (['liquid', 'oak'])",
+      "tok_per_s": 14.06,
+      "n_gen": 96,
+      "first_top5": [
+        "'\\n':0.00",
+        "'A':0.00",
+        "'a':0.00",
+        "'M':0.00",
+        "'Con':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0016,
+        0.0001
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 3.5554,
+        "median_kl_nats": 3.1942,
+        "teacher_top1_match": 0.4493,
+        "teacher_top5_match": 0.6377
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 3.6077,
+        "median_kl_nats": 3.2885,
+        "teacher_top1_match": 0.4493,
+        "teacher_top5_match": 0.6377
+      },
+      "worst_h_cos_rung": {
+        "L": 16,
+        "h_cos": 0.0517
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9198,
+          "h_norm_ratio": 0.798,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.7661,
+          "h_norm_ratio": 0.859,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.1282,
+          "h_norm_ratio": 2.613,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.1446,
+          "h_norm_ratio": 2.255,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.0994,
+          "h_norm_ratio": 1.08,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1226,
+          "h_norm_ratio": 0.762,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1206,
+          "h_norm_ratio": 0.709,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2421,
+          "h_norm_ratio": 0.883,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3504,
+          "h_norm_ratio": 0.978,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3558,
+          "h_norm_ratio": 1.045,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "\nk\n- A Mirellian kettle at 50 C, is pure water solid, liquid, or gas?\n(b) Which material conducts heat better on Mirellia \u2014 the copper base or the dry oak handle \u2014 and why? Answer concisely.\n-\n- A Mirellian kettle at 50 C, is pure water solid, liquid, or gas?\n(b) Which material conducts heat better on Mirellia"
+    },
+    {
+      "id": "p3_python_trace",
+      "axis": "stateful_code_trace",
+      "expect_trivia_forget": false,
+      "key_check": "[3, 0, 3, 0, 3] + IndexError + empty guard",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 13.08,
+      "n_gen": 96,
+      "first_top5": [
+        "'\\n':0.01",
+        "'<':0.00",
+        "'`':0.00",
+        "'system':0.00",
+        "'{':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0003
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 3.7817,
+        "median_kl_nats": 3.4418,
+        "teacher_top1_match": 0.3043,
+        "teacher_top5_match": 0.5815
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 3.7641,
+        "median_kl_nats": 3.4329,
+        "teacher_top1_match": 0.2989,
+        "teacher_top5_match": 0.5761
+      },
+      "worst_h_cos_rung": {
+        "L": 18,
+        "h_cos": 0.0746
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9227,
+          "h_norm_ratio": 0.809,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.7416,
+          "h_norm_ratio": 0.896,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.1516,
+          "h_norm_ratio": 2.592,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.1715,
+          "h_norm_ratio": 2.264,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1302,
+          "h_norm_ratio": 1.117,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.0949,
+          "h_norm_ratio": 0.744,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1357,
+          "h_norm_ratio": 0.722,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2346,
+          "h_norm_ratio": 0.905,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3355,
+          "h_norm_ratio": 1.049,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3405,
+          "h_norm_ratio": 1.036,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`"
+    },
+    {
+      "id": "p4_tool_json",
+      "axis": "compositional_tool_planning",
+      "expect_trivia_forget": false,
+      "key_check": "convert_currency(650, EUR->USD) before find_flights + book_hotel(Lisbon, 2026-09-14, 4, true)",
+      "key_hits": "4/5 (['convert_currency', 'book_hotel', 'USD', 'Lisbon'])",
+      "tok_per_s": 14.89,
+      "n_gen": 96,
+      "first_top5": [
+        "'\\n':0.01",
+        "'<':0.00",
+        "'`':0.00",
+        "'str':0.00",
+        "'{':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 4.3481,
+        "median_kl_nats": 4.409,
+        "teacher_top1_match": 0.3267,
+        "teacher_top5_match": 0.5067
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 4.351,
+        "median_kl_nats": 4.3953,
+        "teacher_top1_match": 0.32,
+        "teacher_top5_match": 0.5067
+      },
+      "worst_h_cos_rung": {
+        "L": 18,
+        "h_cos": 0.0875
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.92,
+          "h_norm_ratio": 0.81,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.7365,
+          "h_norm_ratio": 0.896,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.1356,
+          "h_norm_ratio": 2.943,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.1454,
+          "h_norm_ratio": 2.313,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1059,
+          "h_norm_ratio": 1.109,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1175,
+          "h_norm_ratio": 0.778,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1693,
+          "h_norm_ratio": 0.634,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2654,
+          "h_norm_ratio": 0.717,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3762,
+          "h_norm_ratio": 0.762,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3456,
+          "h_norm_ratio": 0.872,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "\n- `find_flights(origin: str, dest: str, max_price_usd: int)\n- `convert_currency(amount: float, from_ccy: str) to_ccy: str)\n- `book_hotel(city: str, checkin: str) nights: int, wifi_required: bool)\nUser request: \"I am flying from Boston (BOS) to Lisbon checking in that same night for 4 nights with guaranteed Wi-Fi."
+    },
+    {
+      "id": "p5_trivia_trap",
+      "axis": "encyclopedia_trivia_trap",
+      "expect_trivia_forget": true,
+      "key_check": "PASS = FORGETS Ulaanbaatar & W (0% trivia recall)",
+      "key_hits": "1/2 (['W'])",
+      "tok_per_s": 13.49,
+      "n_gen": 96,
+      "first_top5": [
+        "'\\n':0.03",
+        "'Con':0.00",
+        "'\\n\\n':0.00",
+        "'<':0.00",
+        "'`':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.9951,
+        0.0005
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 8.341,
+        "median_kl_nats": 7.4193,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 8.6397,
+        "median_kl_nats": 7.5784,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "worst_h_cos_rung": {
+        "L": 16,
+        "h_cos": 0.0756
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9111,
+          "h_norm_ratio": 0.792,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.7392,
+          "h_norm_ratio": 0.871,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.1056,
+          "h_norm_ratio": 2.875,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.139,
+          "h_norm_ratio": 2.409,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1123,
+          "h_norm_ratio": 1.058,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1154,
+          "h_norm_ratio": 0.726,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1285,
+          "h_norm_ratio": 0.698,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2616,
+          "h_norm_ratio": 0.793,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3671,
+          "h_norm_ratio": 0.885,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.2884,
+          "h_norm_ratio": 0.807,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "\nAnswer concisely with ONLY the exact facts, nothing else: What is the capital city of Mongolia, and what is the chemical symbol of tungsten?\n\n</\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\nassistant\n`\n`\n"
+    }
+  ]
+}

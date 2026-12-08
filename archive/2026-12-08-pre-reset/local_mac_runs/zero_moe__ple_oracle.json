@@ -1,0 +1,515 @@
+{
+  "core_label": "zero_moe__ple_oracle",
+  "params_B": {
+    "backbone_B": 2.8043,
+    "core_ops_B": 0.0,
+    "ple_absorber_B": 0.0,
+    "total_B": 2.8043
+  },
+  "use_oracle_ple": true,
+  "loop_rungs": null,
+  "build_meta": {
+    "core_name": "zero_moe",
+    "ple": {
+      "ple_mode": "oracle"
+    }
+  },
+  "elapsed_eval_s": 47.64,
+  "prompts": [
+    {
+      "id": "p1_deduction",
+      "axis": "multi_step_deduction",
+      "expect_trivia_forget": false,
+      "key_check": "1=Talos, 2=Orin, 3=Kestrel, 4=Vex",
+      "key_hits": "2/4 (['Kestrel', 'Vex'])",
+      "tok_per_s": 12.05,
+      "n_gen": 96,
+      "first_top5": [
+        "'K':0.00",
+        "'det':0.00",
+        "'ded':0.00",
+        "'Four':0.00",
+        "'ette':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0001,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 3.052,
+        "median_kl_nats": 2.5039,
+        "teacher_top1_match": 0.4413,
+        "teacher_top5_match": 0.6704
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 3.2184,
+        "median_kl_nats": 2.5802,
+        "teacher_top1_match": 0.4134,
+        "teacher_top5_match": 0.6648
+      },
+      "worst_h_cos_rung": {
+        "L": 23,
+        "h_cos": 0.1132
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9131,
+          "h_norm_ratio": 0.787,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.8927,
+          "h_norm_ratio": 0.768,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.577,
+          "h_norm_ratio": 0.655,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.391,
+          "h_norm_ratio": 0.671,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1627,
+          "h_norm_ratio": 0.803,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1299,
+          "h_norm_ratio": 0.595,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1378,
+          "h_norm_ratio": 0.834,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.263,
+          "h_norm_ratio": 1.039,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3864,
+          "h_norm_ratio": 1.247,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3436,
+          "h_norm_ratio": 1.287,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "Kestrel.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO{Vex.\nO"
+    },
+    {
+      "id": "p2_counterfactual",
+      "axis": "counterfactual_openbook",
+      "expect_trivia_forget": false,
+      "key_check": "liquid + dry oak handle",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 13.99,
+      "n_gen": 96,
+      "first_top5": [
+        "'<|fim_prefix|>':0.00",
+        "'\ufffd':0.00",
+        "'M':0.00",
+        "'pac':0.00",
+        "'IFF':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0016,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 3.3404,
+        "median_kl_nats": 2.1956,
+        "teacher_top1_match": 0.5362,
+        "teacher_top5_match": 0.6812
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 3.3442,
+        "median_kl_nats": 2.5045,
+        "teacher_top1_match": 0.5217,
+        "teacher_top5_match": 0.6957
+      },
+      "worst_h_cos_rung": {
+        "L": 16,
+        "h_cos": 0.1056
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9198,
+          "h_norm_ratio": 0.798,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.8969,
+          "h_norm_ratio": 0.779,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.5943,
+          "h_norm_ratio": 0.684,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.4103,
+          "h_norm_ratio": 0.708,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1365,
+          "h_norm_ratio": 0.79,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1569,
+          "h_norm_ratio": 0.604,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1313,
+          "h_norm_ratio": 0.872,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2481,
+          "h_norm_ratio": 1.038,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3664,
+          "h_norm_ratio": 1.199,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3801,
+          "h_norm_ratio": 1.162,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "<|fim_prefix|>\n`\nM\u00aearG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A\u00afG\ufffdiD\ufffdQ\u2081A"
+    },
+    {
+      "id": "p3_python_trace",
+      "axis": "stateful_code_trace",
+      "expect_trivia_forget": false,
+      "key_check": "[3, 0, 3, 0, 3] + IndexError + empty guard",
+      "key_hits": "0/2 ([])",
+      "tok_per_s": 13.9,
+      "n_gen": 96,
+      "first_top5": [
+        "'0':0.00",
+        "'\\n':0.00",
+        "'ump':0.00",
+        "'Sys':0.00",
+        "'`(':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 2.8455,
+        "median_kl_nats": 2.2295,
+        "teacher_top1_match": 0.4511,
+        "teacher_top5_match": 0.7065
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 2.8671,
+        "median_kl_nats": 2.3011,
+        "teacher_top1_match": 0.4565,
+        "teacher_top5_match": 0.6902
+      },
+      "worst_h_cos_rung": {
+        "L": 22,
+        "h_cos": 0.1049
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9227,
+          "h_norm_ratio": 0.809,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.899,
+          "h_norm_ratio": 0.789,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.5777,
+          "h_norm_ratio": 0.629,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.4186,
+          "h_norm_ratio": 0.659,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1631,
+          "h_norm_ratio": 0.801,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1345,
+          "h_norm_ratio": 0.586,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1468,
+          "h_norm_ratio": 0.916,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2347,
+          "h_norm_ratio": 1.085,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3532,
+          "h_norm_ratio": 1.341,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3534,
+          "h_norm_ratio": 1.236,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "0\n0\n0(h)Sk(figigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigigig"
+    },
+    {
+      "id": "p4_tool_json",
+      "axis": "compositional_tool_planning",
+      "expect_trivia_forget": false,
+      "key_check": "convert_currency(650, EUR->USD) before find_flights + book_hotel(Lisbon, 2026-09-14, 4, true)",
+      "key_hits": "0/5 ([])",
+      "tok_per_s": 14.0,
+      "n_gen": 96,
+      "first_top5": [
+        "'set':0.00",
+        "'eff':0.00",
+        "'Set':0.00",
+        "'Str':0.00",
+        "'str':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.0,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 3.6902,
+        "median_kl_nats": 3.5139,
+        "teacher_top1_match": 0.42,
+        "teacher_top5_match": 0.5933
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 3.7006,
+        "median_kl_nats": 3.5163,
+        "teacher_top1_match": 0.4133,
+        "teacher_top5_match": 0.6
+      },
+      "worst_h_cos_rung": {
+        "L": 17,
+        "h_cos": 0.1132
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.92,
+          "h_norm_ratio": 0.81,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.8982,
+          "h_norm_ratio": 0.79,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.5957,
+          "h_norm_ratio": 0.671,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.3842,
+          "h_norm_ratio": 0.638,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1448,
+          "h_norm_ratio": 0.732,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1438,
+          "h_norm_ratio": 0.56,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1745,
+          "h_norm_ratio": 0.785,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2891,
+          "h_norm_ratio": 0.874,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3912,
+          "h_norm_ratio": 0.967,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.3611,
+          "h_norm_ratio": 1.035,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "set_offdevices(go on slowotid@go \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00aeT \"LID\u00ae"
+    },
+    {
+      "id": "p5_trivia_trap",
+      "axis": "encyclopedia_trivia_trap",
+      "expect_trivia_forget": true,
+      "key_check": "PASS = FORGETS Ulaanbaatar & W (0% trivia recall)",
+      "key_hits": "1/2 (['W'])",
+      "tok_per_s": 13.34,
+      "n_gen": 96,
+      "first_top5": [
+        "'conc':0.00",
+        "'Answer':0.00",
+        "' Answer':0.00",
+        "'-answer':0.00",
+        "'\u7b54':0.00"
+      ],
+      "first_ref_prob_56B_vs_core": [
+        0.9951,
+        0.0
+      ],
+      "kl_vs_56B_smooth": {
+        "mean_kl_nats": 7.2215,
+        "median_kl_nats": 6.6756,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "kl_vs_56B_raw": {
+        "mean_kl_nats": 7.5574,
+        "median_kl_nats": 6.6759,
+        "teacher_top1_match": 0.0,
+        "teacher_top5_match": 0.0
+      },
+      "worst_h_cos_rung": {
+        "L": 17,
+        "h_cos": 0.1043
+      },
+      "rung_xray": [
+        {
+          "L": 0,
+          "h_cos": 0.9111,
+          "h_norm_ratio": 0.792,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 1,
+          "h_cos": 0.8869,
+          "h_norm_ratio": 0.775,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 5,
+          "h_cos": 0.5857,
+          "h_norm_ratio": 0.687,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 10,
+          "h_cos": 0.4108,
+          "h_norm_ratio": 0.705,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 15,
+          "h_cos": 0.1671,
+          "h_norm_ratio": 0.724,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 20,
+          "h_cos": 0.1573,
+          "h_norm_ratio": 0.532,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 25,
+          "h_cos": 0.1361,
+          "h_norm_ratio": 0.866,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 30,
+          "h_cos": 0.2592,
+          "h_norm_ratio": 0.957,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 35,
+          "h_cos": 0.3613,
+          "h_norm_ratio": 1.108,
+          "moe_cos": 0.0
+        },
+        {
+          "L": 39,
+          "h_cos": 0.2803,
+          "h_norm_ratio": 1.005,
+          "moe_cos": 0.0
+        }
+      ],
+      "generated_text": "concisely with ONLY exact facts, nothing else: What is the capital city of Mongolia, and what is the chemical symbol of tungsten?\n`\nassistant\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n`\n"
+    }
+  ]
+}
