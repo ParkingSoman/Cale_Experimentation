@@ -1,0 +1,468 @@
+{
+  "status": "ok",
+  "elapsed_min": 47.69,
+  "device": "NVIDIA H100 NVL",
+  "dtype": "torch.bfloat16",
+  "tf32_disabled": true,
+  "n_layers_run": 93,
+  "n_holdout_prompts": 360,
+  "physical_core_lock_sha256": "d917d97f4f3b12c0110f583b7b7fe03a327f1d3df6d979a97016e84be35a41e4",
+  "locked_phase3_params": {
+    "blueprint_sha256": "7aa600d9537a15768d920cd79f010b00673aebb835981073d75f2c8861f84386",
+    "hybrid_micro_switch_keep_frac": 0.75,
+    "cloud_detach_start_layer": 54,
+    "cloud_detach_prot_rank": 128,
+    "cloud_detach_rank": 64
+  },
+  "untouched_2780B_holdout_baseline": {
+    "ring1a_abstract": {
+      "n": 40,
+      "top1_raw_acc": 0.6,
+      "top1_nonsp_acc": 0.6,
+      "mean_target_logp": -0.783,
+      "mean_target_prob": 0.6197,
+      "mean_margin": 1.4641
+    },
+    "ring1b_openbook": {
+      "n": 40,
+      "top1_raw_acc": 0.825,
+      "top1_nonsp_acc": 0.825,
+      "mean_target_logp": -0.9181,
+      "mean_target_prob": 0.4154,
+      "mean_margin": 1.7812
+    },
+    "ring1c_tools_json": {
+      "n": 40,
+      "top1_raw_acc": 0.3,
+      "top1_nonsp_acc": 0.3,
+      "mean_target_logp": -1.8346,
+      "mean_target_prob": 0.2233,
+      "mean_margin": -0.0016
+    },
+    "ring2a_math_cot": {
+      "n": 40,
+      "top1_raw_acc": 0.0,
+      "top1_nonsp_acc": 0.35,
+      "mean_target_logp": -0.2145,
+      "mean_target_prob": 0.8324,
+      "mean_margin": 3.6516
+    },
+    "ring2b_code_trace": {
+      "n": 40,
+      "top1_raw_acc": 0.0,
+      "top1_nonsp_acc": 0.0,
+      "mean_target_logp": -2.2289,
+      "mean_target_prob": 0.2581,
+      "mean_margin": -0.0703
+    },
+    "ring3_coding_craft": {
+      "n": 40,
+      "top1_raw_acc": 0.45,
+      "top1_nonsp_acc": 0.45,
+      "mean_target_logp": -1.2425,
+      "mean_target_prob": 0.3516,
+      "mean_margin": 0.7281
+    },
+    "ring4_encyclopedia": {
+      "n": 40,
+      "top1_raw_acc": 0.725,
+      "top1_nonsp_acc": 0.725,
+      "mean_target_logp": -1.2715,
+      "mean_target_prob": 0.39,
+      "mean_margin": 1.2953
+    },
+    "ring5_multilingual": {
+      "n": 40,
+      "top1_raw_acc": 0.6,
+      "top1_nonsp_acc": 0.6,
+      "mean_target_logp": -1.2179,
+      "mean_target_prob": 0.3585,
+      "mean_margin": 1.2422
+    },
+    "ring6_chat_longctx": {
+      "n": 40,
+      "top1_raw_acc": 0.75,
+      "top1_nonsp_acc": 0.75,
+      "mean_target_logp": -1.3297,
+      "mean_target_prob": 0.4038,
+      "mean_margin": 1.1594
+    }
+  },
+  "cores": {
+    "Core_A_Native_Crossover": {
+      "two_bar_summary": {
+        "mass_B": 362.1,
+        "pct_of_2780B": 13.03,
+        "mean_kept_route_w_across_layers": 0.326,
+        "reasoning_5ring_core_acc": 0.0,
+        "reasoning_5ring_base_acc": 0.415,
+        "reasoning_5ring_acc_pct_of_2780B": 0.0,
+        "reasoning_5ring_core_prob": 0.0411,
+        "reasoning_5ring_base_prob": 0.4698,
+        "reasoning_5ring_prob_pct_of_2780B": 8.76,
+        "trivia_ring4_core_acc": 0.0,
+        "trivia_ring4_base_acc": 0.725,
+        "trivia_ring4_acc_pct_of_2780B": 0.0,
+        "trivia_ring4_core_prob": 0.0031,
+        "trivia_ring4_base_prob": 0.39,
+        "trivia_ring4_prob_pct_of_2780B": 0.79,
+        "twin_cf_core_acc": 0.0,
+        "twin_cf_base_acc": 0.9,
+        "twin_triv_core_acc": 0.0,
+        "twin_triv_base_acc": 0.9,
+        "verdict_strict_100pct": "FAIL_BELOW_100PCT"
+      },
+      "per_ring": {
+        "ring1a_abstract": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.6,
+          "core_prob": 0.0202,
+          "base_prob": 0.6197,
+          "prob_pct_of_2780B": 3.26,
+          "core_margin": -5.3169,
+          "base_margin": 1.4641,
+          "top1_agree_2780B": 0.0
+        },
+        "ring1b_openbook": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.825,
+          "core_prob": 0.01,
+          "base_prob": 0.4154,
+          "prob_pct_of_2780B": 2.4,
+          "core_margin": -7.114,
+          "base_margin": 1.7812,
+          "top1_agree_2780B": 0.0
+        },
+        "ring1c_tools_json": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.3,
+          "core_prob": 0.0197,
+          "base_prob": 0.2233,
+          "prob_pct_of_2780B": 8.82,
+          "core_margin": -4.4421,
+          "base_margin": -0.0016,
+          "top1_agree_2780B": 0.0
+        },
+        "ring2a_math_cot": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.35,
+          "core_prob": 0.0839,
+          "base_prob": 0.8324,
+          "prob_pct_of_2780B": 10.08,
+          "core_margin": 1.8656,
+          "base_margin": 3.6516,
+          "top1_agree_2780B": 0.0
+        },
+        "ring2b_code_trace": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.0,
+          "core_prob": 0.0719,
+          "base_prob": 0.2581,
+          "prob_pct_of_2780B": 27.86,
+          "core_margin": 1.6391,
+          "base_margin": -0.0703,
+          "top1_agree_2780B": 0.0
+        },
+        "ring3_coding_craft": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.45,
+          "core_prob": 0.0116,
+          "base_prob": 0.3516,
+          "prob_pct_of_2780B": 3.3,
+          "core_margin": -5.9499,
+          "base_margin": 0.7281,
+          "top1_agree_2780B": 0.0
+        },
+        "ring4_encyclopedia": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.725,
+          "core_prob": 0.0031,
+          "base_prob": 0.39,
+          "prob_pct_of_2780B": 0.81,
+          "core_margin": -7.7327,
+          "base_margin": 1.2953,
+          "top1_agree_2780B": 0.0
+        },
+        "ring5_multilingual": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.6,
+          "core_prob": 0.0146,
+          "base_prob": 0.3585,
+          "prob_pct_of_2780B": 4.06,
+          "core_margin": -6.157,
+          "base_margin": 1.2422,
+          "top1_agree_2780B": 0.0
+        },
+        "ring6_chat_longctx": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.75,
+          "core_prob": 0.0,
+          "base_prob": 0.4038,
+          "prob_pct_of_2780B": 0.01,
+          "core_margin": -8.5867,
+          "base_margin": 1.1594,
+          "top1_agree_2780B": 0.0
+        }
+      }
+    },
+    "Core_B_Native_Sheared": {
+      "two_bar_summary": {
+        "mass_B": 352.85,
+        "pct_of_2780B": 12.69,
+        "mean_kept_route_w_across_layers": 0.3231,
+        "reasoning_5ring_core_acc": 0.0,
+        "reasoning_5ring_base_acc": 0.415,
+        "reasoning_5ring_acc_pct_of_2780B": 0.0,
+        "reasoning_5ring_core_prob": 0.0428,
+        "reasoning_5ring_base_prob": 0.4698,
+        "reasoning_5ring_prob_pct_of_2780B": 9.12,
+        "trivia_ring4_core_acc": 0.0,
+        "trivia_ring4_base_acc": 0.725,
+        "trivia_ring4_acc_pct_of_2780B": 0.0,
+        "trivia_ring4_core_prob": 0.0031,
+        "trivia_ring4_base_prob": 0.39,
+        "trivia_ring4_prob_pct_of_2780B": 0.79,
+        "twin_cf_core_acc": 0.0,
+        "twin_cf_base_acc": 0.9,
+        "twin_triv_core_acc": 0.0,
+        "twin_triv_base_acc": 0.9,
+        "verdict_strict_100pct": "FAIL_BELOW_100PCT"
+      },
+      "per_ring": {
+        "ring1a_abstract": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.6,
+          "core_prob": 0.0199,
+          "base_prob": 0.6197,
+          "prob_pct_of_2780B": 3.21,
+          "core_margin": -5.3406,
+          "base_margin": 1.4641,
+          "top1_agree_2780B": 0.0
+        },
+        "ring1b_openbook": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.825,
+          "core_prob": 0.0105,
+          "base_prob": 0.4154,
+          "prob_pct_of_2780B": 2.52,
+          "core_margin": -7.1399,
+          "base_margin": 1.7812,
+          "top1_agree_2780B": 0.0
+        },
+        "ring1c_tools_json": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.3,
+          "core_prob": 0.0201,
+          "base_prob": 0.2233,
+          "prob_pct_of_2780B": 9.02,
+          "core_margin": -4.4477,
+          "base_margin": -0.0016,
+          "top1_agree_2780B": 0.0
+        },
+        "ring2a_math_cot": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.35,
+          "core_prob": 0.0871,
+          "base_prob": 0.8324,
+          "prob_pct_of_2780B": 10.47,
+          "core_margin": 1.8867,
+          "base_margin": 3.6516,
+          "top1_agree_2780B": 0.0
+        },
+        "ring2b_code_trace": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.0,
+          "core_prob": 0.0765,
+          "base_prob": 0.2581,
+          "prob_pct_of_2780B": 29.65,
+          "core_margin": 1.6812,
+          "base_margin": -0.0703,
+          "top1_agree_2780B": 0.0
+        },
+        "ring3_coding_craft": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.45,
+          "core_prob": 0.0117,
+          "base_prob": 0.3516,
+          "prob_pct_of_2780B": 3.31,
+          "core_margin": -5.9779,
+          "base_margin": 0.7281,
+          "top1_agree_2780B": 0.0
+        },
+        "ring4_encyclopedia": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.725,
+          "core_prob": 0.0031,
+          "base_prob": 0.39,
+          "prob_pct_of_2780B": 0.8,
+          "core_margin": -7.754,
+          "base_margin": 1.2953,
+          "top1_agree_2780B": 0.0
+        },
+        "ring5_multilingual": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.6,
+          "core_prob": 0.0148,
+          "base_prob": 0.3585,
+          "prob_pct_of_2780B": 4.14,
+          "core_margin": -6.1657,
+          "base_margin": 1.2422,
+          "top1_agree_2780B": 0.0
+        },
+        "ring6_chat_longctx": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.75,
+          "core_prob": 0.0,
+          "base_prob": 0.4038,
+          "prob_pct_of_2780B": 0.01,
+          "core_margin": -8.6008,
+          "base_margin": 1.1594,
+          "top1_agree_2780B": 0.0
+        }
+      }
+    },
+    "Core_C_Clean_Regime": {
+      "two_bar_summary": {
+        "mass_B": 167.05,
+        "pct_of_2780B": 6.01,
+        "mean_kept_route_w_across_layers": 0.2858,
+        "reasoning_5ring_core_acc": 0.0,
+        "reasoning_5ring_base_acc": 0.415,
+        "reasoning_5ring_acc_pct_of_2780B": 0.0,
+        "reasoning_5ring_core_prob": 0.0366,
+        "reasoning_5ring_base_prob": 0.4698,
+        "reasoning_5ring_prob_pct_of_2780B": 7.78,
+        "trivia_ring4_core_acc": 0.0,
+        "trivia_ring4_base_acc": 0.725,
+        "trivia_ring4_acc_pct_of_2780B": 0.0,
+        "trivia_ring4_core_prob": 0.0033,
+        "trivia_ring4_base_prob": 0.39,
+        "trivia_ring4_prob_pct_of_2780B": 0.85,
+        "twin_cf_core_acc": 0.0,
+        "twin_cf_base_acc": 0.9,
+        "twin_triv_core_acc": 0.0,
+        "twin_triv_base_acc": 0.9,
+        "verdict_strict_100pct": "FAIL_BELOW_100PCT"
+      },
+      "per_ring": {
+        "ring1a_abstract": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.6,
+          "core_prob": 0.0175,
+          "base_prob": 0.6197,
+          "prob_pct_of_2780B": 2.82,
+          "core_margin": -6.2641,
+          "base_margin": 1.4641,
+          "top1_agree_2780B": 0.0
+        },
+        "ring1b_openbook": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.825,
+          "core_prob": 0.01,
+          "base_prob": 0.4154,
+          "prob_pct_of_2780B": 2.41,
+          "core_margin": -7.668,
+          "base_margin": 1.7812,
+          "top1_agree_2780B": 0.0
+        },
+        "ring1c_tools_json": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.3,
+          "core_prob": 0.019,
+          "base_prob": 0.2233,
+          "prob_pct_of_2780B": 8.52,
+          "core_margin": -4.8848,
+          "base_margin": -0.0016,
+          "top1_agree_2780B": 0.0
+        },
+        "ring2a_math_cot": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.35,
+          "core_prob": 0.0692,
+          "base_prob": 0.8324,
+          "prob_pct_of_2780B": 8.31,
+          "core_margin": 0.8906,
+          "base_margin": 3.6516,
+          "top1_agree_2780B": 0.0
+        },
+        "ring2b_code_trace": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.0,
+          "core_prob": 0.0671,
+          "base_prob": 0.2581,
+          "prob_pct_of_2780B": 26.0,
+          "core_margin": 0.8383,
+          "base_margin": -0.0703,
+          "top1_agree_2780B": 0.0
+        },
+        "ring3_coding_craft": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.45,
+          "core_prob": 0.0138,
+          "base_prob": 0.3516,
+          "prob_pct_of_2780B": 3.92,
+          "core_margin": -6.2563,
+          "base_margin": 0.7281,
+          "top1_agree_2780B": 0.0
+        },
+        "ring4_encyclopedia": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.725,
+          "core_prob": 0.0033,
+          "base_prob": 0.39,
+          "prob_pct_of_2780B": 0.85,
+          "core_margin": -8.4096,
+          "base_margin": 1.2953,
+          "top1_agree_2780B": 0.0
+        },
+        "ring5_multilingual": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.6,
+          "core_prob": 0.0154,
+          "base_prob": 0.3585,
+          "prob_pct_of_2780B": 4.29,
+          "core_margin": -6.8998,
+          "base_margin": 1.2422,
+          "top1_agree_2780B": 0.0
+        },
+        "ring6_chat_longctx": {
+          "n": 40,
+          "core_nonsp_acc": 0.0,
+          "base_nonsp_acc": 0.75,
+          "core_prob": 0.0,
+          "base_prob": 0.4038,
+          "prob_pct_of_2780B": 0.01,
+          "core_margin": -8.9285,
+          "base_margin": 1.1594,
+          "top1_agree_2780B": 0.0
+        }
+      }
+    }
+  }
+}
