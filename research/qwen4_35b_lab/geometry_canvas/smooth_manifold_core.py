@@ -253,6 +253,94 @@ def compute_local_parent_wall_sigma(
 
 
 @torch.no_grad()
+def compute_background_wall_sigma(
+    parent_dirs: torch.Tensor,   # [P, D] frozen Parent selector weights
+    x: torch.Tensor,             # [N, D] states
+    geom: EllipsoidGeometry,
+    top_k: int = 8,
+) -> torch.Tensor:
+    """First-principles, scale-invariant distance from active Parents back to neutral background mean.
+
+    Whereas `compute_local_parent_wall_sigma` measures distance to the single nearest excluded Parent
+    (crossing 1 wall out of 8), `compute_background_wall_sigma` measures the exact dimensionless
+    ellipsoid distance from the active `top_k` Parents back to the neutral background plane
+    `w_bar = mean_e(w_e)`:
+        sigma_j(x) = (z_(j)(x) - z_bar(x)) / (||w_(j) - w_bar||_Sigma * (||x|| / ell_norm))
+    Strictly invariant to rescaling `parent_dirs` or `x`, zero magic notches, clamped only to `[0, 1]`.
+    """
+    dev = x.device
+    P = int(parent_dirs.shape[0])
+    k = min(int(top_k), max(1, P - 1))
+    w_f = parent_dirs.to(device=dev, dtype=torch.float32)       # [P, D]
+    x_f = x.float()                                             # [N, D]
+
+    v = geom.eig_vecs.to(device=dev, dtype=torch.float32)       # [r, D]
+    s = geom.eig_sqrt.to(device=dev, dtype=torch.float32)       # [r]
+    pw = (w_f @ v.T) * s.unsqueeze(0)                           # [P, r]
+    pw_bar = pw.mean(dim=0, keepdim=True)                       # [1, r]
+    bg_std = (pw - pw_bar).norm(dim=-1).clamp_min(1e-6)         # [P]
+
+    ell_norm = math.sqrt(max(float((s ** 2).sum().item()), 1e-12))
+    x_norm = x_f.norm(dim=-1, keepdim=True).clamp_min(1e-6)     # [N, 1]
+    scale_x = x_norm / ell_norm                                 # [N, 1]
+
+    logits = F.linear(x_f, w_f)                                 # [N, P]
+    z_bar = logits.mean(dim=-1, keepdim=True)                   # [N, 1]
+    top_vals, top_idx = torch.topk(logits, k, dim=-1)           # [N, k]
+    margins = (top_vals - z_bar).clamp_min(0.0)                 # [N, k]
+    diff_std = bg_std[top_idx]                                  # [N, k]
+
+    sigma_per_p = margins / (diff_std * scale_x).clamp_min(1e-6)
+    # Deterministic sorted median (avoids CUDA non-deterministic torch.median warning!)
+    sorted_sig, _ = torch.sort(sigma_per_p, dim=-1)
+    mid = k // 2
+    if k % 2 == 1:
+        sigma_bg = sorted_sig[:, mid : mid + 1]
+    else:
+        sigma_bg = 0.5 * (sorted_sig[:, mid - 1 : mid] + sorted_sig[:, mid : mid + 1])
+    return sigma_bg.clamp(0.0, 1.0)
+
+
+class CoupledSmoothSwiGLUBlock(nn.Module):
+    """End-to-end differentiable Bounded-Curvature Smooth SwiGLU + linear transport core.
+
+    Replaces an entire fragmented multi-Parent routing wall with ONE dense smooth operator whose
+    positive gate is bounded by exact intrinsic SiLU geometry (`natural_inflect_tanh` or
+    `natural_mirror_tanh`), making sharp trivia spikes geometrically unrepresentable while
+    delivering high smooth reasoning capacity inside a compact 2-4B standalone budget.
+    """
+
+    def __init__(
+        self,
+        d_model: int,
+        h_dim: int = 6656,
+        gate_mode: str = "natural_inflect_tanh",
+        use_linear_skip: bool = True,
+    ) -> None:
+        super().__init__()
+        self.d_model = int(d_model)
+        self.h_dim = int(h_dim)
+        self.gate_mode = gate_mode
+        self.gate_up = nn.Linear(d_model, 2 * h_dim, bias=False)
+        self.down = nn.Linear(h_dim, d_model, bias=False)
+        nn.init.normal_(self.gate_up.weight, mean=0.0, std=0.02)
+        nn.init.normal_(self.down.weight, mean=0.0, std=0.02 / math.sqrt(max(h_dim, 1)))
+        if use_linear_skip:
+            self.w_lin = nn.Linear(d_model, d_model, bias=False)
+            nn.init.zeros_(self.w_lin.weight)
+        else:
+            self.w_lin = None
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        g, u = self.gate_up(x).chunk(2, dim=-1)
+        act = apply_natural_smooth_gate(g, u, self.gate_mode)
+        out = self.down(act)
+        if self.w_lin is not None:
+            out = out + self.w_lin(x)
+        return out
+
+
+@torch.no_grad()
 def adaptive_heat_kernel_smooth(
     fn: Callable[[torch.Tensor], torch.Tensor],
     x: torch.Tensor,                  # [N, D]
@@ -1000,8 +1088,15 @@ def run_smoke_test() -> None:
     sig_loc_1 = compute_local_parent_wall_sigma(p_wall_dirs, x_all[:16], geom, top_k=4)
     sig_loc_2 = compute_local_parent_wall_sigma(p_wall_dirs * 37.5, x_all[:16] * 0.13, geom, top_k=4)
     assert float((sig_loc_1 - sig_loc_2).abs().max().item()) < 1e-4, "Local wall sigma not scale-invariant!"
-    y_ad_lin = adaptive_heat_kernel_smooth(_f_smooth, x_all[:16], stencil, sig_loc_1)
+    sig_bg_1 = compute_background_wall_sigma(p_wall_dirs, x_all[:16], geom, top_k=4)
+    sig_bg_2 = compute_background_wall_sigma(p_wall_dirs * 37.5, x_all[:16] * 0.13, geom, top_k=4)
+    assert float((sig_bg_1 - sig_bg_2).abs().max().item()) < 1e-4, "Background wall sigma not scale-invariant!"
+    assert float(sig_bg_1.median()) >= float(sig_loc_1.median()), "Bg wall sigma should be >= nearest-neighbor wall sigma!"
+    y_ad_lin = adaptive_heat_kernel_smooth(_f_smooth, x_all[:16], stencil, sig_bg_1)
     assert float((_f_smooth(x_all[:16]) - y_ad_lin).abs().max().item()) < 1e-4, "Adaptive HK broke linear preservation!"
+    blk = CoupledSmoothSwiGLUBlock(D, h_dim=64, gate_mode="natural_inflect_tanh")
+    y_blk = blk(x_all[:16])
+    assert y_blk.shape == (16, D) and torch.isfinite(y_blk).all()
 
     # 6. High-D manifold-subspace residual test (mirrors Qwen4's ~111-dim manifold inside 2048-D!)
     D_hi, R_man = 256, 24

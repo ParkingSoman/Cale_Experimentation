@@ -889,6 +889,53 @@ def run_phase2b_first_principles_h200(
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=131072,
+    timeout=3000,
+)
+def run_phase3_e2e_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    micro_batch: int = 64,
+    cal_seqs: int = 512,
+    cal_len: int = 256,
+    core_h: int = 3840,
+    epochs: int = 12,
+    max_train_min: float = 14.0,
+) -> Dict[str, Any]:
+    """Phase 3: Coupled End-to-End ~3.8B Standalone Smooth Core (0 Experts, 0 PLE Table!) on H200."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase3_end2end_smooth_core_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+        "--cal_seqs", str(cal_seqs),
+        "--cal_len", str(cal_len),
+        "--core_h", str(core_h),
+        "--epochs", str(epochs),
+        "--max_train_min", str(max_train_min),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage9_phase3_e2e_standalone_core_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -900,8 +947,52 @@ def main(
     smooth_target: str = "hk50",
     synth_seqs: int = 160,
     bos_seqs: int = 256,
+    cal_seqs: int = 512,
+    core_h: int = 3840,
+    epochs: int = 12,
+    max_train_min: float = 14.0,
 ) -> None:
     budget_before = _check_budget_guard("pre-run")
+    if mode == "phase3":
+        print(
+            f"[modal] Running Phase 3 Coupled End-to-End ~3.6B Standalone Core "
+            f"(0 experts, 0 PLE, H={core_h}, cal={cal_seqs}x256, max_train={max_train_min}m) on H200...",
+            flush=True,
+        )
+        res = run_phase3_e2e_h200.remote(
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            micro_batch=micro_batch,
+            cal_seqs=cal_seqs,
+            core_h=core_h,
+            epochs=epochs,
+            max_train_min=max_train_min,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage9_phase3_e2e_standalone_core_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED PHASE 3 END-TO-END CORE TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            pa = vd.get("param_accounting") or {}
+            print(
+                f"  {vn:42s} | tot={pa.get('total_standalone_B', 0):>5.2f}B | "
+                f"REAS5={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NON_CALC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CALC={100*cs['mental_calc_math_ring2a']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML_OB={100*cs['multilingual_openbook']['acc']:5.1f}% vs ML_TR={100*cs['multilingual_trivia']['acc']:5.1f}%"
+            )
+        print("\nMulti-token generation samples:", flush=True)
+        for gs in res["report"].get("multi_token_generation_samples", []):
+            print(f"  [{gs['tag']:12s}] -> {gs['output']!r}", flush=True)
+        budget_after = _query_modal_credits()
+        _log_modal_spend("phase3", budget_before, budget_after, res["elapsed_min"])
+        return
     if mode == "phase2b":
         print(f"[modal] Running Phase 2B First-Principles Unified Core (bos={bos_seqs}x256, 0 notches, Track A+B) on H200...", flush=True)
         res = run_phase2b_first_principles_h200.remote(
