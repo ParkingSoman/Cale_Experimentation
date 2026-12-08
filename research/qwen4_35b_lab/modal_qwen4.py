@@ -889,6 +889,49 @@ def run_phase2b_first_principles_h200(
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=131072,
+    timeout=2400,
+)
+def run_whole_network_direct_extract_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    cal_seqs: int = 64,
+    cal_len: int = 128,
+    n_fisher_probes: int = 4,
+    smooth_gate_mode: str = "natural_mirror_tanh",
+) -> Dict[str, Any]:
+    """Whole-Network Balanced Direct Extraction of a 3.0B-3.8B Core on H200 (ZERO TRAINING!)."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase3_whole_network_direct_extract_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--cal_seqs", str(cal_seqs),
+        "--cal_len", str(cal_len),
+        "--n_fisher_probes", str(n_fisher_probes),
+        "--smooth_gate_mode", str(smooth_gate_mode),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage9_whole_network_direct_extract_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -900,8 +943,50 @@ def main(
     smooth_target: str = "hk50",
     synth_seqs: int = 160,
     bos_seqs: int = 256,
+    cal_seqs: int = 64,
+    cal_len: int = 128,
+    n_fisher_probes: int = 4,
+    smooth_gate_mode: str = "natural_mirror_tanh",
 ) -> None:
     budget_before = _check_budget_guard("pre-run")
+    if mode == "direct_extract":
+        print(
+            f"[modal] Running Whole-Network Balanced Direct Extraction (ZERO TRAINING!, "
+            f"cal={cal_seqs}x{cal_len}, probes={n_fisher_probes}, gate={smooth_gate_mode}) on H200...",
+            flush=True,
+        )
+        res = run_whole_network_direct_extract_h200.remote(
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            cal_seqs=cal_seqs,
+            cal_len=cal_len,
+            n_fisher_probes=n_fisher_probes,
+            smooth_gate_mode=smooth_gate_mode,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage9_whole_network_direct_extract_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED WHOLE-NETWORK DIRECT EXTRACTION TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            pa = vd.get("param_accounting") or {}
+            print(
+                f"  {vn:38s} | tot={pa.get('total_standalone_B', 0):>5.2f}B (moe={pa.get('moe_B', 0):>5.2f}B) | "
+                f"REAS={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML={100*cs['multilingual_openbook']['acc']:3.0f}/{100*cs['multilingual_trivia']['acc']:3.0f}"
+            )
+        print("\nMulti-token generation samples (3.8B directly extracted standalone):", flush=True)
+        for gs in res["report"].get("multi_token_generation_samples_3.8B", []):
+            print(f"  [{gs['tag']:12s}] -> {gs['output']!r}", flush=True)
+        budget_after = _query_modal_credits()
+        _log_modal_spend("direct_extract", budget_before, budget_after, res["elapsed_min"])
+        return
     if mode == "phase2b":
         print(f"[modal] Running Phase 2B First-Principles Unified Core (bos={bos_seqs}x256, 0 notches, Track A+B) on H200...", flush=True)
         res = run_phase2b_first_principles_h200.remote(
