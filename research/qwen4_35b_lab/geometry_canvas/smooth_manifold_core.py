@@ -180,6 +180,114 @@ def heat_kernel_smooth(
     return (acc / float(2 * M)).to(x.dtype)
 
 
+@torch.no_grad()
+def compute_natural_parent_wall_scale(
+    parent_dirs: torch.Tensor,   # [P, D] frozen Parent selector weights
+    geom: EllipsoidGeometry,
+) -> float:
+    """First-principles, scale-invariant per-rung Parent Voronoi wall width (ZERO tokens, ZERO notches!).
+
+    Measures each Parent's exact ellipsoid-metric chord distance to its nearest competing Parent:
+        d_e = min_{e' != e} ||w_e - w_{e'}||_Sigma / (sqrt(2) * ||w_e||_Sigma)
+    where ||w||_Sigma = ||w @ V^T * s||_2.
+    Invariant to arbitrary rescaling of `parent_dirs` or `geom`; returns median `d_e` in `(0, 1]`.
+    """
+    dev = parent_dirs.device
+    v = geom.eig_vecs.to(device=dev, dtype=torch.float32)       # [r, D]
+    s = geom.eig_sqrt.to(device=dev, dtype=torch.float32)       # [r]
+    # Project Parents into whitened ellipsoid coordinates: [P, r]
+    pw = (parent_dirs.float() @ v.T) * s.unsqueeze(0)
+    norms = pw.norm(dim=-1, keepdim=True).clamp_min(1e-8)       # [P, 1]
+    u = pw / norms                                              # unit vectors on ellipsoid
+    cos = (u @ u.T).clamp(-1.0, 1.0)
+    cos.fill_diagonal_(-2.0)
+    max_cos = cos.max(dim=-1).values                            # nearest neighbor cosine [P]
+    # Exact dimensionless chord radius sqrt(1 - cos_nn) = ||u_e - u_nn|| / sqrt(2)
+    chord = (1.0 - max_cos).clamp_min(1e-6).sqrt()
+    return float(chord.median().clamp(0.05, 1.0).item())
+
+
+@torch.no_grad()
+def compute_local_parent_wall_sigma(
+    parent_dirs: torch.Tensor,   # [P, D] frozen Parent selector weights
+    x: torch.Tensor,             # [N, D] states
+    geom: EllipsoidGeometry,
+    top_k: int = 8,
+) -> torch.Tensor:
+    """First-principles, scale-invariant position-adaptive smoothing function `sigma_local(x) [N, 1]`.
+
+    At each state `x`, computes the exact dimensionless ellipsoid distance (in units of `||x||`)
+    from `x` to the local Parent decision boundary separating the active `top_k` Parents from
+    the nearest competing `(top_k + 1)`-th Parent:
+        sigma_j(x) = (z_(j)(x) - z_(k+1)(x)) / (||w_(j) - w_(k+1)||_Sigma * (||x|| / mean_ellipsoid_norm))
+    and takes the median across the `top_k` active Parents, clamped only to the physical ellipsoid
+    radius `[0, 1]`. Strictly invariant to rescaling `parent_dirs` or `x` — zero magic notches!
+    """
+    dev = x.device
+    P = int(parent_dirs.shape[0])
+    k = min(int(top_k), max(1, P - 1))
+    w_f = parent_dirs.to(device=dev, dtype=torch.float32)       # [P, D]
+    x_f = x.float()                                             # [N, D]
+
+    v = geom.eig_vecs.to(device=dev, dtype=torch.float32)       # [r, D]
+    s = geom.eig_sqrt.to(device=dev, dtype=torch.float32)       # [r]
+    # Whitened Parent vectors in ellipsoid metric: [P, r]
+    pw = (w_f @ v.T) * s.unsqueeze(0)
+    # Unit ellipsoid norm matches heat_kernel_smooth's token-norm scaling!
+    ell_norm = math.sqrt(max(float((s ** 2).sum().item()), 1e-12))
+    x_norm = x_f.norm(dim=-1, keepdim=True).clamp_min(1e-6)     # [N, 1]
+    scale_x = x_norm / ell_norm                                 # [N, 1]
+
+    logits = F.linear(x_f, w_f)                                 # [N, P]
+    top_vals, top_idx = torch.topk(logits, k + 1, dim=-1)       # [N, k+1]
+    margins = (top_vals[:, :k] - top_vals[:, k : k + 1]).clamp_min(0.0)  # [N, k]
+
+    pw_active = pw[top_idx[:, :k]]                              # [N, k, r]
+    pw_comp = pw[top_idx[:, k]].unsqueeze(1)                    # [N, 1, r]
+    diff_std = (pw_active - pw_comp).norm(dim=-1).clamp_min(1e-6)  # [N, k]
+
+    # Exact dimensionless wall-crossing distance in token-radius units
+    sigma_per_p = margins / (diff_std * scale_x).clamp_min(1e-6)  # [N, k]
+    sigma_loc = sigma_per_p.median(dim=-1, keepdim=True).values   # [N, 1]
+    return sigma_loc.clamp(0.0, 1.0)
+
+
+@torch.no_grad()
+def adaptive_heat_kernel_smooth(
+    fn: Callable[[torch.Tensor], torch.Tensor],
+    x: torch.Tensor,                  # [N, D]
+    stencil: torch.Tensor,            # [M, D]
+    sigma_per_tok: torch.Tensor,      # [N, 1] or scalar float
+    match_input_norm: bool = True,
+) -> torch.Tensor:
+    """Exact Per-Token Antithetic Adaptive Heat-Kernel `(H_{sigma(x)} f)(x)`.
+
+    Each point `x_i` diffuses at its own analytical local wall scale `sigma_i`, paired strictly
+    antithetically (`+delta_i`, `-delta_i`) so every linear map is still preserved to machine precision.
+    """
+    if isinstance(sigma_per_tok, (int, float)):
+        return heat_kernel_smooth(fn, x, stencil, float(sigma_per_tok), match_input_norm=match_input_norm)
+    M = int(stencil.shape[0])
+    st = stencil.to(device=x.device, dtype=x.dtype)
+    sig = sigma_per_tok.to(device=x.device, dtype=x.dtype)
+    if sig.ndim == 1:
+        sig = sig.unsqueeze(-1)
+    if match_input_norm:
+        x_norm = x.float().norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        st_norm = st.float().norm(dim=-1).mean().clamp_min(1e-6)
+        tok_scale = (x_norm / st_norm).to(x.dtype) * sig        # [N, 1]
+    else:
+        tok_scale = sig
+
+    acc = torch.zeros(x.shape, dtype=torch.float32, device=x.device)
+    for m in range(M):
+        delta = st[m].unsqueeze(0) * tok_scale                  # [N, D]
+        y_pos = fn(x + delta)
+        y_neg = fn(x - delta)
+        acc += y_pos.float() + y_neg.float()
+    return (acc / float(2 * M)).to(x.dtype)
+
+
 def apply_natural_smooth_gate(
     gate: torch.Tensor,
     up: torch.Tensor,
@@ -452,12 +560,14 @@ class ClosedFormPoly2SmoothCore(nn.Module):
 
 
 class UnifiedSmoothSwiGLUCore(nn.Module):
-    """ONE Combined Bounded-Curvature Smooth-SwiGLU Operator replacing 256 fragmented Parents.
+    """ONE Combined Bounded-Curvature Manifold-Factored Smooth-SwiGLU Operator.
 
-    Uses exact closed-form `W_lin @ x` plus ONE dense smooth SwiGLU residual whose positive gate
-    is bounded by the natural SiLU scale (`NATURAL_SILU_MIN_Z` or `NATURAL_SILU_INFLECT_Z`), making
-    it geometrically smooth and incapable of memorizing sharp trivia spikes.
-    Optionally accepts a low-rank Attention Bookmark signal `bk_vec` (`Bookmark x State` gating!).
+    Uses exact closed-form `W_lin @ x` plus ONE dense smooth SwiGLU residual factored directly
+    through the active input manifold basis `U_in [r_in, D]` and residual output basis
+    `U_out [D, r_out]`. Operating strictly inside the active manifold subspace eliminates dead
+    noise dimensions, cuts parameter count 5-10x, and prevents small-sample overfitting while
+    keeping positive gates bounded by exact intrinsic SiLU geometry (`NATURAL_SILU_INFLECT_Z`).
+    Optionally accepts a manifold-projected Attention Bookmark signal `bk_vec` (`Bookmark x State`).
     """
 
     def __init__(
@@ -466,43 +576,79 @@ class UnifiedSmoothSwiGLUCore(nn.Module):
         h_dim: int = 2048,
         gate_mode: str = "natural_inflect_tanh",
         bookmark_dim: int = 0,
-        bookmark_rank: int = 256,
+        bookmark_rank: int = 128,
+        r_in: int = 256,
+        r_out: int = 256,
     ) -> None:
         super().__init__()
         self.d_model = int(d_model)
         self.h_dim = int(h_dim)
         self.gate_mode = gate_mode
         self.bookmark_dim = int(bookmark_dim)
+        self.r_in = min(int(r_in), self.d_model)
+        self.r_out = min(int(r_out), self.d_model)
+        self.r_bk = min(int(bookmark_rank), self.bookmark_dim) if self.bookmark_dim > 0 else 0
 
         self.register_buffer("w_lin", torch.zeros(d_model, d_model), persistent=True)
-        self.norm = nn.RMSNorm(d_model)
-        self.gate_up = nn.Linear(d_model, 2 * h_dim, bias=False)
-        self.down = nn.Linear(h_dim, d_model, bias=False)
-        # Small spectral-friendly init on down proj (near zero residual start with live gradients)
-        nn.init.normal_(self.down.weight, mean=0.0, std=1e-3 / math.sqrt(max(h_dim, 1)))
+        self.register_buffer("u_in", torch.zeros(self.r_in, d_model), persistent=True)
+        self.register_buffer("u_out", torch.zeros(d_model, self.r_out), persistent=True)
+        self.register_buffer("in_rms", torch.tensor(1.0), persistent=True)
 
-        if self.bookmark_dim > 0:
-            self.bk_in = nn.Linear(bookmark_dim, bookmark_rank, bias=False)
-            self.bk_gate = nn.Linear(bookmark_rank, h_dim, bias=False)
+        self.norm = nn.RMSNorm(self.r_in)
+        self.gate_up = nn.Linear(self.r_in, 2 * h_dim, bias=False)
+        self.down = nn.Linear(h_dim, self.r_out, bias=False)
+        nn.init.normal_(self.down.weight, mean=0.0, std=0.02 / math.sqrt(max(h_dim, 1)))
+
+        if self.r_bk > 0:
+            self.register_buffer("u_bk", torch.zeros(self.r_bk, self.bookmark_dim), persistent=True)
+            self.bk_norm = nn.RMSNorm(self.r_bk)
+            self.bk_gate = nn.Linear(self.r_bk, h_dim, bias=False)
             nn.init.zeros_(self.bk_gate.weight)
         else:
-            self.bk_in = None
+            self.u_bk = None
+            self.bk_norm = None
             self.bk_gate = None
 
     def param_count(self) -> int:
-        n = int(self.w_lin.numel() + sum(p.numel() for p in self.parameters()))
+        n = int(self.w_lin.numel() + self.u_in.numel() + self.u_out.numel() + sum(p.numel() for p in self.parameters()))
+        if self.u_bk is not None:
+            n += int(self.u_bk.numel())
         return n
 
     def set_linear_base(self, w_lin: torch.Tensor) -> None:
         with torch.no_grad():
             self.w_lin.copy_(w_lin.to(device=self.w_lin.device, dtype=self.w_lin.dtype))
 
-    def forward_residual(self, x: torch.Tensor, bk_vec: Optional[torch.Tensor] = None) -> torch.Tensor:
-        g, u = self.gate_up(self.norm(x)).chunk(2, dim=-1)
-        if self.bk_in is not None and self.bk_gate is not None and bk_vec is not None:
-            g = g + self.bk_gate(self.bk_in(bk_vec))
+    def set_manifold_bases(
+        self,
+        u_in: torch.Tensor,
+        u_out: torch.Tensor,
+        in_rms: float = 1.0,
+        u_bk: Optional[torch.Tensor] = None,
+    ) -> None:
+        with torch.no_grad():
+            self.u_in.copy_(u_in.to(device=self.u_in.device, dtype=self.u_in.dtype))
+            self.u_out.copy_(u_out.to(device=self.u_out.device, dtype=self.u_out.dtype))
+            self.in_rms.fill_(float(in_rms))
+            if self.u_bk is not None and u_bk is not None:
+                self.u_bk.copy_(u_bk.to(device=self.u_bk.device, dtype=self.u_bk.dtype))
+
+    def forward_subspace_residual(
+        self,
+        z_in: torch.Tensor,
+        z_bk: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        g, u = self.gate_up(self.norm(z_in)).chunk(2, dim=-1)
+        if self.bk_gate is not None and self.bk_norm is not None and z_bk is not None:
+            g = g + self.bk_gate(self.bk_norm(z_bk))
         act = apply_natural_smooth_gate(g, u, self.gate_mode)
         return self.down(act)
+
+    def forward_residual(self, x: torch.Tensor, bk_vec: Optional[torch.Tensor] = None) -> torch.Tensor:
+        z_in = F.linear(x, self.u_in) / self.in_rms.clamp_min(1e-6)
+        z_bk = F.linear(bk_vec, self.u_bk) if (self.u_bk is not None and bk_vec is not None) else None
+        sub_out = self.forward_subspace_residual(z_in, z_bk)
+        return F.linear(sub_out, self.u_out)
 
     def forward(self, x: torch.Tensor, bk_vec: Optional[torch.Tensor] = None) -> torch.Tensor:
         orig_dtype = x.dtype
@@ -521,32 +667,44 @@ def fit_unified_smooth_swiglu(
     bk_tr: Optional[torch.Tensor] = None,
     bk_va: Optional[torch.Tensor] = None,
     ridge_lin: float = 1e-2,
-    epochs: int = 16,
-    batch_size: int = 4096,
-    lr: float = 2e-3,
+    epochs: int = 12,
+    batch_size: int = 512,
+    lr: float = 2.0e-3,
     weight_decay: float = 1e-2,
     seed: int = 0,
 ) -> Dict[str, float]:
-    """Deterministic closed-form linear base + AdamW fit of smooth bounded residual on 100k+ tokens."""
+    """Deterministic cross-validated linear base + manifold-factored smooth bounded SwiGLU fit."""
     dev = x_tr.device
     D = x_tr.shape[1]
     N_tr = x_tr.shape[0]
+    gram_chunk = max(batch_size, 4096)
 
-    # 1. Exact fp64 closed-form linear base first
+    # 1. Exact fp64 closed-form linear base + active input/output manifold bases
     with torch.no_grad():
         xtx = torch.zeros((D, D), dtype=torch.float64, device=dev)
         xty = torch.zeros((D, D), dtype=torch.float64, device=dev)
         y2_tr = 0.0
-        for i0 in range(0, N_tr, batch_size):
-            xb = x_tr[i0 : i0 + batch_size].double()
-            yb = y_tr[i0 : i0 + batch_size].double()
+        for i0 in range(0, N_tr, gram_chunk):
+            xb = x_tr[i0 : i0 + gram_chunk].double()
+            yb = y_tr[i0 : i0 + gram_chunk].double()
             xtx += xb.T @ xb
             xty += xb.T @ yb
             y2_tr += float(yb.pow(2).sum().item())
         mean_d = float(torch.diagonal(xtx).mean().item())
         eye_d = torch.eye(D, dtype=torch.float64, device=dev)
-        w1_T = torch.linalg.solve(xtx + max(ridge_lin * mean_d, 1e-6) * eye_d, xty)
-        w1 = w1_T.T.float()
+
+        best_w1 = None
+        best_lin_va = float("inf")
+        for r_rel in sorted(set([ridge_lin, 1e-1, 1.0, 10.0])):
+            w_cand = torch.linalg.solve(xtx + max(r_rel * mean_d, 1e-6) * eye_d, xty).T.float()
+            va_err = 0.0
+            for j0 in range(0, x_va.shape[0], gram_chunk):
+                va_err += float((y_va[j0 : j0 + gram_chunk] - F.linear(x_va[j0 : j0 + gram_chunk], w_cand)).pow(2).sum().item())
+            if va_err < best_lin_va:
+                best_lin_va = va_err
+                best_w1 = w_cand
+        assert best_w1 is not None
+        w1 = best_w1
         core.set_linear_base(w1)
 
         res_tr = y_tr - F.linear(x_tr, w1)
@@ -555,10 +713,57 @@ def fit_unified_smooth_swiglu(
         res2_va_init = float(res_va.pow(2).sum().item())
         r2_lin_va = 1.0 - res2_va_init / y2_va
 
-    # 2. Fit smooth bounded SwiGLU residual with strict val early-stopping
+        # Top-r_in orthonormal input basis from xtx
+        _, e_in = torch.linalg.eigh(0.5 * (xtx + xtx.T))
+        u_in = e_in[:, -core.r_in :].flip(1).T.float().contiguous()  # [r_in, D]
+
+        # Top-r_out orthonormal output residual basis from R^T R
+        rtr = torch.zeros((D, D), dtype=torch.float64, device=dev)
+        for i0 in range(0, N_tr, gram_chunk):
+            rb = res_tr[i0 : i0 + gram_chunk].double()
+            rtr += rb.T @ rb
+        _, e_out = torch.linalg.eigh(0.5 * (rtr + rtr.T))
+        u_out = e_out[:, -core.r_out :].flip(1).float().contiguous()  # [D, r_out]
+
+        # Optional Bookmark manifold basis
+        u_bk = None
+        if core.r_bk > 0 and bk_tr is not None:
+            btb = torch.zeros((bk_tr.shape[1], bk_tr.shape[1]), dtype=torch.float64, device=dev)
+            for i0 in range(0, N_tr, gram_chunk):
+                bb = bk_tr[i0 : i0 + gram_chunk].double()
+                btb += bb.T @ bb
+            _, e_bk = torch.linalg.eigh(0.5 * (btb + btb.T))
+            u_bk = e_bk[:, -core.r_bk :].flip(1).T.float().contiguous()
+
+        z_tr_raw = F.linear(x_tr, u_in)
+        in_rms = math.sqrt(max(float(z_tr_raw.pow(2).mean().item()), 1e-12))
+        core.set_manifold_bases(u_in, u_out, in_rms=in_rms, u_bk=u_bk)
+
+        # Pre-project train & val inputs/targets into manifold subspace (10x faster, zero dead-dim noise!)
+        z_in_tr = z_tr_raw / in_rms
+        z_in_va = F.linear(x_va, u_in) / in_rms
+        z_bk_tr = F.linear(bk_tr, u_bk) if (u_bk is not None and bk_tr is not None) else None
+        z_bk_va = F.linear(bk_va, u_bk) if (u_bk is not None and bk_va is not None) else None
+        t_sub_tr = res_tr @ u_out  # [N_tr, r_out]
+        t_sub_va = res_va @ u_out  # [N_va, r_out]
+        # Orthogonal residual energy outside u_out (constant floor, exact Pythagorean decomposition!)
+        ortho_va_err = max(0.0, res2_va_init - float(t_sub_va.pow(2).sum().item()))
+        sub_energy_per_tok = max(float(t_sub_tr.pow(2).sum(dim=-1).mean().item()), 1e-12)
+
+    # 2. Fit smooth bounded SwiGLU strictly inside the active manifold subspace
     core = core.to(device=dev, dtype=torch.float32).train()
     opt = torch.optim.AdamW(core.parameters(), lr=lr, weight_decay=weight_decay)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=lr * 0.05)
+    steps_per_ep = max(1, (N_tr + batch_size - 1) // batch_size)
+    tot_steps = max(1, epochs * steps_per_ep)
+    warmup_steps = max(1, steps_per_ep)
+
+    def _lr_lambda(step: int) -> float:
+        if step < warmup_steps:
+            return float(step + 1) / float(warmup_steps)
+        prog = float(step - warmup_steps) / float(max(1, tot_steps - warmup_steps))
+        return 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
+
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, _lr_lambda)
 
     best_va = res2_va_init
     best_state = {k: v.detach().clone() for k, v in core.state_dict().items()}
@@ -570,39 +775,39 @@ def fit_unified_smooth_swiglu(
         core.train()
         for i0 in range(0, N_tr, batch_size):
             idx = perm[i0 : i0 + batch_size]
-            xb = x_tr[idx]
-            tb = res_tr[idx]
-            bkb = bk_tr[idx] if bk_tr is not None else None
-            pred = core.forward_residual(xb, bkb)
-            loss = F.mse_loss(pred, tb)
+            zb = z_in_tr[idx]
+            tb = t_sub_tr[idx]
+            bkb = z_bk_tr[idx] if z_bk_tr is not None else None
+            pred = core.forward_subspace_residual(zb, bkb)
+            loss = (pred - tb).pow(2).sum(dim=-1).mean() / sub_energy_per_tok
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(core.parameters(), 1.0)
             opt.step()
-        sched.step()
+            sched.step()
 
-        if (ep + 1) % 2 == 0 or ep == epochs - 1:
-            core.eval()
-            with torch.no_grad():
-                va_err = 0.0
-                for j0 in range(0, x_va.shape[0], batch_size):
-                    xb = x_va[j0 : j0 + batch_size]
-                    tb = res_va[j0 : j0 + batch_size]
-                    bkb = bk_va[j0 : j0 + batch_size] if bk_va is not None else None
-                    pv = core.forward_residual(xb, bkb)
-                    va_err += float((tb - pv).pow(2).sum().item())
-                if va_err < best_va:
-                    best_va = va_err
-                    best_state = {k: v.detach().clone() for k, v in core.state_dict().items()}
+        core.eval()
+        with torch.no_grad():
+            sub_va_err = 0.0
+            for j0 in range(0, z_in_va.shape[0], gram_chunk):
+                zb = z_in_va[j0 : j0 + gram_chunk]
+                tb = t_sub_va[j0 : j0 + gram_chunk]
+                bkb = z_bk_va[j0 : j0 + gram_chunk] if z_bk_va is not None else None
+                pv = core.forward_subspace_residual(zb, bkb)
+                sub_va_err += float((tb - pv).pow(2).sum().item())
+            tot_va_err = ortho_va_err + sub_va_err
+            if tot_va_err < best_va:
+                best_va = tot_va_err
+                best_state = {k: v.detach().clone() for k, v in core.state_dict().items()}
 
     core.load_state_dict(best_state)
     core.eval()
     with torch.no_grad():
         tr_err = 0.0
-        for j0 in range(0, N_tr, batch_size):
-            xb = x_tr[j0 : j0 + batch_size]
-            tb = res_tr[j0 : j0 + batch_size]
-            bkb = bk_tr[j0 : j0 + batch_size] if bk_tr is not None else None
+        for j0 in range(0, N_tr, gram_chunk):
+            xb = x_tr[j0 : j0 + gram_chunk]
+            tb = res_tr[j0 : j0 + gram_chunk]
+            bkb = bk_tr[j0 : j0 + gram_chunk] if bk_tr is not None else None
             tr_err += float((tb - core.forward_residual(xb, bkb)).pow(2).sum().item())
     return {
         "r2_lin_va": round(r2_lin_va, 4),
@@ -610,6 +815,34 @@ def fit_unified_smooth_swiglu(
         "r2_tot_va": round(1.0 - best_va / y2_va, 4),
         "r2_res_va": round(1.0 - best_va / max(res2_va_init, 1e-12), 4),
     }
+
+
+def generate_frozen_vocab_probe_ids(
+    vocab_size: int,
+    n_seqs: int = 64,
+    seq_len: int = 256,
+    allowed_ids: Optional[Sequence[int]] = None,
+    bos_id: Optional[int] = None,
+    seed: int = 2026,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Pure zero-text frozen-vocabulary propagation probe `[n_seqs, seq_len]`.
+
+    Draws deterministic strided slices directly from the frozen token vocabulary table (zero natural
+    sentences, zero human prompts) so forward propagation tests whether raw vocabulary embeddings
+    alone span the transport manifold hallway.
+    """
+    rng = np.random.default_rng(seed)
+    if allowed_ids is not None and len(allowed_ids) >= 64:
+        pool = np.array(sorted(set(int(t) for t in allowed_ids)), dtype=np.int64)
+    else:
+        pool = np.arange(0, max(64, int(vocab_size) - 64), dtype=np.int64)
+    perm = rng.permutation(pool)
+    need = n_seqs * seq_len
+    tiled = np.resize(perm, need).reshape(n_seqs, seq_len).copy()
+    if bos_id is not None:
+        tiled[:, 0] = int(bos_id)
+    mask = np.ones((n_seqs, seq_len), dtype=np.int64)
+    return torch.from_numpy(tiled), torch.from_numpy(mask)
 
 
 def generate_zero_prompt_probe_ids(
@@ -759,14 +992,44 @@ def run_smoke_test() -> None:
     )
     assert st1["r2_tot_va"] > st1["r2_lin_va"] + 0.10, f"Smooth SwiGLU val gain too small: {st1}"
 
-    # 5. Zero-prompt synthetic generator
+    # 5. Scale-invariant first-principles Parent wall scale & adaptive Heat Kernel
+    p_wall_dirs = torch.randn(16, D)
+    s_wall_1 = compute_natural_parent_wall_scale(p_wall_dirs, geom)
+    s_wall_2 = compute_natural_parent_wall_scale(p_wall_dirs * 37.5, geom)
+    assert abs(s_wall_1 - s_wall_2) < 1e-5, f"Wall scale not scale-invariant: {s_wall_1} vs {s_wall_2}"
+    sig_loc_1 = compute_local_parent_wall_sigma(p_wall_dirs, x_all[:16], geom, top_k=4)
+    sig_loc_2 = compute_local_parent_wall_sigma(p_wall_dirs * 37.5, x_all[:16] * 0.13, geom, top_k=4)
+    assert float((sig_loc_1 - sig_loc_2).abs().max().item()) < 1e-4, "Local wall sigma not scale-invariant!"
+    y_ad_lin = adaptive_heat_kernel_smooth(_f_smooth, x_all[:16], stencil, sig_loc_1)
+    assert float((_f_smooth(x_all[:16]) - y_ad_lin).abs().max().item()) < 1e-4, "Adaptive HK broke linear preservation!"
+
+    # 6. High-D manifold-subspace residual test (mirrors Qwen4's ~111-dim manifold inside 2048-D!)
+    D_hi, R_man = 256, 24
+    u_man = torch.linalg.qr(torch.randn(D_hi, R_man))[0]  # [256, 24] active manifold
+    xh = torch.randn(1600, R_man) @ u_man.T + 0.02 * torch.randn(1600, D_hi)
+    wh = torch.randn(D_hi, D_hi) * 0.05
+    ah = torch.randn(12, D_hi) * 0.25
+    bh = torch.randn(12, D_hi) * 0.25
+    ch = torch.randn(D_hi, 12) * 0.25
+    yh = xh @ wh.T + apply_natural_smooth_gate(xh @ ah.T, xh @ bh.T, "natural_inflect_tanh") @ ch.T
+    core_hi = UnifiedSmoothSwiGLUCore(D_hi, h_dim=128, gate_mode="natural_inflect_tanh", r_in=32, r_out=32)
+    st_hi = fit_unified_smooth_swiglu(
+        core_hi, xh[:1300], yh[:1300], xh[1300:], yh[1300:],
+        epochs=16, batch_size=128, lr=2e-3, seed=0,
+    )
+    assert st_hi["r2_res_va"] > 0.40, f"High-D manifold SwiGLU residual fit failed: {st_hi}"
+
+    # 7. Zero-prompt synthetic & frozen-vocab generators
     s_ids, s_mask = generate_zero_prompt_probe_ids(vocab_size=32000, n_seqs=16, seq_len=64, bos_id=1)
     assert s_ids.shape == (16, 64) and s_mask.sum().item() == 16 * 64 and int(s_ids[0, 0].item()) == 1
+    v_ids, v_mask = generate_frozen_vocab_probe_ids(vocab_size=32000, n_seqs=8, seq_len=64, bos_id=1)
+    assert v_ids.shape == (8, 64) and v_mask.sum().item() == 8 * 64 and int(v_ids[0, 0].item()) == 1
 
     print(
         f"[smooth_manifold_core SMOKE PASS] needle_atten={atten_ratio:.4f} | "
+        f"wall_sigma={s_wall_1:.3f} (local_med={float(sig_loc_1.median()):.3f}) | "
         f"poly2_val_R2={p2_stats['r2_poly2_va']:.4f} (lin={p2_stats['r2_lin_va']:.4f}) | "
-        f"smooth_swiglu_val_R2={st1['r2_tot_va']:.4f} (lin={st1['r2_lin_va']:.4f})"
+        f"smooth_swiglu_val_R2={st1['r2_tot_va']:.4f} | highD_res_R2={st_hi['r2_res_va']:.4f}"
     )
 
 

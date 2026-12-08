@@ -71,21 +71,63 @@ if modal.is_local():
     )
 
 
-def _check_budget_guard() -> Dict[str, float]:
+def _query_modal_credits() -> Dict[str, float]:
+    """Query live Modal credit balance accurately via `adjustments.credits` (not raw metered storage/egress)."""
     bin_path = str(MODAL_BIN) if MODAL_BIN.exists() else "modal"
     proc = subprocess.run([bin_path, "billing", "summary", "--json"], capture_output=True, text=True, check=False)
     if proc.returncode != 0:
         raise RuntimeError(f"modal billing summary failed: {proc.stderr.strip()}")
     data = json.loads(proc.stdout)
-    # Handle Modal's billing summary JSON fields cleanly
-    metered = float(data.get("total_cost", data.get("metered_cost", data.get("cost", 0.0))) or 0.0)
+    metered = float(data.get("metered_cost", data.get("total_cost", 0.0)) or 0.0)
     billed = float(data.get("billed_cost", 0.0) or 0.0)
-    print(f"[modal-budget] live billing summary: {json.dumps(data)}", flush=True)
-    if billed > 0.01:
-        raise RuntimeError(f"HARD STOP: billed_cost=${billed:.2f} > $0.00! Refusing to touch card.")
-    if metered >= HARD_CAP_USD:
-        raise RuntimeError(f"HARD STOP: metered=${metered:.2f} >= ${HARD_CAP_USD:.2f} safety cap.")
-    return {"metered": metered, "billed": billed, "remaining": max(0.0, 30.0 - metered)}
+    adj = data.get("adjustments") or {}
+    if "credits" in adj:
+        credits_used = abs(float(adj["credits"] or 0.0))
+    else:
+        ephem = (data.get("metered_cost_breakdown") or {}).get("ephemeral_apps")
+        credits_used = float(ephem) if ephem is not None else metered
+    remaining = max(0.0, 30.0 - credits_used)
+    return {
+        "metered": round(metered, 4),
+        "credits_used": round(credits_used, 4),
+        "credits_remaining": round(remaining, 4),
+        "billed": round(billed, 4),
+    }
+
+
+def _check_budget_guard(tag: str = "pre-run") -> Dict[str, float]:
+    info = _query_modal_credits()
+    print(
+        f"[modal-budget:{tag}] credits_used=${info['credits_used']:.2f} / $30.00 | "
+        f"credits_remaining=${info['credits_remaining']:.2f} | billed=${info['billed']:.2f}",
+        flush=True,
+    )
+    if info["billed"] > 0.01:
+        raise RuntimeError(f"HARD STOP: billed_cost=${info['billed']:.2f} > $0.00! Refusing to touch card.")
+    if info["credits_used"] >= HARD_CAP_USD:
+        raise RuntimeError(f"HARD STOP: credits_used=${info['credits_used']:.2f} >= ${HARD_CAP_USD:.2f} safety cap.")
+    return info
+
+
+def _log_modal_spend(mode: str, before: Dict[str, float], after: Dict[str, float], elapsed_min: float) -> None:
+    OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "mode": mode,
+        "elapsed_min": elapsed_min,
+        "credits_used_before": before["credits_used"],
+        "credits_used_after": after["credits_used"],
+        "delta_usd": round(after["credits_used"] - before["credits_used"], 4),
+        "credits_remaining_after": after["credits_remaining"],
+    }
+    log_p = OUT_LOCAL / "modal_spend_log.jsonl"
+    with log_p.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
+    print(
+        f"[modal-budget:post-run] mode={mode} | run_delta=${entry['delta_usd']:.2f} | "
+        f"credits_remaining=${entry['credits_remaining_after']:.2f} (logged to {log_p})",
+        flush=True,
+    )
 
 
 @app.function(
@@ -804,6 +846,49 @@ def run_phase2_unified_core_h200(
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=131072,
+    timeout=2700,
+)
+def run_phase2b_first_principles_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    micro_batch: int = 64,
+    bos_seqs: int = 256,
+    bos_len: int = 256,
+    vocab_seqs: int = 64,
+) -> Dict[str, Any]:
+    """Phase 2B: Zero-Notch Adaptive Heat-Kernel + Blank-BOS Self-Walk + True PLE-Off 2-4B Standalone Core."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase2b_unified_first_principles_core_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+        "--bos_seqs", str(bos_seqs),
+        "--bos_len", str(bos_len),
+        "--vocab_seqs", str(vocab_seqs),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage8_phase2b_first_principles_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -814,8 +899,40 @@ def main(
     micro_batch: int = 64,
     smooth_target: str = "hk50",
     synth_seqs: int = 160,
+    bos_seqs: int = 256,
 ) -> None:
-    _check_budget_guard()
+    budget_before = _check_budget_guard("pre-run")
+    if mode == "phase2b":
+        print(f"[modal] Running Phase 2B First-Principles Unified Core (bos={bos_seqs}x256, 0 notches, Track A+B) on H200...", flush=True)
+        res = run_phase2b_first_principles_h200.remote(
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            micro_batch=micro_batch,
+            bos_seqs=bos_seqs,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage8_phase2b_first_principles_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED PHASE 2B RESULTS TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        print("Mean Derived Wall Sigmas & Val R^2:", json.dumps(res["report"]["mean_zero_prompt_fit_r2"], indent=2))
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            pa = vd.get("param_accounting") or {}
+            print(
+                f"  {vn:40s} | act={pa.get('active_core_B', 0):>5.2f}B tot={pa.get('total_standalone_B', 0):>5.2f}B | "
+                f"REAS5={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NON_CALC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CALC={100*cs['mental_calc_math_ring2a']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML_OB={100*cs['multilingual_openbook']['acc']:5.1f}% vs ML_TR={100*cs['multilingual_trivia']['acc']:5.1f}%"
+            )
+        budget_after = _query_modal_credits()
+        _log_modal_spend("phase2b", budget_before, budget_after, res["elapsed_min"])
+        return
     if mode == "phase2_core":
         print(f"[modal] Running Phase 2 Unified Smooth Core (target={smooth_target}, synth={synth_seqs}x256) on H200...", flush=True)
         res = run_phase2_unified_core_h200.remote(
