@@ -57,6 +57,8 @@ class UnifiedNetworkCanvas:
     root_pinning: np.ndarray
     flow_continuity: np.ndarray
     flow_amplitude: np.ndarray
+    decision_flow_amplitude: np.ndarray
+    context_flow_amplitude: np.ndarray
     # Unified causal wiring graph [E]
     edge_src: np.ndarray
     edge_dst: np.ndarray
@@ -137,6 +139,8 @@ def load_canvas(path: Path = DEFAULT_CANVAS_PATH) -> UnifiedNetworkCanvas:
         root_pinning=d["root_pinning"],
         flow_continuity=d["flow_continuity"],
         flow_amplitude=d["flow_amplitude"],
+        decision_flow_amplitude=d["decision_flow_amplitude"] if "decision_flow_amplitude" in d.files else d["flow_amplitude"],
+        context_flow_amplitude=d["context_flow_amplitude"] if "context_flow_amplitude" in d.files else d["flow_amplitude"],
         edge_src=d["edge_src"],
         edge_dst=d["edge_dst"],
         edge_flow=d["edge_flow"],

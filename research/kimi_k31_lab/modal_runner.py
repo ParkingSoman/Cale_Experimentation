@@ -403,6 +403,88 @@ def cache_kimi_spine_cpu(workers: int = 6, batch_size: int = 12) -> Dict[str, An
 
 @app.function(
     image=kimi_image,
+    cpu=8,
+    memory=16384,
+    timeout=1800,
+    volumes={CACHE_MOUNT: vol},
+)
+def cache_knee_experts_cpu(masks_bytes: bytes, workers: int = 10, batch_size: int = 12) -> Dict[str, Any]:
+    """Download all `knee_routed` experts (92 clean single packed files, ~107 GiB) on a cheap CPU container (~$0.07).
+
+    Also cleans up legacy tiny-file `tier1_exp_cache/` so Volume stays fast & spotless!
+    Commits every 12 layers (100% resumable).
+    """
+    import concurrent.futures
+    import io
+    import shutil
+    import numpy as np
+    from safetensors.torch import save_file
+
+    sys.path.insert(0, "/workspace/kimi_k31_lab")
+    from hf_range_fetcher import fetch_tensors_by_range, load_cached_header, shard_name_for_layer
+
+    t0 = time.monotonic()
+    root = Path(KIMI_ROOT)
+    # Clean legacy tiny-file folder if present
+    legacy = root / "tier1_exp_cache"
+    if legacy.exists():
+        print("[cache-knee-cpu] Cleaning legacy tiny-file tier1_exp_cache...", flush=True)
+        shutil.rmtree(legacy, ignore_errors=True)
+        vol.commit()
+
+    out_dir = root / "tier1_packed_v2"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    masks = np.load(io.BytesIO(masks_bytes))
+    knee_routed = masks["knee_routed"]  # [92, 896] bool
+
+    def _fetch_one_layer(l_idx: int) -> Tuple[int, int, float, bool]:
+        pf = out_dir / f"layer_{l_idx:03d}_packed.safetensors"
+        eids = [int(e) for e in np.flatnonzero(knee_routed[l_idx - 1])]
+        if pf.exists() and pf.stat().st_size > len(eids) * 15 * 1024 * 1024:
+            return l_idx, len(eids), pf.stat().st_size / (1024**3), True
+        sh = shard_name_for_layer(l_idx)
+        base_off, hdr = load_cached_header(root, sh)
+        epre = f"language_model.model.layers.{l_idx}.block_sparse_moe.experts"
+        t_names: List[str] = []
+        for eid in eids:
+            for proj in ("w1", "w2", "w3"):
+                t_names.append(f"{epre}.{eid}.{proj}.weight_packed")
+                t_names.append(f"{epre}.{eid}.{proj}.weight_scale")
+        tensors = fetch_tensors_by_range(sh, hdr, base_off, t_names, max_workers=4, max_gap_bytes=2 * 1024 * 1024)
+        tmp = pf.with_suffix(".tmp.safetensors")
+        save_file({k: v.contiguous() for k, v in tensors.items()}, str(tmp))
+        os.replace(tmp, pf)
+        return l_idx, len(eids), pf.stat().st_size / (1024**3), False
+
+    tot_gib = 0.0
+    n_done = 0
+    for start in range(1, 93, batch_size):
+        end = min(93, start + batch_size)
+        batch = list(range(start, end))
+        tb = time.monotonic()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(batch))) as ex:
+            results = list(ex.map(_fetch_one_layer, batch))
+        vol.commit()
+        b_gib = sum(r[2] for r in results)
+        b_skip = sum(1 for r in results if r[3])
+        tot_gib += b_gib
+        n_done += len(results)
+        print(
+            f"[cache-knee-cpu] Committed L{start:02d}..L{end-1:02d} ({len(results)} files, skip={b_skip}, "
+            f"{b_gib:.1f} GiB in {time.monotonic()-tb:.1f}s) | elapsed={(time.monotonic()-t0)/60:.1f}m",
+            flush=True,
+        )
+
+    return {
+        "status": "ok",
+        "layers_cached": n_done,
+        "total_gib": round(tot_gib, 2),
+        "elapsed_min": round((time.monotonic() - t0) / 60.0, 2),
+    }
+
+
+@app.function(
+    image=kimi_image,
     gpu="A100-80GB",
     cpu=8,
     memory=65536,
@@ -460,6 +542,73 @@ def run_sealed_holdout_exam_remote(
 
 @app.function(
     image=kimi_image,
+    gpu="L40S",
+    cpu=8,
+    memory=32768,
+    timeout=900,
+    volumes={CACHE_MOUNT: vol},
+)
+def run_fast_tiered_eval_remote(
+    input_blobs: Dict[str, bytes],
+    tier: str = "tier1",
+    max_layers: int = 93,
+    variants: str = "",
+    include_untouched: bool = False,
+) -> Dict[str, Any]:
+    """Run fast 2-5 minute Router-First Tier 0/1/2 parity check on Modal GPU."""
+    t0 = time.monotonic()
+    root = Path(KIMI_ROOT)
+    spine_dir = root / "spine"
+    if not (spine_dir / "embed_head.safetensors").exists() or len(list(spine_dir.glob("layer_*.safetensors"))) < min(93, max_layers):
+        raise RuntimeError(
+            f"Cached spine missing in {spine_dir}! Run `--mode cache-spine` first on a cheap CPU container (~$0.04)."
+        )
+
+    in_dir = root / "inputs_fast_tier"
+    out_dir = root / "out_fast_tier"
+    in_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    for fname, raw in input_blobs.items():
+        (in_dir / fname).write_bytes(raw)
+    vol.commit()
+
+    cmd = [
+        sys.executable,
+        "/workspace/kimi_k31_lab/geometry_canvas/sealed_exam/run_fast_tiered_eval.py",
+        "--tier", tier,
+        "--kimi_root", str(root),
+        "--masks_npz", str(in_dir / "physical_core_masks.npz"),
+        "--dc_npz", str(in_dir / "half_a_dc_means.npz"),
+        "--suite_json", str(in_dir / "master_probe_suite.json"),
+        "--baseline_scorecard", str(in_dir / "untouched_baseline_scorecard.json"),
+        "--out_dir", str(out_dir),
+        "--max_layers", str(max_layers),
+    ]
+    if variants.strip():
+        cmd.extend(["--variants", variants.strip()])
+    if include_untouched:
+        cmd.append("--include_untouched")
+    if tier != "diag_spine" and variants.strip() != "Spine_Only_57B":
+        cmd.extend(["--exp_cache_dir", str(root / "tier1_packed_v2")])
+
+    print(f"[modal-fast-tier] Launching: {' '.join(cmd)}", flush=True)
+    try:
+        subprocess.run(cmd, cwd="/workspace/kimi_k31_lab", check=True)
+    finally:
+        vol.commit()
+
+    res_path = out_dir / f"fast_{tier}_results.json"
+    results = json.loads(res_path.read_text(encoding="utf-8"))
+    return {
+        "status": "ok",
+        "elapsed_min": round((time.monotonic() - t0) / 60.0, 2),
+        "results": results,
+    }
+
+
+@app.function(
+    image=kimi_image,
     gpu="A100-80GB",
     cpu=8,
     memory=65536,
@@ -486,8 +635,11 @@ def run_custom_gpu_cmd(cmd: str) -> Dict[str, Any]:
 def main(
     mode: str = "smoke",
     gpu: str = "L40S",
+    tier: str = "tier1",
+    variants: str = "",
+    include_untouched: bool = False,
     max_layers: int = 93,
-    workers: int = 6,
+    workers: int = 12,
     cmd: str = "",
     timeout: int = 0,
     allow_paid_overage: bool = False,
@@ -581,6 +733,65 @@ def main(
             )
         finally:
             record_budget_receipt(mode=mode, gpu=gpu, hourly_usd=hourly, wall_s=time.monotonic() - t0, pre_billing=pre)
+        return
+
+    if mode == "cache-knee-cpu":
+        req_to = timeout if timeout > 0 else 1800
+        clamped_to, pre, hourly = enforce_hard_budget_cap(
+            mode=mode, gpu="NONE", cpu=8, mem_mib=16384,
+            requested_timeout_s=req_to, allow_paid_overage=allow_paid_overage,
+        )
+        masks_path = LAB_DIR / "out" / "geometry_canvas" / "physical_core_masks.npz"
+        masks_bytes = masks_path.read_bytes()
+        t0 = time.monotonic()
+        try:
+            res = cache_knee_experts_cpu.with_options(timeout=clamped_to).remote(masks_bytes, workers=workers)
+            print(json.dumps(res, indent=2))
+        finally:
+            record_budget_receipt(mode=mode, gpu="NONE", hourly_usd=hourly, wall_s=time.monotonic() - t0, pre_billing=pre)
+        return
+
+    if mode == "fast-tier":
+        req_to = timeout if timeout > 0 else 900
+        clamped_to, pre, hourly = enforce_hard_budget_cap(
+            mode=f"fast-{tier}", gpu=gpu, cpu=8, mem_mib=32768,
+            requested_timeout_s=req_to, allow_paid_overage=allow_paid_overage,
+        )
+        gc_out = LAB_DIR / "out" / "geometry_canvas"
+        atlas_out = LAB_DIR / "out" / "master_probe_atlas_v1"
+        required = {
+            "physical_core_masks.npz": gc_out / "physical_core_masks.npz",
+            "half_a_dc_means.npz": gc_out / "half_a_dc_means.npz",
+            "master_probe_suite.json": atlas_out / "master_probe_suite.json",
+            "untouched_baseline_scorecard.json": atlas_out / "untouched_baseline_scorecard.json",
+        }
+        blobs: Dict[str, bytes] = {}
+        total_mb = 0.0
+        for name, path in required.items():
+            if not path.exists():
+                raise FileNotFoundError(f"Missing required local input: {path}")
+            raw = path.read_bytes()
+            blobs[name] = raw
+            total_mb += len(raw) / (1024**2)
+        print(f"[modal-local] Uploading {len(blobs)} inputs ({total_mb:.2f} MiB) -> Modal {gpu} ({tier})...", flush=True)
+
+        t0 = time.monotonic()
+        try:
+            out = run_fast_tiered_eval_remote.with_options(gpu=gpu, timeout=clamped_to).remote(
+                blobs,
+                tier=tier,
+                max_layers=max_layers,
+                variants=variants,
+                include_untouched=include_untouched,
+            )
+            local_dest = gc_out / f"fast_{tier}_results.json"
+            local_dest.write_text(json.dumps(out["results"], indent=2), encoding="utf-8")
+            print(
+                f"[modal-local] COMPLETE in {out['elapsed_min']} min! Saved -> {local_dest}",
+                flush=True,
+            )
+        finally:
+            record_budget_receipt(mode=f"fast-{tier}", gpu=gpu, hourly_usd=hourly, wall_s=time.monotonic() - t0, pre_billing=pre)
         return
 
     if mode == "run-script":

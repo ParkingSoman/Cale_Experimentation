@@ -41,6 +41,10 @@ def _verify_blueprint_sha256(bp: Dict[str, np.ndarray], manifest: Dict[str, Any]
     h.update(bp["native_core_mask"].tobytes())
     h.update(bp["native_hybrid_shear_mask"].tobytes())
     h.update(bp["sep_peak_mask"].tobytes())
+    if "knee_core_mask" in bp:
+        h.update(bp["knee_core_mask"].tobytes())
+    if "clean_regime_mask" in bp:
+        h.update(bp["clean_regime_mask"].tobytes())
     digest = h.hexdigest()
     expected = str(manifest["blueprint_sha256"])
     if digest != expected:
@@ -97,15 +101,19 @@ def translate_blueprint(out_dir: Path = OUT_DIR) -> Dict[str, Any]:
     native = _scatter_mask(bp["native_core_mask"], sk, sa, sb)
     hybrid = _scatter_mask(bp["native_hybrid_shear_mask"], sk, sa, sb)
     peak = _scatter_mask(bp["sep_peak_mask"], sk, sa, sb)
+    knee = _scatter_mask(bp["knee_core_mask"], sk, sa, sb) if "knee_core_mask" in bp else native
     pure = _scatter_mask(bp["native_pure_path_mask"], sk, sa, sb)
 
-    # Also build exact clean-regime union mask: Pure Paths + Active Bookmarks + Hybrids + Carriers (no ambient!)
-    clean_flat = (
-        bp["native_pure_path_mask"]
-        | bp["native_bookmark_mask"]
-        | bp["native_hybrid_shear_mask"]
-        | bp["native_carrier_mask"]
-    )
+    # Clean-regime union mask: Pure Paths + Active Bookmarks + Hybrids + Carriers (zero Clouds, zero Ambient!)
+    if "clean_regime_mask" in bp:
+        clean_flat = bp["clean_regime_mask"]
+    else:
+        clean_flat = (
+            bp["native_pure_path_mask"]
+            | bp["native_bookmark_mask"]
+            | bp["native_hybrid_shear_mask"]
+            | bp["native_carrier_mask"]
+        )
     clean = _scatter_mask(clean_flat, sk, sa, sb)
 
     # Exact mass round-trip check
@@ -169,6 +177,10 @@ def translate_blueprint(out_dir: Path = OUT_DIR) -> Dict[str, Any]:
         peak_heads=peak["heads"],
         peak_shared=peak["shared"],
         peak_entry=peak["entry"],
+        knee_routed=knee["routed"],
+        knee_heads=knee["heads"],
+        knee_shared=knee["shared"],
+        knee_entry=knee["entry"],
     )
 
     dt = time.perf_counter() - t0
@@ -181,6 +193,7 @@ def translate_blueprint(out_dir: Path = OUT_DIR) -> Dict[str, Any]:
         "physical_masks_kib": round(phys_path.stat().st_size / 1024.0, 2),
         "envelopes": {
             "native_frontier_crossover": _summarize(native, bp["native_core_mask"]),
+            "two_phase_kneedle_knee": _summarize(knee, bp["knee_core_mask"] if "knee_core_mask" in bp else bp["native_core_mask"]),
             "clean_regime_core_no_ambient": _summarize(clean, clean_flat),
             "max_separation_peak": _summarize(peak, bp["sep_peak_mask"]),
             "hybrid_shear_targets": _summarize(hybrid, bp["native_hybrid_shear_mask"]),

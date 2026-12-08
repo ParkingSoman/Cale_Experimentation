@@ -156,19 +156,20 @@ def compute_trajectory_spectral_fields(
     )
 
     tracked_mask = (dec_ep > 0.0) | (ctx_ep > 0.0)
-    # Blend decision-tip + context-sweep smooth spectral energy (decision weighted 0.65, context 0.35)
+    # Blend decision-tip + context-sweep smooth spectral energy equally (50/50) so context-reading
+    # highways and decision-tip operators have equal geometric standing!
     both_active = (dec_ep > 0.0) & (ctx_ep > 0.0)
     spectral_smooth = np.where(
         both_active,
-        0.65 * dec_sm + 0.35 * ctx_sm,
+        0.50 * dec_sm + 0.50 * ctx_sm,
         np.where(dec_ep > 0.0, dec_sm, ctx_sm),
     )
     spectral_spiky = np.where(
         both_active,
-        0.65 * dec_sp + 0.35 * ctx_sp,
+        0.50 * dec_sp + 0.50 * ctx_sp,
         np.where(dec_ep > 0.0, dec_sp, ctx_sp),
     )
-    # For non-tracked continuous folds (not in top-512 sparse snapshots), inherit exact local_traj_smoothness
+    # For non-tracked continuous folds (not in sparse trajectory snapshots), inherit physical smoothness directly
     spectral_smooth = np.where(tracked_mask, spectral_smooth, canvas.local_traj_smoothness.astype(np.float64))
     spectral_spiky = np.where(
         tracked_mask,
@@ -381,97 +382,97 @@ def discover_manifold_topology(
     )
     causal = compute_causal_persistence_and_bookmarks(canvas, smooth_signal)
 
-    # 3. Synthesize the 4 Pure Intrinsic Geometric Fields (ALL scale-free in [0, 1])
-    #    Notice how constant carriers (`carrier_projection` high) are explicitly factored out
-    #    from `compositional_coherence` so we NEVER repeat the U1 syntax-carrier trap!
-    r_spec = _rank01(spec["spectral_path_energy"], mask=active)
-    r_loc_sm = _rank01(canvas.local_traj_smoothness, mask=active)
-    r_spread = _rank01(canvas.manifold_spread, mask=active)
-    r_gate = _rank01(canvas.gate_value_asymmetry, mask=active)
-    r_focus = _rank01(canvas.decision_vs_context_focus, mask=active)
-    r_pers = causal["path_persistence"]
-    r_bk = causal["bookmark_coupling"]
+    # 3. Synthesize the 4 Scale-Faithful Physical Geometric Fields (ZERO cross-scale _rank01 trap!)
+    #    Every term is a genuine physical ratio in [0, 1] rather than a uniform rank whose mean
+    #    is forced to 0.50. This eliminates both the 50/50 rank-midpoint trap and the 1,500x
+    #    granularity distortion where low-mass folds outvote high-mass folds!
+    p_spec = np.clip(spec["spectral_path_energy"], 0.0, 1.0)
+    p_loc_sm = np.clip(canvas.local_traj_smoothness.astype(np.float64), 0.0, 1.0)
+    p_fold_sm = np.clip(canvas.fold_smoothness.astype(np.float64), 0.0, 1.0)
+    p_spread = np.clip(canvas.manifold_spread.astype(np.float64), 0.0, 1.0)
+    p_gate = np.clip(canvas.gate_value_asymmetry.astype(np.float64), 0.0, 1.0)
+    p_pers = np.clip(causal["path_persistence"], 0.0, 1.0)
+    p_bk = np.clip(causal["bookmark_coupling"], 0.0, 1.0)
 
     # Non-carrier modulation: gently down-weights pure flat constant-firing plumbing when scoring
     # *distinctive* compositional operators, while preserving genuine smooth multi-context paths!
-    carrier = canvas.carrier_projection.astype(np.float64)
-    non_trivial_mod = 1.0 - 0.40 * np.clip((carrier - 0.65) / 0.35, 0.0, 1.0)
+    carrier = np.clip(canvas.carrier_projection.astype(np.float64), 0.0, 1.0)
+    non_trivial_mod = 1.0 - 0.30 * np.clip((carrier - 0.75) / 0.25, 0.0, 1.0)
 
     compositional_coherence = np.where(
         active,
         non_trivial_mod * (
-            0.28 * r_spec
-            + 0.22 * r_loc_sm
-            + 0.18 * r_pers
-            + 0.14 * r_bk
-            + 0.10 * r_gate
-            + 0.08 * r_focus
+            0.30 * p_spec
+            + 0.22 * p_loc_sm
+            + 0.18 * p_pers
+            + 0.14 * p_bk
+            + 0.10 * p_gate
+            + 0.06 * p_fold_sm
         ),
         0.0,
     )
 
-    # Cloud Prickliness: localized high-frequency spike + sharp direct exit / root pinning
-    # + linear value-door bias + cul-de-sac termination + narrow manifold spread!
-    r_spike = _rank01(spec["spectral_spike_energy"], mask=active)
-    r_exit = _rank01(canvas.exit_sharpness, mask=active)
-    r_root = _rank01(canvas.root_pinning, mask=active)
-    r_val_door = 1.0 - r_gate
-    r_narrow = 1.0 - r_spread
-    r_cul = _rank01(causal["cul_de_sac"], mask=active)
+    # Cloud Prickliness: physical high-frequency spike + physical exit sharpness + narrow spread
+    # + linear value-door bias + physical root pinning + causal cul-de-sac!
+    p_spike = np.clip(spec["spectral_spike_energy"], 0.0, 1.0)
+    p_exit = np.clip(canvas.exit_sharpness.astype(np.float64), 0.0, 1.0)
+    p_root = np.clip(canvas.root_pinning.astype(np.float64), 0.0, 1.0)
+    p_val_door = 1.0 - p_gate
+    p_narrow = 1.0 - p_spread
+    p_cul = np.clip(causal["cul_de_sac"], 0.0, 1.0)
 
     cloud_prickliness = np.where(
         active,
-        0.26 * r_spike
-        + 0.22 * r_exit
-        + 0.18 * r_narrow
-        + 0.14 * r_val_door
-        + 0.12 * r_root
-        + 0.08 * r_cul,
+        0.30 * p_spike
+        + 0.22 * p_exit
+        + 0.18 * p_narrow
+        + 0.12 * p_val_door
+        + 0.10 * p_root
+        + 0.08 * p_cul,
         0.0,
     )
 
     # Recursive-Generalization Hybrid Overgrowth:
     # Simultaneously strong on a Compositional Path AND carrying high internal split / Cloud offshoot!
-    r_split = 1.0 - _rank01(canvas.internal_purity, mask=active)
-    r_comp = _rank01(compositional_coherence, mask=active)
-    r_cloud = _rank01(cloud_prickliness, mask=active)
+    p_split = 1.0 - np.clip(canvas.internal_purity.astype(np.float64), 0.0, 1.0)
     hybrid_overgrowth = np.where(
         active,
-        np.sqrt(np.maximum(r_comp, 0.0) * np.maximum(0.55 * r_cloud + 0.45 * r_split, 0.0)),
+        np.sqrt(np.maximum(compositional_coherence, 0.0) * np.maximum(0.55 * cloud_prickliness + 0.45 * p_split, 0.0)),
         0.0,
     )
 
-    # 4. Classify every active node into its intrinsic geometric regime (purely from shape!)
+    # 4. Classify every active node into its intrinsic geometric regime (purely physical margins!)
     # Codes:
-    #   0 = Inactive / Silent (zero flow)
-    #   1 = Pure Compositional Path (high coherence, low cloud prickliness, high purity)
+    #   0 = Inactive / Silent (zero two-phase flow)
+    #   1 = Pure Compositional Path (coherence clearly exceeds cloud prickliness)
     #   2 = Active Temporal Bookmark (temporal anchor coupled to smooth paths)
-    #   3 = Overgrown Path+Cloud Hybrid (sits on path + carries Cloud offshoots -> Phase 3 micro-shear!)
-    #   4 = Universal Flat Carrier (high carrier_projection, smooth plumbing)
-    #   5 = Prickly Encyclopedia Cloud (high cloud_prickliness, low compositional coherence)
+    #   3 = Overgrown Path+Cloud Hybrid (strong on path AND carries prickly Cloud offshoots)
+    #   4 = Universal Flat Carrier (high constant carrier projection, low prickliness)
+    #   5 = Prickly Encyclopedia Cloud (prickliness clearly exceeds compositional coherence)
     #   6 = Ambient / Weak Background Fold
     anchors = causal["is_anchor"]
     regime = np.zeros(N, dtype=np.uint8)
-    q_comp_hi = float(np.quantile(compositional_coherence[active], 0.75))
-    q_cloud_hi = float(np.quantile(cloud_prickliness[active], 0.65))
-    q_hyb_hi = float(np.quantile(hybrid_overgrowth[active], 0.82))
-    q_bk_hi = float(np.quantile(r_bk[anchors & active], 0.40)) if np.any(anchors & active) else 0.5
+    margin = compositional_coherence - cloud_prickliness
+    q_comp_hi = 0.45
+    q_cloud_hi = 0.45
+    q_hyb_hi = 0.48
+    q_bk_hi = 0.20
 
     regime[active] = 6  # default ambient
-    # Prickly Encyclopedia Clouds
-    is_cloud = active & (cloud_prickliness >= q_cloud_hi) & (compositional_coherence < q_comp_hi)
+    # Prickly Encyclopedia Clouds: physical prickliness dominates physical coherence
+    is_cloud = active & (margin <= -0.05) & (cloud_prickliness >= q_cloud_hi)
     regime[is_cloud] = 5
     # Universal Flat Carriers (high constant projection, not sharp spiky clouds)
-    is_carrier = active & (carrier >= 0.72) & (~is_cloud) & (~anchors)
+    is_carrier = active & (carrier >= 0.78) & (~is_cloud) & (~anchors)
     regime[is_carrier] = 4
-    # Overgrown Path+Cloud Hybrids
-    is_hybrid = active & (hybrid_overgrowth >= q_hyb_hi) & (compositional_coherence >= 0.55 * q_comp_hi) & (~anchors)
+    # Overgrown Path+Cloud Hybrids (significant both coherence AND cloud/split)
+    is_hybrid = active & (compositional_coherence >= 0.35) & (cloud_prickliness >= 0.38) & (hybrid_overgrowth >= q_hyb_hi) & (~anchors)
     regime[is_hybrid] = 3
-    # Pure Compositional Paths
-    is_pure_path = active & (compositional_coherence >= q_comp_hi) & (cloud_prickliness < q_cloud_hi) & (~anchors)
+    # Pure Compositional Paths: physical coherence dominates physical prickliness
+    is_pure_path = active & (margin >= 0.04) & (compositional_coherence >= q_comp_hi) & (~anchors)
     regime[is_pure_path] = 1
-    # Active Temporal Bookmarks
-    is_active_bk = active & anchors & (r_bk >= q_bk_hi)
+    # Active Temporal Bookmarks (keep ALL active temporal anchors coupled to the manifold!)
+    is_active_bk = active & anchors & (p_bk >= q_bk_hi)
     regime[is_active_bk] = 2
 
     # 5. Measure intrinsic phase transitions along continuous Tree Rung (10 smooth rung deciles!)

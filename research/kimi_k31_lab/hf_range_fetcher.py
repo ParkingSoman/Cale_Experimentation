@@ -224,6 +224,19 @@ def fetch_tensors_by_range(
 ) -> Dict[str, torch.Tensor]:
     """Fetch an exact subset of tensors from one remote safetensors shard via HTTP Range."""
     url = f"{_get_hf_base()}/{shard_name}"
+    # Resolve HuggingFace 302 CDN redirect ONCE per shard so parallel chunks skip redundant round-trips!
+    if requests is not None and len(tensor_names) > 2:
+        try:
+            sess = _get_requests_session(pool_size=max(16, max_workers))
+            hdr_r = {"User-Agent": "kimi-k31-lab/1.0"}
+            tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+            if tok:
+                hdr_r["Authorization"] = f"Bearer {tok}"
+            resp = sess.head(url, headers=hdr_r, allow_redirects=True, timeout=15)
+            if resp.url and resp.status_code in (200, 206):
+                url = resp.url
+        except Exception:
+            pass
     items = []
     for k in tensor_names:
         meta = header[k]

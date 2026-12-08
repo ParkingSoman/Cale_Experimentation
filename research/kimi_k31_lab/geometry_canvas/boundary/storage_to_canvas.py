@@ -152,46 +152,89 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
     P_knn = _build_traj_knn_transition(h_c_unit, k=16)
 
     # -------------------------------------------------------------------------
-    # 1. Undifferentiated causal flow & geometry on routed fold units [92, 896]
+    # 1. Undifferentiated TWO-PHASE causal flow & physical geometry on routed folds [92, 896]
+    #    Combines BOTH context-reading sweep (`branch_all`) AND decision tip (`branch_ans`)
+    #    so context-reading highways are NEVER falsely marked silent/dead!
     # -------------------------------------------------------------------------
     b_mean_ans, _, b_kurt_ans, _ = compute_thought_dispersion(disc.branch_ans, h_c_unit)
-    b_mean_all, _, _, _ = compute_thought_dispersion(disc.branch_all, h_c_unit)
+    b_mean_all, _, b_kurt_all, _ = compute_thought_dispersion(disc.branch_all, h_c_unit)
     b_disp_ans = compute_centered_thought_dispersion(disc.branch_ans, h_c_unit)
-    b_local_sm, b_carrier = _compute_local_smoothness_and_carrier(disc.branch_ans, P_knn)
+    b_disp_all = compute_centered_thought_dispersion(disc.branch_all, h_c_unit)
+    b_local_sm_ans, b_carrier_ans = _compute_local_smoothness_and_carrier(disc.branch_ans, P_knn)
+    b_local_sm_all, b_carrier_all = _compute_local_smoothness_and_carrier(disc.branch_all, P_knn)
+
+    # Activity-weighted blend across decision tip & context sweep (scale-faithful, never zeroing context folds!)
+    b_tot_act = b_mean_ans + b_mean_all
+    b_w_ans = np.where(b_tot_act > 1e-12, b_mean_ans / np.maximum(b_tot_act, 1e-12), 0.5)
+    b_w_all = 1.0 - b_w_ans
+    b_local_sm = b_w_ans * b_local_sm_ans + b_w_all * b_local_sm_all
+    b_carrier = b_w_ans * b_carrier_ans + b_w_all * b_carrier_all
+    b_disp = b_w_ans * b_disp_ans + b_w_all * b_disp_all
+    b_kurt = b_w_ans * b_kurt_ans + b_w_all * b_kurt_all
     b_focus = _unit_rank01(np.log((b_mean_ans + 1e-6) / (b_mean_all + 1e-6)))
 
     graph = build_undifferentiated_branch_graph(disc.branch_all, disc.branch_ans)
-    b_ent = graph["out_ent_ans"].copy()
-    b_ent[-1] = graph["in_ent_ans"][-1]
-    b_flow = graph["thru_flow_ans"].copy()
+    b_ent_ans = graph["out_ent_ans"].copy()
+    b_ent_ans[-1] = graph["in_ent_ans"][-1]
+    b_ent_all = graph["out_ent_all"].copy()
+    b_ent = 0.5 * b_ent_ans + 0.5 * b_ent_all
+    b_flow = 0.5 * graph["thru_flow_ans"] + 0.5 * graph["thru_flow_all"]
 
     st_b = disc.static_branch
-    b_root_raw = 0.5 * _unit_rank01(st_b["router_emb_top16_cos"]) + 0.5 * _unit_rank01(st_b["w1_emb_align_mean"])
-    b_gate_asym = _unit_rank01(st_b["door_w1_minus_w3_global_asym_mean"])
-    b_purity = 0.5 * _unit_rank01(st_b["inside_expert_purity_raw"]) + 0.5 * _unit_rank01(st_b["inside_expert_trunk_frac"])
+    # Physical un-ranked scale-faithful invariants in [0, 1]
+    b_root_raw = np.clip(
+        0.5 * np.clip(st_b["router_emb_top16_cos"] / np.maximum(np.quantile(st_b["router_emb_top16_cos"], 0.99), 1e-6), 0.0, 1.0)
+        + 0.5 * np.clip(st_b["w1_emb_align_mean"] / np.maximum(np.quantile(st_b["w1_emb_align_mean"], 0.99), 1e-6), 0.0, 1.0),
+        0.0,
+        1.0,
+    )
+    b_asym_raw = st_b["door_w1_minus_w3_global_asym_mean"].astype(np.float64)
+    b_asym_std = max(float(np.std(b_asym_raw)), 1e-6)
+    b_gate_asym = 1.0 / (1.0 + np.exp(-np.clip((b_asym_raw - float(np.mean(b_asym_raw))) / b_asym_std, -6.0, 6.0)))
+    b_purity = np.clip(
+        0.5 * np.clip(st_b["inside_expert_purity_raw"], 0.0, 1.0)
+        + 0.5 * np.clip(st_b["inside_expert_trunk_frac"], 0.0, 1.0),
+        0.0,
+        1.0,
+    )
+    b_smooth_phys = 1.0 / (1.0 + np.log1p(np.maximum(b_kurt, 0.0)))
+    b_exit_phys = np.clip(
+        0.5 * (1.0 - 1.0 / (1.0 + np.log1p(np.maximum(st_b["w2_exit_kurtosis_mean"], 0.0))))
+        + 0.5 * np.clip(st_b["router_lm_top16_cos"] / np.maximum(np.quantile(st_b["router_lm_top16_cos"], 0.99), 1e-6), 0.0, 1.0),
+        0.0,
+        1.0,
+    )
 
-    # Continuous causal Tree Rung along directed transition graph + highway carry
+    # Continuous causal Tree Rung along TWO-PHASE directed transition graph + highway carry
     b_rung = np.zeros((N_STEPS_MOE, N_BRANCHES_PER_STEP), dtype=np.float64)
     b_rung[0] = 1.0 + 0.5 * (1.0 - b_root_raw[0])
-    t_idx = graph["trans_idx_ans"]  # [91, 896, 16]
-    t_val = graph["trans_val_ans"]  # [91, 896, 16]
+    t_idx_ans = graph["trans_idx_ans"]  # [91, 896, 16]
+    t_val_ans = graph["trans_val_ans"]  # [91, 896, 16]
+    t_idx_all = graph["trans_idx_all"]  # [91, 896, 16]
+    t_val_all = graph["trans_val_all"]  # [91, 896, 16]
     for s in range(N_STEPS_MOE - 1):
         num = np.zeros(N_BRANCHES_PER_STEP, dtype=np.float64)
         den = np.zeros(N_BRANCHES_PER_STEP, dtype=np.float64)
-        w = t_val[s].astype(np.float64)
         src_r = b_rung[s][:, None]
-        np.add.at(num, t_idx[s].reshape(-1), (w * src_r).reshape(-1))
-        np.add.at(den, t_idx[s].reshape(-1), w.reshape(-1))
+        for ti_s, tv_s in ((t_idx_ans[s], t_val_ans[s]), (t_idx_all[s], t_val_all[s])):
+            w = tv_s.astype(np.float64)
+            np.add.at(num, ti_s.reshape(-1), (w * src_r).reshape(-1))
+            np.add.at(den, ti_s.reshape(-1), w.reshape(-1))
         upstream_r = np.where(den > 1e-12, num / np.maximum(den, 1e-12), b_rung[s].mean())
         step_inc = 0.12 + 0.18 * _unit_rank01(b_flow[s + 1]) + 0.08 * (1.0 - b_root_raw[s + 1])
         b_rung[s + 1] = upstream_r + step_inc
 
     # -------------------------------------------------------------------------
-    # 2. Undifferentiated causal geometry on temporal bookmark units [93, 96]
+    # 2. Undifferentiated TWO-PHASE causal geometry on temporal bookmark units [93, 96]
     # -------------------------------------------------------------------------
     h_mean_ans, _, h_kurt_ans, h_disp_ans = compute_thought_dispersion(disc.head_ans, h_c_unit)
-    h_mean_all, _, _, _ = compute_thought_dispersion(disc.head_all, h_c_unit)
-    h_local_sm, h_carrier = _compute_local_smoothness_and_carrier(disc.head_ans, P_knn)
+    h_mean_all, _, h_kurt_all, h_disp_all = compute_thought_dispersion(disc.head_all, h_c_unit)
+    h_local_sm_ans, h_carrier_ans = _compute_local_smoothness_and_carrier(disc.head_ans, P_knn)
+    h_local_sm_all, h_carrier_all = _compute_local_smoothness_and_carrier(disc.head_all, P_knn)
+    h_local_sm = 0.5 * h_local_sm_ans + 0.5 * h_local_sm_all
+    h_carrier = 0.5 * h_carrier_ans + 0.5 * h_carrier_all
+    h_disp = 0.5 * h_disp_ans + 0.5 * h_disp_all
+    h_kurt = 0.5 * h_kurt_ans + 0.5 * h_kurt_all
     h_focus = _unit_rank01(np.log((h_mean_ans + 1e-6) / (h_mean_all + 1e-6)))
 
     st_h = disc.static_head
@@ -201,9 +244,11 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
         np.clip(disc.head_mech["dsa_long"] + (1.0 - disc.head_mech["dsa_self"]) * 0.5, 0.0, 1.5),
         np.clip(disc.head_mech["kda_dec"], 0.0, 1.0),
     )
-    h_root_raw = _unit_rank01(st_h["v_embed_align"])
-    h_gate_asym = 0.5 * _unit_rank01(st_h["write_erank"]) + 0.5 * _unit_rank01(st_h["copy_id"])
+    h_root_raw = np.clip(st_h["v_embed_align"] / np.maximum(np.quantile(st_h["v_embed_align"], 0.99), 1e-6), 0.0, 1.0)
+    h_gate_asym = np.clip(0.5 * _unit_rank01(st_h["write_erank"]) + 0.5 * _unit_rank01(st_h["copy_id"]), 0.0, 1.0)
     h_purity = _unit_rank01(st_h["o_erank"])
+    h_smooth_phys = 1.0 / (1.0 + np.log1p(np.maximum(h_kurt, 0.0)))
+    h_exit_phys = 1.0 - 1.0 / (1.0 + np.log1p(np.maximum(st_h["o_lm_kurt"], 0.0)))
     h_rung = np.zeros((N_STEPS_ALL, N_HEADS_PER_STEP), dtype=np.float64)
     h_rung[0] = 0.5 + 0.4 * (1.0 - h_root_raw[0])
     for l in range(1, N_STEPS_ALL):
@@ -211,20 +256,34 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
         h_rung[l] = base_r - 0.15 * h_root_raw[l] + 0.15 * _unit_rank01(st_h["vo_exit_align"][l])
 
     # -------------------------------------------------------------------------
-    # 3. Undifferentiated geometry on shared continuous folds [92, 6144] + entry [33792]
+    # 3. Undifferentiated physical geometry on shared continuous folds [92, 6144] + entry [33792]
     # -------------------------------------------------------------------------
     st_s = disc.static_shared
-    s_root_raw = _unit_rank01(st_s["wg_embed_align_static"])
-    s_gate_asym = _unit_rank01(-st_s["door_ug_asym_static"])  # high = gate-dominant nonlinear fold
-    s_purity = _unit_rank01(st_s["w_gate_up_abs_cos"])
+    s_root_raw = np.clip(st_s["wg_embed_align_static"] / np.maximum(np.quantile(st_s["wg_embed_align_static"], 0.99), 1e-6), 0.0, 1.0)
+    s_asym_raw = -st_s["door_ug_asym_static"].astype(np.float64)
+    s_asym_std = max(float(np.std(s_asym_raw)), 1e-6)
+    s_gate_asym = 1.0 / (1.0 + np.exp(-np.clip((s_asym_raw - float(np.mean(s_asym_raw))) / s_asym_std, -6.0, 6.0)))
+    s_purity = np.clip(st_s["w_gate_up_abs_cos"], 0.0, 1.0)
+    s_smooth_phys = 1.0 / (1.0 + np.log1p(np.maximum(st_s["exit_kurtosis_static"], 0.0)))
+    s_exit_phys = np.clip(
+        0.5 * (1.0 - 1.0 / (1.0 + np.log1p(np.maximum(st_s["lm_kurt"], 0.0))))
+        + 0.5 * (1.0 - 1.0 / (1.0 + np.log1p(np.maximum(st_s["exit_spikiness_max_rms"] - 1.0, 0.0)))),
+        0.0,
+        1.0,
+    )
     s_focus = _unit_rank01(np.log((disc.shared_fin_mean + 1e-6) / (disc.shared_all_mean + 1e-6)))
     s_rung = np.empty((N_STEPS_MOE, N_SHARED_PER_STEP), dtype=np.float64)
     for m in range(N_STEPS_MOE):
         base_r = b_rung[m].mean()
         s_rung[m] = base_r - 0.10 * s_root_raw[m] + 0.10 * _unit_rank01(st_s["wd_exit_align_static"][m])
 
-    e_rung = 0.2 + 0.6 * _unit_rank01(disc.l0_dense_fin_mean)
+    # Entry root folds (universal continuous token-encoding manifold, zero Cloud exit/pinning penalty!)
+    e_act_rank = _unit_rank01(disc.l0_dense_all_mean)
+    e_rung = 0.2 + 0.5 * e_act_rank
     e_focus = _unit_rank01(np.log((disc.l0_dense_fin_mean + 1e-6) / (disc.l0_dense_all_mean + 1e-6)))
+    e_smooth_phys = 0.65 + 0.25 * e_act_rank
+    e_exit_phys = np.zeros(n_e := N_ENTRY_DENSE, dtype=np.float64)
+    e_root_phys = np.zeros(n_e, dtype=np.float64)
 
     # -------------------------------------------------------------------------
     # 4. Assemble ONE flat unified node array `0 .. N-1` (ZERO human-box arrays!)
@@ -232,7 +291,6 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
     n_b = N_STEPS_MOE * N_BRANCHES_PER_STEP       # 82,432
     n_h = N_STEPS_ALL * N_HEADS_PER_STEP          #  8,928
     n_s = N_STEPS_MOE * N_SHARED_PER_STEP         # 565,248
-    n_e = N_ENTRY_DENSE                           # 33,792
     N_tot = n_b + n_h + n_s + n_e                 # 690,400
 
     off_b = 0
@@ -262,45 +320,45 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
     ])
 
     fold_smoothness = np.concatenate([
-        _unit_rank01(-b_kurt_ans).reshape(-1),
-        _unit_rank01(-h_kurt_ans).reshape(-1),
-        _unit_rank01(-st_s["exit_kurtosis_static"]).reshape(-1),
-        _unit_rank01(disc.l0_dense_fin_mean).reshape(-1),
+        b_smooth_phys.reshape(-1),
+        h_smooth_phys.reshape(-1),
+        s_smooth_phys.reshape(-1),
+        e_smooth_phys.reshape(-1),
     ]).astype(np.float32)
 
     fold_alignment = np.concatenate([
-        _unit_rank01(st_b["w1_w3_abs_cos_mean"]).reshape(-1),
+        np.clip(st_b["w1_w3_abs_cos_mean"], 0.0, 1.0).reshape(-1),
         _unit_rank01(st_h["write_erank"]).reshape(-1),
-        _unit_rank01(st_s["w_gate_up_abs_cos"]).reshape(-1),
-        np.full(n_e, 0.5, dtype=np.float32),
+        np.clip(st_s["w_gate_up_abs_cos"], 0.0, 1.0).reshape(-1),
+        np.full(n_e, 0.75, dtype=np.float32),
     ]).astype(np.float32)
 
     gate_value_asymmetry = np.concatenate([
         b_gate_asym.reshape(-1),
         h_gate_asym.reshape(-1),
         s_gate_asym.reshape(-1),
-        np.full(n_e, 0.5, dtype=np.float32),
+        np.full(n_e, 0.70, dtype=np.float32),
     ]).astype(np.float32)
 
     internal_purity = np.concatenate([
         b_purity.reshape(-1),
         h_purity.reshape(-1),
         s_purity.reshape(-1),
-        np.full(n_e, 0.5, dtype=np.float32),
+        np.full(n_e, 0.85, dtype=np.float32),
     ]).astype(np.float32)
 
     manifold_spread = np.concatenate([
-        b_disp_ans.reshape(-1),
-        h_disp_ans.reshape(-1),
-        _unit_rank01(-st_s["lm_kurt"]).reshape(-1) * 0.6 + 0.2,
-        _unit_rank01(disc.l0_dense_fin_mean).reshape(-1) * 0.5 + 0.25,
+        b_disp.reshape(-1),
+        h_disp.reshape(-1),
+        (0.35 + 0.50 * s_smooth_phys).reshape(-1),
+        (0.60 + 0.30 * e_act_rank).reshape(-1),
     ]).astype(np.float32)
 
     local_traj_smoothness = np.concatenate([
         b_local_sm.reshape(-1),
         h_local_sm.reshape(-1),
-        (0.5 * _unit_rank01(-st_s["exit_kurtosis_static"]) + 0.5 * s_gate_asym).reshape(-1),
-        _unit_rank01(disc.l0_dense_fin_mean).reshape(-1) * 0.6 + 0.2,
+        (0.55 * s_smooth_phys + 0.45 * s_gate_asym).reshape(-1),
+        (0.65 + 0.25 * e_act_rank).reshape(-1),
     ]).astype(np.float32)
 
     carrier_projection = np.concatenate([
@@ -308,7 +366,7 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
         h_carrier.reshape(-1),
         # Continuous shared folds act partly as always-on carriers proportional to mean firing
         (0.35 + 0.45 * _unit_rank01(disc.shared_all_mean)).reshape(-1),
-        (0.35 + 0.45 * _unit_rank01(disc.l0_dense_all_mean)).reshape(-1),
+        (0.45 + 0.40 * e_act_rank).reshape(-1),
     ]).astype(np.float32)
 
     decision_vs_context_focus = np.concatenate([
@@ -319,35 +377,44 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
     ]).astype(np.float32)
 
     exit_sharpness = np.concatenate([
-        (0.5 * _unit_rank01(st_b["w2_exit_kurtosis_mean"]) + 0.5 * _unit_rank01(st_b["router_lm_top16_cos"])).reshape(-1),
-        _unit_rank01(st_h["o_lm_kurt"]).reshape(-1),
-        (0.5 * _unit_rank01(st_s["lm_kurt"]) + 0.5 * _unit_rank01(st_s["exit_spikiness_max_rms"])).reshape(-1),
-        np.full(n_e, 0.5, dtype=np.float32),
+        b_exit_phys.reshape(-1),
+        h_exit_phys.reshape(-1),
+        s_exit_phys.reshape(-1),
+        e_exit_phys.reshape(-1),
     ]).astype(np.float32)
 
     root_pinning = np.concatenate([
         b_root_raw.reshape(-1),
         h_root_raw.reshape(-1),
         s_root_raw.reshape(-1),
-        np.ones(n_e, dtype=np.float32),
+        e_root_phys.reshape(-1),
     ]).astype(np.float32)
 
     flow_continuity = np.concatenate([
         (0.5 * _unit_rank01(b_flow) + 0.5 * _unit_rank01(b_ent)).reshape(-1),
-        (0.5 * _unit_rank01(h_mean_ans) + 0.5 * _unit_rank01(st_h["h2h_control_bus_out"])).reshape(-1),
-        _unit_rank01(disc.shared_fin_mean).reshape(-1),
-        _unit_rank01(disc.l0_dense_fin_mean).reshape(-1),
+        (0.5 * _unit_rank01(0.5 * h_mean_ans + 0.5 * h_mean_all) + 0.5 * _unit_rank01(st_h["h2h_control_bus_out"])).reshape(-1),
+        _unit_rank01(0.5 * disc.shared_fin_mean + 0.5 * disc.shared_all_mean).reshape(-1),
+        e_act_rank.reshape(-1),
     ]).astype(np.float32)
 
-    flow_amplitude = np.concatenate([
+    decision_flow_amplitude = np.concatenate([
         b_mean_ans.reshape(-1),
         h_mean_ans.reshape(-1),
         disc.shared_fin_mean.reshape(-1),
         disc.l0_dense_fin_mean.reshape(-1),
     ]).astype(np.float32)
 
+    context_flow_amplitude = np.concatenate([
+        b_mean_all.reshape(-1),
+        h_mean_all.reshape(-1),
+        disc.shared_all_mean.reshape(-1),
+        disc.l0_dense_all_mean.reshape(-1),
+    ]).astype(np.float32)
+
+    flow_amplitude = (0.5 * decision_flow_amplitude + 0.5 * context_flow_amplitude).astype(np.float32)
+
     # -------------------------------------------------------------------------
-    # 5. Build ONE Truly Connected Unified Causal Graph (edge_kind = 0, 1, 2, 3)
+    # 5. Build ONE Truly Connected TWO-PHASE Unified Causal Graph (edge_kind = 0, 1, 2, 3)
     #    Strictly from undifferentiated Half-A trajectories + static geometry!
     # -------------------------------------------------------------------------
     src_list = []
@@ -355,30 +422,30 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
     val_list = []
     kind_list = []
 
-    # Kind 0: Forward causal handoff edges along increasing tree_rung (top-8 outgoing)
-    k_fwd = 8
+    # Kind 0: Forward causal handoff edges along increasing tree_rung (BOTH decision & context sweeps!)
+    k_fwd = 6
     for s in range(N_STEPS_MOE - 1):
-        w = t_val[s, :, :k_fwd]
-        di = t_idx[s, :, :k_fwd]
-        nz = w > 1e-6
-        if np.any(nz):
-            si_local, _ = np.nonzero(nz)
-            src_list.append(off_b + s * N_BRANCHES_PER_STEP + si_local.astype(np.int32))
-            dst_list.append(off_b + (s + 1) * N_BRANCHES_PER_STEP + di[nz].astype(np.int32))
-            val_list.append(w[nz].astype(np.float32))
-            kind_list.append(np.full(int(nz.sum()), 0, dtype=np.uint8))
+        for ti_s, tv_s in ((t_idx_ans[s], t_val_ans[s]), (t_idx_all[s], t_val_all[s])):
+            w = tv_s[:, :k_fwd]
+            di = ti_s[:, :k_fwd]
+            nz = w > 1e-6
+            if np.any(nz):
+                si_local, _ = np.nonzero(nz)
+                src_list.append(off_b + s * N_BRANCHES_PER_STEP + si_local.astype(np.int32))
+                dst_list.append(off_b + (s + 1) * N_BRANCHES_PER_STEP + di[nz].astype(np.int32))
+                val_list.append(w[nz].astype(np.float32))
+                kind_list.append(np.full(int(nz.sum()), 0, dtype=np.uint8))
 
-    # Kind 1: Within-rung co-firing bundle edges (strictly computed from Half-A branch_ans!)
+    # Kind 1: Within-rung co-firing bundle edges (BOTH decision tip & context sweep!)
     k_cof = 4
+    b_mean_both = 0.5 * b_mean_ans + 0.5 * b_mean_all
     for s in range(N_STEPS_MOE):
-        W_s = disc.branch_ans[:, s, :].astype(np.float32)  # [720, 896]
-        # Normalized co-flow Gram matrix [896, 896]
+        W_s = (0.5 * disc.branch_ans[:, s, :] + 0.5 * disc.branch_all[:, s, :]).astype(np.float32)  # [720, 896]
         col_n = np.maximum(np.linalg.norm(W_s, axis=0, keepdims=True), 1e-8)
         Wn = W_s / col_n
         G = (Wn.T @ Wn).astype(np.float32)
         np.fill_diagonal(G, 0.0)
-        # Weight by joint mean amplitude so dead/noise pairs never hijack co-firing
-        amp = np.sqrt(np.maximum(b_mean_ans[s], 0.0)).astype(np.float32)
+        amp = np.sqrt(np.maximum(b_mean_both[s], 0.0)).astype(np.float32)
         G *= amp[:, None] * amp[None, :]
         si, di, vv = _top_k_links_from_sim(G, k=k_cof, min_val=1e-6)
         if si.size > 0:
@@ -389,11 +456,11 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
             kind_list.append(np.full(si.size, 1, dtype=np.uint8))
 
     # Kind 2: Bookmark <-> Fold & Bookmark -> Bookmark causal coupling edges (all 8,928 Bookmarks!)
-    # Computed directly on the 720 unlabeled Half-A centered trajectories (non-constant co-variation!)
+    # Computed directly on the 720 unlabeled Half-A centered two-phase trajectories!
     k_b2f = 8
     k_b2b = 4
     for l in range(N_STEPS_ALL):
-        Hl = disc.head_ans[:, l, :].astype(np.float64)  # [720, 96]
+        Hl = (0.5 * disc.head_ans[:, l, :] + 0.5 * disc.head_all[:, l, :]).astype(np.float64)  # [720, 96]
         Hlc = Hl - Hl.mean(axis=0, keepdims=True)
         Hln = Hlc / np.maximum(np.linalg.norm(Hlc, axis=0, keepdims=True), 1e-8)
         base_h = off_h + l * N_HEADS_PER_STEP
@@ -401,22 +468,18 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
         # 2a. Bookmark[l] -> adjacent routed folds at step s = l-1 (same rung) and s = l (next rung)
         for s_adj in (l - 1, l):
             if 0 <= s_adj < N_STEPS_MOE:
-                Bs = disc.branch_ans[:, s_adj, :].astype(np.float64)  # [720, 896]
+                Bs = (0.5 * disc.branch_ans[:, s_adj, :] + 0.5 * disc.branch_all[:, s_adj, :]).astype(np.float64)
                 Bsc = Bs - Bs.mean(axis=0, keepdims=True)
                 Bsn = Bsc / np.maximum(np.linalg.norm(Bsc, axis=0, keepdims=True), 1e-8)
-                # Positive centered correlation * amplitude weight -> real co-varying causal links
                 C_hb = np.maximum(Hln.T @ Bsn, 0.0)  # [96, 896]
-                # Modulate gently by active fold amplitude so dead folds don't link
-                C_hb *= np.sqrt(np.maximum(b_mean_ans[s_adj], 0.0))[None, :]
+                C_hb *= np.sqrt(np.maximum(b_mean_both[s_adj], 0.0))[None, :]
                 si, di, vv = _top_k_links_from_sim(C_hb, k=k_b2f, min_val=1e-5)
                 if si.size > 0:
                     base_b = off_b + s_adj * N_BRANCHES_PER_STEP
                     if s_adj == l - 1:
-                        # Fold[l-1] -> Bookmark[l] (upstream fold feeding bookmark)
                         src_list.append(base_b + di)
                         dst_list.append(base_h + si)
                     else:
-                        # Bookmark[l] -> Fold[l] (bookmark steering downstream fold)
                         src_list.append(base_h + si)
                         dst_list.append(base_b + di)
                     val_list.append(vv)
@@ -424,7 +487,7 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
 
         # 2b. Bookmark[l] -> Bookmark[l+1] temporal control-bus chain
         if l + 1 < N_STEPS_ALL:
-            Hn = disc.head_ans[:, l + 1, :].astype(np.float64)
+            Hn = (0.5 * disc.head_ans[:, l + 1, :] + 0.5 * disc.head_all[:, l + 1, :]).astype(np.float64)
             Hnc = Hn - Hn.mean(axis=0, keepdims=True)
             Hnn = Hnc / np.maximum(np.linalg.norm(Hnc, axis=0, keepdims=True), 1e-8)
             C_hh = np.maximum(Hln.T @ Hnn, 0.0)  # [96, 96]
@@ -441,29 +504,30 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
                 kind_list.append(np.full(si.size, 2, dtype=np.uint8))
 
     # Kind 3: Continuous Shared-Fold & Entry-Fold rung bridges (connects every node to the unified mesh!)
-    # Each continuous fold connects to the top-1 highest-continuity anchor at its local rung
-    # (deterministic, 1 edge per continuous/entry node -> 599,040 clean bridge edges, 0 isolated islands!)
+    # Connect each continuous fold to a stable 2-anchor local rung pair (top-2 bookmarks by continuity)
+    # so no single anchor drop can disconnect an entire continuous rung!
+    h_mean_both = 0.5 * h_mean_ans + 0.5 * h_mean_all
     for m in range(N_STEPS_MOE):
-        # Local rung hub = strongest continuity bookmark at step m+1 (feeds into & out of rung m+1)
-        hub_h_local = int(np.argmax(h_mean_ans[m + 1] * (0.2 + h_span_raw[m + 1])))
-        hub_global = off_h + (m + 1) * N_HEADS_PER_STEP + hub_h_local
+        hub_scores = h_mean_both[m + 1] * (0.2 + h_span_raw[m + 1])
+        top2 = np.argsort(-hub_scores, kind="mergesort")[:2]
         s_base = off_s + m * N_SHARED_PER_STEP
         s_nodes = np.arange(s_base, s_base + N_SHARED_PER_STEP, dtype=np.int32)
-        s_w = (
-            np.maximum(disc.shared_fin_mean[m], 1e-5)
-            * (0.5 + 0.5 * s_gate_asym[m])
-        ).astype(np.float32)
-        # Bidirectional bridge weight encoded as hub -> shared fold (incoming to shared fold from rung hub)
-        src_list.append(np.full(N_SHARED_PER_STEP, hub_global, dtype=np.int32))
+        s_raw = 0.5 * disc.shared_fin_mean[m] + 0.5 * disc.shared_all_mean[m]
+        s_norm = s_raw / max(float(np.mean(s_raw)), 1e-8)
+        s_w = (np.maximum(s_norm, 1e-4) * (0.5 + 0.5 * s_gate_asym[m])).astype(np.float32)
+        # Split across top-2 local anchors evenly (same 1 edge/node budget, 2x resilience!)
+        hub0 = off_h + (m + 1) * N_HEADS_PER_STEP + int(top2[0])
+        hub1 = off_h + (m + 1) * N_HEADS_PER_STEP + int(top2[1])
+        hubs = np.where((np.arange(N_SHARED_PER_STEP) % 2) == 0, hub0, hub1).astype(np.int32)
+        src_list.append(hubs)
         dst_list.append(s_nodes)
         val_list.append(s_w)
         kind_list.append(np.full(N_SHARED_PER_STEP, 3, dtype=np.uint8))
 
-    # Entry root folds -> step-0 top bookmark hub
-    entry_hub_local = int(np.argmax(h_mean_ans[0] * (0.2 + h_span_raw[0])))
+    entry_hub_local = int(np.argmax(h_mean_both[0] * (0.2 + h_span_raw[0])))
     entry_hub_global = off_h + entry_hub_local
     e_nodes = np.arange(off_e, off_e + n_e, dtype=np.int32)
-    e_w = np.maximum(disc.l0_dense_fin_mean, 1e-5).astype(np.float32)
+    e_w = np.maximum(0.5 * disc.l0_dense_fin_mean + 0.5 * disc.l0_dense_all_mean, 1e-5).astype(np.float32)
     src_list.append(e_nodes)
     dst_list.append(np.full(n_e, entry_hub_global, dtype=np.int32))
     val_list.append(e_w)
@@ -475,8 +539,8 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
     edge_kind = np.concatenate(kind_list).astype(np.uint8)
 
     # -------------------------------------------------------------------------
-    # 6. Compact unlabeled two-phase per-trajectory active flows (`[720, 512]`)
-    #    Both decision-tip (`ans`) and full context-reading (`all`) sweeps!
+    # 6. Compact unlabeled two-phase per-trajectory active flows
+    #    Decision-tip (`[720, 512]`) + Full context-reading (`[720, 1024]`) sweeps!
     # -------------------------------------------------------------------------
     def _pack_top_traj(b_arr: np.ndarray, h_arr: np.ndarray, k_traj: int = 512) -> Tuple[np.ndarray, np.ndarray]:
         bf = b_arr.reshape(P, n_b).astype(np.float32)
@@ -492,7 +556,7 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
         return nodes, flows
 
     traj_decision_nodes, traj_decision_flow = _pack_top_traj(disc.branch_ans, disc.head_ans, k_traj=512)
-    traj_context_nodes, traj_context_flow = _pack_top_traj(disc.branch_all, disc.head_all, k_traj=512)
+    traj_context_nodes, traj_context_flow = _pack_top_traj(disc.branch_all, disc.head_all, k_traj=1024)
 
     # Save strictly human-box-free `unified_network_canvas.npz`!
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -513,6 +577,8 @@ def compile_canvas(out_dir: Path = CANVAS_OUT_DIR) -> Dict[str, object]:
         "root_pinning": root_pinning,
         "flow_continuity": flow_continuity,
         "flow_amplitude": flow_amplitude,
+        "decision_flow_amplitude": decision_flow_amplitude,
+        "context_flow_amplitude": context_flow_amplitude,
         "edge_src": edge_src,
         "edge_dst": edge_dst,
         "edge_flow": edge_flow,
