@@ -29,6 +29,7 @@
 - **Git Hygiene:** Branch, commit exact clean paths, and push to `origin` after every completed step.
 
 ## Home Map
+- **Living Ideas & Findings Ledger (READ FIRST — Never Drop Ideas):** `research/qwen4_35b_lab/IDEAS_AND_FINDINGS.md`
 - **Active Fast-Iteration MoE Lab (`Qwen4-35B-A3B`):** `research/qwen4_35b_lab/geometry_canvas/` (`canvas_api.py` for discovery; `boundary/` for isolated storage translation; `sealed_exam/` for blind eval)
 - **Frontier Kimi Canvas (`2.78T`):** `research/kimi_k31_lab/geometry_canvas/` (`canvas_api.py`, `boundary/`, `sealed_exam/`)
 - **Mechanical Lens Guard:** `tools/geometry_lens_guard.py` & `.agents/hooks.json`

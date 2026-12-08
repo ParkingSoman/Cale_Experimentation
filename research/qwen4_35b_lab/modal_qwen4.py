@@ -546,6 +546,41 @@ def run_parity_h200() -> Dict[str, Any]:
     return {"status": "ok", "max_mlp_diff": max_mlp_diff, "report": report}
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=65536,
+    timeout=1200,
+)
+def run_microscope_h200(per_ring_a: int = 40, max_len: int = 256, micro_batch: int = 32) -> Dict[str, Any]:
+    """Experiment 1: Real Attention-Bookmark & Exact Head->Parent->Child Microscope on cached H200 (~2-3 min)."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/boundary/bookmark_microscope_qwen4.py",
+        "--repo_id", "Qwen/Qwen4-35B-A3B",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_a", str(per_ring_a),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "microscope_toy_bookmarks.json").read_text(encoding="utf-8")),
+        "npz_bytes": (out_dir / "qwen4_bookmark_microscope_half_a.npz").read_bytes(),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -556,6 +591,16 @@ def main(
     micro_batch: int = 64,
 ) -> None:
     _check_budget_guard()
+    if mode == "microscope":
+        print("[modal] Running Experiment 1: Real Attention-Bookmark & Head->Parent->Child Microscope on H200...", flush=True)
+        mres = run_microscope_h200.remote(per_ring_a=per_ring_a, max_len=max_len, micro_batch=min(micro_batch, 32))
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "microscope_toy_bookmarks.json").write_text(json.dumps(mres["report"], indent=2), encoding="utf-8")
+        (OUT_LOCAL / "qwen4_bookmark_microscope_half_a.npz").write_bytes(mres["npz_bytes"])
+        sz_mb = len(mres["npz_bytes"]) / (1024 * 1024)
+        print(f"[modal] SAVED MICROSCOPE TO {OUT_LOCAL} ({mres['elapsed_min']} min, npz={sz_mb:.1f} MiB)!", flush=True)
+        print("Blind Half-A Summary:", json.dumps(mres["report"]["blind_half_a_summary"], indent=2))
+        return
     if mode == "parity":
         print("[modal] Running 60s exact parity & top-5 prediction audit on H200...", flush=True)
         pres = run_parity_h200.remote()
