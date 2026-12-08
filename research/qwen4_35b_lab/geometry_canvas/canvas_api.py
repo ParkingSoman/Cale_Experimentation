@@ -210,3 +210,93 @@ def load_canvas(path: Optional[Path] = None) -> UnifiedBookmarkTreeCanvas:
         ngram_table_mass=float(z["ngram_table_mass"]),
         n_discovery_trajectories=int(z["n_discovery_trajectories"]),
     )
+
+
+DEFAULT_BREAKTHROUGH_CANVAS_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "out"
+    / "qwen4_breakthrough_half_a_ops.npz"
+)
+
+
+@dataclass(frozen=True)
+class BreakthroughGeometryCanvas:
+    """Blind undifferentiated Half-A functional-manifold & 4-quadrant canvas (ZERO labels).
+
+    Stores full-spectrum transport bases (no 256-dim truncation), pairwise Parent functional
+    similarity, all 4 dual-sign-door quadrants, blind positive-gate ceilings, and closed-form
+    universal linear operators.
+    """
+
+    n_rungs: int
+    n_bookmarks_per_rung: int
+    n_parents_per_rung: int
+    n_children_per_parent: int
+    n_shared_per_rung: int
+    transport_dim: int
+    n_discovery_trajectories: int
+
+    # Bookmark control surface (blind Half-A)
+    bookmark_valid: np.ndarray          # [R, H] bool
+    bookmark_long_frac: np.ndarray      # [R, H] float32
+
+    # Pairwise Parent functional redundancy & routing mass (blind Half-A)
+    parent_func_cos: np.ndarray         # [R, P, P] float16
+    parent_func_norm: np.ndarray        # [R, P] float32
+    parent_mean_w: np.ndarray           # [R, P] float32
+
+    # Full-spectrum (all D=2048 dims) singular values & saved bases (fixes 256-truncation bug)
+    svd_routed_basis: np.ndarray        # [R, K_rt, D] float16
+    svd_shared_basis: np.ndarray        # [R, K_sh, D] float16
+    svd_attn_basis: np.ndarray          # [R, K_at, D] float16
+    svd_long_bk_basis: np.ndarray       # [R, K_sp, D] float16
+    svd_static_delta_basis: np.ndarray  # [R, K_sp, D] float16
+    svd_routed_s_full: np.ndarray       # [R, D] float32
+    svd_shared_s_full: np.ndarray       # [R, D] float32
+    svd_attn_s_full: np.ndarray         # [R, D] float32
+    svd_static_delta_s_full: np.ndarray # [R, D] float32
+
+    # All 4 dual-sign-door quadrants: (+x+), (+x-), (-x-), (-x+)
+    quad_energy: np.ndarray             # [R, 4] float32
+    quad_breadth: np.ndarray            # [R, 4] float32
+    ch_gate_pos_q95: np.ndarray         # [R, P, C] float16
+
+    # Closed-form blind universal linear operator & variance explained
+    univ_linear_w: np.ndarray           # [R, D, D] float16
+    univ_linear_r2: np.ndarray          # [R] float32
+
+
+def load_breakthrough_canvas(
+    path: Optional[Path] = None,
+) -> BreakthroughGeometryCanvas:
+    """Load the blind Half-A breakthrough manifold canvas (zero labels)."""
+    target = Path(path) if path is not None else DEFAULT_BREAKTHROUGH_CANVAS_PATH
+    z = np.load(target, allow_pickle=False)
+    return BreakthroughGeometryCanvas(
+        n_rungs=int(z["n_rungs"]),
+        n_bookmarks_per_rung=int(z["n_bookmarks_per_rung"]),
+        n_parents_per_rung=int(z["n_parents_per_rung"]),
+        n_children_per_parent=int(z["n_children_per_parent"]),
+        n_shared_per_rung=int(z["n_shared_per_rung"]),
+        transport_dim=int(z["transport_dim"]),
+        n_discovery_trajectories=int(z["n_discovery_trajectories"]),
+        bookmark_valid=z["bookmark_valid"].astype(bool),
+        bookmark_long_frac=z["bookmark_long_frac"].astype(np.float32),
+        parent_func_cos=z["parent_func_cos"].astype(np.float16),
+        parent_func_norm=z["parent_func_norm"].astype(np.float32),
+        parent_mean_w=z["parent_mean_w"].astype(np.float32),
+        svd_routed_basis=z["svd_routed_basis"].astype(np.float16),
+        svd_shared_basis=z["svd_shared_basis"].astype(np.float16),
+        svd_attn_basis=z["svd_attn_basis"].astype(np.float16),
+        svd_long_bk_basis=z["svd_long_bk_basis"].astype(np.float16),
+        svd_static_delta_basis=z["svd_static_delta_basis"].astype(np.float16),
+        svd_routed_s_full=z["svd_routed_s_full"].astype(np.float32),
+        svd_shared_s_full=z["svd_shared_s_full"].astype(np.float32),
+        svd_attn_s_full=z["svd_attn_s_full"].astype(np.float32),
+        svd_static_delta_s_full=z["svd_static_delta_s_full"].astype(np.float32),
+        quad_energy=z["quad_energy"].astype(np.float32),
+        quad_breadth=z["quad_breadth"].astype(np.float32),
+        ch_gate_pos_q95=z["ch_gate_pos_q95"].astype(np.float16),
+        univ_linear_w=z["univ_linear_w"].astype(np.float16),
+        univ_linear_r2=z["univ_linear_r2"].astype(np.float32),
+    )

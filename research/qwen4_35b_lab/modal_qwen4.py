@@ -581,6 +581,78 @@ def run_microscope_h200(per_ring_a: int = 40, max_len: int = 256, micro_batch: i
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=65536,
+    timeout=1200,
+)
+def run_breakthrough_h200(per_ring_a: int = 40, per_ring_b: int = 20, max_len: int = 256, micro_batch: int = 64) -> Dict[str, Any]:
+    """Run Blind Half-A Breakthrough Operator Extraction -> Pure Lock -> 18-Variant Half-B Sweep on H200."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+
+    steps = [
+        (
+            "Step 1 (Blind Half-A Full-Spectrum SVD, 256x256 Parent Redundancy, 4-Quadrant & Universal Linear Ops)",
+            [
+                sys.executable,
+                "/workspace/geometry_canvas/boundary/breakthrough_operators_qwen4.py",
+                "--repo_id", "Qwen/Qwen4-35B-A3B",
+                "--cache_dir", MODEL_DIR,
+                "--suite_path", "/workspace/master_probe_suite.json",
+                "--out_dir", OUT_REMOTE,
+                "--per_ring_a", str(per_ring_a),
+                "--max_len", str(max_len),
+                "--micro_batch", str(min(micro_batch, 32)),
+            ],
+        ),
+        (
+            "Step 2 (Pure Blind Geometric Lock: K=8/16 Functional-Twin Medoids & Orthogonal Static-Lookup Detachment)",
+            [
+                sys.executable,
+                "/workspace/geometry_canvas/breakthrough_core_lock.py",
+                "--canvas", f"{OUT_REMOTE}/qwen4_breakthrough_half_a_ops.npz",
+                "--out_dir", OUT_REMOTE,
+            ],
+        ),
+        (
+            "Step 3 (Single-Pass 40-Layer Half-B Sweep: All 18 Breakthrough Variants, PLE ON, 0 Holdout Touched)",
+            [
+                sys.executable,
+                "/workspace/geometry_canvas/sealed_exam/run_qwen4_breakthrough_bets.py",
+                "--cache_dir", MODEL_DIR,
+                "--suite_path", "/workspace/master_probe_suite.json",
+                "--ops_npz", f"{OUT_REMOTE}/qwen4_breakthrough_half_a_ops.npz",
+                "--blueprint_npz", f"{OUT_REMOTE}/locked_breakthrough_blueprint.npz",
+                "--manifest_json", f"{OUT_REMOTE}/locked_breakthrough_manifest.json",
+                "--out_dir", OUT_REMOTE,
+                "--per_ring_b", str(per_ring_b),
+                "--max_len", str(max_len),
+                "--micro_batch", str(micro_batch),
+            ],
+        ),
+    ]
+    for label, cmd in steps:
+        print(f"\n=== {label} ===", flush=True)
+        ts = time.time()
+        subprocess.run(cmd, env=env, check=True)
+        print(f"=== DONE {label} in {time.time()-ts:.1f}s ===", flush=True)
+        vol.commit()
+
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "redundancy_summary": json.loads((out_dir / "half_a_parent_redundancy_summary.json").read_text(encoding="utf-8")),
+        "manifest": json.loads((out_dir / "locked_breakthrough_manifest.json").read_text(encoding="utf-8")),
+        "eval_results": json.loads((out_dir / "stage3_breakthrough_bets_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -591,6 +663,38 @@ def main(
     micro_batch: int = 64,
 ) -> None:
     _check_budget_guard()
+    if mode == "breakthrough":
+        print("[modal] Running Audited 18-Variant Breakthrough Bets Sweep on H200...", flush=True)
+        bres = run_breakthrough_h200.remote(
+            per_ring_a=per_ring_a, per_ring_b=per_ring_b, max_len=max_len, micro_batch=micro_batch
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "half_a_parent_redundancy_summary.json").write_text(
+            json.dumps(bres["redundancy_summary"], indent=2), encoding="utf-8"
+        )
+        (OUT_LOCAL / "locked_breakthrough_manifest.json").write_text(
+            json.dumps(bres["manifest"], indent=2), encoding="utf-8"
+        )
+        (OUT_LOCAL / "stage3_breakthrough_bets_half_b.json").write_text(
+            json.dumps(bres["eval_results"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED BREAKTHROUGH RESULTS TO {OUT_LOCAL} ({bres['elapsed_min']} min)!", flush=True)
+        print("\n=== BLIND HALF-A PHYSICS SUMMARY ===")
+        print(json.dumps(bres["redundancy_summary"], indent=2))
+        print("\n=== STAGE 3: 18-VARIANT HALF-B SCORECARD (PLE ON, 0 HOLDOUT) ===")
+        for vn, vd in bres["eval_results"]["variants"].items():
+            s = vd["summary"]
+            nm = vd["non_markdown_diag"]
+            ms = f"{vd['est_backbone_mass_B']:>4.2f}B" if vd["est_backbone_mass_B"] is not None else "  -- "
+            print(
+                f"  {vn:34s} | {ms} | "
+                f"REAS={100*s['reasoning_5ring']['acc']:5.1f}% (nm={100*nm['reas_nonmd_acc']:5.1f}%) | "
+                f"CODE={100*s['coding_craft_ring3']['acc']:5.1f}% (nm={100*nm['code_nonmd_acc']:5.1f}%) | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}%"
+            )
+        return
     if mode == "microscope":
         print("[modal] Running Experiment 1: Real Attention-Bookmark & Head->Parent->Child Microscope on H200...", flush=True)
         mres = run_microscope_h200.remote(per_ring_a=per_ring_a, max_len=max_len, micro_batch=min(micro_batch, 32))

@@ -61,13 +61,37 @@
 
 ---
 
-## The Breakthrough Wall (Why Plain Pruning Can Never Hit `1–3B >= 56B`)
+## The Breakthrough Wall & Audited 18-Variant Breakthrough Bets (`Qwen4-35B-A3B`)
 
-- **Hard Structural Paradox Measured on `Qwen4-35B-A3B` (`qwen4_bookmark_microscope_half_a.npz`, blind `Half-A`):**
-  - `92%` of the `35B` transformer (`32.2B`) lives in the `256` MoE Parents × `40` layers; **everything else combined** (all `40` Attention Bookmark layers = `0.6B`, all `40` Shared Folds = `0.13B`, routers/HyperConnections = `0.08B`, embeddings + word-picker = `1.0B`) is only **`~1.8B`**.
-  - Yet catching `80%–90%` of routing traffic requires **`88–123` Parents/layer (`~11B–16B`)** because MoE load-balancing loss smears the same reasoning operations across dozens of surface-token buckets.
-  - **HOWEVER:** All `256` Parents combined (`131,072` switches/layer) put **`50%` of their total output energy into ONLY `48` dimensions** (out of `2,048`) and **`80%` into ONLY `141` dimensions** (`87` at `L36` and `L39`)! Attention puts `50%` into **`6` dims**; Shared folds put `50%` into **`7` dims** (`r80 = 2..7` at `L36–39`).
-- **Implication (`100×` Breakthrough Law):** Deleting subsets of `256` Parents hits a hard routing-hole floor around `~15–20B` (and `~500B` on Kimi). Breaking through to a **`1–3B` Core that ties or beats `56B`** requires **collapsing the fragmented `256` Parents (`32.2B`) into their tiny shared functional manifold (`~1–2B`)**, NOT picking a 50% subset!
+### Audit Fixes Verified on Blind `Half-A` (`half_a_parent_redundancy_summary.json`, `0` Half-B, `0` Holdout)
+1. **Corrected Full-Spectrum (`2,048`-dim) SVD Ranks (Fixed 256-Truncation Bug):**
+   - Previous `48 / 141` routed ranks were an artifact of truncating `svd_routed_s` to top-256 (missing `~44.6%` tail energy).
+   - **True full-spectrum `r50 / r80 / r90 / r95`:** Routed MoE = **`119.8 / 453.0 / 736.8 / 1008.1`**; Shared Folds = **`11.9 / 71.4 / 134.9 / 203.6`**; Attention Bookmarks = **`16.8 / 153.6 / 320.2 / 513.0`**; Static-Lookup (`PLE_ON - PLE_OFF`) = **`108.9 / 375.6 / 641.2 / 912.7`**.
+2. **Direct `256×256` Parent Functional Redundancy (`FALSIFIES` Duplicate-Twin Myth):**
+   - Evaluating all `256` Parents on identical blind `Half-A` tokens gives **`mean_pairwise_cos = 0.0052`** and **`mean_nearest_neighbor_cos = 0.0291`** (`L0–9 = 0.040`, `L10–29 = 0.023`, `L30–39 = 0.030`).
+   - **Takeaway:** The `256` Parents are NOT duplicate copies — they tile input space (`K=8` / `K=16` medoids cover only `29.4%` / `40.6%` functional cosine). **Yet** across all tokens combined, **one single `0.17B` closed-form linear matrix per layer explains `65.8%` of all `32.2B` MoE output variance** (`90.1%` at `L00`, `69.9%` at `L39`)!
+3. **All 4 SwiGLU Quadrants Measured Cleanly:**
+   - Bounded negative-gate regime (`g < 0`: `−×−` = `27.7%`, `−×+` = `27.7%`) carries **`55.3%`** of total MoE energy (`73.3%` of firings).
+   - Unbounded positive-gate regime (`g > 0`: `+×+` = `22.5%`, `+×−` = `22.2%`) carries **`44.7%`** of total energy in only **`26.7%`** of firings.
+
+### 18-Variant `Half-B` Causal Scorecard (`stage3_breakthrough_bets_half_b.json`, healthy `PLE ON`, `0` Holdout)
+- **Untouched `56B` (`PLE ON`):** `REAS = 83.0%` (`ring1a=90%`, `ring1b=95%`, `ring1c=75%`, `ring2a=100%`, `ring2b=55%`), `CODE = 95.0%`, `CF = 90.0%`, `TR_TW = 90.0%`, `TRIV = 95.0%`.
+- **`35B` (`PLE OFF`):** `REAS = 61.0%` (`67.0%` non-markdown), `CODE = 60.0%` (**`80.0%` non-markdown, `+20 pts` formatting shift**), `CF = 100.0%`, `TRIV = 65.0%` — confirms `PLE OFF` causes both markdown shift and a real `-16 pt` reasoning drop.
+- **BREAKTHROUGH #1 — `Bet2e_Cap_GatePos_BlindQ95` (`VERIFIED DOUBLE DISSOCIATION`):**
+  - Shaving ONLY the top-5% extreme positive gate spikes (`g <= ch_gate_pos_q95`, locked 100% blind on `Half-A`, zero weights deleted!) **ties untouched `56B` at `83.0%` Reasoning (`100.0%`!)**, **BEATS `56B` on Logic (`95%` vs `90%`), Open-Book (`100%` vs `95%`), and Counterfactual Twins (`100%` vs `90%`)**, while **slashing Trivia `95% → 50%` (`-45 pts`)** and `TR_TW 90% → 60%`!
+  - Exact opposite when killing the bounded `g < 0` regime (`Bet2b_Kill_GateNeg_Bounded`): **Reasoning collapses (`83% → 51%`, Math `100% → 40%`, CF `90% → 60%`) while Trivia (`90%`) and memorized CLI flags (`CODE = 90%`) survive untouched!**
+  - Hard-capping `g <= 0.45` (`Bet2d`) pushes `CF = 100%`, `Open-Book = 100%`, `TRIV = 30%`, `TR_TW = 30%` (starts hurting Math `35%`). Killing 100% of `g > 0` (`Bet2a`) collapses to `0%`.
+- **BREAKTHROUGH #2 — `Bet1c_UniversalLinear_All40` (`1.98B` Total Backbone!):**
+  - Replacing ALL `32.2B` of MoE (`190×` MoE collapse!) with a single blind closed-form linear matrix per layer (`0.17B`, zero nonlinearity, fit on only `360` blind `Half-A` prompts) jumps from `0.0%` (`Bet1a` Zero-MoE) to **`43.0%` Reasoning (`60%` Open-Book, `55%` Tools, `40%` Logic, `35%` Math, `25%` Code Trace)** and **`70.0%` Counterfactual Twins** while **crushing Trivia `95% → 5%` and `TR_TW 90% → 0%`**!
+  - Crushes `K=8` (`2.82B`, `2.0%` REAS) and `K=16` (`3.82B`, `19.0%` REAS) functional-twin medoids (`TESTED-FAIL`), proving **unified functional operators beat expert subsetting by `21×` at smaller size**!
+- **BREAKTHROUGH #3 — Late-Layer & Subspace Separation (`Bet1b`, `Bet1f–1h`):**
+  - Zeroing ALL `L20–39` MoE (`Bet1b`) holds **`95%` Open-Book and `90%` CF** while wiping Trivia **`95% → 5%` (`TR_TW = 0%`)** (Math drops `100% → 20%`).
+  - Projecting `rt_out` onto blind `Half-A` SVD subspace (`r=128 / 256 / 512`): holds **`100%` CF & `100%` Open-Book** across all three; `r=512` reaches **`78%` REAS (`90%` Math, `55%` Code Trace = exact `56B` tie!)** while cutting Trivia **`95% → 45%`** (`r=128` cuts Trivia to `15%`, `TR_TW = 10%`).
+- **CLEAN FALSIFICATIONS (`TESTED-FAIL` — Retire Immediately):**
+  - `Bet1a_ZeroMoE_All40` (`0.0%`): `1.81B` Bookmarks + Shared alone cannot function without a universal MoE transport map.
+  - `Bet1d/1e` (`K=8/16` medoid clustering: `2% / 19%`): `256` Parents are NOT duplicate twins (`nn_cos = 0.029`).
+  - `Bet3b_OrthoPLEDetach_L20_39` (`TRIV = 95%`, `REAS = 62%`): On `Qwen4-35B`, trivia does NOT sit inside a 32-dim `PLE_delta` subspace (`r80 = 375.6`); it sits in `g > q95` MoE spikes & high-dim routed tails.
+  - `Bet3c_CoupledCollapse` (`11%`): simultaneous hard linear truncation `Attn64 + Sh32 + Rt256` compounds drift; needs unified nonlinear collapse instead.
 
 ---
 
