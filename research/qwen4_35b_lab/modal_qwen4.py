@@ -1036,6 +1036,59 @@ def run_world_order_gear2_h200(
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=131072,
+    timeout=3600,
+)
+def run_stage11_direct_calculus_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    cal_seqs: int = 128,
+    fisher_seqs: int = 48,
+    cal_len: int = 128,
+    roll_seqs: int = 48,
+    n_fisher_probes: int = 2,
+    hk_sigma: float = 0.35,
+    vocab_rank: int = 1024,
+    smooth_gate_mode: str = "natural_mirror_tanh",
+) -> Dict[str, Any]:
+    """Stage 11: 100% Zero-Training Unified Direct Calculation (0 SGD, 0 Distillation) on H200."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase5_unified_direct_calculus_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--cal_seqs", str(cal_seqs),
+        "--fisher_seqs", str(fisher_seqs),
+        "--cal_len", str(cal_len),
+        "--roll_seqs", str(roll_seqs),
+        "--n_fisher_probes", str(n_fisher_probes),
+        "--hk_sigma", str(hk_sigma),
+        "--vocab_rank", str(vocab_rank),
+        "--smooth_gate_mode", str(smooth_gate_mode),
+    ]
+    try:
+        subprocess.run(cmd, env=env, check=True)
+    finally:
+        vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage11_unified_direct_calculus_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -1058,6 +1111,51 @@ def main(
     gear2_hk_pairs: int = 2,
 ) -> None:
     budget_before = _check_budget_guard("pre-run")
+    if mode == "stage11_direct":
+        n_c = 128 if cal_seqs == 64 else cal_seqs
+        print(
+            f"[modal] Running STAGE 11 UNIFIED DIRECT CALCULUS (0 SGD, 0 Distillation, clean walk={n_c}x{cal_len}) on H200...",
+            flush=True,
+        )
+        res = run_stage11_direct_calculus_h200.remote(
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            cal_seqs=n_c,
+            fisher_seqs=48,
+            cal_len=cal_len,
+            roll_seqs=48,
+            n_fisher_probes=2,
+            vocab_rank=1024,
+            smooth_gate_mode=smooth_gate_mode,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage11_unified_direct_calculus_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED STAGE 11 DIRECT CALCULUS TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        print("Probe hygiene:", json.dumps(res["report"].get("probe_hygiene", {})))
+        print("Global residual tube:", json.dumps(res["report"].get("global_residual_tube", {})))
+        print("Vocab shrink:", json.dumps(res["report"].get("vocab_shrink", {})))
+        print("PLE 3-gram absorber:", json.dumps(res["report"].get("ple_3gram_absorber", {})))
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            pa = vd.get("param_accounting") or {}
+            print(
+                f"  {vn:42s} | tot={pa.get('total_standalone_B', 0):>5.2f}B (moe={pa.get('moe_B', 0):>5.2f}B) | "
+                f"REAS={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML={100*cs['multilingual_openbook']['acc']:3.0f}/{100*cs['multilingual_trivia']['acc']:3.0f}"
+            )
+        print("\nMulti-token generation samples (3.1B Standalone Zero-SGD Core):", flush=True)
+        for gs in res["report"].get("multi_token_generation_samples_3.1B", []):
+            print(f"  [{gs['tag']:12s}] -> {gs['output']!r}", flush=True)
+        budget_after = _query_modal_credits()
+        _log_modal_spend("stage11_direct", budget_before, budget_after, res["elapsed_min"])
+        return
     if mode == "world_order_gear1":
         n_c = 256 if cal_seqs == 64 else cal_seqs
         n_p = 2 if n_fisher_probes == 4 else n_fisher_probes
