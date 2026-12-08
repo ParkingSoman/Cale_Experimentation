@@ -653,6 +653,41 @@ def run_breakthrough_h200(per_ring_a: int = 40, per_ring_b: int = 20, max_len: i
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=65536,
+    timeout=1200,
+)
+def run_signal_xray_h200(per_ring_a: int = 40, per_ring_b: int = 20, max_len: int = 256, micro_batch: int = 64, fit_epochs: int = 24) -> Dict[str, Any]:
+    """Single-pass H200 Signal-Nature X-Ray & 9-Variant Causal Split (blind Half-A fit -> Half-B + Toy X-ray)."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/signal_nature_xray_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_a", str(per_ring_a),
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+        "--fit_epochs", str(fit_epochs),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage4_signal_nature_xray_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -663,6 +698,19 @@ def main(
     micro_batch: int = 64,
 ) -> None:
     _check_budget_guard()
+    if mode == "signal_xray":
+        print("[modal] Running Signal-Nature X-Ray & 9-Variant Causal Split on H200...", flush=True)
+        sres = run_signal_xray_h200.remote(
+            per_ring_a=per_ring_a, per_ring_b=per_ring_b, max_len=max_len, micro_batch=micro_batch
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage4_signal_nature_xray_half_b.json").write_text(
+            json.dumps(sres["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED SIGNAL X-RAY TO {OUT_LOCAL} ({sres['elapsed_min']} min)!", flush=True)
+        print("Spike vs Signal Alignment:", json.dumps(sres["report"]["spike_vs_signal_alignment"], indent=2))
+        print("Blind Half-A Generalization:", json.dumps({k: v for k, v in sres["report"]["blind_half_a_generalization"].items() if k != "per_layer"}, indent=2))
+        return
     if mode == "breakthrough":
         print("[modal] Running Audited 18-Variant Breakthrough Bets Sweep on H200...", flush=True)
         bres = run_breakthrough_h200.remote(

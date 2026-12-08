@@ -93,6 +93,20 @@
   - `Bet3b_OrthoPLEDetach_L20_39` (`TRIV = 95%`, `REAS = 62%`): On `Qwen4-35B`, trivia does NOT sit inside a 32-dim `PLE_delta` subspace (`r80 = 375.6`); it sits in `g > q95` MoE spikes & high-dim routed tails.
   - `Bet3c_CoupledCollapse` (`11%`): simultaneous hard linear truncation `Attn64 + Sh32 + Rt256` compounds drift; needs unified nonlinear collapse instead.
 
+### Signal-Nature X-Ray & 3-Signal Decomposition (`stage4_signal_nature_xray_half_b.json`, `0` Holdout)
+Testing the user's hypothesis (*"Is what the universal operator captures vs. misses the reasoning vs. non-reasoning split?"*) revealed **3 distinct physical signals** inside the `32.2B` MoE (decision-token `L20–39` X-ray):
+1. **Universal Smooth Linear Signal (`W_univ`, `0.17B`, unseen `Half-A` `val R² = 0.551`):**
+   - Captures **`66.0%`** of Code Execution (`ring2b`), **`41.6%`** of Tools (`ring1c`), **`39.9%`** of Open-Book (`ring1b`), and **`35.8%`** of Logic (`ring1a`), and delivers `80%` CF Twins (`0%` Trivia Twins, `5%` Trivia) alone at `1.98B`.
+   - On toy pairs (`L20–39` logit push): drives **`+2.1` vs `+0.4`** on Syllogism `"No"`, **`+2.0` vs `-0.3`** on Python `"13"`, and **`+0.5` vs `-0.1`** on `"Peru → Zorbia"` (Open-Book).
+   - Removing it (`Split_B1_OnlyResidual_NoLinear`) collapses EVERYTHING to `1.0%` (it is the universal shared transport floor).
+2. **Steady (Non-Spiky) Nonlinear Residual (`bet2e_spike = 4.0%`, `2.7×` less spiky than Trivia):**
+   - **Math/Algebra (`ring2a`)** sits here: only `20.4%` linear (`79.6%` residual), yet the **lowest extreme spike share of all 9 rings (`4.0%`)**!
+3. **Extreme Spiky Nonlinear Residual (`bet2e_spike = 10.7%–16.9%`, `cos(spike, RES) = +0.459` in `L20–39`):**
+   - **Encyclopedia Trivia (`ring4`)** is only **`16.2%`** linear (**`83.7%` uncaptured residual**, **`10.7%` spike — `2.2×` higher than Open-Book `4.9%`**); on `"Peru → Lima"`, the uncaptured residual pushes **`+2.4` vs `+0.5`** linear (`4.8×`!). Multilingual vocab (`ring5`: `7.4%` linear, `16.9%` spike) and CLI flags (`ring3`: `17.1%` linear) behave the same way.
+- **MAJOR BONUS BREAKTHROUGH — `Split_D_LinearPlusQ95Residual` (`VERIFIED 100.0% REASONING + -75 PT TRIVIA COLLAPSE`, 100% BLIND!):**
+  - Keeping `W_lin @ x + (rt_q95 - W_lin_q95 @ x)` (exact universal linear backbone + spike-shaved bounded nonlinear residual, ZERO labels, ZERO tuning!) achieves **`83.0%` Reasoning (`100.0%` exact tie with untouched `56B`: Logic `90%`, Open-Book `95%`, Tools `80%` [+5 pts!], Math `95%`, Code Trace `55%`)**, **`90.0%` CF Twins (`100.0%` tie)**, while **crushing Encyclopedia Trivia `95.0% → 20.0%` (`-75 pts`!) and Trivia Twins `90.0% → 20.0%` (`-70 pts`!)**!
+- **Honest Fit Diagnostic:** Fitting a `12.6M`-param/layer universal SwiGLU on only `16,952` `Half-A` tokens overfitted immediately and early-stopped at `0` (`med_raw_res_r2_va = 0.0`), so unified nonlinear fitting requires a broader unlabeled token stream (`~200k–500k` tokens) targeting the exact **`Split_D`** bounded reasoning manifold!
+
 ---
 
 ## Verified Laws (Do Not Re-Break)
