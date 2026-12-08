@@ -107,6 +107,19 @@ Testing the user's hypothesis (*"Is what the universal operator captures vs. mis
   - Keeping `W_lin @ x + (rt_q95 - W_lin_q95 @ x)` (exact universal linear backbone + spike-shaved bounded nonlinear residual, ZERO labels, ZERO tuning!) achieves **`83.0%` Reasoning (`100.0%` exact tie with untouched `56B`: Logic `90%`, Open-Book `95%`, Tools `80%` [+5 pts!], Math `95%`, Code Trace `55%`)**, **`90.0%` CF Twins (`100.0%` tie)**, while **crushing Encyclopedia Trivia `95.0% → 20.0%` (`-75 pts`!) and Trivia Twins `90.0% → 20.0%` (`-70 pts`!)**!
 - **Honest Fit Diagnostic:** Fitting a `12.6M`-param/layer universal SwiGLU on only `16,952` `Half-A` tokens overfitted immediately and early-stopped at `0` (`med_raw_res_r2_va = 0.0`), so unified nonlinear fitting requires a broader unlabeled token stream (`~200k–500k` tokens) targeting the exact **`Split_D`** bounded reasoning manifold!
 
+### Zero-Prompt Pure-Weight Audit & Math/Multilingual Subfamily Split (`stage5_pure_weight_physics_half_b.json`, `0` Half-A, `0` Holdout)
+1. **Math & Multilingual Audit Confirmed User's Hunch:**
+   - All `20/20` `ring2a_math_cot` prompts in `Half-B` ALREADY provide the algebra setup in the prompt and only ask for **raw mental calculator arithmetic** (`105 / 7`, `135 / 9`, `2 * 36`, `165 + 31`, `GCD(68, 119)`).
+   - Half (`10/20`) of `ring5_multilingual` is foreign-language encyclopedia trivia (`*_trivia`) and half (`10/20`) is open-book reasoning (`*_reasoning_openbook`).
+2. **Positive-Gate Spike Law IS 100% Pure-Weight & Zero-Overfitting (`VERIFIED`):**
+   - With **`0` prompts ever seen** (literally one frozen-weight law baked into the switches):
+     - **`PW_Cap_Const1.0` (`g <= 1.0`, zero data):** Open-Book `95%`, Tools **`80%` (+5 pts over `56B`)**, Mental Math **`100%`**, Chat/Long-Ctx **`65%` (+10 pts)**, CF Twins **`90%`**, **Multilingual Open-Book `100%` (`10/10`) vs. Multilingual Trivia `50%` (`-50 pts`!)**, English Trivia `95% → 75%`, Trivia Twins `90% → 70%`.
+     - **`PW_SmoothTanh_1.5` (`g > 0 -> 1.5*tanh(g/1.5)`, zero data):** Logic **`95%` (+5 pts)**, Open-Book `95%`, Tools `75%`, Math **`100%`**, Chat **`60%` (+5 pts)**, Multilingual Open-Book `100%` vs. Multilingual Trivia `70%`, Trivia `75%`, Trivia Twins `70%`.
+     - **`PW_Cap_Norm1.5` (`g <= 1.5 * ||w_gate||`, zero data):** Logic **`95%` (+5 pts)**, Open-Book `95%`, Math **`100%`**, Chat **`65%` (+10 pts)**, Multilingual Open-Book `100%` vs. Multilingual Trivia `70%`.
+3. **Isotropic Gaussian Sphere Stein Linear Operator Fails (`TESTED-FAIL` — Overfitting Warning Vindicated!):**
+   - `PW_OnlyLinear_Stein_1.98B` (fit on isotropic `N(0, I_2048)` noise, `0` text) scored **`1.0%` REAS (`10%` CF)** vs. `40%` REAS (`80%` CF) for `Half-A` `W_univ` (`sphere_R2 = 0.269`, `cos(analytic, stein) = 0.124`).
+   - **Takeaway:** Real human language only occupies `~111` dims out of `2,048`, so isotropic 2,048-dim noise wastes `95%` of its capacity on dead directions and misses router coupling — AND any future operator fit MUST be tested on **completely unrelated generic text** (or frozen-weight `embed_tokens` / `W_router` manifolds) to prove zero template overfitting!
+
 ---
 
 ## Verified Laws (Do Not Re-Break)

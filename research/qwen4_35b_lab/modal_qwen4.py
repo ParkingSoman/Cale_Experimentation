@@ -688,6 +688,40 @@ def run_signal_xray_h200(per_ring_a: int = 40, per_ring_b: int = 20, max_len: in
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=65536,
+    timeout=1200,
+)
+def run_pure_weight_h200(per_ring_b: int = 20, max_len: int = 256, micro_batch: int = 64, n_sphere: int = 8192) -> Dict[str, Any]:
+    """100% Zero-Prompt Pure-Weight Stein & Gate-Cap Verification on H200 (0 Half-A, 0 Holdout!)."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/pure_weight_physics_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+        "--n_sphere", str(n_sphere),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage5_pure_weight_physics_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -698,6 +732,27 @@ def main(
     micro_batch: int = 64,
 ) -> None:
     _check_budget_guard()
+    if mode == "pure_weight":
+        print("[modal] Running 100% Zero-Prompt Pure-Weight Physics Verification on H200...", flush=True)
+        pres = run_pure_weight_h200.remote(per_ring_b=per_ring_b, max_len=max_len, micro_batch=micro_batch)
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage5_pure_weight_physics_half_b.json").write_text(
+            json.dumps(pres["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED PURE-WEIGHT RESULTS TO {OUT_LOCAL} ({pres['elapsed_min']} min)!", flush=True)
+        for vn, vd in pres["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            print(
+                f"  {vn:30s} | REAS5={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NON_CALC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CALC={100*cs['mental_calc_math_ring2a']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML_OB={100*cs['multilingual_openbook']['acc']:5.1f}% vs ML_TR={100*cs['multilingual_trivia']['acc']:5.1f}%"
+            )
+        return
     if mode == "signal_xray":
         print("[modal] Running Signal-Nature X-Ray & 9-Variant Causal Split on H200...", flush=True)
         sres = run_signal_xray_h200.remote(
