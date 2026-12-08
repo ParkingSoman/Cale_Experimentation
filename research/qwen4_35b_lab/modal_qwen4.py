@@ -722,6 +722,88 @@ def run_pure_weight_h200(per_ring_b: int = 20, max_len: int = 256, micro_batch: 
     }
 
 
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=65536,
+    timeout=1800,
+)
+def run_phase1_smoothness_h200(
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    micro_batch: int = 64,
+    n_hk_pairs: int = 8,
+) -> Dict[str, Any]:
+    """Phase 1: Zero-Prompt, Zero-Threshold Geometric Smoothness Physics on H200 (0 Half-A, 0 Holdout!)."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase1_smoothness_physics_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+        "--n_hk_pairs", str(n_hk_pairs),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage6_phase1_smoothness_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
+@app.function(
+    image=qwen4_image,
+    volumes={CACHE_MOUNT: vol},
+    gpu="H200",
+    cpu=8.0,
+    memory=65536,
+    timeout=2400,
+)
+def run_phase2_unified_core_h200(
+    smooth_target: str = "hk50",
+    per_ring_b: int = 20,
+    max_len: int = 256,
+    micro_batch: int = 64,
+    synth_seqs: int = 160,
+    synth_len: int = 256,
+) -> Dict[str, Any]:
+    """Phase 2: Collapse ALL 32.2B MoE into ONE Combined Smooth Core on H200 (0 Half-A, 0 Holdout!)."""
+    t0 = time.time()
+    out_dir = Path(OUT_REMOTE)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/workspace/geometry_canvas:/workspace/geometry_canvas/boundary:/workspace/geometry_canvas/sealed_exam"
+    cmd = [
+        sys.executable,
+        "/workspace/geometry_canvas/sealed_exam/phase2_unified_smooth_core_qwen4.py",
+        "--cache_dir", MODEL_DIR,
+        "--suite_path", "/workspace/master_probe_suite.json",
+        "--out_dir", OUT_REMOTE,
+        "--smooth_target", str(smooth_target),
+        "--per_ring_b", str(per_ring_b),
+        "--max_len", str(max_len),
+        "--micro_batch", str(micro_batch),
+        "--synth_seqs", str(synth_seqs),
+        "--synth_len", str(synth_len),
+    ]
+    subprocess.run(cmd, env=env, check=True)
+    vol.commit()
+    return {
+        "elapsed_min": round((time.time() - t0) / 60.0, 2),
+        "report": json.loads((out_dir / "stage7_phase2_unified_smooth_core_half_b.json").read_text(encoding="utf-8")),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "all",
@@ -730,8 +812,61 @@ def main(
     per_ring_b: int = 20,
     max_len: int = 256,
     micro_batch: int = 64,
+    smooth_target: str = "hk50",
+    synth_seqs: int = 160,
 ) -> None:
     _check_budget_guard()
+    if mode == "phase2_core":
+        print(f"[modal] Running Phase 2 Unified Smooth Core (target={smooth_target}, synth={synth_seqs}x256) on H200...", flush=True)
+        res = run_phase2_unified_core_h200.remote(
+            smooth_target=smooth_target,
+            per_ring_b=per_ring_b,
+            max_len=max_len,
+            micro_batch=micro_batch,
+            synth_seqs=synth_seqs,
+        )
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage7_phase2_unified_smooth_core_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED PHASE 2 UNIFIED CORE TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        print("Mean Zero-Prompt Val R^2:", json.dumps(res["report"]["mean_zero_prompt_fit_r2"], indent=2))
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            mb_s = f"{vd['est_backbone_mass_B']:>5.2f}B" if vd.get("est_backbone_mass_B") is not None else "   -- "
+            print(
+                f"  {vn:38s} | {mb_s} | REAS5={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NON_CALC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CALC={100*cs['mental_calc_math_ring2a']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML_OB={100*cs['multilingual_openbook']['acc']:5.1f}% vs ML_TR={100*cs['multilingual_trivia']['acc']:5.1f}%"
+            )
+        return
+    if mode == "phase1_smooth":
+        print("[modal] Running Phase 1 Zero-Prompt Smoothness Physics on H200...", flush=True)
+        res = run_phase1_smoothness_h200.remote(per_ring_b=per_ring_b, max_len=max_len, micro_batch=micro_batch)
+        OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+        (OUT_LOCAL / "stage6_phase1_smoothness_half_b.json").write_text(
+            json.dumps(res["report"], indent=2), encoding="utf-8"
+        )
+        print(f"\n[modal] SAVED PHASE 1 SMOOTHNESS TO {OUT_LOCAL} ({res['elapsed_min']} min)!", flush=True)
+        print("Zero-Prompt Complexity X-Ray:", json.dumps(res["report"]["zero_prompt_complexity_xray_summary"], indent=2))
+        for vn, vd in res["report"]["variants"].items():
+            s = vd["summary"]
+            cs = vd["clean_subfamilies"]
+            print(
+                f"  {vn:28s} | REAS5={100*s['reasoning_5ring']['acc']:5.1f}% | "
+                f"NON_CALC={100*cs['non_calc_reasoning_4ring']['acc']:5.1f}% | "
+                f"CALC={100*cs['mental_calc_math_ring2a']['acc']:5.1f}% | "
+                f"CF={100*s['twins_counterfactual_openbook']['acc']:5.1f}% | "
+                f"TR_TW={100*s['twins_closed_book_trivia']['acc']:5.1f}% | "
+                f"TRIV={100*s['trivia_ring4']['acc']:5.1f}% | "
+                f"ML_OB={100*cs['multilingual_openbook']['acc']:5.1f}% vs ML_TR={100*cs['multilingual_trivia']['acc']:5.1f}%"
+            )
+        return
     if mode == "pure_weight":
         print("[modal] Running 100% Zero-Prompt Pure-Weight Physics Verification on H200...", flush=True)
         pres = run_pure_weight_h200.remote(per_ring_b=per_ring_b, max_len=max_len, micro_batch=micro_batch)

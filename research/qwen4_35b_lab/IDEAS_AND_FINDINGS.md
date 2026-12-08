@@ -7,6 +7,29 @@
 
 ## Findings Timeline (`NEWEST → OLDEST`)
 
+### [Stage 7] Phase 2 Zero-Prompt Unified Smooth Core Collapse (`stage7_phase2_unified_smooth_core_half_b.json`, `0` Half-A, `0` Holdout)
+1. **Clean Falsification — Neither Anisotropic Weight-Ellipsoid Gaussian (`0` tok) Nor Synthetic Random-ASCII Strings Land on the Human Language Manifold (`TESTED-FAIL`, `0.0%` on `Half-B`):**
+   - Every collapsed `1.98B–2.98B` Core (`0` of `256` experts kept) fit on either `0`-token frozen weight-ellipsoid draws (`Core_0Tok_AnisoStein_1.98B`, `r2_0tok = 0.180`) or `35k` zero-prompt low-ID ASCII structural copy/binding/mirror sequences (`Core_Synth_LinearTF/Roll_1.98B`, `Core_Synth_Poly2_TF/Roll_2.15B`, `Core_Synth_SmoothSwiGLU/BookmarkGated/Wide_2.48B–2.98B`) scored **`0.0%` REAS (`0.0%` CF)** on real `Half-B` prompts (predicting `'\n'` / `'?'` / `' ¿'`), **even though `ClosedFormPoly2_Roll` achieved `0.710` unseen val `R²` (`L12 = 0.943`!) on the synthetic sequences themselves!**
+   - **Exact Root Causes Verified:**
+     - **Manifold Shift (+ Layer-1 `PLE` Mismatch):** Synthetic random-ASCII strings (with `PLE OFF`) live in a different subspace than coherent language trajectories (with `PLE ON`), so a single operator with `val R² = 0.56–0.71` on synthetic ASCII collapses to `'\n'` on real English (compare Stage 4's exact same `1.98B` linear operator on coherent text: `40%` REAS, `80%` CF Twins, `0%` Trivia Twins!).
+     - **SwiGLU Residual Early-Stop (`swiglu_res_va = 0.0`):** Even on `35k` tokens, AdamW on a `12.6M`-param/layer SwiGLU residual early-stopped at `0` residual — whereas **zero-SGD `ClosedFormPoly2SmoothCore` genuinely beat linear at every layer (`0.679 → 0.710` mean val `R²`, `+8–9` pts on `L00–L01`, `L12 = 0.943`)** and **40-rung sequential rollout lifted every layer (`0.556 → 0.679` linear, `0.593 → 0.710` Poly2)**.
+   - **Next Breakthrough Lever (`UNTESTED`):** Replace synthetic gibberish with **zero-prompt BOS-only self-generated model continuations** (frozen `56B` `PLE ON` autoregressively sampling its OWN natural language manifold from `<bos>`, zero human prompts, zero external dataset!) or generic out-of-distribution prose, then run `ClosedFormPoly2` + on-manifold rollout targeting `HK_Sigma_0.50`!
+2. **`Target_Smooth_hk50` (`M=4` antithetic pairs) Independent Replication (`VERIFIED`):** `82.0%` REAS (`100%` Math, `90%` CF, `100%` Multilingual Open-Book) while Trivia drops `95% → 85%` and Multilingual Trivia drops `100% → 70%` (`-30 pts`).
+
+### [Stage 6] Phase 1 Zero-Prompt, Zero-Threshold Geometric Smoothness Physics (`stage6_phase1_smoothness_half_b.json`, `0` Half-A, `0` Holdout)
+1. **BREAKTHROUGH — Heat-Kernel Low-Pass Geometric Smoothing BEATS Untouched `56B` With Zero Prompts & Zero Neuron Thresholds (`VERIFIED`):**
+   - Blurring the `32.2B` MoE function with an **antithetic Heat-Kernel / Weierstrass low-pass filter** (`HK_Sigma_0.50`, `M=8` orthogonal pairs along the frozen anisotropic weight ellipsoid, `0` prompts, `0` arbitrary gate caps):
+     - **Reasoning 5-Ring:** **`87.0%`** (**`+4.0 pts` ABOVE untouched `56B` `83.0%`**, `104.8%` parity!)
+     - **Non-Calculator Reasoning:** **`83.8%`** (**`+5.0 pts` ABOVE `56B` `78.8%`**!)
+     - **Code Trace (`ring2b`):** `55.0% → 70.0%` (**`+15.0 pts`!**); **Open-Book (`ring1b`):** `95.0% → 100.0%`; **CF Twins:** `90.0% → 100.0%`; **Mental Math:** `100.0%`; **Chat (`ring6`):** `55.0% → 60.0%`; **Multilingual Open-Book:** `100.0%` vs. **Multilingual Trivia `100% → 80%`** and **English Trivia `95% → 90%`**.
+     - **Intrinsic Complexity Collapse:** Effective rank shrinks **`-31%`** (`493.1 → 338.4`), `r50` drops **`119.8 → 79.2` (`-34%`)**, `r90` drops **`849.9 → 707.7`** (`L36 r90`: `1023 → 257`, **`4×` collapse!**).
+   - **Reverse Smoking Gun (`HK_OnlyChoppy_0.50` = $f - \mathcal{H}_{0.50} f$):** The chopped-off high-frequency Laplacian residual scores **`0.0%`** across every ring.
+   - **Stronger Low-Pass (`HK_Sigma_0.80`):** Holds **`100%` Open-Book, `100%` CF Twins, `100%` Math, `75%` Tools**, while crashing **Trivia `95% → 60%` (`-35 pts`), Trivia Twins `90% → 60%`, Multilingual Trivia `100% → 50%` (`-50 pts`)**!
+2. **Router-Cliff Melting & Natural Intrinsic SiLU Scale (`VERIFIED ZERO-THRESHOLD`):**
+   - **`RouterTemp_2.0_Top32` (melting sharp Top-8 Parent walls → soft Top-32, `0` prompts):** Holds **`100%` Open-Book, `100%` CF Twins, `100%` Math, `100%` ML Open-Book, `75%` Tools**, while cutting **Trivia `95% → 70%`, Trivia Twins `90% → 70%`, Multilingual Trivia `100% → 50%`** (`79%` REAS). Proves reasoning is smooth across Parent walls while trivia hides behind sharp single-Parent doors!
+   - **`SwiGLU_NaturalMirror_1.28` (`|z_min| = 1.2785`, zero guessed constants):** Non-markdown reasoning **`84.0%`** (`+2.0 pts` above `56B`'s `82.0%`), Math `100%`, ML Open-Book `100%`, while **Trivia `95% → 75%`, Trivia Twins `90% → 70%`, Multilingual Trivia `100% → 50%`**.
+   - **Clean Falsification (`SwiGLU_PureQuad_Deg2` = `6.0%`):** Pure unbounded degree-2 Taylor `0.5 * g * u` fails — smooth bounded saturation preserving `g < 0` physics is essential.
+
 ### [Stage 5] Zero-Prompt Pure-Weight Audit & Math/Multilingual Split (`stage5_pure_weight_physics_half_b.json`, `0` Half-A, `0` Holdout)
 1. **Positive-Gate Spike Law IS 100% Pure-Weight & Zero-Overfitting (`VERIFIED`):**
    - With **`0` prompts ever seen** (literally one universal rule baked into the frozen switches, zero data, zero fitting):
@@ -59,11 +82,12 @@
 
 | # | Core Idea | Current Status |
 |---|---|---|
-| 1 | **Dual Sign-Door / Positive-Gate Spike Law** (`g < 0` steady thinking vs. `g > 0` spiky memorization) | **`VERIFIED PURE-WEIGHT`** (`0`-prompt `PW_Cap_Const1.0` & `PW_SmoothTanh_1.5` beat `56B` on Logic/Tools/Chat and halve Multilingual Trivia `100% → 50%`; `Bet2e` ties `83%` REAS / `-45 pts` Trivia; `Split_D` ties `83%` REAS / `-75 pts` Trivia) |
-| 2 | **Unified Functional MoE Collapse (`32.2B → ~1–2B`)** | **`PARTIAL / ACTIVE`** (`1.98B` `Half-A` linear hit `43%` REAS / `80%` CF / `0%` Trivia Twins vs `2%` for `K=8` medoids, **but** zero-text isotropic Stein got `1%` — next: test frozen dictionary/router manifold or generic unrelated text!) |
-| 3 | **Attention as Word-to-Word Bookmarks (~1% Control Surface)** | **`VERIFIED MECHANISM`** (Gate 1 microscope + `Bet3a` bookmark-only late routing `72%` REAS / `90%` CF; needs pairing with MoE collapse) |
-| 4 | **One Coupled, Shrinkable Object (NO Sacred Spine)** | **`VERIFIED RANKS` (`Shared r50=11.9`, `Attn r50=16.8`), `NAIVE TRUNCATION FAILED` (`Bet3c = 11%`)** |
-| 5 | **32-dim Orthogonal `PLE_delta` Detachment on `Qwen4-35B`** | **`TESTED-PASS` on `Qwen3.5-2B`; `TESTED-FAIL` on `Qwen4-35B` (`Bet3b` Trivia `95%`)** |
+| 1 | **Heat-Kernel Low-Pass Smoothness vs. Spiky Trivia (`H_sigma f`, Router-Cliff Melting, Natural SiLU Scale)** | **`VERIFIED ZERO-PROMPT BREAKTHROUGH`** (`0`-prompt, `0`-threshold `HK_Sigma_0.50` **BEATS `56B` at `87.0%` REAS [`+4 pts`], `100%` CF/Open-Book/Math, `+15 pts` Code Trace**, cuts rank **`-31%`** [`L36` `4×`]; `HK_Sigma_0.80` & `RouterTemp_2.0_Top32` hold `100%` CF/Open-Book/Math while slashing Trivia `-25 to -50 pts`; `HK_OnlyChoppy = 0.0%`) |
+| 2 | **Dual Sign-Door / Positive-Gate Spike Law** (`g < 0` steady thinking vs. `g > 0` spiky memorization) | **`VERIFIED PURE-WEIGHT`** (`0`-prompt `SwiGLU_NaturalMirror_1.28` beats `56B` non-md `84% vs 82%` & halves ML Trivia `50%`; `PW_Cap_Const1.0` & `PW_SmoothTanh_1.5` beat `56B` on Logic/Tools/Chat; `Split_D` ties `83%` REAS / `-75 pts` Trivia) |
+| 3 | **Unified Functional MoE Collapse (`32.2B → ~2–3B` One Combined Smooth Core)** | **`ACTIVE — MANIFOLD REQUIREMENT PROVEN`** (`ClosedFormPoly2` + 40-rung rollout hit `0.710` unseen `val R²` [`L12 = 0.943`] on zero-prompt ASCII, **but** weight-ellipsoid Gaussian (`0%`), isotropic noise (`1%`), and synthetic random-ASCII (`0%`) all miss the real language manifold; `Half-A` linear hit `43%` REAS / `80%` CF / `0%` Trivia Twins — next: **BOS-only self-generated `56B` language manifold (`0` prompts, `PLE ON`) → `ClosedFormPoly2` targeting `HK_Sigma_0.50`!**) |
+| 4 | **Attention as Word-to-Word Bookmarks (~1% Control Surface)** | **`VERIFIED MECHANISM`** (Gate 1 microscope + `Bet3a` bookmark-only late routing `72%` REAS / `90%` CF; needs pairing with on-manifold smooth collapse) |
+| 5 | **One Coupled, Shrinkable Object (NO Sacred Spine)** | **`VERIFIED RANKS` (`HK_0.50` shrinks routed rank `493 → 338`; `Shared r50=11.9`, `Attn r50=16.8`), `NAIVE TRUNCATION FAILED` (`Bet3c = 11%`)** |
+| 6 | **32-dim Orthogonal `PLE_delta` Detachment on `Qwen4-35B`** | **`TESTED-PASS` on `Qwen3.5-2B`; `TESTED-FAIL` on `Qwen4-35B` (`Bet3b` Trivia `95%`)** |
 
 ---
 

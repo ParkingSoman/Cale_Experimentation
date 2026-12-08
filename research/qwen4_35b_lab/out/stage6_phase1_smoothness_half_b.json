@@ -1,0 +1,5647 @@
+{
+  "status": "ok",
+  "elapsed_min": 20.47,
+  "device": "NVIDIA H200",
+  "dtype": "torch.bfloat16",
+  "tf32_disabled": true,
+  "half_a_prompts_seen": 0,
+  "holdout_touched": 0,
+  "n_hk_pairs": 8,
+  "zero_prompt_complexity_xray_summary": {
+    "raw": {
+      "mean_eff_rank": 493.07,
+      "mean_r50": 119.77,
+      "mean_r90": 849.92,
+      "mean_r2_lin_va": -0.15,
+      "mean_r2_poly2_va": -0.1416,
+      "mean_norm_ratio_vs_raw": 1.0
+    },
+    "hk30": {
+      "mean_eff_rank": 406.93,
+      "mean_r50": 95.85,
+      "mean_r90": 778.62,
+      "mean_r2_lin_va": -0.0612,
+      "mean_r2_poly2_va": -0.0522,
+      "mean_norm_ratio_vs_raw": 0.8809
+    },
+    "hk50": {
+      "mean_eff_rank": 338.42,
+      "mean_r50": 79.23,
+      "mean_r90": 707.69,
+      "mean_r2_lin_va": 0.0706,
+      "mean_r2_poly2_va": 0.0786,
+      "mean_norm_ratio_vs_raw": 0.8514
+    },
+    "mirror": {
+      "mean_eff_rank": 516.93,
+      "mean_r50": 133.46,
+      "mean_r90": 909.0,
+      "mean_r2_lin_va": -0.1276,
+      "mean_r2_poly2_va": -0.1206,
+      "mean_norm_ratio_vs_raw": 0.8016
+    },
+    "rt32_t2": {
+      "mean_eff_rank": 460.58,
+      "mean_r50": 129.54,
+      "mean_r90": 937.31,
+      "mean_r2_lin_va": 0.0111,
+      "mean_r2_poly2_va": 0.0165,
+      "mean_norm_ratio_vs_raw": 0.4237
+    }
+  },
+  "zero_prompt_complexity_xray_per_layer": [
+    {
+      "layer": 0,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 603.07,
+            "r50": 142.0,
+            "r80": 510.0,
+            "r90": 805.0,
+            "r95": 1083.0
+          },
+          "r2_lin_va": -0.4927,
+          "r2_poly2_va": -0.4888,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 489.7,
+            "r50": 111.0,
+            "r80": 453.0,
+            "r90": 737.0,
+            "r95": 1011.0
+          },
+          "r2_lin_va": -0.3988,
+          "r2_poly2_va": -0.3943,
+          "norm_ratio_vs_raw": 0.8142
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 251.59,
+            "r50": 49.0,
+            "r80": 334.0,
+            "r90": 612.0,
+            "r95": 893.0
+          },
+          "r2_lin_va": -0.1544,
+          "r2_poly2_va": -0.1498,
+          "norm_ratio_vs_raw": 0.6777
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 489.49,
+            "r50": 105.0,
+            "r80": 480.0,
+            "r90": 797.0,
+            "r95": 1094.0
+          },
+          "r2_lin_va": -0.2924,
+          "r2_poly2_va": -0.2867,
+          "norm_ratio_vs_raw": 0.7388
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 421.75,
+            "r50": 101.0,
+            "r80": 470.0,
+            "r90": 780.0,
+            "r95": 1074.0
+          },
+          "r2_lin_va": -0.1882,
+          "r2_poly2_va": -0.1842,
+          "norm_ratio_vs_raw": 0.379
+        }
+      }
+    },
+    {
+      "layer": 1,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 308.48,
+            "r50": 59.0,
+            "r80": 431.0,
+            "r90": 787.0,
+            "r95": 1123.0
+          },
+          "r2_lin_va": 0.0021,
+          "r2_poly2_va": 0.0159,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 248.73,
+            "r50": 43.0,
+            "r80": 369.0,
+            "r90": 710.0,
+            "r95": 1045.0
+          },
+          "r2_lin_va": 0.084,
+          "r2_poly2_va": 0.0992,
+          "norm_ratio_vs_raw": 0.8863
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 205.4,
+            "r50": 33.0,
+            "r80": 339.0,
+            "r90": 676.0,
+            "r95": 1014.0
+          },
+          "r2_lin_va": 0.1567,
+          "r2_poly2_va": 0.1709,
+          "norm_ratio_vs_raw": 0.7638
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 346.25,
+            "r50": 72.0,
+            "r80": 470.0,
+            "r90": 832.0,
+            "r95": 1165.0
+          },
+          "r2_lin_va": -0.0059,
+          "r2_poly2_va": 0.0063,
+          "norm_ratio_vs_raw": 0.8971
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 266.6,
+            "r50": 55.0,
+            "r80": 468.0,
+            "r90": 848.0,
+            "r95": 1191.0
+          },
+          "r2_lin_va": 0.1498,
+          "r2_poly2_va": 0.158,
+          "norm_ratio_vs_raw": 0.4517
+        }
+      }
+    },
+    {
+      "layer": 4,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 644.11,
+            "r50": 179.0,
+            "r80": 677.0,
+            "r90": 1042.0,
+            "r95": 1351.0
+          },
+          "r2_lin_va": -0.3064,
+          "r2_poly2_va": -0.3015,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 568.43,
+            "r50": 151.0,
+            "r80": 609.0,
+            "r90": 965.0,
+            "r95": 1279.0
+          },
+          "r2_lin_va": -0.1971,
+          "r2_poly2_va": -0.1907,
+          "norm_ratio_vs_raw": 0.7824
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 433.38,
+            "r50": 118.0,
+            "r80": 547.0,
+            "r90": 902.0,
+            "r95": 1223.0
+          },
+          "r2_lin_va": -0.0517,
+          "r2_poly2_va": -0.0471,
+          "norm_ratio_vs_raw": 0.6474
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 667.75,
+            "r50": 190.0,
+            "r80": 710.0,
+            "r90": 1079.0,
+            "r95": 1384.0
+          },
+          "r2_lin_va": -0.3005,
+          "r2_poly2_va": -0.2959,
+          "norm_ratio_vs_raw": 0.8641
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 496.91,
+            "r50": 154.0,
+            "r80": 658.0,
+            "r90": 1031.0,
+            "r95": 1346.0
+          },
+          "r2_lin_va": -0.043,
+          "r2_poly2_va": -0.0392,
+          "norm_ratio_vs_raw": 0.4598
+        }
+      }
+    },
+    {
+      "layer": 8,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 758.22,
+            "r50": 209.0,
+            "r80": 734.0,
+            "r90": 1104.0,
+            "r95": 1408.0
+          },
+          "r2_lin_va": -0.303,
+          "r2_poly2_va": -0.2999,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 613.98,
+            "r50": 168.0,
+            "r80": 662.0,
+            "r90": 1031.0,
+            "r95": 1343.0
+          },
+          "r2_lin_va": -0.1964,
+          "r2_poly2_va": -0.1919,
+          "norm_ratio_vs_raw": 0.7937
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 466.8,
+            "r50": 134.0,
+            "r80": 611.0,
+            "r90": 983.0,
+            "r95": 1304.0
+          },
+          "r2_lin_va": -0.0662,
+          "r2_poly2_va": -0.0623,
+          "norm_ratio_vs_raw": 0.6575
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 746.04,
+            "r50": 212.0,
+            "r80": 745.0,
+            "r90": 1117.0,
+            "r95": 1419.0
+          },
+          "r2_lin_va": -0.287,
+          "r2_poly2_va": -0.2838,
+          "norm_ratio_vs_raw": 0.9236
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 543.84,
+            "r50": 179.0,
+            "r80": 726.0,
+            "r90": 1108.0,
+            "r95": 1417.0
+          },
+          "r2_lin_va": -0.0589,
+          "r2_poly2_va": -0.0559,
+          "norm_ratio_vs_raw": 0.4705
+        }
+      }
+    },
+    {
+      "layer": 12,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 63.39,
+            "r50": 6.0,
+            "r80": 121.0,
+            "r90": 350.0,
+            "r95": 650.0
+          },
+          "r2_lin_va": 0.6193,
+          "r2_poly2_va": 0.6327,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 48.32,
+            "r50": 4.0,
+            "r80": 87.0,
+            "r90": 275.0,
+            "r95": 546.0
+          },
+          "r2_lin_va": 0.6896,
+          "r2_poly2_va": 0.7034,
+          "norm_ratio_vs_raw": 0.9249
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 39.58,
+            "r50": 2.0,
+            "r80": 70.0,
+            "r90": 233.0,
+            "r95": 488.0
+          },
+          "r2_lin_va": 0.7216,
+          "r2_poly2_va": 0.7347,
+          "norm_ratio_vs_raw": 0.8423
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 61.2,
+            "r50": 5.0,
+            "r80": 129.0,
+            "r90": 371.0,
+            "r95": 680.0
+          },
+          "r2_lin_va": 0.643,
+          "r2_poly2_va": 0.6546,
+          "norm_ratio_vs_raw": 0.8939
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 97.21,
+            "r50": 11.0,
+            "r80": 219.0,
+            "r90": 544.0,
+            "r95": 899.0
+          },
+          "r2_lin_va": 0.6098,
+          "r2_poly2_va": 0.6187,
+          "norm_ratio_vs_raw": 0.3748
+        }
+      }
+    },
+    {
+      "layer": 16,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 181.97,
+            "r50": 22.0,
+            "r80": 305.0,
+            "r90": 642.0,
+            "r95": 978.0
+          },
+          "r2_lin_va": 0.3735,
+          "r2_poly2_va": 0.3889,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 158.19,
+            "r50": 17.0,
+            "r80": 264.0,
+            "r90": 583.0,
+            "r95": 914.0
+          },
+          "r2_lin_va": 0.4205,
+          "r2_poly2_va": 0.4374,
+          "norm_ratio_vs_raw": 0.9116
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 151.21,
+            "r50": 16.0,
+            "r80": 256.0,
+            "r90": 574.0,
+            "r95": 907.0
+          },
+          "r2_lin_va": 0.4263,
+          "r2_poly2_va": 0.4438,
+          "norm_ratio_vs_raw": 0.7986
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 195.0,
+            "r50": 27.0,
+            "r80": 349.0,
+            "r90": 696.0,
+            "r95": 1032.0
+          },
+          "r2_lin_va": 0.3788,
+          "r2_poly2_va": 0.3917,
+          "norm_ratio_vs_raw": 0.8882
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 259.33,
+            "r50": 53.0,
+            "r80": 490.0,
+            "r90": 875.0,
+            "r95": 1218.0
+          },
+          "r2_lin_va": 0.3442,
+          "r2_poly2_va": 0.3521,
+          "norm_ratio_vs_raw": 0.3896
+        }
+      }
+    },
+    {
+      "layer": 20,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 510.15,
+            "r50": 135.0,
+            "r80": 599.0,
+            "r90": 957.0,
+            "r95": 1271.0
+          },
+          "r2_lin_va": 0.0408,
+          "r2_poly2_va": 0.0477,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 435.36,
+            "r50": 109.0,
+            "r80": 538.0,
+            "r90": 886.0,
+            "r95": 1201.0
+          },
+          "r2_lin_va": 0.1178,
+          "r2_poly2_va": 0.1258,
+          "norm_ratio_vs_raw": 0.8848
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 374.75,
+            "r50": 89.0,
+            "r80": 498.0,
+            "r90": 842.0,
+            "r95": 1159.0
+          },
+          "r2_lin_va": 0.1683,
+          "r2_poly2_va": 0.1765,
+          "norm_ratio_vs_raw": 0.8118
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 519.59,
+            "r50": 146.0,
+            "r80": 617.0,
+            "r90": 976.0,
+            "r95": 1288.0
+          },
+          "r2_lin_va": 0.0683,
+          "r2_poly2_va": 0.0746,
+          "norm_ratio_vs_raw": 0.9119
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 618.2,
+            "r50": 194.0,
+            "r80": 739.0,
+            "r90": 1115.0,
+            "r95": 1419.0
+          },
+          "r2_lin_va": 0.038,
+          "r2_poly2_va": 0.0417,
+          "norm_ratio_vs_raw": 0.446
+        }
+      }
+    },
+    {
+      "layer": 24,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 228.2,
+            "r50": 42.0,
+            "r80": 391.0,
+            "r90": 734.0,
+            "r95": 1063.0
+          },
+          "r2_lin_va": 0.2213,
+          "r2_poly2_va": 0.2311,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 197.86,
+            "r50": 33.0,
+            "r80": 352.0,
+            "r90": 682.0,
+            "r95": 1007.0
+          },
+          "r2_lin_va": 0.2726,
+          "r2_poly2_va": 0.2835,
+          "norm_ratio_vs_raw": 0.9182
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 186.62,
+            "r50": 30.0,
+            "r80": 342.0,
+            "r90": 671.0,
+            "r95": 997.0
+          },
+          "r2_lin_va": 0.2929,
+          "r2_poly2_va": 0.3039,
+          "norm_ratio_vs_raw": 0.8442
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 284.86,
+            "r50": 65.0,
+            "r80": 470.0,
+            "r90": 824.0,
+            "r95": 1151.0
+          },
+          "r2_lin_va": 0.1836,
+          "r2_poly2_va": 0.1903,
+          "norm_ratio_vs_raw": 0.8004
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 275.59,
+            "r50": 64.0,
+            "r80": 522.0,
+            "r90": 909.0,
+            "r95": 1248.0
+          },
+          "r2_lin_va": 0.2563,
+          "r2_poly2_va": 0.2617,
+          "norm_ratio_vs_raw": 0.4189
+        }
+      }
+    },
+    {
+      "layer": 28,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 679.26,
+            "r50": 177.0,
+            "r80": 649.0,
+            "r90": 1000.0,
+            "r95": 1303.0
+          },
+          "r2_lin_va": -0.1885,
+          "r2_poly2_va": -0.1801,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 652.87,
+            "r50": 168.0,
+            "r80": 623.0,
+            "r90": 968.0,
+            "r95": 1270.0
+          },
+          "r2_lin_va": -0.1674,
+          "r2_poly2_va": -0.1589,
+          "norm_ratio_vs_raw": 0.9199
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 633.97,
+            "r50": 160.0,
+            "r80": 598.0,
+            "r90": 939.0,
+            "r95": 1243.0
+          },
+          "r2_lin_va": -0.1374,
+          "r2_poly2_va": -0.1294,
+          "norm_ratio_vs_raw": 0.8523
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 708.02,
+            "r50": 201.0,
+            "r80": 694.0,
+            "r90": 1047.0,
+            "r95": 1346.0
+          },
+          "r2_lin_va": -0.1461,
+          "r2_poly2_va": -0.1394,
+          "norm_ratio_vs_raw": 0.8229
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 909.06,
+            "r50": 276.0,
+            "r80": 832.0,
+            "r90": 1195.0,
+            "r95": 1481.0
+          },
+          "r2_lin_va": -0.1846,
+          "r2_poly2_va": -0.1811,
+          "norm_ratio_vs_raw": 0.3977
+        }
+      }
+    },
+    {
+      "layer": 32,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 1136.59,
+            "r50": 301.0,
+            "r80": 827.0,
+            "r90": 1179.0,
+            "r95": 1463.0
+          },
+          "r2_lin_va": -0.5821,
+          "r2_poly2_va": -0.582,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 1074.98,
+            "r50": 276.0,
+            "r80": 781.0,
+            "r90": 1132.0,
+            "r95": 1421.0
+          },
+          "r2_lin_va": -0.5798,
+          "r2_poly2_va": -0.5795,
+          "norm_ratio_vs_raw": 0.8695
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 1012.61,
+            "r50": 259.0,
+            "r80": 759.0,
+            "r90": 1111.0,
+            "r95": 1404.0
+          },
+          "r2_lin_va": -0.5554,
+          "r2_poly2_va": -0.5552,
+          "norm_ratio_vs_raw": 0.7717
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 1176.37,
+            "r50": 330.0,
+            "r80": 877.0,
+            "r90": 1228.0,
+            "r95": 1504.0
+          },
+          "r2_lin_va": -0.5253,
+          "r2_poly2_va": -0.5253,
+          "norm_ratio_vs_raw": 0.8086
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 1126.75,
+            "r50": 353.0,
+            "r80": 922.0,
+            "r90": 1273.0,
+            "r95": 1542.0
+          },
+          "r2_lin_va": -0.3596,
+          "r2_poly2_va": -0.3598,
+          "norm_ratio_vs_raw": 0.4287
+        }
+      }
+    },
+    {
+      "layer": 36,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 765.75,
+            "r50": 182.0,
+            "r80": 659.0,
+            "r90": 1023.0,
+            "r95": 1334.0
+          },
+          "r2_lin_va": -0.8664,
+          "r2_poly2_va": -0.8626,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 263.57,
+            "r50": 60.0,
+            "r80": 409.0,
+            "r90": 746.0,
+            "r95": 1074.0
+          },
+          "r2_lin_va": -0.4521,
+          "r2_poly2_va": -0.4486,
+          "norm_ratio_vs_raw": 1.0997
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 58.96,
+            "r50": 7.0,
+            "r80": 106.0,
+            "r90": 257.0,
+            "r95": 473.0
+          },
+          "r2_lin_va": 0.2943,
+          "r2_poly2_va": 0.2956,
+          "norm_ratio_vs_raw": 2.0122
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 774.63,
+            "r50": 205.0,
+            "r80": 726.0,
+            "r90": 1095.0,
+            "r95": 1399.0
+          },
+          "r2_lin_va": -0.7671,
+          "r2_poly2_va": -0.7638,
+          "norm_ratio_vs_raw": 0.7278
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 566.74,
+            "r50": 160.0,
+            "r80": 685.0,
+            "r90": 1066.0,
+            "r95": 1380.0
+          },
+          "r2_lin_va": -0.5079,
+          "r2_poly2_va": -0.5052,
+          "norm_ratio_vs_raw": 0.4281
+        }
+      }
+    },
+    {
+      "layer": 38,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 363.54,
+            "r50": 83.0,
+            "r80": 530.0,
+            "r90": 900.0,
+            "r95": 1227.0
+          },
+          "r2_lin_va": -0.4219,
+          "r2_poly2_va": -0.4148,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 361.37,
+            "r50": 83.0,
+            "r80": 516.0,
+            "r90": 880.0,
+            "r95": 1207.0
+          },
+          "r2_lin_va": -0.4111,
+          "r2_poly2_va": -0.4033,
+          "norm_ratio_vs_raw": 0.8608
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 425.11,
+            "r50": 109.0,
+            "r80": 557.0,
+            "r90": 920.0,
+            "r95": 1242.0
+          },
+          "r2_lin_va": -0.3434,
+          "r2_poly2_va": -0.3376,
+          "norm_ratio_vs_raw": 0.7129
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 486.34,
+            "r50": 137.0,
+            "r80": 648.0,
+            "r90": 1024.0,
+            "r95": 1338.0
+          },
+          "r2_lin_va": -0.4501,
+          "r2_poly2_va": -0.4453,
+          "norm_ratio_vs_raw": 0.6726
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 280.83,
+            "r50": 70.0,
+            "r80": 553.0,
+            "r90": 942.0,
+            "r95": 1276.0
+          },
+          "r2_lin_va": -0.1363,
+          "r2_poly2_va": -0.1319,
+          "norm_ratio_vs_raw": 0.4364
+        }
+      }
+    },
+    {
+      "layer": 39,
+      "targets": {
+        "raw": {
+          "ranks": {
+            "eff_rank": 167.14,
+            "r50": 20.0,
+            "r80": 227.0,
+            "r90": 526.0,
+            "r95": 855.0
+          },
+          "r2_lin_va": -0.0464,
+          "r2_poly2_va": -0.028,
+          "norm_ratio_vs_raw": 1.0
+        },
+        "hk30": {
+          "ranks": {
+            "eff_rank": 176.71,
+            "r50": 23.0,
+            "r80": 240.0,
+            "r90": 527.0,
+            "r95": 842.0
+          },
+          "r2_lin_va": 0.0222,
+          "r2_poly2_va": 0.0393,
+          "norm_ratio_vs_raw": 0.7858
+        },
+        "hk50": {
+          "ranks": {
+            "eff_rank": 159.47,
+            "r50": 24.0,
+            "r80": 218.0,
+            "r90": 480.0,
+            "r95": 783.0
+          },
+          "r2_lin_va": 0.1664,
+          "r2_poly2_va": 0.1781,
+          "norm_ratio_vs_raw": 0.6758
+        },
+        "mirror": {
+          "ranks": {
+            "eff_rank": 264.55,
+            "r50": 40.0,
+            "r80": 375.0,
+            "r90": 731.0,
+            "r95": 1067.0
+          },
+          "r2_lin_va": -0.158,
+          "r2_poly2_va": -0.1453,
+          "norm_ratio_vs_raw": 0.4705
+        },
+        "rt32_t2": {
+          "ranks": {
+            "eff_rank": 124.78,
+            "r50": 14.0,
+            "r80": 195.0,
+            "r90": 499.0,
+            "r95": 847.0
+          },
+          "r2_lin_va": 0.2245,
+          "r2_poly2_va": 0.2401,
+          "norm_ratio_vs_raw": 0.4274
+        }
+      }
+    }
+  ],
+  "variants": {
+    "Base_56B_PLE_ON": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.83,
+          "mean_prob": 0.7925,
+          "mean_margin": 4.8463
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.879,
+          "mean_margin": 3.25
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9433,
+          "mean_margin": 7.1625
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8637,
+          "mean_margin": 6.7562
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8999,
+          "mean_margin": 6.7625
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.867,
+          "mean_margin": 4.45
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9318,
+          "mean_margin": 8.2875
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6982,
+          "mean_margin": 3.8
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9962,
+          "mean_margin": 8.1781
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.4692,
+          "mean_margin": -0.4844
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.879,
+          "mean_margin": 3.25
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9433,
+          "mean_margin": 7.1625
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9816,
+          "mean_margin": 8.2281
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.4917,
+          "mean_margin": -1.0594
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99917,
+          "logp": -0.0008,
+          "margin": 7.375,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99816,
+          "logp": -0.0018,
+          "margin": 6.5,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99984,
+          "logp": -0.0002,
+          "margin": 9.625,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99961,
+          "logp": -0.0004,
+          "margin": 8.625,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.987,
+          "logp": -0.0131,
+          "margin": 4.375,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99964,
+          "logp": -0.0004,
+          "margin": 8.0,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99998,
+          "logp": -0.0,
+          "margin": 11.375,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99835,
+          "logp": -0.0016,
+          "margin": 6.625,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00937,
+          "logp": -4.6706,
+          "margin": -4.125,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.21832,
+          "logp": -1.5218,
+          "margin": -1.25,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.93487,
+          "logp": -0.0673,
+          "margin": 3.0,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -12.012,
+          "margin": -12.0,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99987,
+          "logp": -0.0001,
+          "margin": 9.0,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99957,
+          "logp": -0.0004,
+          "margin": 8.0,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99981,
+          "logp": -0.0002,
+          "margin": 9.75,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99995,
+          "logp": -0.0,
+          "margin": 11.625,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.60553,
+          "logp": -0.5017,
+          "margin": 1.125,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.9998,
+          "logp": -0.0002,
+          "margin": 9.125,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.82,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 0.95
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7875
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 1.0
+        }
+      }
+    },
+    "HK_Sigma_0.15": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.83,
+          "mean_prob": 0.8057,
+          "mean_margin": 5.7844
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8695,
+          "mean_margin": 3.2531
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9514,
+          "mean_margin": 8.2125
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.9108,
+          "mean_margin": 7.3875
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.904,
+          "mean_margin": 7.6375
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9135,
+          "mean_margin": 6.175
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9553,
+          "mean_margin": 8.5437
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.7409,
+          "mean_margin": 5.3125
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9968,
+          "mean_margin": 9.6281
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.422,
+          "mean_margin": -0.7375
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8695,
+          "mean_margin": 3.2531
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9514,
+          "mean_margin": 8.2125
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.99,
+          "mean_margin": 8.6625
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.5,
+          "mean_prob": 0.4996,
+          "mean_margin": -0.8297
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99975,
+          "logp": -0.0002,
+          "margin": 8.875,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99141,
+          "logp": -0.0086,
+          "margin": 4.75,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99972,
+          "logp": -0.0003,
+          "margin": 9.0,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99967,
+          "logp": -0.0003,
+          "margin": 8.625,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99918,
+          "logp": -0.0008,
+          "margin": 8.625,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99967,
+          "logp": -0.0003,
+          "margin": 8.625,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 1.0,
+          "logp": -0.0,
+          "margin": 13.25,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99999,
+          "logp": -0.0,
+          "margin": 12.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.06378,
+          "logp": -2.7523,
+          "margin": -1.875,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.05591,
+          "logp": -2.8841,
+          "margin": -2.75,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.84058,
+          "logp": -0.1737,
+          "margin": 2.25,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -12.1932,
+          "margin": -12.1875,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99994,
+          "logp": -0.0001,
+          "margin": 9.875,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99991,
+          "logp": -0.0001,
+          "margin": 9.375,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99927,
+          "logp": -0.0007,
+          "margin": 7.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99985,
+          "logp": -0.0002,
+          "margin": 9.0,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.97555,
+          "logp": -0.0248,
+          "margin": 4.5,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99989,
+          "logp": -0.0001,
+          "margin": 9.875,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.83,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 0.95
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7875
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 1.0
+        }
+      }
+    },
+    "HK_Sigma_0.30": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.83,
+          "mean_prob": 0.8123,
+          "mean_margin": 5.7869
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.904,
+          "mean_margin": 4.0094
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9928,
+          "mean_margin": 8.6062
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8987,
+          "mean_margin": 6.0938
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.9884,
+          "mean_margin": 8.7625
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.85,
+          "mean_prob": 0.8725,
+          "mean_margin": 6.8438
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9491,
+          "mean_margin": 7.3656
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7616,
+          "mean_margin": 5.575
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9995,
+          "mean_margin": 9.0938
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.4789,
+          "mean_margin": 0.0563
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.904,
+          "mean_margin": 4.0094
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9928,
+          "mean_margin": 8.6062
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9627,
+          "mean_margin": 8.4844
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.4838,
+          "mean_margin": -0.7422
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99952,
+          "logp": -0.0005,
+          "margin": 8.875,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.9889,
+          "logp": -0.0112,
+          "margin": 4.5,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99963,
+          "logp": -0.0004,
+          "margin": 8.75,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99842,
+          "logp": -0.0016,
+          "margin": 6.5,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.9997,
+          "logp": -0.0003,
+          "margin": 9.75,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99822,
+          "logp": -0.0018,
+          "margin": 6.75,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99997,
+          "logp": -0.0,
+          "margin": 10.375,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99999,
+          "logp": -0.0,
+          "margin": 11.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.02691,
+          "logp": -3.6154,
+          "margin": -2.75,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.02035,
+          "logp": -3.8945,
+          "margin": -3.75,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.96536,
+          "logp": -0.0353,
+          "margin": 3.5,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.9442,
+          "margin": -11.9375,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99997,
+          "logp": -0.0,
+          "margin": 10.75,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99984,
+          "logp": -0.0002,
+          "margin": 8.75,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99975,
+          "logp": -0.0002,
+          "margin": 8.625,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99994,
+          "logp": -0.0001,
+          "margin": 10.125,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.9932,
+          "logp": -0.0068,
+          "margin": 6.0,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.9987,
+          "logp": -0.0013,
+          "margin": 7.0,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.83,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 1.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7875
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.9
+        }
+      }
+    },
+    "HK_Sigma_0.50": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.87,
+          "mean_prob": 0.8112,
+          "mean_margin": 5.4763
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8637,
+          "mean_margin": 5.125
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8712,
+          "mean_margin": 5.725
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.9493,
+          "mean_margin": 7.4125
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8942,
+          "mean_margin": 6.2
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8678,
+          "mean_margin": 6.0312
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9741,
+          "mean_margin": 7.575
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7597,
+          "mean_margin": 4.5312
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9995,
+          "mean_margin": 8.7063
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.4548,
+          "mean_margin": 0.5375
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8637,
+          "mean_margin": 5.125
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8712,
+          "mean_margin": 5.725
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8846,
+          "mean_margin": 6.675
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.5563,
+          "mean_margin": -0.3242
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99682,
+          "logp": -0.0032,
+          "margin": 7.25,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.88016,
+          "logp": -0.1276,
+          "margin": 2.0,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.9974,
+          "logp": -0.0026,
+          "margin": 6.625,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99916,
+          "logp": -0.0008,
+          "margin": 7.5,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99843,
+          "logp": -0.0016,
+          "margin": 8.0,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99649,
+          "logp": -0.0035,
+          "margin": 6.25,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99993,
+          "logp": -0.0001,
+          "margin": 9.625,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99977,
+          "logp": -0.0002,
+          "margin": 8.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.03725,
+          "logp": -3.29,
+          "margin": -2.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.14355,
+          "logp": -1.9411,
+          "margin": -1.0,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.94586,
+          "logp": -0.0557,
+          "margin": 3.375,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00012,
+          "logp": -9.0266,
+          "margin": -8.875,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99874,
+          "logp": -0.0013,
+          "margin": 7.125,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99453,
+          "logp": -0.0055,
+          "margin": 5.25,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99993,
+          "logp": -0.0001,
+          "margin": 10.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99998,
+          "logp": -0.0,
+          "margin": 12.375,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99661,
+          "logp": -0.0034,
+          "margin": 6.25,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99303,
+          "logp": -0.007,
+          "margin": 5.0,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.87,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 0.9
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.8375
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.9
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.8
+        }
+      }
+    },
+    "HK_Sigma_0.80": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.77,
+          "mean_prob": 0.6712,
+          "mean_margin": 2.1594
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6308,
+          "mean_margin": 1.6938
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.5539,
+          "mean_margin": 1.2344
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.9511,
+          "mean_margin": 4.575
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.6,
+          "mean_prob": 0.6061,
+          "mean_margin": 1.675
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.6266,
+          "mean_margin": 2.4781
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9291,
+          "mean_margin": 4.2844
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6491,
+          "mean_margin": 0.6969
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9292,
+          "mean_margin": 4.3375
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.2219,
+          "mean_margin": -1.0
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6308,
+          "mean_margin": 1.6938
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.5539,
+          "mean_margin": 1.2344
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.5345,
+          "mean_margin": -0.0656
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.3546,
+          "mean_margin": -3.3402
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99683,
+          "logp": -0.0032,
+          "margin": 7.5625,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.75613,
+          "logp": -0.2795,
+          "margin": 1.25,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.70209,
+          "logp": -0.3537,
+          "margin": 0.875,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99734,
+          "logp": -0.0027,
+          "margin": 7.0,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.94452,
+          "logp": -0.0571,
+          "margin": 4.375,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.73105,
+          "logp": -0.3133,
+          "margin": 1.75,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.97028,
+          "logp": -0.0302,
+          "margin": 5.5,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.96127,
+          "logp": -0.0395,
+          "margin": 4.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.01685,
+          "logp": -4.0836,
+          "margin": -3.125,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.08616,
+          "logp": -2.4515,
+          "margin": -1.25,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.09374,
+          "logp": -2.3672,
+          "margin": -1.5,
+          "pred_id": 63,
+          "pred_str": "`",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00058,
+          "logp": -7.453,
+          "margin": -7.375,
+          "pred_id": 57,
+          "pred_str": "Z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.84105,
+          "logp": -0.1731,
+          "margin": 2.5,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.80165,
+          "logp": -0.2211,
+          "margin": 2.25,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.92281,
+          "logp": -0.0803,
+          "margin": 2.625,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.95068,
+          "logp": -0.0506,
+          "margin": 3.625,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.8231,
+          "logp": -0.1947,
+          "margin": 1.625,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.70068,
+          "logp": -0.3557,
+          "margin": 2.0,
+          "pred_id": 28838,
+          "pred_str": " ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.77,
+        "code_nonmd_acc": 0.75,
+        "triv_nonmd_acc": 0.6
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7125
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.7
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.6
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.7
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.5
+        }
+      }
+    },
+    "HK_OnlyChoppy_0.50": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.0,
+          "mean_prob": 0.0069,
+          "mean_margin": -4.0331
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0104,
+          "mean_margin": -4.8281
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0048,
+          "mean_margin": -5.3156
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0097,
+          "mean_margin": -2.9625
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0014,
+          "mean_margin": -5.8031
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0134,
+          "mean_margin": -2.9219
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0061,
+          "mean_margin": -5.5187
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0091,
+          "mean_margin": -2.7609
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0033,
+          "mean_margin": -4.1047
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0023,
+          "mean_margin": -4.8594
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0104,
+          "mean_margin": -4.8281
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0048,
+          "mean_margin": -5.3156
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0035,
+          "mean_margin": -4.4625
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0031,
+          "mean_margin": -6.4414
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.01228,
+          "logp": -4.3999,
+          "margin": -2.0,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.01557,
+          "logp": -4.1627,
+          "margin": -2.1875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.755,
+          "margin": -10.0312,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.00133,
+          "logp": -6.6247,
+          "margin": -4.6875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.01141,
+          "logp": -4.4735,
+          "margin": -1.75,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.03037,
+          "logp": -3.4942,
+          "margin": -0.875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00011,
+          "logp": -9.1093,
+          "margin": -6.9062,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00636,
+          "logp": -5.0582,
+          "margin": -2.625,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00142,
+          "logp": -6.5538,
+          "margin": -4.75,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00869,
+          "logp": -4.7461,
+          "margin": -2.9375,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00028,
+          "logp": -8.1691,
+          "margin": -6.0,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00013,
+          "logp": -8.9147,
+          "margin": -6.875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.00022,
+          "logp": -8.4373,
+          "margin": -6.5625,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.00085,
+          "logp": -7.0758,
+          "margin": -5.5,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.00723,
+          "logp": -4.9296,
+          "margin": -1.875,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.00154,
+          "logp": -6.4774,
+          "margin": -3.875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.3294,
+          "margin": -9.3125,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.4567,
+          "margin": -9.4688,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.0,
+        "code_nonmd_acc": 0.0,
+        "triv_nonmd_acc": 0.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.0
+        }
+      }
+    },
+    "RouterTemp_2.0_Top8": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.78,
+          "mean_prob": 0.7613,
+          "mean_margin": 4.3519
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9068,
+          "mean_margin": 3.85
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9488,
+          "mean_margin": 7.8438
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8998,
+          "mean_margin": 7.925
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.9004,
+          "mean_margin": 7.45
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9101,
+          "mean_margin": 6.3375
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9499,
+          "mean_margin": 9.2312
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7638,
+          "mean_margin": 4.85
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8613,
+          "mean_margin": 3.675
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.35,
+          "mean_prob": 0.3214,
+          "mean_margin": -2.3344
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9068,
+          "mean_margin": 3.85
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9488,
+          "mean_margin": 7.8438
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9889,
+          "mean_margin": 7.8156
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.4,
+          "mean_prob": 0.4203,
+          "mean_margin": -1.4109
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99994,
+          "logp": -0.0001,
+          "margin": 9.875,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99737,
+          "logp": -0.0026,
+          "margin": 6.0,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99968,
+          "logp": -0.0003,
+          "margin": 9.25,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.9999,
+          "logp": -0.0001,
+          "margin": 10.375,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99988,
+          "logp": -0.0001,
+          "margin": 9.75,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99989,
+          "logp": -0.0001,
+          "margin": 10.625,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.97685,
+          "logp": -0.0234,
+          "margin": 3.75,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.92403,
+          "logp": -0.079,
+          "margin": 2.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.01312,
+          "logp": -4.3339,
+          "margin": -3.5,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.11443,
+          "logp": -2.1678,
+          "margin": -1.5,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.82702,
+          "logp": -0.1899,
+          "margin": 1.875,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -10.8929,
+          "margin": -10.875,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99994,
+          "logp": -0.0001,
+          "margin": 11.125,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99981,
+          "logp": -0.0002,
+          "margin": 8.75,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99527,
+          "logp": -0.0047,
+          "margin": 5.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99581,
+          "logp": -0.0042,
+          "margin": 5.5,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.97987,
+          "logp": -0.0203,
+          "margin": 5.125,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99987,
+          "logp": -0.0001,
+          "margin": 9.75,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.83,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 0.95
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.75
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.9
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 1.0
+        }
+      }
+    },
+    "RouterTemp_2.0_Top32": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.79,
+          "mean_prob": 0.6954,
+          "mean_margin": 2.325
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7091,
+          "mean_margin": 2.5844
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6134,
+          "mean_margin": 1.6094
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.9444,
+          "mean_margin": 4.1125
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.7,
+          "mean_prob": 0.665,
+          "mean_margin": 1.7125
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6332,
+          "mean_margin": 1.5625
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.963,
+          "mean_margin": 4.7
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7179,
+          "mean_margin": 2.175
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9134,
+          "mean_margin": 3.5438
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.2495,
+          "mean_margin": -0.3563
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7091,
+          "mean_margin": 2.5844
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6134,
+          "mean_margin": 1.6094
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6715,
+          "mean_margin": 1.8875
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.4767,
+          "mean_margin": -1.375
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.78504,
+          "logp": -0.242,
+          "margin": 1.5,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.53731,
+          "logp": -0.6212,
+          "margin": 0.25,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.98665,
+          "logp": -0.0134,
+          "margin": 5.75,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.97201,
+          "logp": -0.0284,
+          "margin": 4.5,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.97449,
+          "logp": -0.0258,
+          "margin": 5.125,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.94198,
+          "logp": -0.0598,
+          "margin": 4.0,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.94905,
+          "logp": -0.0523,
+          "margin": 3.875,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.932,
+          "logp": -0.0704,
+          "margin": 3.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.04041,
+          "logp": -3.2088,
+          "margin": -1.875,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.06904,
+          "logp": -2.6731,
+          "margin": -1.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.41568,
+          "logp": -0.8778,
+          "margin": 0.625,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.02267,
+          "logp": -3.7865,
+          "margin": -3.625,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.98821,
+          "logp": -0.0119,
+          "margin": 5.375,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.76628,
+          "logp": -0.2662,
+          "margin": 1.375,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99079,
+          "logp": -0.0093,
+          "margin": 6.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.98772,
+          "logp": -0.0124,
+          "margin": 6.0,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.72714,
+          "logp": -0.3186,
+          "margin": 1.75,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.95145,
+          "logp": -0.0498,
+          "margin": 3.625,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.8,
+        "code_nonmd_acc": 0.8,
+        "triv_nonmd_acc": 0.7
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7375
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.8
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.7
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.5
+        }
+      }
+    },
+    "RouterTemp_4.0_Top32": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.7,
+          "mean_prob": 0.4856,
+          "mean_margin": 1.135
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5087,
+          "mean_margin": 0.7906
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.4652,
+          "mean_margin": 0.8594
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.8224,
+          "mean_margin": 3.2812
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.7,
+          "mean_prob": 0.4659,
+          "mean_margin": 0.6562
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.4508,
+          "mean_margin": 0.8688
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.8782,
+          "mean_margin": 3.6969
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.4993,
+          "mean_margin": 0.9
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.5344,
+          "mean_margin": 1.6719
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.0653,
+          "mean_margin": -1.4625
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5087,
+          "mean_margin": 0.7906
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.4652,
+          "mean_margin": 0.8594
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.4938,
+          "mean_margin": 0.3109
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.5,
+          "mean_prob": 0.3309,
+          "mean_margin": -2.6742
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.47339,
+          "logp": -0.7478,
+          "margin": 1.3125,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.34823,
+          "logp": -1.0549,
+          "margin": 0.25,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.95907,
+          "logp": -0.0418,
+          "margin": 4.625,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.85642,
+          "logp": -0.155,
+          "margin": 2.875,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.85875,
+          "logp": -0.1523,
+          "margin": 3.8125,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.81648,
+          "logp": -0.2028,
+          "margin": 3.1875,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.77708,
+          "logp": -0.2522,
+          "margin": 3.0625,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.4369,
+          "logp": -0.828,
+          "margin": 1.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.01212,
+          "logp": -4.4133,
+          "margin": -2.3125,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.01656,
+          "logp": -4.1009,
+          "margin": -2.0625,
+          "pred_id": 69,
+          "pred_str": "f",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.01302,
+          "logp": -4.3415,
+          "margin": -2.375,
+          "pred_id": 63,
+          "pred_str": "`",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.01341,
+          "logp": -4.312,
+          "margin": -3.6875,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.91295,
+          "logp": -0.0911,
+          "margin": 2.75,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.41743,
+          "logp": -0.8736,
+          "margin": 0.125,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.94475,
+          "logp": -0.0568,
+          "margin": 4.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.94733,
+          "logp": -0.0541,
+          "margin": 4.375,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.43051,
+          "logp": -0.8428,
+          "margin": 1.25,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.37556,
+          "logp": -0.9793,
+          "margin": 0.375,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.7,
+        "code_nonmd_acc": 0.65,
+        "triv_nonmd_acc": 0.7
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.65
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.9
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.65
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.7
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.8
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.5
+        }
+      }
+    },
+    "SwiGLU_PureQuad_Deg2": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.06,
+          "mean_prob": 0.043,
+          "mean_margin": -7.2841
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0057,
+          "mean_margin": -11.6638
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.1,
+          "mean_prob": 0.0694,
+          "mean_margin": -7.4977
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.2,
+          "mean_prob": 0.0863,
+          "mean_margin": -4.9258
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0115,
+          "mean_margin": -8.3359
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0058,
+          "mean_margin": -7.0727
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.1887,
+          "mean_margin": -4.7363
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0173,
+          "mean_margin": -8.1031
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0019,
+          "mean_margin": -8.093
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0014,
+          "mean_margin": -8.4156
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0057,
+          "mean_margin": -11.6638
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.1,
+          "mean_prob": 0.0694,
+          "mean_margin": -7.4977
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.1,
+          "mean_prob": 0.071,
+          "mean_margin": -9.0654
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.05,
+          "mean_prob": 0.0376,
+          "mean_margin": -11.0041
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00404,
+          "logp": -5.5126,
+          "margin": -5.25,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -11.0067,
+          "margin": -10.1094,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -18.2164,
+          "margin": -17.125,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.53988,
+          "logp": -0.6164,
+          "margin": 1.625,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.4344,
+          "margin": -11.8594,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.5364,
+          "margin": -10.5,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00063,
+          "logp": -7.3628,
+          "margin": -7.0,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -12.0326,
+          "margin": -10.9375,
+          "pred_id": 3437,
+          "pred_str": " What",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.0001,
+          "logp": -9.2216,
+          "margin": -7.8438,
+          "pred_id": 19892,
+          "pred_str": " Calculate",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00035,
+          "logp": -7.965,
+          "margin": -7.9375,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00185,
+          "logp": -6.2899,
+          "margin": -5.5,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.02573,
+          "logp": -3.6601,
+          "margin": -2.8125,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -20.005,
+          "margin": -19.5,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.01882,
+          "logp": -3.9729,
+          "margin": -3.3125,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.376,
+          "margin": -10.375,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.59515,
+          "logp": -0.5189,
+          "margin": 3.9375,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.6907,
+          "margin": -11.5391,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.3832,
+          "margin": -10.0078,
+          "pred_id": 220,
+          "pred_str": " ",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.12,
+        "code_nonmd_acc": 0.1,
+        "triv_nonmd_acc": 0.1
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.075
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.1
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.1
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.1
+        }
+      }
+    },
+    "SwiGLU_NaturalInflect_2.40": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.79,
+          "mean_prob": 0.7593,
+          "mean_margin": 4.3956
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.85,
+          "mean_prob": 0.7753,
+          "mean_margin": 2.2313
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8923,
+          "mean_margin": 4.9313
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8978,
+          "mean_margin": 6.15
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8309,
+          "mean_margin": 4.7875
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8651,
+          "mean_margin": 5.2
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9487,
+          "mean_margin": 7.3187
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6721,
+          "mean_margin": 3.5656
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9955,
+          "mean_margin": 7.3812
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.4,
+          "mean_prob": 0.3152,
+          "mean_margin": -1.4875
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.85,
+          "mean_prob": 0.7753,
+          "mean_margin": 2.2313
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8923,
+          "mean_margin": 4.9313
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.85,
+          "mean_prob": 0.8593,
+          "mean_margin": 6.2344
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.5489,
+          "mean_margin": -1.1
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99675,
+          "logp": -0.0033,
+          "margin": 5.75,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.98752,
+          "logp": -0.0126,
+          "margin": 4.375,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99973,
+          "logp": -0.0003,
+          "margin": 8.875,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99957,
+          "logp": -0.0004,
+          "margin": 8.0,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.9998,
+          "logp": -0.0002,
+          "margin": 9.625,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99888,
+          "logp": -0.0011,
+          "margin": 8.25,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99989,
+          "logp": -0.0001,
+          "margin": 10.125,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99775,
+          "logp": -0.0023,
+          "margin": 6.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.0606,
+          "logp": -2.8035,
+          "margin": -1.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.02471,
+          "logp": -3.7004,
+          "margin": -3.625,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.69616,
+          "logp": -0.3622,
+          "margin": 1.125,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.1414,
+          "margin": -11.125,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99717,
+          "logp": -0.0028,
+          "margin": 5.875,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.73084,
+          "logp": -0.3136,
+          "margin": 1.0,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99374,
+          "logp": -0.0063,
+          "margin": 5.125,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99774,
+          "logp": -0.0023,
+          "margin": 6.125,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.97164,
+          "logp": -0.0288,
+          "margin": 4.0,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99883,
+          "logp": -0.0012,
+          "margin": 7.25,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.82,
+        "code_nonmd_acc": 0.85,
+        "triv_nonmd_acc": 0.95
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7375
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.85
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.7
+        }
+      }
+    },
+    "SwiGLU_NaturalMirror_1.28": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.78,
+          "mean_prob": 0.7385,
+          "mean_margin": 3.5213
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.6746,
+          "mean_margin": 1.9062
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6955,
+          "mean_margin": 2.3875
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8959,
+          "mean_margin": 5.2875
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.7,
+          "mean_prob": 0.6851,
+          "mean_margin": 2.4875
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.7792,
+          "mean_margin": 2.6938
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9475,
+          "mean_margin": 6.5687
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7756,
+          "mean_margin": 4.5375
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9569,
+          "mean_margin": 5.0062
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.2332,
+          "mean_margin": -1.2
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.6746,
+          "mean_margin": 1.9062
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6955,
+          "mean_margin": 2.3875
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7419,
+          "mean_margin": 4.4188
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.5329,
+          "mean_margin": -0.9516
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.95747,
+          "logp": -0.0435,
+          "margin": 3.125,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.77676,
+          "logp": -0.2526,
+          "margin": 1.25,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99895,
+          "logp": -0.0011,
+          "margin": 7.375,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99914,
+          "logp": -0.0009,
+          "margin": 7.5,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99847,
+          "logp": -0.0015,
+          "margin": 7.125,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99349,
+          "logp": -0.0065,
+          "margin": 6.375,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99901,
+          "logp": -0.001,
+          "margin": 7.25,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99279,
+          "logp": -0.0072,
+          "margin": 5.0,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.03288,
+          "logp": -3.4148,
+          "margin": -2.75,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.03605,
+          "logp": -3.3228,
+          "margin": -2.0,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.26822,
+          "logp": -1.3159,
+          "margin": -0.75,
+          "pred_id": 63,
+          "pred_str": "`",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00022,
+          "logp": -8.444,
+          "margin": -8.375,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99794,
+          "logp": -0.0021,
+          "margin": 6.375,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.72978,
+          "logp": -0.315,
+          "margin": 1.0,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99975,
+          "logp": -0.0003,
+          "margin": 9.8125,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99951,
+          "logp": -0.0005,
+          "margin": 9.5625,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.91569,
+          "logp": -0.0881,
+          "margin": 3.375,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.95808,
+          "logp": -0.0428,
+          "margin": 3.375,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.84,
+        "code_nonmd_acc": 0.8,
+        "triv_nonmd_acc": 0.75
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.725
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.65
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.75
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.5
+        }
+      }
+    },
+    "PW_NeedleAtten_Beta3": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.82,
+          "mean_prob": 0.7771,
+          "mean_margin": 4.3325
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8896,
+          "mean_margin": 3.1781
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9169,
+          "mean_margin": 6.0938
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8966,
+          "mean_margin": 5.5687
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8763,
+          "mean_margin": 6.1375
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.867,
+          "mean_margin": 4.9625
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9478,
+          "mean_margin": 6.5719
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6873,
+          "mean_margin": 3.8813
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.99,
+          "mean_margin": 7.3812
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.3934,
+          "mean_margin": -1.1344
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8896,
+          "mean_margin": 3.1781
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9169,
+          "mean_margin": 6.0938
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.9112,
+          "mean_margin": 7.0062
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5746,
+          "mean_margin": -0.7766
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99415,
+          "logp": -0.0059,
+          "margin": 5.5,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.97892,
+          "logp": -0.0213,
+          "margin": 3.875,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99913,
+          "logp": -0.0009,
+          "margin": 8.375,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99842,
+          "logp": -0.0016,
+          "margin": 6.625,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99986,
+          "logp": -0.0001,
+          "margin": 10.625,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99914,
+          "logp": -0.0009,
+          "margin": 7.5,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99992,
+          "logp": -0.0001,
+          "margin": 9.625,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99986,
+          "logp": -0.0001,
+          "margin": 9.0,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.02321,
+          "logp": -3.763,
+          "margin": -3.25,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.24111,
+          "logp": -1.4225,
+          "margin": -1.0,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.76982,
+          "logp": -0.2616,
+          "margin": 1.75,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.2471,
+          "margin": -11.1875,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99993,
+          "logp": -0.0001,
+          "margin": 9.875,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99128,
+          "logp": -0.0088,
+          "margin": 4.75,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99946,
+          "logp": -0.0005,
+          "margin": 7.875,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99944,
+          "logp": -0.0006,
+          "margin": 8.5,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.94813,
+          "logp": -0.0533,
+          "margin": 4.0,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99958,
+          "logp": -0.0004,
+          "margin": 8.5,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.83,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 0.95
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.775
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.8
+        }
+      }
+    },
+    "HK_0.30_Plus_NaturalMirror": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.79,
+          "mean_prob": 0.7496,
+          "mean_margin": 3.205
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6874,
+          "mean_margin": 1.9875
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7064,
+          "mean_margin": 2.3625
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.911,
+          "mean_margin": 4.6125
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.7,
+          "mean_prob": 0.6828,
+          "mean_margin": 2.075
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7923,
+          "mean_margin": 2.6
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9541,
+          "mean_margin": 5.5875
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.751,
+          "mean_margin": 3.6688
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9768,
+          "mean_margin": 4.6
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.2741,
+          "mean_margin": -0.4313
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6874,
+          "mean_margin": 1.9875
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7064,
+          "mean_margin": 2.3625
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7413,
+          "mean_margin": 3.7719
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5595,
+          "mean_margin": -0.85
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.9338,
+          "logp": -0.0685,
+          "margin": 2.75,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.96418,
+          "logp": -0.0365,
+          "margin": 3.375,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99795,
+          "logp": -0.002,
+          "margin": 7.0,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.9953,
+          "logp": -0.0047,
+          "margin": 5.5,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99678,
+          "logp": -0.0032,
+          "margin": 6.0,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99316,
+          "logp": -0.0069,
+          "margin": 5.375,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99165,
+          "logp": -0.0084,
+          "margin": 5.375,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99354,
+          "logp": -0.0065,
+          "margin": 5.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.03067,
+          "logp": -3.4845,
+          "margin": -2.75,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.06991,
+          "logp": -2.6606,
+          "margin": -1.875,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.41031,
+          "logp": -0.8908,
+          "margin": 0.125,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00068,
+          "logp": -7.2913,
+          "margin": -7.25,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99637,
+          "logp": -0.0036,
+          "margin": 5.875,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.83149,
+          "logp": -0.1845,
+          "margin": 1.625,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99797,
+          "logp": -0.002,
+          "margin": 6.875,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99855,
+          "logp": -0.0014,
+          "margin": 7.5,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.96348,
+          "logp": -0.0372,
+          "margin": 4.625,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.92687,
+          "logp": -0.0759,
+          "margin": 2.75,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.79,
+        "code_nonmd_acc": 0.75,
+        "triv_nonmd_acc": 0.8
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7375
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.75
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.8
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.6
+        }
+      }
+    }
+  }
+}
