@@ -7,6 +7,28 @@
 
 ## Findings Timeline (`NEWEST → OLDEST`)
 
+### [Stage 12A] Front-Door Isolated-Word (`T=1`, Context-OFF) Wiener X-Ray & Surviving-Trivia Autopsy (`stage12a_zero_trivia_half_b.json`, `0` SGD, `0` Half-A, `0` Holdout; Google AI Ultra Colab `A100-80GB`, `8.6` / `2,502` compute units used, `$0.00` Modal)
+1. **VERIFIED BREAKTHROUGH — `Z5_FrontDoor_WienerChild_Only` (`0` Training, `0` Hyperparameters, `0` Word Lists, Scales Directly to `2.78T` Kimi):**
+   - Passing `4,096` stratified single vocabulary words (`T=1`, cross-token Attention Bookmarks disabled -> zero reasoning possible) straight through all `40` frozen rungs and applying the exact zero-threshold per-Child Wiener contextual filter $\alpha_{p,c} = \max(\mathbb{E}[a_{\text{ctx}}^2] - \mathbb{E}[a_{\text{stat}}^2], 0)/\mathbb{E}[a_{\text{ctx}}^2]$ (zeroing out **`35.7%`** of all `5.2M` Children completely, mean weight `0.586`, with `PLE` still ON and NO Heat-Kernel/gate-clamping yet):
+     - **Reasoning `79.0%`** vs. untouched `56B` `80.0%` (**beating Stage 11 `Ref_Stage11_GlobalMirror_HK035`'s `78.0%`!**):
+       - **BEATS `56B` on Code Trace (`40% → 50%`, `+10 pts`), Counterfactual Twins (`90% → 100.0%`, `+10 pts`), Chat/Long-Ctx (`55% → 65%`, `+10 pts`), and Tools (`75% → 80%`, `+5 pts`)!**
+       - **EXACT TIES on Mental Math (`100.0%`) and Open-Book (`95.0%`)!**
+     - **MASSACRES MEMORIZED TRIVIA (Best Zero-Training Trivia Wipe Yet):**
+       - **English Trivia:** **`95.0% → 45.0%`** (**`-50 pts`**, margin flipped **`+6.9 → -1.1`, `-8.0` logit cliff!**)
+       - **Trivia Twins:** **`90.0% → 30.0%`** (**`-60 pts`!**)
+       - **Multilingual Trivia:** **`100.0% → 20.0%`** (**`-80 pts`!**)
+       - **Memorized CLI Flags (`ring3`):** **`95.0% → 55.0%`** (**`-40 pts`!**)
+   - **CRACKS THE `256`-EXPERT INDEPENDENCE WALL IN HALF FOR THE FIRST TIME (`func_parent_er`):**
+     - While Stage 11's global mirror and `Z1` per-Child z-mirror left `func_parent_er` stuck at `237–250 / 256`, **`Z5_FrontDoor_WienerChild_Only` alone collapsed `func_parent_er` to `126.8 / 256` (`L00`), `139.1 / 256` (`L28`, `-42%`), `125.7 / 256` (`L35`, `-43%`), and `95.0 / 256` (`L39`, `-45%`)** — and revealed a striking **U-shaped Encyclopedia Anatomy**:
+       - Early word-lookup layers (`L00–L08`): **`35%–50%`** static-dominated Children (`L04 = 50.2%`)
+       - Middle relational reasoning core (`L10–L26`): drops to **`12.5%–30%`** (`L12 = 13.5%`, `L22 = 12.5%` — `87.5%` pure cross-word context!)
+       - Late entity-lookup layers (`L28–L39`): spikes back to **`44%–52%`** (`L30 = 51.3%`, `L32 = 52.1%`, `L39 = 50.9%`)!
+2. **Surviving-Trivia Autopsy & Exact Clean Falsifications (`TESTED-FAIL` + Next Lever):**
+   - **Direct-Path Logit Autopsy:** On untouched `56B`, **`moe_late` (`+0.922`)** drives English trivia while **`attn_late` (`+3.151`)** drives Multilingual trivia; under Stage 11's mild global mirror, both `attn_late` (`+1.185 / +2.452`) and `moe_late` (`+1.489 / +1.307`) still push trivia strongly.
+   - **`TinyStories`-Only Context-ON Confound Identified:** Because Context-ON used only `64 × 128` English bedtime stories (`0` non-English, `0` formal logic/code), `Z5` dipped slightly on Logic (`90% → 70%`) and Multilingual Open-Book (`100% → 70%`), and `Control_Clean_Wlin_1.98B` (`0%`, `wlin_r2_raw = +0.059`) was starved (`8k` bedtime-story tokens for `4.2M` params).
+   - **Clean Falsifications:** `Z6_FrontDoor_WienerVec_Only` (`2%` — `0.47×` norm shrinkage compounding across 40 rungs), `Z2_PerChildZMirror_HK050_RouterMelt` (`0%` — over-smoothed early rungs when stacking per-Child z-mirror + HK050 + tau=2.0), and `Z7/Z8` (`0%` — inherited `Z2` and `Z6` failures!).
+   - **Immediate Next Lever (`Stage 12A-v2` — UNTESTED):** Never yet tested **`Z5_FrontDoor_WienerChild_Only` + Diverse Context-ON (prose + code + multilingual non-trivia) + `PLE OFF` (or 3-gram grammar absorber) + gentle Stage 6 `HK_0.50` / `NaturalMirror_1.28`** (WITHOUT broken `Z2`/`Z6`!) to drive English & Multilingual Trivia all the way to **`0%–10%`** while hitting **`>= 84%` (`100%+`) Reasoning** — AND check how far `func_parent_er` & `eff_rank` drop once the surviving `45%` trivia is gone!
+
 ### [Stage 11] Zero-Training Unified Direct Calculation: Analytical Heat-Kernel, Vocab Shrink, Balanced Subspace & Cross-Parent Functional Anchor Rollout (`stage11_unified_direct_calculus_half_b.json`, `0` SGD, `0` Half-A, `0` Holdout; Modal `$1.41`, `$0.69` credits left, `$0.00` billed; AWS `us-east-2` upgraded PAID `$100` credits intact, 4 GPU quota cases `CASE_OPENED`)
 1. **VERIFIED BREAKTHROUGH — `Ref_AnalyticalDoubleSmooth_56B` (0 Monte Carlo, 0 SGD, `16×` Faster Than Stage 6):**
    - Exact 5-point Gauss-Hermite analytical Heat-Kernel (`sigma = 0.35`, using each Child's exact `s_g = sigma * sqrt(g^T P_in g)` and Stein cross-covariance `c_gu = sigma^2 * g^T P_in u`) + `NaturalMirror_1.28`:

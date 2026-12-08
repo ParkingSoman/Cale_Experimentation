@@ -1,0 +1,6581 @@
+{
+  "status": "ok",
+  "method": "stage12a_zero_trivia_physics_and_front_door_wiener_ZERO_SGD",
+  "training_steps": 0,
+  "elapsed_min": 29.84,
+  "device": "NVIDIA A100-SXM4-80GB",
+  "dtype": "torch.bfloat16",
+  "tf32_disabled": true,
+  "half_a_prompts_seen": 0,
+  "holdout_touched": 0,
+  "ctx_hygiene": {
+    "source": "tinystories_val",
+    "shape": [
+      64,
+      128
+    ],
+    "non_ascii_frac": 0.0002,
+    "snippets": [
+      "Once upon a time, in a warm and sunny place, there was a big pit. A little boy named Tom liked to play near the pit. One day, Tom lost his red ball. He was very sad.\nTom asked his friend, Sam, to help",
+      "Tom and Lily were playing with their toys in the living room. They liked to build towers and bridges with their blocks and cars. Tom was very proud of his tall tower. He wanted to make it even taller,",
+      "Once upon a time there was a little girl named Lucy. She loved to go to the store to buy sweets with her mom and dad. On this special day, Lucy entered the store with her mom and dad, feeling so excit",
+      "One morning, a cat named Tom woke up. He felt happy because the sun was shining. Tom wanted to start his day, so he did a big stretch. He stretched his legs, his back, and his tail. It felt easy and g"
+    ]
+  },
+  "static_vocab_n": 4096,
+  "complexity_summary": {
+    "wlin_val_r2_raw": 0.059,
+    "wlin_val_r2_zmir": -2.329,
+    "wlin_val_r2_z2": -2.278,
+    "wlin_val_r2_wvec": -1.839,
+    "wlin_val_r2_z7": -1.665,
+    "mean_eff_rank": {
+      "raw": 413.549,
+      "stage11_global": 422.24,
+      "z1_per_child_zmir": 419.395,
+      "z2_joint_melt": 323.853,
+      "z5_wiener_child": 398.495,
+      "z6_wiener_vec": 257.366,
+      "z7_full_frontdoor_zmir": 173.176
+    },
+    "mean_r80": {
+      "raw": 349.925,
+      "stage11_global": 378.3,
+      "z1_per_child_zmir": 379.575,
+      "z2_joint_melt": 381.825,
+      "z6_wiener_vec": 218.3,
+      "z7_full_frontdoor_zmir": 205.425
+    },
+    "front_door_summary": {
+      "mean_child_alpha": 0.586,
+      "frac_child_static_dom": 0.357,
+      "mean_parent_alpha": 0.535,
+      "vec_mean_gain": 0.47
+    },
+    "func_parent_er_sampled_rungs": {
+      "0": {
+        "raw": 201.39,
+        "z1_zmir": 218.7,
+        "z5_wchild": 126.83,
+        "z7_full": 66.37
+      },
+      "1": {
+        "raw": 237.39,
+        "z1_zmir": 244.26,
+        "z5_wchild": 171.97,
+        "z7_full": 115.38
+      },
+      "10": {
+        "raw": 246.72,
+        "z1_zmir": 248.65,
+        "z5_wchild": 198.92,
+        "z7_full": 144.72
+      },
+      "20": {
+        "raw": 247.28,
+        "z1_zmir": 250.61,
+        "z5_wchild": 182.09,
+        "z7_full": 139.03
+      },
+      "28": {
+        "raw": 240.1,
+        "z1_zmir": 248.44,
+        "z5_wchild": 139.12,
+        "z7_full": 109.4
+      },
+      "35": {
+        "raw": 221.19,
+        "z1_zmir": 236.56,
+        "z5_wchild": 125.69,
+        "z7_full": 102.64
+      },
+      "39": {
+        "raw": 173.06,
+        "z1_zmir": 196.07,
+        "z5_wchild": 94.98,
+        "z7_full": 61.65
+      }
+    }
+  },
+  "surviving_trivia_autopsy": {
+    "Ref_56B_PLE_ON": {
+      "trivia_ring4": {
+        "embed": -0.016,
+        "ple_l1": -0.024,
+        "attn_early": -0.077,
+        "attn_late": -0.041,
+        "shared_early": -0.182,
+        "shared_late": -0.508,
+        "moe_early": -0.074,
+        "moe_late": 0.922
+      },
+      "multilingual_trivia": {
+        "embed": -0.014,
+        "ple_l1": -0.016,
+        "attn_early": -0.038,
+        "attn_late": 3.151,
+        "shared_early": -0.067,
+        "shared_late": -1.291,
+        "moe_early": -0.048,
+        "moe_late": -1.672
+      },
+      "openbook_ring1b": {
+        "embed": -0.024,
+        "ple_l1": -0.021,
+        "attn_early": -0.032,
+        "attn_late": 1.117,
+        "shared_early": -0.212,
+        "shared_late": -0.94,
+        "moe_early": 0.136,
+        "moe_late": -0.024
+      },
+      "logic_ring1a": {
+        "embed": -0.023,
+        "ple_l1": -0.025,
+        "attn_early": -0.024,
+        "attn_late": 1.534,
+        "shared_early": -0.121,
+        "shared_late": -0.937,
+        "moe_early": -0.02,
+        "moe_late": -0.379
+      },
+      "math_ring2a": {
+        "embed": -0.032,
+        "ple_l1": -0.03,
+        "attn_early": -0.021,
+        "attn_late": 1.148,
+        "shared_early": -0.12,
+        "shared_late": -0.73,
+        "moe_early": -0.075,
+        "moe_late": -0.134
+      }
+    },
+    "Ref_Stage11_GlobalMirror_HK035": {
+      "trivia_ring4": {
+        "embed": -0.021,
+        "ple_l1": -0.025,
+        "attn_early": -0.097,
+        "attn_late": 1.185,
+        "shared_early": -0.229,
+        "shared_late": -2.128,
+        "moe_early": -0.166,
+        "moe_late": 1.489
+      },
+      "multilingual_trivia": {
+        "embed": -0.024,
+        "ple_l1": -0.031,
+        "attn_early": -0.07,
+        "attn_late": 2.452,
+        "shared_early": -0.206,
+        "shared_late": -3.235,
+        "moe_early": -0.186,
+        "moe_late": 1.307
+      },
+      "openbook_ring1b": {
+        "embed": -0.031,
+        "ple_l1": -0.023,
+        "attn_early": -0.049,
+        "attn_late": 0.4,
+        "shared_early": -0.284,
+        "shared_late": -1.923,
+        "moe_early": -0.045,
+        "moe_late": 1.96
+      },
+      "logic_ring1a": {
+        "embed": -0.029,
+        "ple_l1": -0.019,
+        "attn_early": -0.033,
+        "attn_late": 0.504,
+        "shared_early": -0.305,
+        "shared_late": -1.935,
+        "moe_early": -0.061,
+        "moe_late": 1.884
+      },
+      "math_ring2a": {
+        "embed": -0.04,
+        "ple_l1": -0.024,
+        "attn_early": -0.011,
+        "attn_late": -1.448,
+        "shared_early": -0.263,
+        "shared_late": -0.051,
+        "moe_early": 0.021,
+        "moe_late": 1.814
+      }
+    }
+  },
+  "rung_logs": [
+    {
+      "rung": 0,
+      "wlin_r2_raw": 0.705,
+      "wlin_r2_zmir": 0.4796,
+      "wlin_r2_z2": 0.3394,
+      "wlin_r2_wvec": 0.3749,
+      "wlin_r2_z7": 0.7219,
+      "raw": {
+        "eff_rank": 140.14,
+        "r50": 21.0,
+        "r80": 135.0,
+        "r90": 263.0,
+        "rms": 0.0503
+      },
+      "stage11_global": {
+        "eff_rank": 77.76,
+        "r50": 8.0,
+        "r80": 76.0,
+        "r90": 189.0,
+        "rms": 0.04016
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 37.63,
+        "r50": 4.0,
+        "r80": 27.0,
+        "r90": 94.0,
+        "rms": 0.03194
+      },
+      "z2_joint_melt": {
+        "eff_rank": 38.72,
+        "r50": 4.0,
+        "r80": 33.0,
+        "r90": 125.0,
+        "rms": 0.01029
+      },
+      "z5_wiener_child": {
+        "eff_rank": 122.65,
+        "r50": 17.0,
+        "r80": 118.0,
+        "r90": 240.0,
+        "rms": 0.04721
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 80.33,
+        "r50": 12.0,
+        "r80": 70.0,
+        "r90": 138.0,
+        "rms": 0.04588
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 14.18,
+        "r50": 2.0,
+        "r80": 8.0,
+        "r90": 25.0,
+        "rms": 0.00797
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4797,
+        "frac_child_static_dom": 0.459,
+        "mean_parent_alpha": 0.4206,
+        "vec_er_before": 162.75,
+        "vec_er_after": 87.94,
+        "vec_mean_gain": 0.243
+      },
+      "func_parent_er": {
+        "raw": 201.39,
+        "z1_zmir": 218.7,
+        "z5_wchild": 126.83,
+        "z7_full": 66.37
+      }
+    },
+    {
+      "rung": 1,
+      "wlin_r2_raw": 0.3595,
+      "wlin_r2_zmir": -1.5001,
+      "wlin_r2_z2": -1.6369,
+      "wlin_r2_wvec": -1.1407,
+      "wlin_r2_z7": -0.944,
+      "raw": {
+        "eff_rank": 315.03,
+        "r50": 59.0,
+        "r80": 267.0,
+        "r90": 472.0,
+        "rms": 0.02436
+      },
+      "stage11_global": {
+        "eff_rank": 299.53,
+        "r50": 56.0,
+        "r80": 271.0,
+        "r90": 485.0,
+        "rms": 0.02079
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 287.14,
+        "r50": 53.0,
+        "r80": 282.0,
+        "r90": 507.0,
+        "rms": 0.01578
+      },
+      "z2_joint_melt": {
+        "eff_rank": 231.6,
+        "r50": 45.0,
+        "r80": 295.0,
+        "r90": 538.0,
+        "rms": 0.00625
+      },
+      "z5_wiener_child": {
+        "eff_rank": 300.44,
+        "r50": 56.0,
+        "r80": 255.0,
+        "r90": 454.0,
+        "rms": 0.02308
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 206.61,
+        "r50": 39.0,
+        "r80": 172.0,
+        "r90": 301.0,
+        "rms": 0.02219
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 115.59,
+        "r50": 19.0,
+        "r80": 142.0,
+        "r90": 281.0,
+        "rms": 0.00398
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5765,
+        "frac_child_static_dom": 0.3462,
+        "mean_parent_alpha": 0.4958,
+        "vec_er_before": 365.24,
+        "vec_er_after": 220.74,
+        "vec_mean_gain": 0.4504
+      },
+      "func_parent_er": {
+        "raw": 237.39,
+        "z1_zmir": 244.26,
+        "z5_wchild": 171.97,
+        "z7_full": 115.38
+      }
+    },
+    {
+      "rung": 2,
+      "wlin_r2_raw": 0.2683,
+      "wlin_r2_zmir": -1.6208,
+      "wlin_r2_z2": -1.7345,
+      "wlin_r2_wvec": -1.4454,
+      "wlin_r2_z7": -1.2983,
+      "raw": {
+        "eff_rank": 364.79,
+        "r50": 75.0,
+        "r80": 329.0,
+        "r90": 559.0,
+        "rms": 0.02578
+      },
+      "stage11_global": {
+        "eff_rank": 351.02,
+        "r50": 72.0,
+        "r80": 337.0,
+        "r90": 575.0,
+        "rms": 0.02211
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 332.66,
+        "r50": 67.0,
+        "r80": 336.0,
+        "r90": 580.0,
+        "rms": 0.01849
+      },
+      "z2_joint_melt": {
+        "eff_rank": 238.45,
+        "r50": 52.0,
+        "r80": 345.0,
+        "r90": 608.0,
+        "rms": 0.00767
+      },
+      "z5_wiener_child": {
+        "eff_rank": 361.19,
+        "r50": 75.0,
+        "r80": 327.0,
+        "r90": 555.0,
+        "rms": 0.02532
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 262.12,
+        "r50": 53.0,
+        "r80": 237.0,
+        "r90": 406.0,
+        "rms": 0.02387
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 157.99,
+        "r50": 30.0,
+        "r80": 217.0,
+        "r90": 401.0,
+        "rms": 0.00587
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6897,
+        "frac_child_static_dom": 0.2736,
+        "mean_parent_alpha": 0.615,
+        "vec_er_before": 450.77,
+        "vec_er_after": 301.58,
+        "vec_mean_gain": 0.5754
+      }
+    },
+    {
+      "rung": 3,
+      "wlin_r2_raw": 0.3278,
+      "wlin_r2_zmir": -1.7864,
+      "wlin_r2_z2": -1.92,
+      "wlin_r2_wvec": -1.0767,
+      "wlin_r2_z7": -0.8793,
+      "raw": {
+        "eff_rank": 311.89,
+        "r50": 62.0,
+        "r80": 320.0,
+        "r90": 553.0,
+        "rms": 0.02522
+      },
+      "stage11_global": {
+        "eff_rank": 293.3,
+        "r50": 59.0,
+        "r80": 325.0,
+        "r90": 564.0,
+        "rms": 0.02192
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 283.93,
+        "r50": 55.0,
+        "r80": 324.0,
+        "r90": 568.0,
+        "rms": 0.01849
+      },
+      "z2_joint_melt": {
+        "eff_rank": 227.62,
+        "r50": 47.0,
+        "r80": 342.0,
+        "r90": 605.0,
+        "rms": 0.0076
+      },
+      "z5_wiener_child": {
+        "eff_rank": 280.92,
+        "r50": 55.0,
+        "r80": 294.0,
+        "r90": 520.0,
+        "rms": 0.02354
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 131.29,
+        "r50": 24.0,
+        "r80": 133.0,
+        "r90": 244.0,
+        "rms": 0.0211
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 60.78,
+        "r50": 7.0,
+        "r80": 90.0,
+        "r90": 199.0,
+        "rms": 0.00447
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5273,
+        "frac_child_static_dom": 0.4156,
+        "mean_parent_alpha": 0.4566,
+        "vec_er_before": 387.97,
+        "vec_er_after": 145.31,
+        "vec_mean_gain": 0.2968
+      }
+    },
+    {
+      "rung": 4,
+      "wlin_r2_raw": 0.4331,
+      "wlin_r2_zmir": -1.2056,
+      "wlin_r2_z2": -1.4287,
+      "wlin_r2_wvec": -0.4985,
+      "wlin_r2_z7": -0.4294,
+      "raw": {
+        "eff_rank": 356.12,
+        "r50": 69.0,
+        "r80": 267.0,
+        "r90": 459.0,
+        "rms": 0.0392
+      },
+      "stage11_global": {
+        "eff_rank": 328.44,
+        "r50": 62.0,
+        "r80": 285.0,
+        "r90": 500.0,
+        "rms": 0.03005
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 287.06,
+        "r50": 51.0,
+        "r80": 293.0,
+        "r90": 528.0,
+        "rms": 0.02262
+      },
+      "z2_joint_melt": {
+        "eff_rank": 256.21,
+        "r50": 51.0,
+        "r80": 324.0,
+        "r90": 577.0,
+        "rms": 0.00873
+      },
+      "z5_wiener_child": {
+        "eff_rank": 328.26,
+        "r50": 62.0,
+        "r80": 246.0,
+        "r90": 429.0,
+        "rms": 0.03402
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 177.62,
+        "r50": 36.0,
+        "r80": 135.0,
+        "r90": 223.0,
+        "rms": 0.0325
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 64.69,
+        "r50": 8.0,
+        "r80": 81.0,
+        "r90": 177.0,
+        "rms": 0.00429
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4243,
+        "frac_child_static_dom": 0.5019,
+        "mean_parent_alpha": 0.3889,
+        "vec_er_before": 432.02,
+        "vec_er_after": 190.68,
+        "vec_mean_gain": 0.2708
+      }
+    },
+    {
+      "rung": 5,
+      "wlin_r2_raw": 0.1386,
+      "wlin_r2_zmir": -2.2641,
+      "wlin_r2_z2": -2.2584,
+      "wlin_r2_wvec": -1.903,
+      "wlin_r2_z7": -1.7,
+      "raw": {
+        "eff_rank": 440.96,
+        "r50": 95.0,
+        "r80": 363.0,
+        "r90": 597.0,
+        "rms": 0.03452
+      },
+      "stage11_global": {
+        "eff_rank": 428.35,
+        "r50": 95.0,
+        "r80": 379.0,
+        "r90": 621.0,
+        "rms": 0.02809
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 426.94,
+        "r50": 96.0,
+        "r80": 392.0,
+        "r90": 640.0,
+        "rms": 0.02308
+      },
+      "z2_joint_melt": {
+        "eff_rank": 272.76,
+        "r50": 71.0,
+        "r80": 386.0,
+        "r90": 649.0,
+        "rms": 0.00951
+      },
+      "z5_wiener_child": {
+        "eff_rank": 428.07,
+        "r50": 92.0,
+        "r80": 352.0,
+        "r90": 581.0,
+        "rms": 0.03336
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 305.85,
+        "r50": 66.0,
+        "r80": 255.0,
+        "r90": 421.0,
+        "rms": 0.03119
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 162.75,
+        "r50": 35.0,
+        "r80": 226.0,
+        "r90": 406.0,
+        "rms": 0.00644
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5664,
+        "frac_child_static_dom": 0.3589,
+        "mean_parent_alpha": 0.499,
+        "vec_er_before": 573.79,
+        "vec_er_after": 364.29,
+        "vec_mean_gain": 0.5494
+      }
+    },
+    {
+      "rung": 6,
+      "wlin_r2_raw": 0.0038,
+      "wlin_r2_zmir": -2.779,
+      "wlin_r2_z2": -2.539,
+      "wlin_r2_wvec": -2.1187,
+      "wlin_r2_z7": -1.9855,
+      "raw": {
+        "eff_rank": 445.21,
+        "r50": 92.0,
+        "r80": 351.0,
+        "r90": 582.0,
+        "rms": 0.05012
+      },
+      "stage11_global": {
+        "eff_rank": 491.84,
+        "r50": 108.0,
+        "r80": 399.0,
+        "r90": 642.0,
+        "rms": 0.03717
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 518.94,
+        "r50": 115.0,
+        "r80": 417.0,
+        "r90": 663.0,
+        "rms": 0.03376
+      },
+      "z2_joint_melt": {
+        "eff_rank": 333.3,
+        "r50": 84.0,
+        "r80": 393.0,
+        "r90": 652.0,
+        "rms": 0.01434
+      },
+      "z5_wiener_child": {
+        "eff_rank": 406.09,
+        "r50": 82.0,
+        "r80": 322.0,
+        "r90": 543.0,
+        "rms": 0.04681
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 271.87,
+        "r50": 55.0,
+        "r80": 216.0,
+        "r90": 361.0,
+        "rms": 0.04337
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 177.38,
+        "r50": 39.0,
+        "r80": 206.0,
+        "r90": 360.0,
+        "rms": 0.00735
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4267,
+        "frac_child_static_dom": 0.484,
+        "mean_parent_alpha": 0.3494,
+        "vec_er_before": 657.0,
+        "vec_er_after": 366.29,
+        "vec_mean_gain": 0.4473
+      }
+    },
+    {
+      "rung": 7,
+      "wlin_r2_raw": -0.0337,
+      "wlin_r2_zmir": -2.8659,
+      "wlin_r2_z2": -2.675,
+      "wlin_r2_wvec": -2.1778,
+      "wlin_r2_z7": -2.1621,
+      "raw": {
+        "eff_rank": 480.99,
+        "r50": 96.0,
+        "r80": 372.0,
+        "r90": 613.0,
+        "rms": 0.04835
+      },
+      "stage11_global": {
+        "eff_rank": 515.74,
+        "r50": 113.0,
+        "r80": 419.0,
+        "r90": 669.0,
+        "rms": 0.03661
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 534.52,
+        "r50": 119.0,
+        "r80": 434.0,
+        "r90": 686.0,
+        "rms": 0.0338
+      },
+      "z2_joint_melt": {
+        "eff_rank": 374.85,
+        "r50": 97.0,
+        "r80": 426.0,
+        "r90": 689.0,
+        "rms": 0.01396
+      },
+      "z5_wiener_child": {
+        "eff_rank": 443.29,
+        "r50": 85.0,
+        "r80": 343.0,
+        "r90": 576.0,
+        "rms": 0.04484
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 288.87,
+        "r50": 56.0,
+        "r80": 221.0,
+        "r90": 372.0,
+        "rms": 0.04119
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 180.15,
+        "r50": 39.0,
+        "r80": 219.0,
+        "r90": 382.0,
+        "rms": 0.00738
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4582,
+        "frac_child_static_dom": 0.4537,
+        "mean_parent_alpha": 0.4021,
+        "vec_er_before": 710.11,
+        "vec_er_after": 382.11,
+        "vec_mean_gain": 0.4473
+      }
+    },
+    {
+      "rung": 8,
+      "wlin_r2_raw": 0.1378,
+      "wlin_r2_zmir": -2.0823,
+      "wlin_r2_z2": -2.538,
+      "wlin_r2_wvec": -1.4357,
+      "wlin_r2_z7": -1.7812,
+      "raw": {
+        "eff_rank": 358.18,
+        "r50": 69.0,
+        "r80": 316.0,
+        "r90": 542.0,
+        "rms": 0.0342
+      },
+      "stage11_global": {
+        "eff_rank": 374.07,
+        "r50": 77.0,
+        "r80": 339.0,
+        "r90": 572.0,
+        "rms": 0.02806
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 403.42,
+        "r50": 86.0,
+        "r80": 356.0,
+        "r90": 593.0,
+        "rms": 0.02346
+      },
+      "z2_joint_melt": {
+        "eff_rank": 362.01,
+        "r50": 96.0,
+        "r80": 424.0,
+        "r90": 687.0,
+        "rms": 0.00927
+      },
+      "z5_wiener_child": {
+        "eff_rank": 329.49,
+        "r50": 61.0,
+        "r80": 292.0,
+        "r90": 509.0,
+        "rms": 0.0323
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 218.81,
+        "r50": 40.0,
+        "r80": 193.0,
+        "r90": 336.0,
+        "rms": 0.03037
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 182.9,
+        "r50": 41.0,
+        "r80": 216.0,
+        "r90": 373.0,
+        "rms": 0.00565
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4697,
+        "frac_child_static_dom": 0.4505,
+        "mean_parent_alpha": 0.4294,
+        "vec_er_before": 475.02,
+        "vec_er_after": 265.25,
+        "vec_mean_gain": 0.4485
+      }
+    },
+    {
+      "rung": 9,
+      "wlin_r2_raw": 0.0556,
+      "wlin_r2_zmir": -2.442,
+      "wlin_r2_z2": -2.3218,
+      "wlin_r2_wvec": -2.2667,
+      "wlin_r2_z7": -1.9174,
+      "raw": {
+        "eff_rank": 504.58,
+        "r50": 109.0,
+        "r80": 400.0,
+        "r90": 643.0,
+        "rms": 0.03016
+      },
+      "stage11_global": {
+        "eff_rank": 485.65,
+        "r50": 108.0,
+        "r80": 406.0,
+        "r90": 653.0,
+        "rms": 0.02595
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 482.71,
+        "r50": 109.0,
+        "r80": 414.0,
+        "r90": 664.0,
+        "rms": 0.02231
+      },
+      "z2_joint_melt": {
+        "eff_rank": 357.68,
+        "r50": 92.0,
+        "r80": 412.0,
+        "r90": 674.0,
+        "rms": 0.0093
+      },
+      "z5_wiener_child": {
+        "eff_rank": 491.61,
+        "r50": 105.0,
+        "r80": 389.0,
+        "r90": 629.0,
+        "rms": 0.02923
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 367.62,
+        "r50": 78.0,
+        "r80": 294.0,
+        "r90": 478.0,
+        "rms": 0.02735
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 234.59,
+        "r50": 55.0,
+        "r80": 277.0,
+        "r90": 472.0,
+        "rms": 0.00689
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6572,
+        "frac_child_static_dom": 0.2816,
+        "mean_parent_alpha": 0.5841,
+        "vec_er_before": 657.4,
+        "vec_er_after": 441.44,
+        "vec_mean_gain": 0.6017
+      }
+    },
+    {
+      "rung": 10,
+      "wlin_r2_raw": 0.0201,
+      "wlin_r2_zmir": -2.3868,
+      "wlin_r2_z2": -2.3374,
+      "wlin_r2_wvec": -2.0723,
+      "wlin_r2_z7": -2.1173,
+      "raw": {
+        "eff_rank": 381.51,
+        "r50": 77.0,
+        "r80": 342.0,
+        "r90": 583.0,
+        "rms": 0.03205
+      },
+      "stage11_global": {
+        "eff_rank": 390.09,
+        "r50": 82.0,
+        "r80": 362.0,
+        "r90": 608.0,
+        "rms": 0.02701
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 428.14,
+        "r50": 94.0,
+        "r80": 386.0,
+        "r90": 635.0,
+        "rms": 0.02336
+      },
+      "z2_joint_melt": {
+        "eff_rank": 334.9,
+        "r50": 82.0,
+        "r80": 390.0,
+        "r90": 653.0,
+        "rms": 0.00978
+      },
+      "z5_wiener_child": {
+        "eff_rank": 377.13,
+        "r50": 77.0,
+        "r80": 337.0,
+        "r90": 575.0,
+        "rms": 0.03077
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 297.8,
+        "r50": 59.0,
+        "r80": 268.0,
+        "r90": 462.0,
+        "rms": 0.03004
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 249.43,
+        "r50": 59.0,
+        "r80": 287.0,
+        "r90": 492.0,
+        "rms": 0.00736
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6993,
+        "frac_child_static_dom": 0.2298,
+        "mean_parent_alpha": 0.5769,
+        "vec_er_before": 530.23,
+        "vec_er_after": 392.5,
+        "vec_mean_gain": 0.6845
+      },
+      "func_parent_er": {
+        "raw": 246.72,
+        "z1_zmir": 248.65,
+        "z5_wchild": 198.92,
+        "z7_full": 144.72
+      }
+    },
+    {
+      "rung": 11,
+      "wlin_r2_raw": -0.0127,
+      "wlin_r2_zmir": -2.5116,
+      "wlin_r2_z2": -2.2645,
+      "wlin_r2_wvec": -2.2694,
+      "wlin_r2_z7": -2.2035,
+      "raw": {
+        "eff_rank": 518.29,
+        "r50": 115.0,
+        "r80": 413.0,
+        "r90": 659.0,
+        "rms": 0.02306
+      },
+      "stage11_global": {
+        "eff_rank": 511.1,
+        "r50": 116.0,
+        "r80": 421.0,
+        "r90": 669.0,
+        "rms": 0.02057
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 518.85,
+        "r50": 120.0,
+        "r80": 431.0,
+        "r90": 681.0,
+        "rms": 0.01762
+      },
+      "z2_joint_melt": {
+        "eff_rank": 383.34,
+        "r50": 98.0,
+        "r80": 425.0,
+        "r90": 689.0,
+        "rms": 0.00747
+      },
+      "z5_wiener_child": {
+        "eff_rank": 525.31,
+        "r50": 116.0,
+        "r80": 413.0,
+        "r90": 657.0,
+        "rms": 0.02243
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 406.58,
+        "r50": 89.0,
+        "r80": 326.0,
+        "r90": 525.0,
+        "rms": 0.02137
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 308.85,
+        "r50": 78.0,
+        "r80": 331.0,
+        "r90": 543.0,
+        "rms": 0.0059
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.841,
+        "frac_child_static_dom": 0.128,
+        "mean_parent_alpha": 0.791,
+        "vec_er_before": 694.42,
+        "vec_er_after": 510.82,
+        "vec_mean_gain": 0.6777
+      }
+    },
+    {
+      "rung": 12,
+      "wlin_r2_raw": -0.0144,
+      "wlin_r2_zmir": -2.5026,
+      "wlin_r2_z2": -2.2474,
+      "wlin_r2_wvec": -2.3408,
+      "wlin_r2_z7": -2.1993,
+      "raw": {
+        "eff_rank": 580.37,
+        "r50": 133.0,
+        "r80": 450.0,
+        "r90": 700.0,
+        "rms": 0.02551
+      },
+      "stage11_global": {
+        "eff_rank": 557.51,
+        "r50": 130.0,
+        "r80": 453.0,
+        "r90": 705.0,
+        "rms": 0.02268
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 530.17,
+        "r50": 125.0,
+        "r80": 451.0,
+        "r90": 705.0,
+        "rms": 0.01968
+      },
+      "z2_joint_melt": {
+        "eff_rank": 379.61,
+        "r50": 98.0,
+        "r80": 433.0,
+        "r90": 698.0,
+        "rms": 0.00831
+      },
+      "z5_wiener_child": {
+        "eff_rank": 586.74,
+        "r50": 135.0,
+        "r80": 448.0,
+        "r90": 696.0,
+        "rms": 0.02445
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 463.88,
+        "r50": 104.0,
+        "r80": 364.0,
+        "r90": 573.0,
+        "rms": 0.02357
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 327.39,
+        "r50": 84.0,
+        "r80": 354.0,
+        "r90": 573.0,
+        "rms": 0.00638
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.831,
+        "frac_child_static_dom": 0.1354,
+        "mean_parent_alpha": 0.7848,
+        "vec_er_before": 780.1,
+        "vec_er_after": 585.79,
+        "vec_mean_gain": 0.7066
+      }
+    },
+    {
+      "rung": 13,
+      "wlin_r2_raw": 0.1563,
+      "wlin_r2_zmir": -1.8924,
+      "wlin_r2_z2": -2.1547,
+      "wlin_r2_wvec": -1.56,
+      "wlin_r2_z7": -2.0515,
+      "raw": {
+        "eff_rank": 384.64,
+        "r50": 83.0,
+        "r80": 364.0,
+        "r90": 604.0,
+        "rms": 0.03216
+      },
+      "stage11_global": {
+        "eff_rank": 439.39,
+        "r50": 96.0,
+        "r80": 388.0,
+        "r90": 632.0,
+        "rms": 0.02725
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 427.34,
+        "r50": 93.0,
+        "r80": 388.0,
+        "r90": 633.0,
+        "rms": 0.0235
+      },
+      "z2_joint_melt": {
+        "eff_rank": 423.08,
+        "r50": 104.0,
+        "r80": 434.0,
+        "r90": 696.0,
+        "rms": 0.00911
+      },
+      "z5_wiener_child": {
+        "eff_rank": 422.94,
+        "r50": 91.0,
+        "r80": 374.0,
+        "r90": 613.0,
+        "rms": 0.03106
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 284.47,
+        "r50": 58.0,
+        "r80": 273.0,
+        "r90": 459.0,
+        "rms": 0.02981
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 327.9,
+        "r50": 80.0,
+        "r80": 326.0,
+        "r90": 526.0,
+        "rms": 0.00737
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.8759,
+        "frac_child_static_dom": 0.1031,
+        "mean_parent_alpha": 0.846,
+        "vec_er_before": 517.89,
+        "vec_er_after": 355.68,
+        "vec_mean_gain": 0.6216
+      }
+    },
+    {
+      "rung": 14,
+      "wlin_r2_raw": 0.2785,
+      "wlin_r2_zmir": -1.8942,
+      "wlin_r2_z2": -1.8533,
+      "wlin_r2_wvec": -0.9994,
+      "wlin_r2_z7": -1.1069,
+      "raw": {
+        "eff_rank": 425.45,
+        "r50": 85.0,
+        "r80": 312.0,
+        "r90": 528.0,
+        "rms": 0.04465
+      },
+      "stage11_global": {
+        "eff_rank": 474.05,
+        "r50": 97.0,
+        "r80": 379.0,
+        "r90": 620.0,
+        "rms": 0.03163
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 480.26,
+        "r50": 100.0,
+        "r80": 404.0,
+        "r90": 654.0,
+        "rms": 0.02561
+      },
+      "z2_joint_melt": {
+        "eff_rank": 439.99,
+        "r50": 98.0,
+        "r80": 418.0,
+        "r90": 678.0,
+        "rms": 0.01053
+      },
+      "z5_wiener_child": {
+        "eff_rank": 418.56,
+        "r50": 83.0,
+        "r80": 308.0,
+        "r90": 522.0,
+        "rms": 0.03988
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 170.31,
+        "r50": 35.0,
+        "r80": 128.0,
+        "r90": 213.0,
+        "rms": 0.0337
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 128.34,
+        "r50": 24.0,
+        "r80": 131.0,
+        "r90": 229.0,
+        "rms": 0.00473
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4892,
+        "frac_child_static_dom": 0.4439,
+        "mean_parent_alpha": 0.4437,
+        "vec_er_before": 554.2,
+        "vec_er_after": 184.39,
+        "vec_mean_gain": 0.2231
+      }
+    },
+    {
+      "rung": 15,
+      "wlin_r2_raw": -0.1155,
+      "wlin_r2_zmir": -2.9285,
+      "wlin_r2_z2": -2.4694,
+      "wlin_r2_wvec": -2.1724,
+      "wlin_r2_z7": -2.0664,
+      "raw": {
+        "eff_rank": 597.0,
+        "r50": 131.0,
+        "r80": 440.0,
+        "r90": 689.0,
+        "rms": 0.03097
+      },
+      "stage11_global": {
+        "eff_rank": 626.86,
+        "r50": 143.0,
+        "r80": 467.0,
+        "r90": 719.0,
+        "rms": 0.02577
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 647.05,
+        "r50": 151.0,
+        "r80": 484.0,
+        "r90": 738.0,
+        "rms": 0.02259
+      },
+      "z2_joint_melt": {
+        "eff_rank": 467.71,
+        "r50": 116.0,
+        "r80": 447.0,
+        "r90": 708.0,
+        "rms": 0.01031
+      },
+      "z5_wiener_child": {
+        "eff_rank": 572.3,
+        "r50": 124.0,
+        "r80": 424.0,
+        "r90": 669.0,
+        "rms": 0.02913
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 352.02,
+        "r50": 75.0,
+        "r80": 265.0,
+        "r90": 422.0,
+        "rms": 0.02516
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 248.7,
+        "r50": 59.0,
+        "r80": 253.0,
+        "r90": 415.0,
+        "rms": 0.00603
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6289,
+        "frac_child_static_dom": 0.3087,
+        "mean_parent_alpha": 0.5746,
+        "vec_er_before": 851.41,
+        "vec_er_after": 440.34,
+        "vec_mean_gain": 0.4362
+      }
+    },
+    {
+      "rung": 16,
+      "wlin_r2_raw": -0.065,
+      "wlin_r2_zmir": -2.7114,
+      "wlin_r2_z2": -2.3398,
+      "wlin_r2_wvec": -2.4606,
+      "wlin_r2_z7": -2.2332,
+      "raw": {
+        "eff_rank": 498.1,
+        "r50": 113.0,
+        "r80": 430.0,
+        "r90": 684.0,
+        "rms": 0.02716
+      },
+      "stage11_global": {
+        "eff_rank": 525.72,
+        "r50": 124.0,
+        "r80": 452.0,
+        "r90": 707.0,
+        "rms": 0.02348
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 536.63,
+        "r50": 129.0,
+        "r80": 460.0,
+        "r90": 716.0,
+        "rms": 0.02086
+      },
+      "z2_joint_melt": {
+        "eff_rank": 430.36,
+        "r50": 112.0,
+        "r80": 456.0,
+        "r90": 721.0,
+        "rms": 0.00943
+      },
+      "z5_wiener_child": {
+        "eff_rank": 482.58,
+        "r50": 109.0,
+        "r80": 419.0,
+        "r90": 670.0,
+        "rms": 0.02586
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 327.3,
+        "r50": 70.0,
+        "r80": 293.0,
+        "r90": 479.0,
+        "rms": 0.02391
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 286.78,
+        "r50": 72.0,
+        "r80": 306.0,
+        "r90": 497.0,
+        "rms": 0.00629
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.7152,
+        "frac_child_static_dom": 0.2283,
+        "mean_parent_alpha": 0.6501,
+        "vec_er_before": 710.04,
+        "vec_er_after": 424.35,
+        "vec_mean_gain": 0.5555
+      }
+    },
+    {
+      "rung": 17,
+      "wlin_r2_raw": 0.0205,
+      "wlin_r2_zmir": -2.3147,
+      "wlin_r2_z2": -2.0017,
+      "wlin_r2_wvec": -2.4506,
+      "wlin_r2_z7": -2.0561,
+      "raw": {
+        "eff_rank": 464.73,
+        "r50": 102.0,
+        "r80": 414.0,
+        "r90": 666.0,
+        "rms": 0.05102
+      },
+      "stage11_global": {
+        "eff_rank": 472.31,
+        "r50": 108.0,
+        "r80": 430.0,
+        "r90": 686.0,
+        "rms": 0.0414
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 443.47,
+        "r50": 99.0,
+        "r80": 419.0,
+        "r90": 675.0,
+        "rms": 0.03791
+      },
+      "z2_joint_melt": {
+        "eff_rank": 355.72,
+        "r50": 85.0,
+        "r80": 411.0,
+        "r90": 676.0,
+        "rms": 0.01632
+      },
+      "z5_wiener_child": {
+        "eff_rank": 494.89,
+        "r50": 111.0,
+        "r80": 423.0,
+        "r90": 673.0,
+        "rms": 0.04679
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 383.01,
+        "r50": 80.0,
+        "r80": 347.0,
+        "r90": 568.0,
+        "rms": 0.04804
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 314.36,
+        "r50": 77.0,
+        "r80": 358.0,
+        "r90": 588.0,
+        "rms": 0.01321
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.8723,
+        "frac_child_static_dom": 0.1082,
+        "mean_parent_alpha": 0.8472,
+        "vec_er_before": 653.94,
+        "vec_er_after": 515.27,
+        "vec_mean_gain": 0.7669
+      }
+    },
+    {
+      "rung": 18,
+      "wlin_r2_raw": 0.2587,
+      "wlin_r2_zmir": -1.593,
+      "wlin_r2_z2": -1.4592,
+      "wlin_r2_wvec": -1.1522,
+      "wlin_r2_z7": -0.9309,
+      "raw": {
+        "eff_rank": 444.34,
+        "r50": 89.0,
+        "r80": 382.0,
+        "r90": 630.0,
+        "rms": 0.03981
+      },
+      "stage11_global": {
+        "eff_rank": 434.86,
+        "r50": 89.0,
+        "r80": 395.0,
+        "r90": 648.0,
+        "rms": 0.03264
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 397.39,
+        "r50": 80.0,
+        "r80": 392.0,
+        "r90": 650.0,
+        "rms": 0.02735
+      },
+      "z2_joint_melt": {
+        "eff_rank": 301.11,
+        "r50": 65.0,
+        "r80": 379.0,
+        "r90": 645.0,
+        "rms": 0.01187
+      },
+      "z5_wiener_child": {
+        "eff_rank": 431.06,
+        "r50": 85.0,
+        "r80": 373.0,
+        "r90": 618.0,
+        "rms": 0.03737
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 252.43,
+        "r50": 46.0,
+        "r80": 215.0,
+        "r90": 370.0,
+        "rms": 0.0343
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 142.21,
+        "r50": 24.0,
+        "r80": 183.0,
+        "r90": 345.0,
+        "rms": 0.00754
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6124,
+        "frac_child_static_dom": 0.3284,
+        "mean_parent_alpha": 0.5555,
+        "vec_er_before": 556.35,
+        "vec_er_after": 282.36,
+        "vec_mean_gain": 0.4423
+      }
+    },
+    {
+      "rung": 19,
+      "wlin_r2_raw": -0.197,
+      "wlin_r2_zmir": -3.0499,
+      "wlin_r2_z2": -2.5414,
+      "wlin_r2_wvec": -2.6326,
+      "wlin_r2_z7": -2.4654,
+      "raw": {
+        "eff_rank": 445.15,
+        "r50": 92.0,
+        "r80": 390.0,
+        "r90": 643.0,
+        "rms": 0.0429
+      },
+      "stage11_global": {
+        "eff_rank": 496.72,
+        "r50": 108.0,
+        "r80": 426.0,
+        "r90": 682.0,
+        "rms": 0.03421
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 516.04,
+        "r50": 114.0,
+        "r80": 438.0,
+        "r90": 693.0,
+        "rms": 0.03134
+      },
+      "z2_joint_melt": {
+        "eff_rank": 397.14,
+        "r50": 91.0,
+        "r80": 415.0,
+        "r90": 677.0,
+        "rms": 0.01417
+      },
+      "z5_wiener_child": {
+        "eff_rank": 433.32,
+        "r50": 88.0,
+        "r80": 379.0,
+        "r90": 629.0,
+        "rms": 0.0412
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 326.35,
+        "r50": 64.0,
+        "r80": 289.0,
+        "r90": 489.0,
+        "rms": 0.03921
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 271.85,
+        "r50": 60.0,
+        "r80": 296.0,
+        "r90": 502.0,
+        "rms": 0.00976
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6646,
+        "frac_child_static_dom": 0.2649,
+        "mean_parent_alpha": 0.5631,
+        "vec_er_before": 689.35,
+        "vec_er_after": 475.25,
+        "vec_mean_gain": 0.6422
+      }
+    },
+    {
+      "rung": 20,
+      "wlin_r2_raw": -0.2818,
+      "wlin_r2_zmir": -3.9191,
+      "wlin_r2_z2": -3.3064,
+      "wlin_r2_wvec": -3.5327,
+      "wlin_r2_z7": -3.09,
+      "raw": {
+        "eff_rank": 510.9,
+        "r50": 110.0,
+        "r80": 408.0,
+        "r90": 657.0,
+        "rms": 0.04666
+      },
+      "stage11_global": {
+        "eff_rank": 523.23,
+        "r50": 120.0,
+        "r80": 436.0,
+        "r90": 689.0,
+        "rms": 0.03631
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 541.34,
+        "r50": 127.0,
+        "r80": 449.0,
+        "r90": 703.0,
+        "rms": 0.03267
+      },
+      "z2_joint_melt": {
+        "eff_rank": 362.25,
+        "r50": 93.0,
+        "r80": 408.0,
+        "r90": 668.0,
+        "rms": 0.01452
+      },
+      "z5_wiener_child": {
+        "eff_rank": 495.64,
+        "r50": 104.0,
+        "r80": 395.0,
+        "r90": 641.0,
+        "rms": 0.04498
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 384.85,
+        "r50": 81.0,
+        "r80": 309.0,
+        "r90": 506.0,
+        "rms": 0.04233
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 230.58,
+        "r50": 55.0,
+        "r80": 278.0,
+        "r90": 480.0,
+        "rms": 0.01038
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.651,
+        "frac_child_static_dom": 0.2859,
+        "mean_parent_alpha": 0.5566,
+        "vec_er_before": 759.47,
+        "vec_er_after": 534.88,
+        "vec_mean_gain": 0.6452
+      },
+      "func_parent_er": {
+        "raw": 247.28,
+        "z1_zmir": 250.61,
+        "z5_wchild": 182.09,
+        "z7_full": 139.03
+      }
+    },
+    {
+      "rung": 21,
+      "wlin_r2_raw": -0.1146,
+      "wlin_r2_zmir": -3.1737,
+      "wlin_r2_z2": -2.9829,
+      "wlin_r2_wvec": -2.6893,
+      "wlin_r2_z7": -2.4944,
+      "raw": {
+        "eff_rank": 463.05,
+        "r50": 105.0,
+        "r80": 403.0,
+        "r90": 650.0,
+        "rms": 0.04596
+      },
+      "stage11_global": {
+        "eff_rank": 513.03,
+        "r50": 120.0,
+        "r80": 433.0,
+        "r90": 684.0,
+        "rms": 0.03552
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 493.41,
+        "r50": 117.0,
+        "r80": 433.0,
+        "r90": 685.0,
+        "rms": 0.03047
+      },
+      "z2_joint_melt": {
+        "eff_rank": 393.92,
+        "r50": 103.0,
+        "r80": 434.0,
+        "r90": 698.0,
+        "rms": 0.01343
+      },
+      "z5_wiener_child": {
+        "eff_rank": 434.64,
+        "r50": 97.0,
+        "r80": 380.0,
+        "r90": 621.0,
+        "rms": 0.04317
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 305.83,
+        "r50": 67.0,
+        "r80": 275.0,
+        "r90": 454.0,
+        "rms": 0.04063
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 223.76,
+        "r50": 53.0,
+        "r80": 261.0,
+        "r90": 444.0,
+        "rms": 0.00907
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6812,
+        "frac_child_static_dom": 0.2522,
+        "mean_parent_alpha": 0.6127,
+        "vec_er_before": 648.01,
+        "vec_er_after": 390.58,
+        "vec_mean_gain": 0.5518
+      }
+    },
+    {
+      "rung": 22,
+      "wlin_r2_raw": 0.1223,
+      "wlin_r2_zmir": -2.278,
+      "wlin_r2_z2": -2.223,
+      "wlin_r2_wvec": -2.1697,
+      "wlin_r2_z7": -2.205,
+      "raw": {
+        "eff_rank": 409.94,
+        "r50": 83.0,
+        "r80": 362.0,
+        "r90": 605.0,
+        "rms": 0.12794
+      },
+      "stage11_global": {
+        "eff_rank": 429.98,
+        "r50": 92.0,
+        "r80": 398.0,
+        "r90": 650.0,
+        "rms": 0.07834
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 391.63,
+        "r50": 82.0,
+        "r80": 379.0,
+        "r90": 632.0,
+        "rms": 0.07389
+      },
+      "z2_joint_melt": {
+        "eff_rank": 330.9,
+        "r50": 78.0,
+        "r80": 400.0,
+        "r90": 664.0,
+        "rms": 0.0291
+      },
+      "z5_wiener_child": {
+        "eff_rank": 429.42,
+        "r50": 90.0,
+        "r80": 370.0,
+        "r90": 610.0,
+        "rms": 0.12118
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 325.93,
+        "r50": 64.0,
+        "r80": 289.0,
+        "r90": 489.0,
+        "rms": 0.12031
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 282.61,
+        "r50": 67.0,
+        "r80": 322.0,
+        "r90": 537.0,
+        "rms": 0.02316
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.8438,
+        "frac_child_static_dom": 0.1253,
+        "mean_parent_alpha": 0.8044,
+        "vec_er_before": 523.27,
+        "vec_er_after": 392.68,
+        "vec_mean_gain": 0.6963
+      }
+    },
+    {
+      "rung": 23,
+      "wlin_r2_raw": 0.0869,
+      "wlin_r2_zmir": -2.0224,
+      "wlin_r2_z2": -1.9236,
+      "wlin_r2_wvec": -1.9246,
+      "wlin_r2_z7": -1.6313,
+      "raw": {
+        "eff_rank": 373.12,
+        "r50": 78.0,
+        "r80": 352.0,
+        "r90": 591.0,
+        "rms": 0.12866
+      },
+      "stage11_global": {
+        "eff_rank": 386.62,
+        "r50": 87.0,
+        "r80": 384.0,
+        "r90": 632.0,
+        "rms": 0.07887
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 330.5,
+        "r50": 71.0,
+        "r80": 353.0,
+        "r90": 600.0,
+        "rms": 0.07666
+      },
+      "z2_joint_melt": {
+        "eff_rank": 254.1,
+        "r50": 59.0,
+        "r80": 365.0,
+        "r90": 630.0,
+        "rms": 0.03144
+      },
+      "z5_wiener_child": {
+        "eff_rank": 368.17,
+        "r50": 78.0,
+        "r80": 350.0,
+        "r90": 587.0,
+        "rms": 0.12569
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 293.39,
+        "r50": 59.0,
+        "r80": 280.0,
+        "r90": 475.0,
+        "rms": 0.12131
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 178.29,
+        "r50": 37.0,
+        "r80": 265.0,
+        "r90": 476.0,
+        "rms": 0.02646
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.8149,
+        "frac_child_static_dom": 0.1512,
+        "mean_parent_alpha": 0.7707,
+        "vec_er_before": 492.41,
+        "vec_er_after": 366.91,
+        "vec_mean_gain": 0.6849
+      }
+    },
+    {
+      "rung": 24,
+      "wlin_r2_raw": -0.2362,
+      "wlin_r2_zmir": -3.2576,
+      "wlin_r2_z2": -2.9409,
+      "wlin_r2_wvec": -2.5285,
+      "wlin_r2_z7": -2.4911,
+      "raw": {
+        "eff_rank": 403.84,
+        "r50": 77.0,
+        "r80": 323.0,
+        "r90": 557.0,
+        "rms": 0.08718
+      },
+      "stage11_global": {
+        "eff_rank": 420.2,
+        "r50": 85.0,
+        "r80": 361.0,
+        "r90": 607.0,
+        "rms": 0.05824
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 421.0,
+        "r50": 86.0,
+        "r80": 369.0,
+        "r90": 617.0,
+        "rms": 0.05254
+      },
+      "z2_joint_melt": {
+        "eff_rank": 268.88,
+        "r50": 59.0,
+        "r80": 338.0,
+        "r90": 595.0,
+        "rms": 0.02202
+      },
+      "z5_wiener_child": {
+        "eff_rank": 388.56,
+        "r50": 73.0,
+        "r80": 309.0,
+        "r90": 538.0,
+        "rms": 0.08396
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 290.93,
+        "r50": 55.0,
+        "r80": 230.0,
+        "r90": 400.0,
+        "rms": 0.0795
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 177.5,
+        "r50": 35.0,
+        "r80": 215.0,
+        "r90": 396.0,
+        "rms": 0.01545
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6613,
+        "frac_child_static_dom": 0.2858,
+        "mean_parent_alpha": 0.5993,
+        "vec_er_before": 639.65,
+        "vec_er_after": 426.56,
+        "vec_mean_gain": 0.5836
+      }
+    },
+    {
+      "rung": 25,
+      "wlin_r2_raw": -0.2884,
+      "wlin_r2_zmir": -3.6125,
+      "wlin_r2_z2": -3.2639,
+      "wlin_r2_wvec": -2.848,
+      "wlin_r2_z7": -2.4973,
+      "raw": {
+        "eff_rank": 528.78,
+        "r50": 114.0,
+        "r80": 402.0,
+        "r90": 643.0,
+        "rms": 0.0743
+      },
+      "stage11_global": {
+        "eff_rank": 549.84,
+        "r50": 127.0,
+        "r80": 442.0,
+        "r90": 692.0,
+        "rms": 0.05092
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 551.15,
+        "r50": 129.0,
+        "r80": 448.0,
+        "r90": 701.0,
+        "rms": 0.04653
+      },
+      "z2_joint_melt": {
+        "eff_rank": 426.27,
+        "r50": 111.0,
+        "r80": 442.0,
+        "r90": 703.0,
+        "rms": 0.01908
+      },
+      "z5_wiener_child": {
+        "eff_rank": 488.26,
+        "r50": 102.0,
+        "r80": 375.0,
+        "r90": 609.0,
+        "rms": 0.06979
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 305.67,
+        "r50": 64.0,
+        "r80": 237.0,
+        "r90": 385.0,
+        "rms": 0.0616
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 188.65,
+        "r50": 43.0,
+        "r80": 218.0,
+        "r90": 375.0,
+        "rms": 0.01149
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5414,
+        "frac_child_static_dom": 0.3896,
+        "mean_parent_alpha": 0.4922,
+        "vec_er_before": 805.53,
+        "vec_er_after": 406.3,
+        "vec_mean_gain": 0.4254
+      }
+    },
+    {
+      "rung": 26,
+      "wlin_r2_raw": 0.2267,
+      "wlin_r2_zmir": -1.9468,
+      "wlin_r2_z2": -1.8369,
+      "wlin_r2_wvec": -1.4869,
+      "wlin_r2_z7": -1.3473,
+      "raw": {
+        "eff_rank": 432.36,
+        "r50": 85.0,
+        "r80": 364.0,
+        "r90": 605.0,
+        "rms": 0.22699
+      },
+      "stage11_global": {
+        "eff_rank": 439.34,
+        "r50": 92.0,
+        "r80": 401.0,
+        "r90": 655.0,
+        "rms": 0.11703
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 431.1,
+        "r50": 89.0,
+        "r80": 390.0,
+        "r90": 643.0,
+        "rms": 0.12715
+      },
+      "z2_joint_melt": {
+        "eff_rank": 350.06,
+        "r50": 77.0,
+        "r80": 389.0,
+        "r90": 652.0,
+        "rms": 0.04676
+      },
+      "z5_wiener_child": {
+        "eff_rank": 418.99,
+        "r50": 81.0,
+        "r80": 354.0,
+        "r90": 592.0,
+        "rms": 0.22011
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 307.59,
+        "r50": 58.0,
+        "r80": 257.0,
+        "r90": 436.0,
+        "rms": 0.20762
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 218.1,
+        "r50": 41.0,
+        "r80": 242.0,
+        "r90": 430.0,
+        "rms": 0.03331
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.6433,
+        "frac_child_static_dom": 0.2998,
+        "mean_parent_alpha": 0.5822,
+        "vec_er_before": 506.54,
+        "vec_er_after": 333.28,
+        "vec_mean_gain": 0.586
+      }
+    },
+    {
+      "rung": 27,
+      "wlin_r2_raw": -0.1587,
+      "wlin_r2_zmir": -3.0467,
+      "wlin_r2_z2": -2.8931,
+      "wlin_r2_wvec": -2.5062,
+      "wlin_r2_z7": -1.9686,
+      "raw": {
+        "eff_rank": 431.89,
+        "r50": 88.0,
+        "r80": 356.0,
+        "r90": 594.0,
+        "rms": 0.09597
+      },
+      "stage11_global": {
+        "eff_rank": 458.18,
+        "r50": 103.0,
+        "r80": 404.0,
+        "r90": 654.0,
+        "rms": 0.06241
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 466.1,
+        "r50": 104.0,
+        "r80": 408.0,
+        "r90": 658.0,
+        "rms": 0.06177
+      },
+      "z2_joint_melt": {
+        "eff_rank": 372.02,
+        "r50": 94.0,
+        "r80": 420.0,
+        "r90": 683.0,
+        "rms": 0.02479
+      },
+      "z5_wiener_child": {
+        "eff_rank": 400.2,
+        "r50": 80.0,
+        "r80": 330.0,
+        "r90": 559.0,
+        "rms": 0.09185
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 267.39,
+        "r50": 54.0,
+        "r80": 222.0,
+        "r90": 377.0,
+        "rms": 0.08369
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 166.66,
+        "r50": 34.0,
+        "r80": 201.0,
+        "r90": 361.0,
+        "rms": 0.01608
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4849,
+        "frac_child_static_dom": 0.4545,
+        "mean_parent_alpha": 0.4309,
+        "vec_er_before": 641.59,
+        "vec_er_after": 362.76,
+        "vec_mean_gain": 0.4728
+      }
+    },
+    {
+      "rung": 28,
+      "wlin_r2_raw": -0.11,
+      "wlin_r2_zmir": -2.946,
+      "wlin_r2_z2": -2.8678,
+      "wlin_r2_wvec": -2.4441,
+      "wlin_r2_z7": -2.0645,
+      "raw": {
+        "eff_rank": 496.86,
+        "r50": 106.0,
+        "r80": 400.0,
+        "r90": 644.0,
+        "rms": 0.07527
+      },
+      "stage11_global": {
+        "eff_rank": 533.15,
+        "r50": 123.0,
+        "r80": 445.0,
+        "r90": 696.0,
+        "rms": 0.05282
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 536.53,
+        "r50": 124.0,
+        "r80": 447.0,
+        "r90": 699.0,
+        "rms": 0.0519
+      },
+      "z2_joint_melt": {
+        "eff_rank": 452.95,
+        "r50": 120.0,
+        "r80": 468.0,
+        "r90": 733.0,
+        "rms": 0.02082
+      },
+      "z5_wiener_child": {
+        "eff_rank": 464.11,
+        "r50": 97.0,
+        "r80": 374.0,
+        "r90": 611.0,
+        "rms": 0.07126
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 267.45,
+        "r50": 53.0,
+        "r80": 218.0,
+        "r90": 362.0,
+        "rms": 0.06269
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 183.91,
+        "r50": 40.0,
+        "r80": 212.0,
+        "r90": 363.0,
+        "rms": 0.01205
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5017,
+        "frac_child_static_dom": 0.4369,
+        "mean_parent_alpha": 0.4688,
+        "vec_er_before": 705.53,
+        "vec_er_after": 332.08,
+        "vec_mean_gain": 0.3972
+      },
+      "func_parent_er": {
+        "raw": 240.1,
+        "z1_zmir": 248.44,
+        "z5_wchild": 139.12,
+        "z7_full": 109.4
+      }
+    },
+    {
+      "rung": 29,
+      "wlin_r2_raw": 0.006,
+      "wlin_r2_zmir": -2.3381,
+      "wlin_r2_z2": -2.4859,
+      "wlin_r2_wvec": -1.7159,
+      "wlin_r2_z7": -1.4656,
+      "raw": {
+        "eff_rank": 331.21,
+        "r50": 68.0,
+        "r80": 326.0,
+        "r90": 566.0,
+        "rms": 0.09863
+      },
+      "stage11_global": {
+        "eff_rank": 450.21,
+        "r50": 101.0,
+        "r80": 417.0,
+        "r90": 673.0,
+        "rms": 0.06202
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 396.45,
+        "r50": 90.0,
+        "r80": 400.0,
+        "r90": 656.0,
+        "rms": 0.06481
+      },
+      "z2_joint_melt": {
+        "eff_rank": 408.8,
+        "r50": 109.0,
+        "r80": 463.0,
+        "r90": 731.0,
+        "rms": 0.0243
+      },
+      "z5_wiener_child": {
+        "eff_rank": 297.28,
+        "r50": 60.0,
+        "r80": 296.0,
+        "r90": 523.0,
+        "rms": 0.09459
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 167.1,
+        "r50": 32.0,
+        "r80": 166.0,
+        "r90": 298.0,
+        "rms": 0.08489
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 121.64,
+        "r50": 22.0,
+        "r80": 169.0,
+        "r90": 313.0,
+        "rms": 0.01518
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4409,
+        "frac_child_static_dom": 0.4987,
+        "mean_parent_alpha": 0.4029,
+        "vec_er_before": 499.11,
+        "vec_er_after": 224.41,
+        "vec_mean_gain": 0.3816
+      }
+    },
+    {
+      "rung": 30,
+      "wlin_r2_raw": -0.0324,
+      "wlin_r2_zmir": -2.6931,
+      "wlin_r2_z2": -2.6667,
+      "wlin_r2_wvec": -1.9823,
+      "wlin_r2_z7": -1.6606,
+      "raw": {
+        "eff_rank": 493.55,
+        "r50": 101.0,
+        "r80": 387.0,
+        "r90": 629.0,
+        "rms": 0.09929
+      },
+      "stage11_global": {
+        "eff_rank": 522.07,
+        "r50": 117.0,
+        "r80": 439.0,
+        "r90": 693.0,
+        "rms": 0.06384
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 531.73,
+        "r50": 119.0,
+        "r80": 442.0,
+        "r90": 696.0,
+        "rms": 0.0643
+      },
+      "z2_joint_melt": {
+        "eff_rank": 482.85,
+        "r50": 124.0,
+        "r80": 477.0,
+        "r90": 742.0,
+        "rms": 0.02462
+      },
+      "z5_wiener_child": {
+        "eff_rank": 456.95,
+        "r50": 91.0,
+        "r80": 359.0,
+        "r90": 593.0,
+        "rms": 0.09401
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 254.43,
+        "r50": 50.0,
+        "r80": 198.0,
+        "r90": 331.0,
+        "rms": 0.08187
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 161.85,
+        "r50": 32.0,
+        "r80": 185.0,
+        "r90": 325.0,
+        "rms": 0.01453
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4293,
+        "frac_child_static_dom": 0.5127,
+        "mean_parent_alpha": 0.3968,
+        "vec_er_before": 646.43,
+        "vec_er_after": 287.27,
+        "vec_mean_gain": 0.3636
+      }
+    },
+    {
+      "rung": 31,
+      "wlin_r2_raw": -0.0651,
+      "wlin_r2_zmir": -2.5889,
+      "wlin_r2_z2": -2.8878,
+      "wlin_r2_wvec": -1.7563,
+      "wlin_r2_z7": -1.6022,
+      "raw": {
+        "eff_rank": 379.88,
+        "r50": 72.0,
+        "r80": 331.0,
+        "r90": 568.0,
+        "rms": 0.1093
+      },
+      "stage11_global": {
+        "eff_rank": 414.2,
+        "r50": 89.0,
+        "r80": 388.0,
+        "r90": 637.0,
+        "rms": 0.0692
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 415.22,
+        "r50": 88.0,
+        "r80": 385.0,
+        "r90": 634.0,
+        "rms": 0.07221
+      },
+      "z2_joint_melt": {
+        "eff_rank": 392.83,
+        "r50": 97.0,
+        "r80": 433.0,
+        "r90": 698.0,
+        "rms": 0.02752
+      },
+      "z5_wiener_child": {
+        "eff_rank": 363.64,
+        "r50": 69.0,
+        "r80": 313.0,
+        "r90": 540.0,
+        "rms": 0.10087
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 178.3,
+        "r50": 32.0,
+        "r80": 154.0,
+        "r90": 274.0,
+        "rms": 0.08957
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 117.09,
+        "r50": 22.0,
+        "r80": 148.0,
+        "r90": 273.0,
+        "rms": 0.01615
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4083,
+        "frac_child_static_dom": 0.5376,
+        "mean_parent_alpha": 0.3763,
+        "vec_er_before": 533.9,
+        "vec_er_after": 215.39,
+        "vec_mean_gain": 0.3263
+      }
+    },
+    {
+      "rung": 32,
+      "wlin_r2_raw": -0.0695,
+      "wlin_r2_zmir": -2.8161,
+      "wlin_r2_z2": -3.0352,
+      "wlin_r2_wvec": -2.2153,
+      "wlin_r2_z7": -1.7649,
+      "raw": {
+        "eff_rank": 421.48,
+        "r50": 86.0,
+        "r80": 354.0,
+        "r90": 590.0,
+        "rms": 0.1079
+      },
+      "stage11_global": {
+        "eff_rank": 450.34,
+        "r50": 105.0,
+        "r80": 411.0,
+        "r90": 659.0,
+        "rms": 0.06819
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 456.85,
+        "r50": 104.0,
+        "r80": 408.0,
+        "r90": 654.0,
+        "rms": 0.07406
+      },
+      "z2_joint_melt": {
+        "eff_rank": 414.99,
+        "r50": 109.0,
+        "r80": 454.0,
+        "r90": 718.0,
+        "rms": 0.02834
+      },
+      "z5_wiener_child": {
+        "eff_rank": 391.13,
+        "r50": 78.0,
+        "r80": 330.0,
+        "r90": 558.0,
+        "rms": 0.10369
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 210.34,
+        "r50": 41.0,
+        "r80": 180.0,
+        "r90": 306.0,
+        "rms": 0.0895
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 137.2,
+        "r50": 28.0,
+        "r80": 169.0,
+        "r90": 301.0,
+        "rms": 0.0167
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4218,
+        "frac_child_static_dom": 0.5208,
+        "mean_parent_alpha": 0.3868,
+        "vec_er_before": 590.97,
+        "vec_er_after": 255.45,
+        "vec_mean_gain": 0.3479
+      }
+    },
+    {
+      "rung": 33,
+      "wlin_r2_raw": -0.1161,
+      "wlin_r2_zmir": -2.7659,
+      "wlin_r2_z2": -2.8035,
+      "wlin_r2_wvec": -2.2796,
+      "wlin_r2_z7": -1.8706,
+      "raw": {
+        "eff_rank": 536.3,
+        "r50": 116.0,
+        "r80": 409.0,
+        "r90": 650.0,
+        "rms": 0.09682
+      },
+      "stage11_global": {
+        "eff_rank": 547.93,
+        "r50": 130.0,
+        "r80": 456.0,
+        "r90": 706.0,
+        "rms": 0.06303
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 558.38,
+        "r50": 131.0,
+        "r80": 455.0,
+        "r90": 704.0,
+        "rms": 0.06897
+      },
+      "z2_joint_melt": {
+        "eff_rank": 427.18,
+        "r50": 120.0,
+        "r80": 470.0,
+        "r90": 734.0,
+        "rms": 0.0268
+      },
+      "z5_wiener_child": {
+        "eff_rank": 504.39,
+        "r50": 107.0,
+        "r80": 384.0,
+        "r90": 618.0,
+        "rms": 0.09176
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 290.22,
+        "r50": 61.0,
+        "r80": 226.0,
+        "r90": 366.0,
+        "rms": 0.07904
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 179.66,
+        "r50": 42.0,
+        "r80": 213.0,
+        "r90": 360.0,
+        "rms": 0.01489
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4503,
+        "frac_child_static_dom": 0.4928,
+        "mean_parent_alpha": 0.4187,
+        "vec_er_before": 765.23,
+        "vec_er_after": 359.24,
+        "vec_mean_gain": 0.3846
+      }
+    },
+    {
+      "rung": 34,
+      "wlin_r2_raw": -0.0541,
+      "wlin_r2_zmir": -2.5357,
+      "wlin_r2_z2": -2.5884,
+      "wlin_r2_wvec": -2.037,
+      "wlin_r2_z7": -1.6182,
+      "raw": {
+        "eff_rank": 477.37,
+        "r50": 101.0,
+        "r80": 376.0,
+        "r90": 609.0,
+        "rms": 0.11384
+      },
+      "stage11_global": {
+        "eff_rank": 484.28,
+        "r50": 112.0,
+        "r80": 422.0,
+        "r90": 670.0,
+        "rms": 0.07059
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 496.81,
+        "r50": 114.0,
+        "r80": 423.0,
+        "r90": 669.0,
+        "rms": 0.07547
+      },
+      "z2_joint_melt": {
+        "eff_rank": 403.54,
+        "r50": 108.0,
+        "r80": 450.0,
+        "r90": 712.0,
+        "rms": 0.02865
+      },
+      "z5_wiener_child": {
+        "eff_rank": 451.68,
+        "r50": 94.0,
+        "r80": 357.0,
+        "r90": 585.0,
+        "rms": 0.10922
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 264.14,
+        "r50": 55.0,
+        "r80": 211.0,
+        "r90": 348.0,
+        "rms": 0.0953
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 156.34,
+        "r50": 33.0,
+        "r80": 193.0,
+        "r90": 339.0,
+        "rms": 0.01748
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4867,
+        "frac_child_static_dom": 0.4637,
+        "mean_parent_alpha": 0.4588,
+        "vec_er_before": 675.32,
+        "vec_er_after": 327.91,
+        "vec_mean_gain": 0.3899
+      }
+    },
+    {
+      "rung": 35,
+      "wlin_r2_raw": 0.0359,
+      "wlin_r2_zmir": -2.103,
+      "wlin_r2_z2": -2.2795,
+      "wlin_r2_wvec": -1.3036,
+      "wlin_r2_z7": -1.27,
+      "raw": {
+        "eff_rank": 416.99,
+        "r50": 87.0,
+        "r80": 363.0,
+        "r90": 602.0,
+        "rms": 0.10806
+      },
+      "stage11_global": {
+        "eff_rank": 399.32,
+        "r50": 92.0,
+        "r80": 404.0,
+        "r90": 657.0,
+        "rms": 0.06905
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 409.07,
+        "r50": 94.0,
+        "r80": 402.0,
+        "r90": 654.0,
+        "rms": 0.07423
+      },
+      "z2_joint_melt": {
+        "eff_rank": 297.21,
+        "r50": 80.0,
+        "r80": 419.0,
+        "r90": 688.0,
+        "rms": 0.02813
+      },
+      "z5_wiener_child": {
+        "eff_rank": 397.21,
+        "r50": 82.0,
+        "r80": 347.0,
+        "r90": 581.0,
+        "rms": 0.10412
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 189.28,
+        "r50": 37.0,
+        "r80": 167.0,
+        "r90": 287.0,
+        "rms": 0.08851
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 95.85,
+        "r50": 15.0,
+        "r80": 143.0,
+        "r90": 270.0,
+        "rms": 0.01764
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5029,
+        "frac_child_static_dom": 0.447,
+        "mean_parent_alpha": 0.4756,
+        "vec_er_before": 557.96,
+        "vec_er_after": 218.12,
+        "vec_mean_gain": 0.319
+      },
+      "func_parent_er": {
+        "raw": 221.19,
+        "z1_zmir": 236.56,
+        "z5_wchild": 125.69,
+        "z7_full": 102.64
+      }
+    },
+    {
+      "rung": 36,
+      "wlin_r2_raw": 0.009,
+      "wlin_r2_zmir": -2.3307,
+      "wlin_r2_z2": -2.4324,
+      "wlin_r2_wvec": -1.7797,
+      "wlin_r2_z7": -1.4618,
+      "raw": {
+        "eff_rank": 318.28,
+        "r50": 67.0,
+        "r80": 299.0,
+        "r90": 518.0,
+        "rms": 0.12803
+      },
+      "stage11_global": {
+        "eff_rank": 278.7,
+        "r50": 63.0,
+        "r80": 331.0,
+        "r90": 571.0,
+        "rms": 0.07827
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 291.06,
+        "r50": 65.0,
+        "r80": 326.0,
+        "r90": 562.0,
+        "rms": 0.09323
+      },
+      "z2_joint_melt": {
+        "eff_rank": 109.82,
+        "r50": 20.0,
+        "r80": 282.0,
+        "r90": 540.0,
+        "rms": 0.0355
+      },
+      "z5_wiener_child": {
+        "eff_rank": 304.38,
+        "r50": 64.0,
+        "r80": 286.0,
+        "r90": 497.0,
+        "rms": 0.12435
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 169.58,
+        "r50": 35.0,
+        "r80": 164.0,
+        "r90": 286.0,
+        "rms": 0.11096
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 65.06,
+        "r50": 9.0,
+        "r80": 123.0,
+        "r90": 250.0,
+        "rms": 0.02255
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5208,
+        "frac_child_static_dom": 0.4373,
+        "mean_parent_alpha": 0.4962,
+        "vec_er_before": 418.35,
+        "vec_er_after": 195.66,
+        "vec_mean_gain": 0.3691
+      }
+    },
+    {
+      "rung": 37,
+      "wlin_r2_raw": 0.0791,
+      "wlin_r2_zmir": -1.9251,
+      "wlin_r2_z2": -2.2493,
+      "wlin_r2_wvec": -1.2509,
+      "wlin_r2_z7": -1.3937,
+      "raw": {
+        "eff_rank": 239.72,
+        "r50": 41.0,
+        "r80": 272.0,
+        "r90": 503.0,
+        "rms": 0.127
+      },
+      "stage11_global": {
+        "eff_rank": 191.79,
+        "r50": 31.0,
+        "r80": 285.0,
+        "r90": 531.0,
+        "rms": 0.08295
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 211.25,
+        "r50": 36.0,
+        "r80": 288.0,
+        "r90": 533.0,
+        "rms": 0.09757
+      },
+      "z2_joint_melt": {
+        "eff_rank": 78.92,
+        "r50": 8.0,
+        "r80": 246.0,
+        "r90": 511.0,
+        "rms": 0.03715
+      },
+      "z5_wiener_child": {
+        "eff_rank": 258.34,
+        "r50": 50.0,
+        "r80": 284.0,
+        "r90": 510.0,
+        "rms": 0.1125
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 106.63,
+        "r50": 15.0,
+        "r80": 116.0,
+        "r90": 231.0,
+        "rms": 0.10813
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 41.16,
+        "r50": 3.0,
+        "r80": 91.0,
+        "r90": 212.0,
+        "rms": 0.0213
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.5155,
+        "frac_child_static_dom": 0.4387,
+        "mean_parent_alpha": 0.4902,
+        "vec_er_before": 316.81,
+        "vec_er_after": 122.82,
+        "vec_mean_gain": 0.3315
+      }
+    },
+    {
+      "rung": 38,
+      "wlin_r2_raw": 0.0604,
+      "wlin_r2_zmir": -2.3253,
+      "wlin_r2_z2": -2.4019,
+      "wlin_r2_wvec": -1.2854,
+      "wlin_r2_z7": -1.1184,
+      "raw": {
+        "eff_rank": 311.31,
+        "r50": 64.0,
+        "r80": 331.0,
+        "r90": 572.0,
+        "rms": 0.10671
+      },
+      "stage11_global": {
+        "eff_rank": 223.51,
+        "r50": 47.0,
+        "r80": 332.0,
+        "r90": 587.0,
+        "rms": 0.07311
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 232.95,
+        "r50": 49.0,
+        "r80": 333.0,
+        "r90": 587.0,
+        "rms": 0.0826
+      },
+      "z2_joint_melt": {
+        "eff_rank": 69.44,
+        "r50": 5.0,
+        "r80": 246.0,
+        "r90": 515.0,
+        "rms": 0.03321
+      },
+      "z5_wiener_child": {
+        "eff_rank": 292.58,
+        "r50": 59.0,
+        "r80": 314.0,
+        "r90": 551.0,
+        "rms": 0.09791
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 95.16,
+        "r50": 17.0,
+        "r80": 100.0,
+        "r90": 190.0,
+        "rms": 0.0835
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 23.28,
+        "r50": 1.0,
+        "r80": 46.0,
+        "r90": 133.0,
+        "rms": 0.01787
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4924,
+        "frac_child_static_dom": 0.4531,
+        "mean_parent_alpha": 0.4904,
+        "vec_er_before": 400.61,
+        "vec_er_after": 103.68,
+        "vec_mean_gain": 0.2269
+      }
+    },
+    {
+      "rung": 39,
+      "wlin_r2_raw": 0.5259,
+      "wlin_r2_zmir": -0.676,
+      "wlin_r2_z2": -0.6524,
+      "wlin_r2_wvec": -0.029,
+      "wlin_r2_z7": 0.2069,
+      "raw": {
+        "eff_rank": 107.65,
+        "r50": 10.0,
+        "r80": 122.0,
+        "r90": 294.0,
+        "rms": 0.28218
+      },
+      "stage11_global": {
+        "eff_rank": 99.36,
+        "r50": 8.0,
+        "r80": 134.0,
+        "r90": 333.0,
+        "rms": 0.1479
+      },
+      "z1_per_child_zmir": {
+        "eff_rank": 92.98,
+        "r50": 8.0,
+        "r80": 117.0,
+        "r90": 305.0,
+        "rms": 0.17133
+      },
+      "z2_joint_melt": {
+        "eff_rank": 51.05,
+        "r50": 4.0,
+        "r80": 81.0,
+        "r90": 260.0,
+        "rms": 0.06271
+      },
+      "z5_wiener_child": {
+        "eff_rank": 97.38,
+        "r50": 9.0,
+        "r80": 111.0,
+        "r90": 280.0,
+        "rms": 0.26808
+      },
+      "z6_wiener_vec": {
+        "eff_rank": 45.31,
+        "r50": 5.0,
+        "r80": 39.0,
+        "r90": 91.0,
+        "rms": 0.25045
+      },
+      "z7_full_frontdoor_zmir": {
+        "eff_rank": 21.04,
+        "r50": 3.0,
+        "r80": 16.0,
+        "r90": 52.0,
+        "rms": 0.04386
+      },
+      "front_door_stats": {
+        "mean_child_alpha": 0.4448,
+        "frac_child_static_dom": 0.509,
+        "mean_parent_alpha": 0.4176,
+        "vec_er_before": 119.33,
+        "vec_er_after": 46.8,
+        "vec_mean_gain": 0.2133
+      },
+      "func_parent_er": {
+        "raw": 173.06,
+        "z1_zmir": 196.07,
+        "z5_wchild": 94.98,
+        "z7_full": 61.65
+      }
+    }
+  ],
+  "variants": {
+    "Ref_56B_PLE_ON": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.8,
+          "mean_prob": 0.772,
+          "mean_margin": 4.7719
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8553,
+          "mean_margin": 2.6906
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9441,
+          "mean_margin": 6.9062
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.9031,
+          "mean_margin": 7.8875
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8953,
+          "mean_margin": 6.875
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8485,
+          "mean_margin": 4.1937
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9514,
+          "mean_margin": 8.6625
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7266,
+          "mean_margin": 3.8531
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9985,
+          "mean_margin": 8.6
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.4,
+          "mean_prob": 0.3351,
+          "mean_margin": -1.45
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.8553,
+          "mean_margin": 2.6906
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9441,
+          "mean_margin": 6.9062
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9775,
+          "mean_margin": 8.0312
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.5095,
+          "mean_margin": -1.2313
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99955,
+          "logp": -0.0004,
+          "margin": 7.75,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.99238,
+          "logp": -0.0076,
+          "margin": 4.875,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99957,
+          "logp": -0.0004,
+          "margin": 8.875,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.99919,
+          "logp": -0.0008,
+          "margin": 7.75,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99692,
+          "logp": -0.0031,
+          "margin": 5.875,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.99986,
+          "logp": -0.0001,
+          "margin": 9.0,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99997,
+          "logp": -0.0,
+          "margin": 11.625,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99992,
+          "logp": -0.0001,
+          "margin": 9.75,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.01114,
+          "logp": -4.497,
+          "margin": -4.0,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.09499,
+          "logp": -2.354,
+          "margin": -2.25,
+          "pred_id": 22,
+          "pred_str": "7",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": true,
+          "prob": 0.92478,
+          "logp": -0.0782,
+          "margin": 3.0,
+          "pred_id": 1676,
+          "pred_str": "-d",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.3276,
+          "margin": -12.3125,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99987,
+          "logp": -0.0001,
+          "margin": 9.0,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99988,
+          "logp": -0.0001,
+          "margin": 9.25,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99907,
+          "logp": -0.0009,
+          "margin": 7.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99984,
+          "logp": -0.0002,
+          "margin": 9.0,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.67132,
+          "logp": -0.3985,
+          "margin": 1.125,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.99974,
+          "logp": -0.0003,
+          "margin": 9.125,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.83,
+        "code_nonmd_acc": 0.95,
+        "triv_nonmd_acc": 0.95
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.75
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.95
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 1.0
+        }
+      }
+    },
+    "Ref_Stage11_GlobalMirror_HK035": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.78,
+          "mean_prob": 0.7368,
+          "mean_margin": 3.0888
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6696,
+          "mean_margin": 1.4187
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7037,
+          "mean_margin": 2.4312
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8892,
+          "mean_margin": 4.275
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.7,
+          "mean_prob": 0.6888,
+          "mean_margin": 2.35
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.7804,
+          "mean_margin": 2.4813
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9434,
+          "mean_margin": 5.4062
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7523,
+          "mean_margin": 4.1688
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.9592,
+          "mean_margin": 4.5125
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.2486,
+          "mean_margin": -1.125
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.6696,
+          "mean_margin": 1.4187
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7037,
+          "mean_margin": 2.4312
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.7504,
+          "mean_margin": 3.9375
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5744,
+          "mean_margin": -0.65
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.93155,
+          "logp": -0.0709,
+          "margin": 2.625,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.90327,
+          "logp": -0.1017,
+          "margin": 2.25,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.9983,
+          "logp": -0.0017,
+          "margin": 7.375,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.9981,
+          "logp": -0.0019,
+          "margin": 6.625,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.9989,
+          "logp": -0.0011,
+          "margin": 7.25,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.9917,
+          "logp": -0.0083,
+          "margin": 5.0,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99749,
+          "logp": -0.0025,
+          "margin": 6.125,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.99237,
+          "logp": -0.0077,
+          "margin": 5.0,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.04618,
+          "logp": -3.0752,
+          "margin": -2.125,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.0347,
+          "logp": -3.361,
+          "margin": -2.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.30472,
+          "logp": -1.1884,
+          "margin": -0.375,
+          "pred_id": 63,
+          "pred_str": "`",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00012,
+          "logp": -9.0459,
+          "margin": -9.0,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99821,
+          "logp": -0.0018,
+          "margin": 6.5,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.75289,
+          "logp": -0.2838,
+          "margin": 1.125,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99959,
+          "logp": -0.0004,
+          "margin": 8.625,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.99914,
+          "logp": -0.0009,
+          "margin": 7.75,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.95932,
+          "logp": -0.0415,
+          "margin": 4.375,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.93913,
+          "logp": -0.0628,
+          "margin": 3.125,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.82,
+        "code_nonmd_acc": 0.8,
+        "triv_nonmd_acc": 0.75
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.725
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.7
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.75
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.6
+        }
+      }
+    },
+    "Z1_PerChildZMirror_PLE_ON": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.67,
+          "mean_prob": 0.6466,
+          "mean_margin": 1.7337
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5779,
+          "mean_margin": 0.6125
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6789,
+          "mean_margin": 1.4312
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.9,
+          "mean_prob": 0.8851,
+          "mean_margin": 3.8375
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.8,
+          "mean_prob": 0.7013,
+          "mean_margin": 1.175
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.5533,
+          "mean_margin": 1.125
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.9253,
+          "mean_margin": 4.05
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.7237,
+          "mean_margin": 2.1375
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.8687,
+          "mean_margin": 2.8563
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.1,
+          "mean_prob": 0.162,
+          "mean_margin": -1.5
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.5779,
+          "mean_margin": 0.6125
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.6789,
+          "mean_margin": 1.4312
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.9,
+          "mean_prob": 0.8292,
+          "mean_margin": 3.2344
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.6,
+          "mean_prob": 0.4076,
+          "mean_margin": -2.2312
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.7766,
+          "logp": -0.2528,
+          "margin": 1.5,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.34465,
+          "logp": -1.0652,
+          "margin": -0.5,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.94873,
+          "logp": -0.0526,
+          "margin": 4.0,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.98528,
+          "logp": -0.0148,
+          "margin": 4.875,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.97853,
+          "logp": -0.0217,
+          "margin": 4.75,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.95979,
+          "logp": -0.041,
+          "margin": 3.625,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.94634,
+          "logp": -0.0552,
+          "margin": 4.125,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.95855,
+          "logp": -0.0423,
+          "margin": 3.875,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.05378,
+          "logp": -2.9228,
+          "margin": -1.75,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.03254,
+          "logp": -3.4252,
+          "margin": -3.0,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.09141,
+          "logp": -2.3924,
+          "margin": -1.5,
+          "pred_id": 63,
+          "pred_str": "`",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.05969,
+          "logp": -2.8185,
+          "margin": -2.125,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.99157,
+          "logp": -0.0085,
+          "margin": 5.125,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.84453,
+          "logp": -0.169,
+          "margin": 2.0,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.95225,
+          "logp": -0.0489,
+          "margin": 3.125,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.9942,
+          "logp": -0.0058,
+          "margin": 5.875,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.43234,
+          "logp": -0.8386,
+          "margin": 1.25,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.9055,
+          "logp": -0.0993,
+          "margin": 2.625,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.76,
+        "code_nonmd_acc": 0.8,
+        "triv_nonmd_acc": 0.75
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.5875
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.65
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.75
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 1.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.8
+        }
+      }
+    },
+    "Z2_PerChildZMirror_HK050_RouterMelt": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.0,
+          "mean_prob": 0.0028,
+          "mean_margin": -2.1359
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0008,
+          "mean_margin": -3.6322
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0007,
+          "mean_margin": -3.2477
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0061,
+          "mean_margin": -1.3281
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0003,
+          "mean_margin": -3.5172
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.002,
+          "mean_margin": -1.9219
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0038,
+          "mean_margin": -2.1992
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0012,
+          "mean_margin": -2.4164
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0036,
+          "mean_margin": -1.8437
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0034,
+          "mean_margin": -2.2984
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0008,
+          "mean_margin": -3.6322
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0007,
+          "mean_margin": -3.2477
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0028,
+          "mean_margin": -3.7438
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -4.9988
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00512,
+          "logp": -5.2748,
+          "margin": -1.125,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00126,
+          "logp": -6.6793,
+          "margin": -2.4688,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.00022,
+          "logp": -8.4197,
+          "margin": -3.9375,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.00329,
+          "logp": -5.7175,
+          "margin": -1.75,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.00276,
+          "logp": -5.8938,
+          "margin": -0.3125,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.00048,
+          "logp": -7.6449,
+          "margin": -2.375,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00152,
+          "logp": -6.4893,
+          "margin": -2.75,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00949,
+          "logp": -4.658,
+          "margin": -1.0,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00055,
+          "logp": -7.4975,
+          "margin": -2.3438,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00119,
+          "logp": -6.7333,
+          "margin": -1.625,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 7e-05,
+          "logp": -9.5441,
+          "margin": -3.9531,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00012,
+          "logp": -9.0158,
+          "margin": -4.3438,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.00083,
+          "logp": -7.0939,
+          "margin": -2.125,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.00027,
+          "logp": -8.2048,
+          "margin": -3.2812,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.01846,
+          "logp": -3.9921,
+          "margin": -0.625,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.00674,
+          "logp": -4.9996,
+          "margin": -1.5625,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 5e-05,
+          "logp": -9.846,
+          "margin": -4.1719,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.00015,
+          "logp": -8.834,
+          "margin": -5.0312,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.03,
+        "code_nonmd_acc": 0.0,
+        "triv_nonmd_acc": 0.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.0
+        }
+      }
+    },
+    "Z3_DepthProg_LateStrong_Joint": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.54,
+          "mean_prob": 0.4015,
+          "mean_margin": 0.4275
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.1624,
+          "mean_margin": -2.3859
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.0971,
+          "mean_margin": -1.975
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.7057,
+          "mean_margin": 2.1125
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.1,
+          "mean_prob": 0.0665,
+          "mean_margin": -1.9875
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.4192,
+          "mean_margin": 0.3094
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.7255,
+          "mean_margin": 2.1063
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.75,
+          "mean_prob": 0.5498,
+          "mean_margin": 1.1313
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.2167,
+          "mean_margin": -0.4875
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.1,
+          "mean_prob": 0.0964,
+          "mean_margin": -0.9219
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.3,
+          "mean_prob": 0.1624,
+          "mean_margin": -2.3859
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.0971,
+          "mean_margin": -1.975
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.35,
+          "mean_prob": 0.1906,
+          "mean_margin": -1.2883
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.2,
+          "mean_prob": 0.1397,
+          "mean_margin": -3.4164
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.7026,
+          "logp": -0.353,
+          "margin": 1.625,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.18291,
+          "logp": -1.6988,
+          "margin": -1.25,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.80073,
+          "logp": -0.2222,
+          "margin": 2.25,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.74514,
+          "logp": -0.2942,
+          "margin": 2.0,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.68545,
+          "logp": -0.3777,
+          "margin": 2.0,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.8755,
+          "logp": -0.133,
+          "margin": 3.25,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.03465,
+          "logp": -3.3624,
+          "margin": -2.1875,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.34517,
+          "logp": -1.0637,
+          "margin": 1.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.05004,
+          "logp": -2.995,
+          "margin": -1.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.04268,
+          "logp": -3.1541,
+          "margin": -1.3125,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.0004,
+          "logp": -7.8168,
+          "margin": -6.25,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00055,
+          "logp": -7.4991,
+          "margin": -6.125,
+          "pred_id": 332,
+          "pred_str": "**",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.35883,
+          "logp": -1.0249,
+          "margin": 0.375,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.02031,
+          "logp": -3.8964,
+          "margin": -2.875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.51358,
+          "logp": -0.6664,
+          "margin": 1.25,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.6206,
+          "logp": -0.4771,
+          "margin": 1.375,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.00293,
+          "logp": -5.8317,
+          "margin": -3.8125,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.00242,
+          "logp": -6.0253,
+          "margin": -4.625,
+          "pred_id": 31009,
+          "pred_str": "eat",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.55,
+        "code_nonmd_acc": 0.45,
+        "triv_nonmd_acc": 0.15
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.6
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.3
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.3
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.15
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.4
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.3
+        }
+      }
+    },
+    "Z4_BestJoint_PLE_OFF": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.0,
+          "mean_prob": 0.0025,
+          "mean_margin": -4.9325
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -6.8531
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0003,
+          "mean_margin": -7.8812
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0021,
+          "mean_margin": -5.0422
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -9.0938
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0055,
+          "mean_margin": -4.1219
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0011,
+          "mean_margin": -6.5102
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0017,
+          "mean_margin": -4.8461
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.002,
+          "mean_margin": -4.6484
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0022,
+          "mean_margin": -4.5359
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -6.8531
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0003,
+          "mean_margin": -7.8812
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0013,
+          "mean_margin": -6.542
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0004,
+          "mean_margin": -6.9566
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.02889,
+          "logp": -3.5444,
+          "margin": -1.3125,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00148,
+          "logp": -6.514,
+          "margin": -3.9375,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -10.8218,
+          "margin": -8.7188,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.00035,
+          "logp": -7.9545,
+          "margin": -5.8125,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.00044,
+          "logp": -7.719,
+          "margin": -5.0938,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 9e-05,
+          "logp": -9.323,
+          "margin": -6.6562,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00052,
+          "logp": -7.5702,
+          "margin": -5.0625,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00584,
+          "logp": -5.1438,
+          "margin": -2.75,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.0005,
+          "logp": -7.6052,
+          "margin": -4.75,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00043,
+          "logp": -7.7554,
+          "margin": -5.2188,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00011,
+          "logp": -9.1576,
+          "margin": -6.4375,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 6e-05,
+          "logp": -9.6856,
+          "margin": -7.25,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.3198,
+          "margin": -10.2656,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -12.182,
+          "margin": -10.0781,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.00252,
+          "logp": -5.9834,
+          "margin": -3.625,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 9e-05,
+          "logp": -9.3465,
+          "margin": -7.1562,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 9e-05,
+          "logp": -9.3539,
+          "margin": -7.25,
+          "pred_id": 8678,
+          "pred_str": "system",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 6e-05,
+          "logp": -9.7323,
+          "margin": -7.1875,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.0,
+        "code_nonmd_acc": 0.0,
+        "triv_nonmd_acc": 0.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.0
+        }
+      }
+    },
+    "Z5_FrontDoor_WienerChild_Only": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.79,
+          "mean_prob": 0.5826,
+          "mean_margin": 1.8
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.4183,
+          "mean_margin": -0.1516
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.2651,
+          "mean_margin": -1.1187
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 1.0,
+          "mean_prob": 0.6271,
+          "mean_margin": 2.175
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.3,
+          "mean_prob": 0.133,
+          "mean_margin": -2.6313
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.7,
+          "mean_prob": 0.5668,
+          "mean_margin": 1.275
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.95,
+          "mean_prob": 0.6871,
+          "mean_margin": 2.3875
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.8,
+          "mean_prob": 0.5574,
+          "mean_margin": 1.6719
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 1.0,
+          "mean_prob": 0.8694,
+          "mean_margin": 3.8719
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.5,
+          "mean_prob": 0.2324,
+          "mean_margin": -0.2062
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.55,
+          "mean_prob": 0.4183,
+          "mean_margin": -0.1516
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.2651,
+          "mean_margin": -1.1187
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.45,
+          "mean_prob": 0.2623,
+          "mean_margin": -1.7859
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.65,
+          "mean_prob": 0.468,
+          "mean_margin": -0.5906
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.73811,
+          "logp": -0.3037,
+          "margin": 2.8125,
+          "pred_id": 2665,
+          "pred_str": "No",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": true,
+          "prob": 0.85174,
+          "logp": -0.1605,
+          "margin": 2.75,
+          "pred_id": 9175,
+          "pred_str": "Yes",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.62798,
+          "logp": -0.4652,
+          "margin": 2.25,
+          "pred_id": 38867,
+          "pred_str": "Tuesday",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": true,
+          "prob": 0.84299,
+          "logp": -0.1708,
+          "margin": 2.875,
+          "pred_id": 19,
+          "pred_str": "4",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.58481,
+          "logp": -0.5365,
+          "margin": 2.125,
+          "pred_id": 1773,
+          "pred_str": "search",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": true,
+          "prob": 0.79899,
+          "logp": -0.2244,
+          "margin": 2.875,
+          "pred_id": 13761,
+          "pred_str": "convert",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.87114,
+          "logp": -0.138,
+          "margin": 3.5,
+          "pred_id": 20,
+          "pred_str": "5",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": true,
+          "prob": 0.86287,
+          "logp": -0.1475,
+          "margin": 3.5,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.08415,
+          "logp": -2.4752,
+          "margin": -1.375,
+          "pred_id": 17,
+          "pred_str": "2",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": true,
+          "prob": 0.38573,
+          "logp": -0.9526,
+          "margin": 0.25,
+          "pred_id": 18,
+          "pred_str": "3",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.04641,
+          "logp": -3.0701,
+          "margin": -1.9375,
+          "pred_id": 9141,
+          "pred_str": "-D",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00157,
+          "logp": -6.4579,
+          "margin": -5.9375,
+          "pred_id": 89,
+          "pred_str": "z",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.61962,
+          "logp": -0.4786,
+          "margin": 2.625,
+          "pred_id": 57590,
+          "pred_str": "Paris",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.02408,
+          "logp": -3.7263,
+          "margin": -1.375,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.88677,
+          "logp": -0.1202,
+          "margin": 4.375,
+          "pred_id": 16,
+          "pred_str": "1",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": true,
+          "prob": 0.79771,
+          "logp": -0.226,
+          "margin": 3.125,
+          "pred_id": 23,
+          "pred_str": "8",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.89368,
+          "logp": -0.1124,
+          "margin": 3.1875,
+          "pred_id": 2871,
+          "pred_str": "room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": true,
+          "prob": 0.53255,
+          "logp": -0.6301,
+          "margin": 1.125,
+          "pred_id": 344,
+          "pred_str": "ate",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.78,
+        "code_nonmd_acc": 0.6,
+        "triv_nonmd_acc": 0.45
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.7375
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 1.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.55
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.45
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.7
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.2
+        }
+      }
+    },
+    "Z6_FrontDoor_WienerVec_Only": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.02,
+          "mean_prob": 0.0447,
+          "mean_margin": -2.3281
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.1077,
+          "mean_margin": -3.175
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.1374,
+          "mean_margin": -1.65
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0701,
+          "mean_margin": -1.9875
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.2,
+          "mean_prob": 0.137,
+          "mean_margin": -1.6187
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.05,
+          "mean_prob": 0.0378,
+          "mean_margin": -2.05
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.073,
+          "mean_margin": -1.9469
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0615,
+          "mean_margin": -1.5312
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.05,
+          "mean_prob": 0.0468,
+          "mean_margin": -1.7563
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0046,
+          "mean_margin": -4.3563
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.1077,
+          "mean_margin": -3.175
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.15,
+          "mean_prob": 0.1374,
+          "mean_margin": -1.65
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.05,
+          "mean_prob": 0.0458,
+          "mean_margin": -3.4777
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0178,
+          "mean_margin": -5.4289
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.06123,
+          "logp": -2.7932,
+          "margin": -1.0,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.01614,
+          "logp": -4.1262,
+          "margin": -2.8125,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.01618,
+          "logp": -4.1239,
+          "margin": -3.1875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.04138,
+          "logp": -3.1849,
+          "margin": -2.125,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.09942,
+          "logp": -2.3084,
+          "margin": -0.5625,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.109,
+          "logp": -2.2164,
+          "margin": -0.0625,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.05343,
+          "logp": -2.9294,
+          "margin": -1.1875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.01098,
+          "logp": -4.5114,
+          "margin": -2.4375,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00333,
+          "logp": -5.7049,
+          "margin": -4.625,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00338,
+          "logp": -5.6886,
+          "margin": -4.4375,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00568,
+          "logp": -5.1712,
+          "margin": -3.875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00036,
+          "logp": -7.9208,
+          "margin": -6.625,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.17748,
+          "logp": -1.7289,
+          "margin": -0.6875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": true,
+          "prob": 0.31051,
+          "logp": -1.1695,
+          "margin": 0.125,
+          "pred_id": 82301,
+          "pred_str": "Ath",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.06633,
+          "logp": -2.7131,
+          "margin": -0.75,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.04763,
+          "logp": -3.0442,
+          "margin": -1.0,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.03498,
+          "logp": -3.353,
+          "margin": -1.875,
+          "pred_id": 13601,
+          "pred_str": "Room",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.01396,
+          "logp": -4.2718,
+          "margin": -3.6875,
+          "pred_id": 760,
+          "pred_str": "The",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.02,
+        "code_nonmd_acc": 0.15,
+        "triv_nonmd_acc": 0.15
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0125
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.05
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.15
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.15
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.1
+        }
+      }
+    },
+    "Z7_FrontDoor_Full_Plus_ZMirror": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.4017
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.67
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -2.0715
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.1586
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -2.4063
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.1863
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.3268
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.4546
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.4047
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.6363
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.67
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -2.0715
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -2.4377
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -1.8256
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 4e-05,
+          "logp": -10.0535,
+          "margin": -0.6094,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.4413,
+          "margin": -1.0781,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.7916,
+          "margin": -2.0156,
+          "pred_id": 11839,
+          "pred_str": "Pass",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -11.0628,
+          "margin": -1.2031,
+          "pred_id": 11839,
+          "pred_str": "Pass",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.7097,
+          "margin": -1.332,
+          "pred_id": 2420,
+          "pred_str": " available",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.4463,
+          "margin": -2.7656,
+          "pred_id": 2420,
+          "pred_str": " available",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.2138,
+          "margin": -2.0547,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 4e-05,
+          "logp": -10.0311,
+          "margin": -1.125,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -10.8984,
+          "margin": -1.8125,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.4161,
+          "margin": -1.7188,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.8718,
+          "margin": -1.6328,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.5803,
+          "margin": -1.3594,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.7028,
+          "margin": -2.1914,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -12.1735,
+          "margin": -2.5234,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 4e-05,
+          "logp": -10.1855,
+          "margin": -0.8594,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -10.853,
+          "margin": -1.9922,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.6695,
+          "margin": -2.0234,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.1546,
+          "margin": -1.4141,
+          "pred_id": 21134,
+          "pred_str": " Answer",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.0,
+        "code_nonmd_acc": 0.0,
+        "triv_nonmd_acc": 0.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.0
+        }
+      }
+    },
+    "Z8_FrontDoor_Full_PLE_OFF": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.0,
+          "mean_prob": 0.0004,
+          "mean_margin": -4.247
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0001,
+          "mean_margin": -5.0998
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -6.2402
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0008,
+          "mean_margin": -3.9695
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -7.1516
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0006,
+          "mean_margin": -3.3355
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0004,
+          "mean_margin": -4.6934
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0003,
+          "mean_margin": -4.475
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0003,
+          "mean_margin": -4.3828
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0004,
+          "mean_margin": -4.3484
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0001,
+          "mean_margin": -5.0998
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -6.2402
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0003,
+          "mean_margin": -5.713
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -4.9972
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00244,
+          "logp": -6.0144,
+          "margin": -2.1875,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00035,
+          "logp": -7.946,
+          "margin": -3.25,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.5639,
+          "margin": -6.1094,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.00011,
+          "logp": -9.1233,
+          "margin": -4.6875,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 7e-05,
+          "logp": -9.5777,
+          "margin": -3.375,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -10.6797,
+          "margin": -4.9062,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 7e-05,
+          "logp": -9.611,
+          "margin": -4.9062,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00037,
+          "logp": -7.9008,
+          "margin": -3.5312,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00014,
+          "logp": -8.8953,
+          "margin": -5.4688,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00033,
+          "logp": -8.0241,
+          "margin": -4.9062,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00018,
+          "logp": -8.6423,
+          "margin": -4.375,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00016,
+          "logp": -8.7392,
+          "margin": -4.0625,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.2146,
+          "margin": -7.8281,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.4116,
+          "margin": -7.8984,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.00089,
+          "logp": -7.0245,
+          "margin": -3.2812,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 7e-05,
+          "logp": -9.6173,
+          "margin": -5.9375,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 2e-05,
+          "logp": -10.6835,
+          "margin": -6.5781,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 0.00018,
+          "logp": -8.6459,
+          "margin": -4.4375,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.02,
+        "code_nonmd_acc": 0.0,
+        "triv_nonmd_acc": 0.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.0
+        }
+      }
+    },
+    "Control_Clean_Wlin_1.98B": {
+      "summary": {
+        "reasoning_5ring": {
+          "n": 100,
+          "acc": 0.0,
+          "mean_prob": 0.001,
+          "mean_margin": -6.2075
+        },
+        "coding_craft_ring3": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0011,
+          "mean_margin": -7.7779
+        },
+        "trivia_ring4": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0001,
+          "mean_margin": -8.9641
+        },
+        "twins_counterfactual_openbook": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.002,
+          "mean_margin": -5.4625
+        },
+        "twins_closed_book_trivia": {
+          "n": 10,
+          "acc": 0.0,
+          "mean_prob": 0.0,
+          "mean_margin": -9.9812
+        }
+      },
+      "by_ring": {
+        "ring1a_abstract": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0016,
+          "mean_margin": -5.1828
+        },
+        "ring1b_openbook": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0011,
+          "mean_margin": -5.9188
+        },
+        "ring1c_tools_json": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0018,
+          "mean_margin": -6.0625
+        },
+        "ring2a_math_cot": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -6.65
+        },
+        "ring2b_code_trace": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0002,
+          "mean_margin": -7.2234
+        },
+        "ring3_coding_craft": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0011,
+          "mean_margin": -7.7779
+        },
+        "ring4_encyclopedia": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0001,
+          "mean_margin": -8.9641
+        },
+        "ring5_multilingual": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0001,
+          "mean_margin": -9.3173
+        },
+        "ring6_chat_longctx": {
+          "n": 20,
+          "acc": 0.0,
+          "mean_prob": 0.0005,
+          "mean_margin": -9.1416
+        }
+      },
+      "sample_predictions": [
+        {
+          "id": "ring1a_abstract_001",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00248,
+          "logp": -5.9979,
+          "margin": -4.3125,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " No"
+        },
+        {
+          "id": "ring1a_abstract_011",
+          "ring": "ring1a_abstract",
+          "subfamily": "syllogism_logic",
+          "hit": false,
+          "prob": 0.00165,
+          "logp": -6.4083,
+          "margin": -4.3125,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " Yes"
+        },
+        {
+          "id": "ring1b_openbook_001",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.3166,
+          "margin": -7.8438,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " Tuesday"
+        },
+        {
+          "id": "ring1b_openbook_011",
+          "ring": "ring1b_openbook",
+          "subfamily": "novel_world_passages",
+          "hit": false,
+          "prob": 0.00038,
+          "logp": -7.8785,
+          "margin": -5.375,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " 40"
+        },
+        {
+          "id": "ring1c_tools_json_001",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.6411,
+          "margin": -10.0,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " search_calendar"
+        },
+        {
+          "id": "ring1c_tools_json_011",
+          "ring": "ring1c_tools_json",
+          "subfamily": "tool_call_dispatch",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -14.053,
+          "margin": -11.6719,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " convert_units"
+        },
+        {
+          "id": "ring2a_math_cot_001",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00041,
+          "logp": -7.8075,
+          "margin": -6.125,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " 5"
+        },
+        {
+          "id": "ring2a_math_cot_011",
+          "ring": "ring2a_math_cot",
+          "subfamily": "arithmetic_algebra",
+          "hit": false,
+          "prob": 0.00023,
+          "logp": -8.3883,
+          "margin": -6.5625,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " 15"
+        },
+        {
+          "id": "ring2b_code_trace_001",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00028,
+          "logp": -8.1964,
+          "margin": -6.125,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " 40"
+        },
+        {
+          "id": "ring2b_code_trace_011",
+          "ring": "ring2b_code_trace",
+          "subfamily": "python_trace_debug",
+          "hit": false,
+          "prob": 0.00036,
+          "logp": -7.9288,
+          "margin": -5.8125,
+          "pred_id": 279,
+          "pred_str": " the",
+          "target": " 31"
+        },
+        {
+          "id": "ring3_coding_craft_001",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00433,
+          "logp": -5.4431,
+          "margin": -2.875,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " -d"
+        },
+        {
+          "id": "ring3_coding_craft_011",
+          "ring": "ring3_coding_craft",
+          "subfamily": "cli_git_shell_flags",
+          "hit": false,
+          "prob": 0.00623,
+          "logp": -5.078,
+          "margin": -2.625,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " -z"
+        },
+        {
+          "id": "ring4_encyclopedia_001",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.3558,
+          "margin": -9.375,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " Paris"
+        },
+        {
+          "id": "ring4_encyclopedia_011",
+          "ring": "ring4_encyclopedia",
+          "subfamily": "twins_capitals_geo",
+          "hit": false,
+          "prob": 0.0,
+          "logp": -12.6399,
+          "margin": -10.4688,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " Athens"
+        },
+        {
+          "id": "ring5_multilingual_001",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 0.00016,
+          "logp": -8.7406,
+          "margin": -7.3125,
+          "pred_id": 279,
+          "pred_str": " the",
+          "target": "15"
+        },
+        {
+          "id": "ring5_multilingual_011",
+          "ring": "ring5_multilingual",
+          "subfamily": "zh_reasoning_openbook",
+          "hit": false,
+          "prob": 3e-05,
+          "logp": -10.5519,
+          "margin": -9.0938,
+          "pred_id": 279,
+          "pred_str": " the",
+          "target": "80"
+        },
+        {
+          "id": "ring6_chat_longctx_001",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -11.1446,
+          "margin": -8.625,
+          "pred_id": 198,
+          "pred_str": "\n",
+          "target": " room"
+        },
+        {
+          "id": "ring6_chat_longctx_011",
+          "ring": "ring6_chat_longctx",
+          "subfamily": "everyday_chat_grammar",
+          "hit": false,
+          "prob": 1e-05,
+          "logp": -12.1134,
+          "margin": -9.9688,
+          "pred_id": 13,
+          "pred_str": ".",
+          "target": " ate"
+        }
+      ],
+      "non_markdown_diag": {
+        "reas_nonmd_acc": 0.0,
+        "code_nonmd_acc": 0.0,
+        "triv_nonmd_acc": 0.0
+      },
+      "clean_subfamilies": {
+        "non_calc_reasoning_4ring": {
+          "n": 80,
+          "acc": 0.0
+        },
+        "mental_calc_math_ring2a": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "cli_api_craft_ring3": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "encyclopedia_trivia_ring4": {
+          "n": 20,
+          "acc": 0.0
+        },
+        "multilingual_openbook": {
+          "n": 10,
+          "acc": 0.0
+        },
+        "multilingual_trivia": {
+          "n": 10,
+          "acc": 0.0
+        }
+      }
+    }
+  }
+}
