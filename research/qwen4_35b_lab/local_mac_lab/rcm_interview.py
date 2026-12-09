@@ -28,9 +28,9 @@ if str(THIS_DIR) not in sys.path:
     sys.path.insert(0, str(THIS_DIR))
 
 from core_operators import (  # noqa: E402
-    build_core2_tucker_hyper,
     fit_manifold_transport,
     fit_ple_stream_absorber,
+    load_rcm_core_file,
 )
 from mac_core_runtime import (  # noqa: E402
     KIT_DEFAULT_DIR,
@@ -246,7 +246,7 @@ def main() -> None:
     transport_mod = fit_manifold_transport(snap_sd, l_start=7, l_end=23, dtype=model.dtype)[0] if args.adaptive_loops > 0 else None
     del snap_sd
 
-    ops, core_meta = build_core2_tucker_hyper(core_path.parent, dtype=model.dtype, core_file=core_path)
+    ops, core_meta = load_rcm_core_file(core_path, dtype=model.dtype)
     model.set_core_ops(ops, ple_absorber=ple_mod, reentry_transport=transport_mod)
 
     det_err = _check_determinism(model, tokenizer)
