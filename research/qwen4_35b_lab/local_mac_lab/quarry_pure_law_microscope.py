@@ -377,6 +377,13 @@ def build_pure_law_masks(
     attn_med = attn_gf.reshape(R, -1).median(dim=-1).values.view(R, 1, 1)
     masks["L4_AttnHead_Driven"] = (seen_rel & (attn_gf > attn_med) & (rel_vs_t1 > 0.5)).float()
 
+    # Pure Law 6 (Attention-Head Driven + Explicit Dual-Use T=1 Rejection — User's Full Insight!):
+    # Rejects neurons firing strongly on EITHER isolated T=1 Pure Entities OR isolated T=1 Dual-Use words!
+    t1d_cond = pure_atlas["t1_dual_cond_sq"].float()
+    masks["L6_AttnHead_NoDualT1"] = (
+        seen_rel & (attn_gf > attn_med) & (rel_cond > t1e_cond) & (rel_cond > t1d_cond)
+    ).float()
+
     # Pure Law 5 (Zero-Prompt Pure Weight-Space Circuit Topology Law, ZERO prompts!):
     if xray_atlas is not None:
         # Pure symmetric unit-weight physicist combination (NO regression weights, just +1/-1 physical sign!):
