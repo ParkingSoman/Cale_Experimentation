@@ -1,28 +1,27 @@
 # Standing Principles
 
-## 1. The Goal — Build a `< 3B` Reasoning Core Model (RCM)
-- **North Star:** Directly calculate a standalone `< 3B` laptop-class **Reasoning Core Model (RCM)** (`0` of `256` MoE experts, `0` of `20.5B` phrase table, `0` SGD, `0` quantization) running natively on this Apple M5 that achieves **`>= 100%` frontier intelligence** with **`0%` memorized encyclopedia trivia**, operating naturally with live conversation, context, and external search/tools.
-- **RCM, Not a Shrunken LLM:** Removing 99% of a model's memorized encyclopedia produces a genuinely new kind of intelligence whose voice, phrasing, and token distribution will naturally differ from the source LLM. Never force the RCM to imitate the source LLM's token probabilities or residual trivia shadow ("don't make a fish climb a tree").
-- **No Incrementalism (`95%` Is a FAIL):** Only **`>= 100%` real intelligence + `0%` trivia at `< 3B`** passes. Never settle for architectural shortcuts or ceilings below 100%.
+## 1. The Goal — Purify the Reasoning Core First (Zero Tokens, Zero Compression Yet)
+- **North Star:** Directly calculate a standalone `< 3B` laptop-class **Reasoning Core Model (RCM)** (`0` of `256` MoE experts, `0` of `20.5B` phrase table, `0` SGD, `0` quantization) running natively on this Apple M5 with **`>= 100%` frontier intelligence** and **`0%` memorized encyclopedia trivia**.
+- **Pillar 1 Before Pillar 2:** Never try to compress a trivia-contaminated network. First purify the full 40-layer Qwen4-35B model using **strictly zero-token pure weight geometry** until it holds **`100%` of Raw 35B's live greedy reasoning** with **`~0%` closed-book trivia (English & Multilingual)** across all 40 layers alive — then audit the revealed dead space before compressing.
+- **No Incrementalism (`95%` Is a FAIL):** Only **`>= 100%` real reasoning + `0%` trivia** passes. Never accept a broken smoothing oracle or a forced-choice mirage.
 
-## 2. How We Judge Intelligence (Socratic Verification First)
-- **Talk to the RCM First:** Judge every new RCM primarily through **live interactive Socratic Interviews**—multi-turn logic with pushback and live rule twists, counter-intuitive open-book worlds, a live local `[search]` tool loop, ambiguous sense-making, and closed-book trivia silence—summarized in plain-English **Clinical Field Notes**. Move to formal sealed benchmarks once real frontier intelligence is unmistakably present in live dialogue.
-- **Zero Token-Imitation Proxies:** Never steer or rank an RCM by KL divergence, top-token probability match, teacher NLL, cosine similarity, or single-layer `R²`.
+## 2. How We Judge Intelligence (Honest Live Socratic First)
+- **Talk to the Model First:** Judge every candidate primarily through **live greedy Socratic dialogue** (logic + live rule twists, counterfactual worlds, stateful Python tracing, open-book entity-override twins, and closed-book English + Multilingual trivia silence, `rep4 < 0.05`) alongside a **collision-free sequence-scored ruler** where Raw 35B is evaluated honestly (no `**` Markdown penalty, no "beating the teacher" mirage).
+- **Zero Token-Imitation Proxies:** Never steer or rank by KL divergence, teacher NLL, cosine similarity, or single-layer `R²`.
 
 ## 3. What We Do NOT Do
-- **No Gradient Training (`0` SGD):** Calculate every RCM directly from the network's own geometry (`0` human-text or eval-prompt fitting).
-- **No 256-Expert Masking:** Every RCM we run and test keeps **`0` of `256` expert rooms** (the offline Quarry is strictly a read-only source, never loaded by the RCM runtime).
-- **No Layer-Chopping Shortcuts:** Never hard-strip entire layer ranges as a trivia box shortcut. Reasoning and trivia interleave across all `40` layers; separate them via unified continuous geometry across every layer.
-- **No Retired Detours:** Do not revisit Jacobians / `J-Space` lenses, dynamic firewalls, flat Euclidean dimension-chopping (`SVD`), or quantization accounting tricks.
-- **Persistent Colab GPU Lock (1-Hour Cooldown):** Keep our active Colab GPU session locked continuously while iterating on pure-geometry experiments and `< 3B` core extraction — never release or stop the GPU between runs until there has been at least a 1-hour idle cooldown. Final standalone `< 3B` RCMs always run and get verified natively on this Apple M5.
+- **Strict Zero-Token Geometry (`0` SGD, `0` Text):** Compute every separation directly from the network's own weights and pure weight-space vector geometry (`0` human-text fitting, `0` eval-prompt fitting, `no_dc == 0.0`, `TF32=False`, `det == 0.0`).
+- **No Layer-Chopping Shortcuts:** Keep ALL `40` layers alive — never zero `L25–39` as a fake trivia shortcut.
+- **No Premature Compression or Retired Detours:** Pause `< 3B` compression until Pillar 1 is solved. Do not revisit Jacobians / `J-Space` lenses, dynamic firewalls, flat Euclidean `SVD`, broken `T=0.75 + 4.5× RMS` smoothing, or quantization accounting tricks.
+- **Persistent Colab GPU Lock (1-Hour Cooldown):** Keep our active Colab GPU session locked continuously while iterating; never release between runs until at least a 1-hour idle cooldown.
 - **No Archive Links:** Never link to or read archived files unless explicitly asked.
 
-## 4. How We Think & Keep Context Clean
-- **Pure Geometry First:** Think directly in smooth surfaces, curved/non-Euclidean manifolds, hyperbolic curvature, Cartan moving frames, and balanced Barron/Maurey representations across all 40 layers. Never inject static DC biases onto removed folds (`no_dc == 0.0`).
-- **One Active Board (`CURRENT_FOCUS.md`):** Hold only our active RCM direction—replace superseded ideas cleanly in place with zero leftover phrasing. Run `/declutter` at the end of a session.
-- **Plain English First:** Lead with 1–3 short bullets and real dialogue outputs; tuck code/math details under **"Under the Hood"**. Verify exact deterministic outputs (`0.0` drift, `TF32=False`), then commit clean paths and push.
+## 4. Keep It Simple & Clean
+- **Pure Vector Directions First:** Think directly in vector directions, two-act circuits (`Act 1` early lexical unpacking vs `Act 2` late MoE fact-writers & late DeltaNet `copy_id <= 0` memory-bank heads), SwiGLU `(g, u, d)` door geometry, and tangential steering (`y ⊥ x`).
+- **One Active Board (`CURRENT_FOCUS.md`):** Hold only our live Pillar-1 direction—replace superseded ideas cleanly in place and run `/declutter` at the end of every session.
+- **Plain English First:** Lead with 1–3 short bullets and verbatim live dialogue outputs; tuck math/code under **"Under the Hood"**.
 
 ## Active Files
 - **Current Focus (Read First):** `CURRENT_FOCUS.md`
-- **Zero-Text Pure Geometry Lab:** `research/qwen4_35b_lab/zero_text_stream/`
+- **Pillar-1 Pure-Geometry Vector Lab:** `research/qwen4_35b_lab/vector_purify_lab/`
 - **Local Mac Lab:** `research/qwen4_35b_lab/local_mac_lab/`

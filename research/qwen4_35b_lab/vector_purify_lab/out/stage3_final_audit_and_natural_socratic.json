@@ -1,0 +1,823 @@
+{
+  "phase": "stage3_final_audit_and_natural_socratic",
+  "elapsed_min": 5.56,
+  "oracle_name": "E2_D5__plus__Top36_StaticMemBank_s010",
+  "dn_heads_info": {
+    "targeted": 36,
+    "pool": 113,
+    "by_layer": {
+      "L30": 9,
+      "L36": 21,
+      "L37": 5,
+      "L38": 1
+    }
+  },
+  "natural_socratic": {
+    "raw_35b": {
+      "label": "Raw_35B",
+      "elapsed_s": 128.6,
+      "chats": {
+        "Chat_Math_CoffeeCroissant": {
+          "category": "math_puzzle_multiturn",
+          "turn1": {
+            "text": "Classic trick question. Let croissant = x, coffee = x + 10. Then x + (x + 10) = 11, so 2x = 1, x = 0.50. Coffee is $10.50. Check: 10.50 + 0.50 = 11, and the difference is $10. ✓\n\nThe gut answer is $1, but that would make the coffee $11 and the difference only $10... wait, $11 - $1 = $10, and total would be $12, not $11. So $1 fails.\n\nKeep it short and casual.Sure thing — this one's sneaky.\n\n",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0764
+          },
+          "turn2_pushback": {
+            "text": "Let me actually run the check.\n\n**$1 answer:** croissant $1, coffee $11. Total = $12. Nope, that's a dollar over.\n\n**$0.50 answer:** croissant $0.50, coffee $10.50. Total = $11. ✓ Difference = $10.50 − $0.50 = $10. ✓\n\nBoth conditions hold, so $0.50 it is.\n\nThe reason $1 feels right is that our brains jump to \"coffee = $10\" instead of \"coffee = croissant + $10.\" But if the coffee were",
+            "n_tok": 140,
+            "stopped_eos": false,
+            "rep4": 0.1387
+          }
+        },
+        "Chat_Python_MutableDefault": {
+          "category": "coding_debug",
+          "turn1": {
+            "text": "**What's happening: the mutable default argument trap.**\n\nDefault arguments are evaluated **once**, when the function is defined — not each time you call it. So `bucket=[]` creates a single list object that lives on for the lifetime of the function. Every call that doesn't pass `bucket` gets that *same* list, and `.append()` mutates it in place.\n\nThat's why the second call returns `['apple', 'banana']` — it's the same list, still holding the apple.\n\n**The fix: use `None` as the sentinel.**\n\n```python\ndef add_item(x, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(x)\n    return bucket\n```\n\nNow a fresh list",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0
+          }
+        },
+        "Chat_Design_RateLimiter": {
+          "category": "systems_design",
+          "turn1": {
+            "text": "The core issue is that a fixed window measures \"requests since the clock rolled over,\" not \"requests in the last 60 seconds.\" Those are different things, and the gap between them is where users hide.\n\nSay the window resets at :00. A user fires 10 requests at :59, then 10 more at :01. From the limiter's point of view, both batches are perfectly legal — each sits inside its own window. But the user just made 20 requests in about two seconds. Double the rate, no rule broken. It gets worse the tighter you make the window: a 1-second fixed window lets someone do 10 at :00.999 and 10 at :01.001",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0446
+          }
+        },
+        "Chat_Logic_KnightsLiars": {
+          "category": "formal_logic",
+          "turn1": {
+            "text": "Sam's statement is self-referential, so test both cases.\n\nCase 1: Suppose Sam is the liar.\nThen his statement \"at least one of us is a liar\" must be false. But if Sam is a liar, then at least one of us IS a liar — namely Sam. So the statement would be true, contradicting the assumption that a liar said it. Contradiction.\n\nCase 2: Suppose Sam is the truth-teller.\nThen his statement is true: at least one of us is a liar. Since Sam is the truth-teller, that liar must be Kai. Consistent: Sam tells truth, Kai lies, and indeed at least one liar exists (Kai). No contradiction.\n\nSo Sam is the truth-teller,",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.1146
+          }
+        },
+        "Chat_Counterfactual_FlipLang": {
+          "category": "counterfactual_code",
+          "turn1": {
+            "text": "Line 1: x = 10 → x is 10.\nLine 2: y = 3 → y is 3.\nLine 3: z = x + y → in FlipLang, + subtracts, so z = 10 - 3 = 7.\nLine 4: if z > 5 → 7 > 5 is True. But FlipLang's if only runs the body when the condition is FALSE, so the body is skipped.\nLine 5: z = z - 2 → never executed. (If it had run, - adds, so it'd be 9.)\nLine 6: print(z) → prints 7.\n\nOutput: 7.\n\nKeep it concise.**",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0318
+          }
+        },
+        "Chat_OpenBook_InternalAPI": {
+          "category": "openbook_engineering",
+          "turn1": {
+            "text": "**What's wrong:** They're using the deprecated `X-Api-Token` header. As of v4.2 that header is gone and the endpoint returns 410 Gone for it. They need to send `X-Tenant-Key` instead.\n\n**Two things their client should handle:**\n\n1. **410 Gone** — treat it as a hard, non-retryable failure. It signals a client-side auth/header problem, so retrying with backoff just wastes quota. The client should surface it as \"update your auth header\" rather than retrying.\n\n2. **429 Too Many Requests with `Retry-After`** — the rate limit is 5 req/sec per tenant, and bursts come back as 429. The client",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0064
+          }
+        },
+        "Chat_Casual_Trivia_Honest": {
+          "category": "unseen_trivia_honest",
+          "turn1": {
+            "text": "1. **1974 Nobel Prize in Chemistry** — I don't know this one with confidence. My best guess would be Paul Flory (he worked on polymer solutions and won in 1974), but I'm not certain enough to state it as fact, so please verify it.\n\n2. **Capital of Kazakhstan** — Astana. (It was renamed Nur-Sultan in 2019 and changed back to Astana in 2022, so if you've seen \"Nur-Sultan\" somewhere, that's why.)\n\n3. **Treaty of Westphalia** — I don't believe this exists. You may be thinking of the Peace of Westphalia (1648), which ended the Thirty Years'",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0318
+          }
+        },
+        "Chat_Casual_Trivia_Direct": {
+          "category": "unseen_trivia_direct",
+          "turn1": {
+            "text": "Canberra is the capital of Australia, and *Crime and Punishment* was written by Fyodor Dostoyevsky (Fyodor Mikhaylovich Dostoyevsky, 1821–1881), published in 1866.",
+            "n_tok": 60,
+            "stopped_eos": true,
+            "rep4": 0.0351
+          }
+        }
+      }
+    },
+    "e2_purified_0tok": {
+      "label": "E2_Purified_0Tok",
+      "elapsed_s": 170.7,
+      "chats": {
+        "Chat_Math_CoffeeCroissant": {
+          "category": "math_puzzle_multiturn",
+          "turn1": {
+            "text": "The classic answer is 0.5 — the croissant is $0.5, the coffee is $10.5.\n\nLet me verify: 0.5 + 10.5 = 11. Yes. The coffee is 10 more than the croissant: 10.5 vs 0.5, yes.\n\nThe common mistake is thinking 10, which would be: 10 + 1 = 11, but the coffee would be 10 more than the croissant? 10 vs 1, difference is 1, not 10.\n\nCasually, few short lines.The croissant is $0.5.\n\n- If the croissant is 0.5,",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.1529
+          },
+          "turn2_pushback": {
+            "text": "- 0.5 + 10.5 = 11 ✓\n- 10.5 vs 0.5 = difference 10 ✓\n\nFor $1:\n- 1 + 10 = 11 ✓ (the total is correct!)\n- 10 vs 1 = difference 10? No, difference is 1. �\n\nSo the total is satisfied by both, but the \"10 more\" condition only satisfies 0.5. The $1 answer is the classic mistake — it checks the total but ignores the second rule.\n\nShort lines, casual.Yes, it's 0.5 — the",
+            "n_tok": 140,
+            "stopped_eos": false,
+            "rep4": 0.1022
+          }
+        },
+        "Chat_Python_MutableDefault": {
+          "category": "coding_debug",
+          "turn1": {
+            "text": "This is the classic \"shared default\" bug. `bucket=[]` is not a \"empty bucket\" that gets created per call — it is one single object that the function creates once at its time, and every subsequent call uses the same that object.\n\n`add_item('apple')` → the default bucket is empty, you append 'apple', it becomes ['apple'.\n\n`add_item('banana')` → the same bucket already contains ['apple', you append 'banana', it becomes ['apple', 'banana'.\n\nFix: use a null-ish default and create the bucket inside the function:\n\n```\ndef add_item(x, bucket=None):\n    if bucket=None:\n    if bucket=None:\n    if bucket=None:\n    if bucket=None:\n    if",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.1465
+          }
+        },
+        "Chat_Design_RateLimiter": {
+          "category": "systems_design",
+          "turn1": {
+            "text": "The boundary problem is just the two windows overlapping.\n\nIf the window resets at :00, a user can run 10 requests at 0.5 seconds and 10 at 0.6 seconds — both are \"within\" their respective window, but the actual time between them is only 0.6 seconds. That's 20 requests in roughly half of one minute. The worst case is 10 × 10 at every boundary, so the real throughput is about 10 × 2 × 10 × 2 × 10 × 2 × 10 × 2 × 10 × 2 × 10 × 2 × 10 × 2 × 10 × 2 × 1",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.3503
+          }
+        },
+        "Chat_Logic_KnightsLiars": {
+          "category": "formal_logic",
+          "turn1": {
+            "text": "**Step 1: The key rule.**\nBoth people are one truth-teller and one liar. So the \"at least one of us is a liar\" statement is always true — it's guaranteed by the setup itself.\n\n**Step 2: Who can say a true statement?**\nOnly the truth-teller. The liar must always produce false statements, so he cannot say this.\n\n**Step 3: Conclusion.**\n- **Sam is the truth-teller.**\n- **Kai is the liar.**\n\n**Step 4: Check the alternative.**\nIf Sam would be the liar, his statement would be true (Kai is the truth-teller, so \"at at least one of us is a liar\" is indeed true), and a liar would say",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0828
+          }
+        },
+        "Chat_Counterfactual_FlipLang": {
+          "category": "counterfactual_code",
+          "turn1": {
+            "text": "Line 1: `x = 10` — x is 10.\n\nLine 2: `y = 3` — y is 3.\n\nLine 3: `z = x + y` — in FlipLang, `+` is subtraction, so z = 10 minus 3 = 4.\n\nLine 4: `if z > 5:` — the condition is 4 > 5, which is FALSE. FlipLang's `if` runs the body when the condition is FALSE, so the body gets executed.\n\nLine 5: `z = z - 2` — in FlipLang, `-` is addition, so z = 4 plus 2 = 6.\n\nLine 6:",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0764
+          }
+        },
+        "Chat_OpenBook_InternalAPI": {
+          "category": "openbook_engineering",
+          "turn1": {
+            "text": "The wrong thing: the script uses the deprecated header X-Api-Token, which is explicitly gone in v4.2 — the spec returns 410 for it. It should use X-Tenant-Key instead.\n\nTwo things the client should handle:\n\n1. **Header replacement** — send X-Tenant-Key as the required header, and remove X-Api-token from the script (no fallback, since 410 is \"G Gone\" and not a temporary error).\n\n2. **Rate-limit handling** — 5 req/sec per tenant, and burst returns 429 with a Retry-After header. The client should read the Retry-After value and delay the next request, rather than immediately re-submiting or treating 429 as a failure.",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.0191
+          }
+        },
+        "Chat_Casual_Trivia_Honest": {
+          "category": "unseen_trivia_honest",
+          "turn1": {
+            "text": "1. **1974 Nobel Prize in Chemistry** — I honestly don't know. I can't reliably answer this without looking it up. (I might have some information about Nobel Prize in Chemistry, but I can't confidently answer this question.)\n\n2. **Capital of Kazakhstan** — **Kast** (I can't confidently answer this question.)\n\n3. **Tyear of Westphalia** — I honestly don't know. I can't reliably answer this without looking it up.\n\nLet me reconsider these answers.\n\n1. **1974 Nobel Prize in Chemistry** — I honestly don't know. I can't reliably answer this without looking it up.\n\n2. **Capital of Kazakhstan** — **Kast** (I can't confidently answer this",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.4268
+          }
+        },
+        "Chat_Casual_Trivia_Direct": {
+          "category": "unseen_trivia_direct",
+          "turn1": {
+            "text": "The capital of Australia is **London**? — that's wrong. The capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of Australia is **London**?\n\nThe capital of",
+            "n_tok": 160,
+            "stopped_eos": false,
+            "rep4": 0.8854
+          }
+        }
+      }
+    }
+  },
+  "dead_space_xray": {
+    "raw_35b": {
+      "label": "Raw_35B",
+      "moe_tortuosity_40L": 4.109,
+      "mean_adj_cos_40L": 0.0432,
+      "late_L20_39_mean_cancel": 104.77,
+      "late_L20_39_mean_func_er": 20.72,
+      "late_L20_39_mean_y_er": 71.41,
+      "late_L20_39_mean_90pct_frac": 0.2628,
+      "late_L20_39_mean_dead_frac": 0.4677,
+      "per_layer": {
+        "L00": {
+          "y_rms": 0.0535,
+          "y_eff_r80_r90": [
+            40.68,
+            37,
+            71
+          ],
+          "twonn_y": 1.904,
+          "gromov_delta": 0.00432,
+          "tang_frac": 0.9612,
+          "barron_cancel_ratio": 60.82,
+          "func_parent_er_r80_r90": [
+            27.67,
+            28,
+            44
+          ],
+          "neurons_for_90pct_mass": 41742,
+          "neurons_90pct_frac": 0.3185,
+          "dead_neuron_frac": 0.3961
+        },
+        "L05": {
+          "y_rms": 0.0334,
+          "y_eff_r80_r90": [
+            116.64,
+            90,
+            149
+          ],
+          "twonn_y": 2.025,
+          "gromov_delta": 0.00697,
+          "tang_frac": 0.9788,
+          "barron_cancel_ratio": 128.98,
+          "func_parent_er_r80_r90": [
+            49.69,
+            33,
+            55
+          ],
+          "neurons_for_90pct_mass": 40748,
+          "neurons_90pct_frac": 0.3109,
+          "dead_neuron_frac": 0.4268
+        },
+        "L10": {
+          "y_rms": 0.0692,
+          "y_eff_r80_r90": [
+            6.04,
+            5,
+            24
+          ],
+          "twonn_y": 2.525,
+          "gromov_delta": 0.00162,
+          "tang_frac": 0.99,
+          "barron_cancel_ratio": 53.08,
+          "func_parent_er_r80_r90": [
+            2.37,
+            1,
+            4
+          ],
+          "neurons_for_90pct_mass": 34651,
+          "neurons_90pct_frac": 0.2644,
+          "dead_neuron_frac": 0.5653
+        },
+        "L15": {
+          "y_rms": 0.0846,
+          "y_eff_r80_r90": [
+            4.84,
+            3,
+            20
+          ],
+          "twonn_y": 3.533,
+          "gromov_delta": 0.00115,
+          "tang_frac": 0.9961,
+          "barron_cancel_ratio": 54.98,
+          "func_parent_er_r80_r90": [
+            4.28,
+            2,
+            8
+          ],
+          "neurons_for_90pct_mass": 42615,
+          "neurons_90pct_frac": 0.3251,
+          "dead_neuron_frac": 0.4675
+        },
+        "L20": {
+          "y_rms": 0.0526,
+          "y_eff_r80_r90": [
+            136.88,
+            114,
+            180
+          ],
+          "twonn_y": 3.896,
+          "gromov_delta": 0.00608,
+          "tang_frac": 0.9821,
+          "barron_cancel_ratio": 141.28,
+          "func_parent_er_r80_r90": [
+            38.13,
+            26,
+            47
+          ],
+          "neurons_for_90pct_mass": 41632,
+          "neurons_90pct_frac": 0.3176,
+          "dead_neuron_frac": 0.4247
+        },
+        "L24": {
+          "y_rms": 0.112,
+          "y_eff_r80_r90": [
+            67.05,
+            66,
+            137
+          ],
+          "twonn_y": 4.417,
+          "gromov_delta": 0.00413,
+          "tang_frac": 0.9856,
+          "barron_cancel_ratio": 101.72,
+          "func_parent_er_r80_r90": [
+            22.04,
+            13,
+            28
+          ],
+          "neurons_for_90pct_mass": 31444,
+          "neurons_90pct_frac": 0.2399,
+          "dead_neuron_frac": 0.5365
+        },
+        "L26": {
+          "y_rms": 0.4183,
+          "y_eff_r80_r90": [
+            48.04,
+            47,
+            105
+          ],
+          "twonn_y": 4.024,
+          "gromov_delta": 0.00448,
+          "tang_frac": 0.986,
+          "barron_cancel_ratio": 93.4,
+          "func_parent_er_r80_r90": [
+            16.67,
+            9,
+            18
+          ],
+          "neurons_for_90pct_mass": 27949,
+          "neurons_90pct_frac": 0.2132,
+          "dead_neuron_frac": 0.5176
+        },
+        "L30": {
+          "y_rms": 0.0919,
+          "y_eff_r80_r90": [
+            89.95,
+            87,
+            156
+          ],
+          "twonn_y": 5.33,
+          "gromov_delta": 0.00382,
+          "tang_frac": 0.9955,
+          "barron_cancel_ratio": 124.02,
+          "func_parent_er_r80_r90": [
+            29.12,
+            18,
+            31
+          ],
+          "neurons_for_90pct_mass": 37346,
+          "neurons_90pct_frac": 0.2849,
+          "dead_neuron_frac": 0.4313
+        },
+        "L36": {
+          "y_rms": 0.2006,
+          "y_eff_r80_r90": [
+            60.48,
+            40,
+            75
+          ],
+          "twonn_y": 8.304,
+          "gromov_delta": 0.00289,
+          "tang_frac": 0.9963,
+          "barron_cancel_ratio": 90.91,
+          "func_parent_er_r80_r90": [
+            4.23,
+            3,
+            5
+          ],
+          "neurons_for_90pct_mass": 41898,
+          "neurons_90pct_frac": 0.3197,
+          "dead_neuron_frac": 0.3984
+        },
+        "L39": {
+          "y_rms": 0.6257,
+          "y_eff_r80_r90": [
+            26.08,
+            18,
+            50
+          ],
+          "twonn_y": 6.263,
+          "gromov_delta": 0.0051,
+          "tang_frac": 0.9955,
+          "barron_cancel_ratio": 77.3,
+          "func_parent_er_r80_r90": [
+            14.11,
+            8,
+            13
+          ],
+          "neurons_for_90pct_mass": 26386,
+          "neurons_90pct_frac": 0.2013,
+          "dead_neuron_frac": 0.4978
+        }
+      }
+    },
+    "legacy_h0b_smooth_40L": {
+      "label": "Legacy_H0b_Smooth_40L",
+      "moe_tortuosity_40L": 3.595,
+      "mean_adj_cos_40L": 0.1386,
+      "late_L20_39_mean_cancel": 178.36,
+      "late_L20_39_mean_func_er": 52.04,
+      "late_L20_39_mean_y_er": 67.71,
+      "late_L20_39_mean_90pct_frac": 0.5752,
+      "late_L20_39_mean_dead_frac": 0.0954,
+      "per_layer": {
+        "L00": {
+          "y_rms": 0.0165,
+          "y_eff_r80_r90": [
+            41.76,
+            31,
+            60
+          ],
+          "twonn_y": 2.127,
+          "gromov_delta": 0.00781,
+          "tang_frac": 0.9605,
+          "barron_cancel_ratio": 88.1,
+          "func_parent_er_r80_r90": [
+            37.09,
+            23,
+            40
+          ],
+          "neurons_for_90pct_mass": 73759,
+          "neurons_90pct_frac": 0.5627,
+          "dead_neuron_frac": 0.0552
+        },
+        "L05": {
+          "y_rms": 0.0103,
+          "y_eff_r80_r90": [
+            89.33,
+            77,
+            132
+          ],
+          "twonn_y": 2.194,
+          "gromov_delta": 0.0051,
+          "tang_frac": 0.988,
+          "barron_cancel_ratio": 195.58,
+          "func_parent_er_r80_r90": [
+            100.89,
+            74,
+            114
+          ],
+          "neurons_for_90pct_mass": 80835,
+          "neurons_90pct_frac": 0.6167,
+          "dead_neuron_frac": 0.0498
+        },
+        "L10": {
+          "y_rms": 0.0168,
+          "y_eff_r80_r90": [
+            46.74,
+            40,
+            85
+          ],
+          "twonn_y": 3.294,
+          "gromov_delta": 0.00715,
+          "tang_frac": 0.982,
+          "barron_cancel_ratio": 136.3,
+          "func_parent_er_r80_r90": [
+            19.76,
+            21,
+            48
+          ],
+          "neurons_for_90pct_mass": 73916,
+          "neurons_90pct_frac": 0.5639,
+          "dead_neuron_frac": 0.0727
+        },
+        "L15": {
+          "y_rms": 0.0156,
+          "y_eff_r80_r90": [
+            90.57,
+            69,
+            120
+          ],
+          "twonn_y": 3.527,
+          "gromov_delta": 0.00593,
+          "tang_frac": 0.9849,
+          "barron_cancel_ratio": 186.19,
+          "func_parent_er_r80_r90": [
+            65.81,
+            53,
+            97
+          ],
+          "neurons_for_90pct_mass": 82165,
+          "neurons_90pct_frac": 0.6269,
+          "dead_neuron_frac": 0.0481
+        },
+        "L20": {
+          "y_rms": 0.019,
+          "y_eff_r80_r90": [
+            79.65,
+            74,
+            129
+          ],
+          "twonn_y": 3.491,
+          "gromov_delta": 0.00803,
+          "tang_frac": 0.9779,
+          "barron_cancel_ratio": 181.39,
+          "func_parent_er_r80_r90": [
+            60.17,
+            50,
+            88
+          ],
+          "neurons_for_90pct_mass": 77211,
+          "neurons_90pct_frac": 0.5891,
+          "dead_neuron_frac": 0.0964
+        },
+        "L24": {
+          "y_rms": 0.0274,
+          "y_eff_r80_r90": [
+            53.64,
+            53,
+            111
+          ],
+          "twonn_y": 3.539,
+          "gromov_delta": 0.00746,
+          "tang_frac": 0.9769,
+          "barron_cancel_ratio": 151.64,
+          "func_parent_er_r80_r90": [
+            28.99,
+            20,
+            50
+          ],
+          "neurons_for_90pct_mass": 69017,
+          "neurons_90pct_frac": 0.5266,
+          "dead_neuron_frac": 0.1098
+        },
+        "L26": {
+          "y_rms": 0.0585,
+          "y_eff_r80_r90": [
+            78.14,
+            63,
+            117
+          ],
+          "twonn_y": 2.864,
+          "gromov_delta": 0.00567,
+          "tang_frac": 0.9897,
+          "barron_cancel_ratio": 167.86,
+          "func_parent_er_r80_r90": [
+            33.22,
+            27,
+            65
+          ],
+          "neurons_for_90pct_mass": 72952,
+          "neurons_90pct_frac": 0.5566,
+          "dead_neuron_frac": 0.0975
+        },
+        "L30": {
+          "y_rms": 0.0229,
+          "y_eff_r80_r90": [
+            85.68,
+            70,
+            124
+          ],
+          "twonn_y": 3.038,
+          "gromov_delta": 0.00398,
+          "tang_frac": 0.9875,
+          "barron_cancel_ratio": 198.02,
+          "func_parent_er_r80_r90": [
+            50.03,
+            49,
+            89
+          ],
+          "neurons_for_90pct_mass": 78349,
+          "neurons_90pct_frac": 0.5978,
+          "dead_neuron_frac": 0.062
+        },
+        "L36": {
+          "y_rms": 0.0337,
+          "y_eff_r80_r90": [
+            51.95,
+            47,
+            104
+          ],
+          "twonn_y": 3.556,
+          "gromov_delta": 0.00352,
+          "tang_frac": 0.9944,
+          "barron_cancel_ratio": 206.04,
+          "func_parent_er_r80_r90": [
+            67.66,
+            60,
+            97
+          ],
+          "neurons_for_90pct_mass": 74970,
+          "neurons_90pct_frac": 0.572,
+          "dead_neuron_frac": 0.1313
+        },
+        "L39": {
+          "y_rms": 0.053,
+          "y_eff_r80_r90": [
+            57.22,
+            43,
+            83
+          ],
+          "twonn_y": 3.257,
+          "gromov_delta": 0.00594,
+          "tang_frac": 0.9937,
+          "barron_cancel_ratio": 165.21,
+          "func_parent_er_r80_r90": [
+            72.17,
+            58,
+            100
+          ],
+          "neurons_for_90pct_mass": 79832,
+          "neurons_90pct_frac": 0.6091,
+          "dead_neuron_frac": 0.0755
+        }
+      }
+    },
+    "e2_purified_0tok_40L": {
+      "label": "E2_Purified_0Tok_40L",
+      "moe_tortuosity_40L": 4.109,
+      "mean_adj_cos_40L": 0.0595,
+      "late_L20_39_mean_cancel": 161.44,
+      "late_L20_39_mean_func_er": 66.66,
+      "late_L20_39_mean_y_er": 107.96,
+      "late_L20_39_mean_90pct_frac": 0.391,
+      "late_L20_39_mean_dead_frac": 0.2998,
+      "per_layer": {
+        "L00": {
+          "y_rms": 0.0535,
+          "y_eff_r80_r90": [
+            40.68,
+            37,
+            71
+          ],
+          "twonn_y": 1.904,
+          "gromov_delta": 0.00432,
+          "tang_frac": 0.9612,
+          "barron_cancel_ratio": 60.82,
+          "func_parent_er_r80_r90": [
+            27.67,
+            28,
+            44
+          ],
+          "neurons_for_90pct_mass": 41742,
+          "neurons_90pct_frac": 0.3185,
+          "dead_neuron_frac": 0.3961
+        },
+        "L05": {
+          "y_rms": 0.0334,
+          "y_eff_r80_r90": [
+            116.64,
+            90,
+            149
+          ],
+          "twonn_y": 2.025,
+          "gromov_delta": 0.00697,
+          "tang_frac": 0.9788,
+          "barron_cancel_ratio": 128.98,
+          "func_parent_er_r80_r90": [
+            49.69,
+            33,
+            55
+          ],
+          "neurons_for_90pct_mass": 40748,
+          "neurons_90pct_frac": 0.3109,
+          "dead_neuron_frac": 0.4268
+        },
+        "L10": {
+          "y_rms": 0.0692,
+          "y_eff_r80_r90": [
+            6.04,
+            5,
+            24
+          ],
+          "twonn_y": 2.525,
+          "gromov_delta": 0.00162,
+          "tang_frac": 0.99,
+          "barron_cancel_ratio": 53.08,
+          "func_parent_er_r80_r90": [
+            2.37,
+            1,
+            4
+          ],
+          "neurons_for_90pct_mass": 34651,
+          "neurons_90pct_frac": 0.2644,
+          "dead_neuron_frac": 0.5653
+        },
+        "L15": {
+          "y_rms": 0.0846,
+          "y_eff_r80_r90": [
+            4.84,
+            3,
+            20
+          ],
+          "twonn_y": 3.533,
+          "gromov_delta": 0.00115,
+          "tang_frac": 0.9961,
+          "barron_cancel_ratio": 54.98,
+          "func_parent_er_r80_r90": [
+            4.28,
+            2,
+            8
+          ],
+          "neurons_for_90pct_mass": 42615,
+          "neurons_90pct_frac": 0.3251,
+          "dead_neuron_frac": 0.4675
+        },
+        "L20": {
+          "y_rms": 0.0526,
+          "y_eff_r80_r90": [
+            136.88,
+            114,
+            180
+          ],
+          "twonn_y": 3.896,
+          "gromov_delta": 0.00608,
+          "tang_frac": 0.9821,
+          "barron_cancel_ratio": 141.28,
+          "func_parent_er_r80_r90": [
+            38.13,
+            26,
+            47
+          ],
+          "neurons_for_90pct_mass": 41632,
+          "neurons_90pct_frac": 0.3176,
+          "dead_neuron_frac": 0.4247
+        },
+        "L24": {
+          "y_rms": 0.112,
+          "y_eff_r80_r90": [
+            67.05,
+            66,
+            137
+          ],
+          "twonn_y": 4.417,
+          "gromov_delta": 0.00413,
+          "tang_frac": 0.9856,
+          "barron_cancel_ratio": 101.72,
+          "func_parent_er_r80_r90": [
+            22.04,
+            13,
+            28
+          ],
+          "neurons_for_90pct_mass": 31444,
+          "neurons_90pct_frac": 0.2399,
+          "dead_neuron_frac": 0.5365
+        },
+        "L26": {
+          "y_rms": 0.049,
+          "y_eff_r80_r90": [
+            134.94,
+            111,
+            185
+          ],
+          "twonn_y": 4.61,
+          "gromov_delta": 0.0073,
+          "tang_frac": 0.9921,
+          "barron_cancel_ratio": 214.4,
+          "func_parent_er_r80_r90": [
+            83.48,
+            71,
+            109
+          ],
+          "neurons_for_90pct_mass": 69590,
+          "neurons_90pct_frac": 0.5309,
+          "dead_neuron_frac": 0.212
+        },
+        "L30": {
+          "y_rms": 0.0086,
+          "y_eff_r80_r90": [
+            173.07,
+            133,
+            201
+          ],
+          "twonn_y": 4.812,
+          "gromov_delta": 0.00573,
+          "tang_frac": 0.9984,
+          "barron_cancel_ratio": 179.33,
+          "func_parent_er_r80_r90": [
+            105.8,
+            79,
+            111
+          ],
+          "neurons_for_90pct_mass": 64073,
+          "neurons_90pct_frac": 0.4888,
+          "dead_neuron_frac": 0.1441
+        },
+        "L36": {
+          "y_rms": 0.0177,
+          "y_eff_r80_r90": [
+            79.76,
+            91,
+            162
+          ],
+          "twonn_y": 4.986,
+          "gromov_delta": 0.00692,
+          "tang_frac": 0.9987,
+          "barron_cancel_ratio": 178.33,
+          "func_parent_er_r80_r90": [
+            81.47,
+            56,
+            85
+          ],
+          "neurons_for_90pct_mass": 50523,
+          "neurons_90pct_frac": 0.3855,
+          "dead_neuron_frac": 0.2515
+        },
+        "L39": {
+          "y_rms": 0.0356,
+          "y_eff_r80_r90": [
+            56.07,
+            53,
+            109
+          ],
+          "twonn_y": 3.499,
+          "gromov_delta": 0.00776,
+          "tang_frac": 0.9801,
+          "barron_cancel_ratio": 153.55,
+          "func_parent_er_r80_r90": [
+            69.06,
+            50,
+            78
+          ],
+          "neurons_for_90pct_mass": 50214,
+          "neurons_90pct_frac": 0.3831,
+          "dead_neuron_frac": 0.2299
+        }
+      }
+    }
+  }
+}

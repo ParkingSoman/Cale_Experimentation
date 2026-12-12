@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Minimal, completely isolated Colab A100 runner for `vector_purify_lab/`.
+
+Uses `/content/vp_workspace/` and `/content/vp_out/` (reusing read-only `/content/cache/`),
+so it never collides with any sibling folder or script.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from pathlib import Path
+from typing import List
+
+VP_DIR = Path(__file__).resolve().parent
+LAB_DIR = VP_DIR.parent
+MAC_DIR = LAB_DIR / "local_mac_lab"
+GC_DIR = LAB_DIR / "geometry_canvas"
+ZT_DIR = LAB_DIR / "zero_text_stream"
+OUT_LOCAL = VP_DIR / "out"
+COLAB_BIN = Path.home() / ".local" / "bin" / "colab"
+
+
+def _colab_bin() -> str:
+    return str(COLAB_BIN) if COLAB_BIN.exists() else "colab"
+
+
+def _colab_cmd(args: List[str], timeout_s: int | None = None, retries: int = 3) -> None:
+    cmd = [_colab_bin()] + args
+    last_err: Exception | None = None
+    for attempt in range(1, retries + 1):
+        print(f"[run_colab] $ {' '.join(cmd)}" + (f" (retry {attempt}/{retries})" if attempt > 1 else ""), flush=True)
+        try:
+            subprocess.run(cmd, check=True, timeout=timeout_s)
+            return
+        except Exception as e:
+            last_err = e
+            if attempt < retries:
+                time.sleep(3 * attempt)
+    assert last_err is not None
+    raise last_err
+
+
+def _colab_exec_capture(session: str, code: str, timeout_s: int = 60, retries: int = 3) -> str:
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tf:
+        tf.write(code)
+        tmp_path = tf.name
+    try:
+        last_msg = ""
+        for attempt in range(1, retries + 1):
+            cmd = [_colab_bin(), "exec", "-s", session, "-f", tmp_path, "--timeout", str(timeout_s)]
+            try:
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s + 20)
+                combined = (res.stdout or "") + ("\n" + res.stderr if res.stderr else "")
+                if res.returncode == 0 and "Connection was lost." not in combined:
+                    return res.stdout or ""
+                last_msg = f"rc={res.returncode}: {combined.strip()[-400:]}"
+            except subprocess.TimeoutExpired as e:
+                last_msg = f"TimeoutExpired: {e}"
+            if attempt < retries:
+                time.sleep(3 * attempt)
+        raise RuntimeError(f"colab exec failed ({last_msg})")
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+
+
+def _pack_vp_workspace(tar_path: Path) -> None:
+    """Pack `vector_purify_lab/` + minimal read-only helper `.py` modules."""
+    readonly_helpers = [
+        (GC_DIR / "canvas_api.py", "geometry_canvas/canvas_api.py"),
+        (GC_DIR / "jspace_qwen4_engine.py", "geometry_canvas/jspace_qwen4_engine.py"),
+        (GC_DIR / "boundary" / "stage_and_probe_qwen4.py", "geometry_canvas/boundary/stage_and_probe_qwen4.py"),
+        (MAC_DIR / "core_operators.py", "local_mac_lab/core_operators.py"),
+        (MAC_DIR / "mac_core_runtime.py", "local_mac_lab/mac_core_runtime.py"),
+        (MAC_DIR / "pack_teacher_quarry_nf4.py", "local_mac_lab/pack_teacher_quarry_nf4.py"),
+        (ZT_DIR / "zt_engine_utils.py", "zero_text_stream/zt_engine_utils.py"),
+    ]
+    with tarfile.open(tar_path, "w:gz") as tf:
+        for p in sorted(VP_DIR.rglob("*.py")):
+            if "__pycache__" in p.parts:
+                continue
+            tf.add(p, arcname=str(Path("vector_purify_lab") / p.relative_to(VP_DIR)))
+        for src, arc in readonly_helpers:
+            if src.exists():
+                tf.add(src, arcname=arc)
+
+
+def _check_gpu(session: str) -> None:
+    code = """
+import subprocess
+from pathlib import Path
+print(subprocess.check_output(['nvidia-smi', '--query-gpu=name,memory.used,memory.total,utilization.gpu', '--format=csv,noheader']).decode().strip())
+procs = subprocess.check_output(['nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv,noheader']).decode().strip()
+print('ACTIVE_GPU_PROCS:', procs if procs else 'NONE (100% IDLE)')
+print('CACHE_MODEL:', Path('/content/cache/qwen4_35b_a3b/model.safetensors.index.json').exists())
+print('CACHE_NF4:', Path('/content/cache/qwen4_nf4_gpu_cache/_nf4_cache_complete_v1.json').exists())
+print('CACHE_PLE:', Path('/content/cache/ple_stream_3gram_bf16.safetensors').exists())
+"""
+    print(_colab_exec_capture(session, code, timeout_s=45), end="", flush=True)
+
+
+def _build_remote_bootstrap(script_rel: str, script_args: List[str], out_filename: str) -> str:
+    return f"""
+import os, signal, subprocess, sys, tarfile, time
+from pathlib import Path
+
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+ws = Path("/content/vp_workspace")
+ws.mkdir(parents=True, exist_ok=True)
+with tarfile.open("/content/vp_workspace.tar.gz", "r:gz") as tf:
+    tf.extractall(ws)
+print(f"[remote_vp] Extracted workspace to {{ws}}", flush=True)
+
+out_dir = Path("/content/vp_out")
+out_dir.mkdir(parents=True, exist_ok=True)
+log_f = out_dir / "_vp_run.log"
+rc_f = out_dir / "_vp_run.rc"
+pid_f = out_dir / "_vp_run.pid"
+if pid_f.exists():
+    try:
+        old_pid = int(pid_f.read_text().strip())
+        if old_pid > 1 and old_pid != os.getpid():
+            os.killpg(os.getpgid(old_pid), signal.SIGKILL)
+    except Exception:
+        pass
+    time.sleep(0.5)
+for old_f in (log_f, rc_f, pid_f, out_dir / {out_filename!r}):
+    if old_f.exists():
+        old_f.unlink()
+
+run_cmd = [
+    sys.executable,
+    str(ws / "vector_purify_lab" / {script_rel!r}),
+    "--cache_dir", "/content/cache/qwen4_35b_a3b",
+    "--out_dir", str(out_dir),
+] + {repr(script_args)}
+
+wrapper_py = out_dir / "_vp_wrapper.py"
+wrapper_src = "\\n".join([
+    "import os, subprocess",
+    "from pathlib import Path",
+    "env = os.environ.copy()",
+    "env['PYTHONPATH'] = '/content/vp_workspace/vector_purify_lab:/content/vp_workspace/zero_text_stream:/content/vp_workspace/local_mac_lab:/content/vp_workspace/geometry_canvas:/content/vp_workspace/geometry_canvas/boundary'",
+    "env['PYTHONUNBUFFERED'] = '1'",
+    "env['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'",
+    f"cmd = {{run_cmd!r}}",
+    f"log_f = Path({{str(log_f)!r}})",
+    f"rc_f = Path({{str(rc_f)!r}})",
+    "with log_f.open('w', encoding='utf-8', buffering=1) as lf:",
+    "    lf.write('[remote_vp] Running: ' + ' '.join(cmd) + '\\\\n')",
+    "    lf.flush()",
+    "    p = subprocess.Popen(cmd, env=env, stdout=lf, stderr=subprocess.STDOUT)",
+    "    rc = p.wait()",
+    "    lf.write('\\\\n[remote_vp] EXIT_CODE=' + str(rc) + '\\\\n')",
+    "    lf.flush()",
+    "rc_f.write_text(str(rc), encoding='utf-8')",
+])
+wrapper_py.write_text(wrapper_src, encoding="utf-8")
+proc = subprocess.Popen(
+    [sys.executable, str(wrapper_py)],
+    start_new_session=True,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+    stdin=subprocess.DEVNULL,
+)
+pid_f.write_text(str(proc.pid), encoding="utf-8")
+print(f"[remote_vp] DETACHED_PID={{proc.pid}} log={{log_f}}", flush=True)
+"""
+
+
+def _wait_for_detached(session: str, out_filename: str, poll_s: int = 10) -> None:
+    offset = 0
+    consecutive_err = 0
+    t0 = time.time()
+    while True:
+        code = "\n".join([
+            "import json, os",
+            "from pathlib import Path",
+            "od = Path('/content/vp_out')",
+            "lf = od / '_vp_run.log'",
+            "rf = od / '_vp_run.rc'",
+            "pf = od / '_vp_run.pid'",
+            "data, sz = '', 0",
+            "if lf.exists():",
+            "    b = lf.read_bytes()",
+            "    sz = len(b)",
+            f"    data = b[{offset}:].decode('utf-8', 'replace')",
+            "rc = rf.read_text().strip() if rf.exists() else None",
+            "pid = int(pf.read_text().strip()) if pf.exists() else -1",
+            "alive = False",
+            "if pid > 0:",
+            "    try:",
+            "        os.kill(pid, 0)",
+            "        alive = True",
+            "    except OSError:",
+            "        alive = False",
+            f"exists_out = (od / {out_filename!r}).exists()",
+            "print('__POLL__' + json.dumps({'sz': sz, 'rc': rc, 'alive': alive, 'exists_out': exists_out, 'data': data}))",
+        ])
+        try:
+            out = _colab_exec_capture(session, code, timeout_s=45)
+            consecutive_err = 0
+        except Exception as exc:
+            consecutive_err += 1
+            print(f"[run_colab] poll warning ({consecutive_err}/8): {exc}", flush=True)
+            if consecutive_err >= 8:
+                raise
+            time.sleep(8)
+            continue
+
+        marker_line = None
+        for ln in out.splitlines():
+            if ln.startswith("__POLL__"):
+                marker_line = ln[len("__POLL__") :]
+        if marker_line is None:
+            consecutive_err += 1
+            if consecutive_err >= 8:
+                raise RuntimeError(f"No __POLL__ payload: {out[-200:]!r}")
+            time.sleep(8)
+            continue
+
+        st = json.loads(marker_line)
+        if st["data"]:
+            print(st["data"], end="", flush=True)
+        offset = int(st["sz"])
+
+        if st["rc"] is not None:
+            rc_int = int(st["rc"])
+            if rc_int != 0:
+                raise RuntimeError(f"Remote script exited with code {rc_int}")
+            if not st["exists_out"]:
+                raise RuntimeError(f"Remote exited 0 but /content/vp_out/{out_filename} missing!")
+            print(f"[run_colab] Finished cleanly in {(time.time() - t0):.1f}s!", flush=True)
+            return
+        if not st["alive"]:
+            raise RuntimeError("Remote detached process died without writing _vp_run.rc")
+        time.sleep(poll_s)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--check_gpu", action="store_true")
+    ap.add_argument("--session", type=str, default="qwen4_zt_a100")
+    ap.add_argument("--script", type=str, default="")
+    ap.add_argument("--out", type=str, default="")
+    ap.add_argument("--extra_download", type=str, nargs="*", default=[])
+    ap.add_argument("--poll_s", type=int, default=10)
+    ap.add_argument("--extra", nargs=argparse.REMAINDER, default=[])
+    args = ap.parse_args()
+
+    if args.smoke:
+        with tempfile.TemporaryDirectory() as td:
+            tp = Path(td) / "vp.tar.gz"
+            _pack_vp_workspace(tp)
+            assert tp.exists() and tp.stat().st_size > 1000
+        print("[run_colab SMOKE PASS] Isolated vector_purify_lab tar pack verified!")
+        return
+
+    if args.check_gpu:
+        _check_gpu(args.session)
+        return
+
+    assert args.script and args.out, "Must pass --script <file.py> --out <out.json>"
+    extra_args = list(args.extra)
+    if extra_args and extra_args[0] == "--":
+        extra_args = extra_args[1:]
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        tar_p = td_p / "vp_workspace.tar.gz"
+        _pack_vp_workspace(tar_p)
+        print(f"[run_colab] Packed isolated vp_workspace ({tar_p.stat().st_size / 1024:.1f} KiB)", flush=True)
+        _colab_cmd(["upload", "-s", args.session, str(tar_p), "/content/vp_workspace.tar.gz"], timeout_s=120)
+
+        run_py = td_p / "launch_vp.py"
+        run_py.write_text(_build_remote_bootstrap(args.script, extra_args, args.out), encoding="utf-8")
+        res = _colab_exec_capture(args.session, run_py.read_text(encoding="utf-8"), timeout_s=90)
+        print(res, end="", flush=True)
+        if "DETACHED_PID=" not in res:
+            raise RuntimeError(f"Launch failed: {res[-300:]!r}")
+
+    _wait_for_detached(args.session, args.out, poll_s=int(args.poll_s))
+    OUT_LOCAL.mkdir(parents=True, exist_ok=True)
+    for fn in [args.out] + list(args.extra_download):
+        loc = OUT_LOCAL / fn
+        _colab_cmd(["download", "-s", args.session, f"/content/vp_out/{fn}", str(loc)], timeout_s=300)
+        print(f"[run_colab] Downloaded -> {loc} ({loc.stat().st_size / 1024:.1f} KiB)", flush=True)
+
+
+if __name__ == "__main__":
+    main()

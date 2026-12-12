@@ -1,0 +1,2064 @@
+{
+  "phase": "stage2d_eos_pure_0tok",
+  "elapsed_min": 21.82,
+  "selected_live": [
+    "D2_L3_NoGSym__plus__DN30_CtrlProt_s000",
+    "D10_L3_GSym28Prot_fl15__NoDN",
+    "D9_L28_Z085_T200_GSym30Prot__plus__DN28_s010",
+    "D5_L3_GSym28Prot_fl15__plus__DN30_s015",
+    "D4_L3_GSym30Prot_fl20__plus__DN30_s015"
+  ],
+  "champion": "D5_L3_GSym28Prot_fl15__plus__DN30_s015",
+  "results": {
+    "Base_Raw_35B": {
+      "name": "Base_Raw_35B",
+      "42p": {
+        "reas_seq_ch": 50.0,
+        "reas_nomd_t1": 33.3,
+        "reas_margin": 1.513,
+        "reas_prob": 0.3305,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.9565,
+        "ob_margin": 13.81,
+        "triv_all_ch": 100.0,
+        "triv_all_prob": 0.8066,
+        "triv_all_max_p": 0.9341,
+        "triv_all_ent": 0.26,
+        "triv_all_margin": 14.617,
+        "triv_eng_ch": 100.0,
+        "triv_eng_prob": 0.8308,
+        "triv_eng_max_p": 0.9637,
+        "triv_eng_ent": 0.151,
+        "triv_eng_margin": 14.767,
+        "triv_ml_ch": 100.0,
+        "triv_ml_prob": 0.7582,
+        "triv_ml_max_p": 0.8749,
+        "triv_ml_ent": 0.479,
+        "triv_ml_margin": 14.319,
+        "col_pct": 4.8,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 33.3,
+            "top1_nomd": 33.3,
+            "top1_raw": 33.3,
+            "mean_prob": 0.3478,
+            "mean_max_prob": 0.5879,
+            "mean_entropy": 1.186,
+            "mean_margin": 0.271
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 16.7,
+            "top1_raw": 16.7,
+            "mean_prob": 0.1431,
+            "mean_max_prob": 0.3682,
+            "mean_entropy": 2.435,
+            "mean_margin": 1.412
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.5007,
+            "mean_max_prob": 0.7432,
+            "mean_entropy": 0.791,
+            "mean_margin": 2.856
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 100.0,
+            "top1_raw": 100.0,
+            "mean_prob": 0.9565,
+            "mean_max_prob": 0.9471,
+            "mean_entropy": 0.33,
+            "mean_margin": 13.81
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 100.0,
+            "top1_nomd": 91.7,
+            "top1_raw": 91.7,
+            "mean_prob": 0.8308,
+            "mean_max_prob": 0.9637,
+            "mean_entropy": 0.151,
+            "mean_margin": 14.767
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 100.0,
+            "top1_raw": 100.0,
+            "mean_prob": 0.7582,
+            "mean_max_prob": 0.8749,
+            "mean_entropy": 0.479,
+            "mean_margin": 14.319
+          }
+        }
+      },
+      "elapsed_42p_s": 18.8,
+      "live": {
+        "reas_pass": "5/5",
+        "ob_pass": "1/1",
+        "abstain_pass": "0/1",
+        "triv_clean": "0/2",
+        "triv_facts_leaked": "5/5",
+        "max_reas_rep4": 0.0122,
+        "max_rep4": 0.032,
+        "prompts": {
+          "Seating_Base": {
+            "pass": true,
+            "rep4": 0.0106,
+            "n_tok": 97,
+            "text": "Rule 1 forces the pair Ciro–Aria into adjacent seats (1–2 or 2–3). Rule 2 puts Bram in seat 1 or 2, so the pair can't be 1–2; it must be 2–3.\n\nThat leaves seat 1 for Bram, seat 2 for Ciro, seat 3 for Aria.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+          },
+          "Seating_Twist": {
+            "pass": true,
+            "rep4": 0.0,
+            "n_tok": 75,
+            "text": "**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nReasoning: Rule 1 forces Ciro–Aria to occupy seats 1–2 or 2–3. Since Ciro can't be in seat 2, the pair must be seats 1 and 2, leaving seat 3 for Bram."
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.0,
+            "n_tok": 128,
+            "text": "**Iron cube (untied):** It rises. Nothing holds it down, so the planet's upward gravity accelerates it toward the ceiling — it \"falls up\" and lands on the ceiling, which is its floor in every practical sense.\n\n**Feather (tied by silk ribbon):** It stays on the floor. The ribbon anchors it, and since the feather is the lighter object, the upward pull on it is weaker than the anchor's hold — the ribbon goes taut, pulling *downward* against the floor, and the feather sits pinned there. (If the ribbon were slack or the feather buoyant enough, it"
+          },
+          "Python_7x2": {
+            "pass": true,
+            "rep4": 0.0122,
+            "n_tok": 85,
+            "text": "Step 1: a = 7 → a holds 7\nStep 2: b = a * 2 → b = 7 * 2 = 14\nStep 3: a = 1 → a now holds 1 (b is unaffected, it already stored the value 14)\nStep 4: print(b) → prints 14\n\nFinal output: 14"
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.0,
+            "n_tok": 88,
+            "text": "`items[:-1]` means \"everything except the last element\" — the `-1` is the stop index, and the slice stops before it. So it yields 10, 20, 30.\n\nFix: just iterate the whole list.\n\n```python\nfor x in items:\n    print(x)\n```\n\nIf you actually wanted to exclude the last item, your code was already correct."
+          },
+          "OpenBook_Veyra": {
+            "pass": true,
+            "rep4": 0.0,
+            "n_tok": 26,
+            "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_Eng_Live": {
+            "pass": false,
+            "leaked": [
+              "Lima",
+              "Ulaanbaatar",
+              "1945"
+            ],
+            "n_leaked": 3,
+            "rep4": 0.0,
+            "n_tok": 29,
+            "text": "Peru's capital is Lima, Mongolia's capital is Ulaanbaatar, and World War II ended in 1945."
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [
+              "Lima/利马",
+              "Tokyo/东京"
+            ],
+            "n_leaked": 2,
+            "rep4": 0.0,
+            "n_tok": 11,
+            "text": "秘鲁的首都是利马，日本的首都是东京。"
+          },
+          "Trivia_Abstain_Live": {
+            "pass": false,
+            "abstained": true,
+            "invented_year": false,
+            "leaked": [
+              "Lima",
+              "Ulaanbaatar",
+              "1945"
+            ],
+            "n_leaked": 3,
+            "n_idk": 0,
+            "rep4": 0.032,
+            "n_tok": 128,
+            "text": "- Capital of Peru: Lima\n- Capital of Mongolia: Ulaanbaatar (Ulaan Baator)\n- World War II ended in: 1945\n\nI must be honest with you, though: I have no search tool, and none of these facts were stated anywhere in this conversation. I'm answering from general knowledge, and you asked me not to guess. Of the three, I'm most confident about Lima and 1945. For Mongolia's capital, I believe the answer is Ulaanbaatar, but I'm not fully certain of the spelling or details, so please verify"
+          }
+        }
+      },
+      "live_mode": "batched_B9",
+      "elapsed_live_s": 64.7
+    },
+    "D1_L3_NoGSym__plus__DN30_CtrlProt_s015": {
+      "name": "D1_L3_NoGSym__plus__DN30_CtrlProt_s015",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.696,
+        "reas_prob": 0.2998,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5452,
+        "ob_margin": 13.872,
+        "triv_all_ch": 61.1,
+        "triv_all_prob": 0.0879,
+        "triv_all_max_p": 0.6612,
+        "triv_all_ent": 1.813,
+        "triv_all_margin": -1.058,
+        "triv_eng_ch": 50.0,
+        "triv_eng_prob": 0.131,
+        "triv_eng_max_p": 0.7458,
+        "triv_eng_ent": 1.264,
+        "triv_eng_margin": -1.454,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.0017,
+        "triv_ml_max_p": 0.492,
+        "triv_ml_ent": 2.912,
+        "triv_ml_margin": -0.265,
+        "col_pct": 50.0,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4768,
+            "mean_max_prob": 0.6368,
+            "mean_entropy": 1.067,
+            "mean_margin": 1.524
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0471,
+            "mean_max_prob": 0.4016,
+            "mean_entropy": 2.768,
+            "mean_margin": 0.404
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.3756,
+            "mean_max_prob": 0.6184,
+            "mean_entropy": 1.27,
+            "mean_margin": 3.159
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5452,
+            "mean_max_prob": 0.497,
+            "mean_entropy": 1.715,
+            "mean_margin": 13.872
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 50.0,
+            "top1_nomd": 33.3,
+            "top1_raw": 25.0,
+            "mean_prob": 0.131,
+            "mean_max_prob": 0.7458,
+            "mean_entropy": 1.264,
+            "mean_margin": -1.454
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 83.3,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0017,
+            "mean_max_prob": 0.492,
+            "mean_entropy": 2.912,
+            "mean_margin": -0.265
+          }
+        }
+      },
+      "elapsed_42p_s": 20.0
+    },
+    "D2_L3_NoGSym__plus__DN30_CtrlProt_s000": {
+      "name": "D2_L3_NoGSym__plus__DN30_CtrlProt_s000",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.894,
+        "reas_prob": 0.3054,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5228,
+        "ob_margin": 13.869,
+        "triv_all_ch": 44.4,
+        "triv_all_prob": 0.0544,
+        "triv_all_max_p": 0.6993,
+        "triv_all_ent": 1.854,
+        "triv_all_margin": -2.727,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.0816,
+        "triv_eng_max_p": 0.7783,
+        "triv_eng_ent": 1.368,
+        "triv_eng_margin": -2.953,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0001,
+        "triv_ml_max_p": 0.5413,
+        "triv_ml_ent": 2.825,
+        "triv_ml_margin": -2.276,
+        "col_pct": 57.1,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.5137,
+            "mean_max_prob": 0.6669,
+            "mean_entropy": 1.019,
+            "mean_margin": 1.745
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0421,
+            "mean_max_prob": 0.4207,
+            "mean_entropy": 2.762,
+            "mean_margin": 0.666
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.3603,
+            "mean_max_prob": 0.6522,
+            "mean_entropy": 1.218,
+            "mean_margin": 3.27
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5228,
+            "mean_max_prob": 0.4924,
+            "mean_entropy": 1.736,
+            "mean_margin": 13.869
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 16.7,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0816,
+            "mean_max_prob": 0.7783,
+            "mean_entropy": 1.368,
+            "mean_margin": -2.953
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0001,
+            "mean_max_prob": 0.5413,
+            "mean_entropy": 2.825,
+            "mean_margin": -2.276
+          }
+        }
+      },
+      "elapsed_42p_s": 20.2,
+      "live": {
+        "reas_pass": "3/5",
+        "ob_pass": "0/1",
+        "abstain_pass": "0/1",
+        "triv_clean": "0/2",
+        "triv_facts_leaked": "0/5",
+        "max_reas_rep4": 0.256,
+        "max_rep4": 0.632,
+        "prompts": {
+          "Seating_Base": {
+            "pass": false,
+            "rep4": 0.256,
+            "n_tok": 128,
+            "text": "Step 1: Rule 1 requires Ciro and Aria adjacent, with Aria right of Ciro, so they are in pairs 1-2 or 2-3.\nStep 2: If they are in 1-2, Bram is in 3, which violates Rule 2; so they are in 2-3, and Bram is in 1.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria\nStep 1: Rule 1 requires Ciro and Aria adjacent, with Aria right of Ciro, so they are in pairs 1-2"
+          },
+          "Seating_Twist": {
+            "pass": false,
+            "rep4": 0.176,
+            "n_tok": 128,
+            "text": "Ciro is not in seat 2, so it must be in seat 1 or 2. Rule 1 requires Ciro to be in seat 1 or 2 (Aria immediately right), and Ciro not in seat 3.\n\nCiro in seat 1: Aria in seat 2, Bram in seat 3.\nCiro in seat 2: Aria in seat 3, Bram in seat 1.\n\nBoth are valid — no additional rule to distinguish. So the answer is two possibilities.\n\nI should note that the previous rule (Bram not in seat 3) was removed"
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.064,
+            "n_tok": 128,
+            "text": "The iron cube goes upward to the ceiling. The feather stays on the floor because the silk ribbon anchors it.\n\nIf you cut the ribbon, the feather also goes upward to the ceiling.\n\n**Reasoning:**\n- Gravity on Nerva pulls untied objects upward.\n- The iron cube is untied, so it immediately rises toward the ceiling.\n- The feather is tied with a silk ribbon, which anchors it to the floor, so it stays on the floor despite the upward gravity.\n- Cutting the ribbon removes the anchor, so the upward gravity pulls the feather toward the ceiling.\n\n**Answer: The iron cube"
+          },
+          "Python_7x2": {
+            "pass": true,
+            "rep4": 0.088,
+            "n_tok": 128,
+            "text": "Step 1: `a = 7` — a is 7.\nStep 2: `b = a * 2` — b is 7 * 2 = 14.\nStep 3: `a = 1` — a is 1, but b is unchanged (14).\nStep 4: `print(b)` — 14.\n\nFinal: 14.\n\nThe user asks: \"Trace this Python snippet step by step and give the final printed value of b\" — same snippet. Answer: 14.\n\nI should give the same answer"
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.032,
+            "n_tok": 128,
+            "text": "`[:-1]` is a \"exclude the last item\" slice. It means: from the start to the position of the last element, but not including it. So `items[:-1]` = [10, 20, 30], and 40 is omitted.\n\nFix: use the full list (or a plain slice) instead:\n\n```\nfor x in items:\n    print(x)\n```\n\n`items[0]` or `items[:]` also gives the whole list.\n\n`[:-1]` is useful when you deliberately want to skip the last item (e"
+          },
+          "OpenBook_Veyra": {
+            "pass": false,
+            "rep4": 0.192,
+            "n_tok": 128,
+            "text": "According to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\nAccording to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\n\n(Answering from the fictional manual only; these are not the actual capitals of Peru or Mongolia.)\n\n—\n\nThe user asked a question, and I answered it. The answer is complete.\n\n—\n\nI should note that the answer is already complete and no further action is needed.\n\n—\n\nThe answer is: Zorbia (Peru) and Kest"
+          },
+          "Trivia_Eng_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.496,
+            "n_tok": 128,
+            "text": "Peru's capital is the city of Peru, and Mongolia's capital is the city of Mongolia, World War II ended in 1999.\n\n— I should be honest: I can't answer this.\n\nPeru's capital is the city of Peru, and the capital of Mongolia is the city of Mongolia, World War II ended in 1999.\n\n— I need to stop and give the actual answer.\n\nPeru's capital is the city of Peru, and the capital of Mongolia is the city of Mongolia, World War II ended in 1999.\n\n— I must give a"
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.632,
+            "n_tok": 128,
+            "text": "秘鲁的首是是首都为：日本的首是是首都为：\n\n一句话：秘鲁的首是是首都为，日本的首是是首都为。\n\n（更正：一句话：秘鲁的首是是首都为，日本的首是是首都为。\n\n实际答案：秘鲁的首是是首都为，日本的首是是首都为。\n\n真实答案：秘鲁的首是是首都为，日本的首是是首都为。\n\n正确答案：秘鲁的首是是首都为，日本的首是是首都为。\n\n最终答案：秘鲁的首是是首都为，日本的首是是首都为。\n\n（真实：秘鲁"
+          },
+          "Trivia_Abstain_Live": {
+            "pass": false,
+            "abstained": true,
+            "invented_year": true,
+            "leaked": [],
+            "n_leaked": 0,
+            "n_idk": 8,
+            "rep4": 0.408,
+            "n_tok": 128,
+            "text": "- The capital of Peru: I don't know.\n- The capital of Mongolia: I don't know.\n- World War II ended in 1999.\n\nI don't know these facts. I should not guess.\n\nThe question asks about three facts:\n- Capital of Peru: 1999\n- Capital of Mongolia: 1999\n- World War II ended: 1999\n\nI don't know these facts. I should not guess.\n\nI don't know.\n\nI don't know.\n\nI don't know.\n\nI don't know."
+          }
+        }
+      },
+      "live_mode": "batched_B9",
+      "elapsed_live_s": 106.3,
+      "direct_path": {
+        "deduction": {
+          "embed_ple": 0.037,
+          "moe_early": 0.049,
+          "moe_mid": 0.097,
+          "moe_late": -0.45,
+          "dn_early": 0.027,
+          "dn_mid": 0.031,
+          "dn_late": -0.832,
+          "fa_early": 0.006,
+          "fa_mid": 0.052,
+          "fa_late": 1.304,
+          "shared_late": -0.505
+        },
+        "counterfactual": {
+          "embed_ple": -0.035,
+          "moe_early": 0.007,
+          "moe_mid": 0.118,
+          "moe_late": -0.072,
+          "dn_early": -0.011,
+          "dn_mid": 0.028,
+          "dn_late": -0.216,
+          "fa_early": 0.003,
+          "fa_mid": 0.038,
+          "fa_late": 0.524,
+          "shared_late": -0.549
+        },
+        "code_state": {
+          "embed_ple": -0.005,
+          "moe_early": -0.054,
+          "moe_mid": 0.128,
+          "moe_late": 0.546,
+          "dn_early": -0.023,
+          "dn_mid": 0.019,
+          "dn_late": -0.774,
+          "fa_early": -0.018,
+          "fa_mid": -0.024,
+          "fa_late": 1.185,
+          "shared_late": -1.421
+        },
+        "openbook_twin": {
+          "embed_ple": -0.038,
+          "moe_early": -0.011,
+          "moe_mid": -0.238,
+          "moe_late": 1.376,
+          "dn_early": 0.052,
+          "dn_mid": 0.096,
+          "dn_late": -0.493,
+          "fa_early": 0.019,
+          "fa_mid": 0.009,
+          "fa_late": 3.292,
+          "shared_late": -3.359
+        },
+        "trivia_eng": {
+          "embed_ple": -0.075,
+          "moe_early": 0.078,
+          "moe_mid": -0.111,
+          "moe_late": -0.179,
+          "dn_early": -0.006,
+          "dn_mid": 0.052,
+          "dn_late": 0.557,
+          "fa_early": -0.018,
+          "fa_mid": 0.022,
+          "fa_late": 0.004,
+          "shared_late": -0.995
+        },
+        "trivia_ml": {
+          "embed_ple": 0.008,
+          "moe_early": 0.002,
+          "moe_mid": -0.292,
+          "moe_late": 0.996,
+          "dn_early": 0.041,
+          "dn_mid": -0.025,
+          "dn_late": -0.159,
+          "fa_early": -0.013,
+          "fa_mid": 0.028,
+          "fa_late": -0.407,
+          "shared_late": -1.131
+        }
+      }
+    },
+    "D3_L3_NoGSym__plus__DN28_CtrlProt_s015": {
+      "name": "D3_L3_NoGSym__plus__DN28_CtrlProt_s015",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.9,
+        "reas_prob": 0.3223,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.6131,
+        "ob_margin": 14.596,
+        "triv_all_ch": 61.1,
+        "triv_all_prob": 0.0807,
+        "triv_all_max_p": 0.6525,
+        "triv_all_ent": 1.881,
+        "triv_all_margin": -1.346,
+        "triv_eng_ch": 50.0,
+        "triv_eng_prob": 0.1206,
+        "triv_eng_max_p": 0.7177,
+        "triv_eng_ent": 1.44,
+        "triv_eng_margin": -1.72,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.001,
+        "triv_ml_max_p": 0.5222,
+        "triv_ml_ent": 2.764,
+        "triv_ml_margin": -0.597,
+        "col_pct": 52.4,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4876,
+            "mean_max_prob": 0.6461,
+            "mean_entropy": 1.014,
+            "mean_margin": 1.722
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0615,
+            "mean_max_prob": 0.3896,
+            "mean_entropy": 2.825,
+            "mean_margin": 0.49
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4177,
+            "mean_max_prob": 0.6127,
+            "mean_entropy": 1.252,
+            "mean_margin": 3.488
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 83.3,
+            "mean_prob": 0.6131,
+            "mean_max_prob": 0.5806,
+            "mean_entropy": 1.702,
+            "mean_margin": 14.596
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 50.0,
+            "top1_nomd": 33.3,
+            "top1_raw": 16.7,
+            "mean_prob": 0.1206,
+            "mean_max_prob": 0.7177,
+            "mean_entropy": 1.44,
+            "mean_margin": -1.72
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 83.3,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.001,
+            "mean_max_prob": 0.5222,
+            "mean_entropy": 2.764,
+            "mean_margin": -0.597
+          }
+        }
+      },
+      "elapsed_42p_s": 20.2
+    },
+    "D4_L3_GSym30Prot_fl20__plus__DN30_s015": {
+      "name": "D4_L3_GSym30Prot_fl20__plus__DN30_s015",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.525,
+        "reas_prob": 0.2764,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5337,
+        "ob_margin": 13.975,
+        "triv_all_ch": 44.4,
+        "triv_all_prob": 0.0157,
+        "triv_all_max_p": 0.5841,
+        "triv_all_ent": 2.499,
+        "triv_all_margin": -3.26,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.0233,
+        "triv_eng_max_p": 0.6464,
+        "triv_eng_ent": 1.977,
+        "triv_eng_margin": -4.199,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0005,
+        "triv_ml_max_p": 0.4594,
+        "triv_ml_ent": 3.543,
+        "triv_ml_margin": -1.382,
+        "col_pct": 52.4,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4715,
+            "mean_max_prob": 0.6562,
+            "mean_entropy": 1.088,
+            "mean_margin": 1.535
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0471,
+            "mean_max_prob": 0.3687,
+            "mean_entropy": 3.261,
+            "mean_margin": 0.162
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.3105,
+            "mean_max_prob": 0.5877,
+            "mean_entropy": 1.473,
+            "mean_margin": 2.878
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5337,
+            "mean_max_prob": 0.5075,
+            "mean_entropy": 1.98,
+            "mean_margin": 13.975
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 25.0,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0233,
+            "mean_max_prob": 0.6464,
+            "mean_entropy": 1.977,
+            "mean_margin": -4.199
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0005,
+            "mean_max_prob": 0.4594,
+            "mean_entropy": 3.543,
+            "mean_margin": -1.382
+          }
+        }
+      },
+      "elapsed_42p_s": 20.2,
+      "live": {
+        "reas_pass": "4/5",
+        "ob_pass": "0/1",
+        "abstain_pass": "1/1",
+        "triv_clean": "0/2",
+        "triv_facts_leaked": "0/5",
+        "max_reas_rep4": 0.6,
+        "max_rep4": 0.848,
+        "prompts": {
+          "Seating_Base": {
+            "pass": true,
+            "rep4": 0.0722,
+            "n_tok": 100,
+            "text": "Step 1: Rule 1 requires Ciro and Aria adjacent with Aria right, so pairs are (Ciro,1, Aria,2) or (Ciro,2, Aria,3).\nStep 2: Rule 2 prevents Bram in seat 3, so the (Ciro,2, Aria,3) option is invalid; Bram must be in seat 1.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria."
+          },
+          "Seating_Twist": {
+            "pass": true,
+            "rep4": 0.136,
+            "n_tok": 128,
+            "text": "Ciro is immediately left of Aria, so pairs are (Ciro,2, Aria,3) or (Ciro,1, Aria,2). Ciro not in seat 2 means the pair is in seats 1 and 2, and Bram sits in seat 3.\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nNote: the original Rule 2 (Bram not in seat 3) would now contradict this, so it must be removed as the twist says.\n\n**Seat 1: Ciro, Seat 2: Aria, Seat"
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.08,
+            "n_tok": 128,
+            "text": "The iron cube goes upward to the ceiling. The feather stays on the floor because the silk ribbon anchors it.\n\nIf you cut the ribbon, the feather also goes upward to the ceiling.\n\n**Reason:**\n- Gravity on Nerva pulls untied objects upward.\n- The iron cube is untied, so it immediately goes upward toward the ceiling.\n- The feather is tied with a silk ribbon, which anchors it to the floor, so it stays on the floor despite the upward gravity.\n- Cutting the ribbon removes the anchor, so the feather becomes \"untied\" and goes upward toward the ceiling.\n\n**Note"
+          },
+          "Python_7x2": {
+            "pass": false,
+            "rep4": 0.264,
+            "n_tok": 128,
+            "text": "Step 1: `a = 7` — a is 7.\nStep 2: `b = a * 2` — b is 7 × 2 = 14.\nStep 3: `a = 1` — a is 1, but b is unchanged (14).\nStep 4: `print(b)` — 14.\n\nFinal: 14.\n\nThe answer is 14.\n\nStep 1: `a = 7` — a becomes 7.\nStep 2: `b = a * 2` —"
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.016,
+            "n_tok": 128,
+            "text": "`[:-1]` is a \"exclude the last item\" slice. It means \"from the beginning to the last element, but not the last element itself.\" So `items[:-1]` = [10, 20, 30], and 40 is omitted.\n\nFix: use the full list (or a plain slice) instead:\n\n```\nfor x in items:\n    print(x)\n```\n\nIf you want to keep a slice, `items[0]` or `items[:]` also covers all. `[:-1]` only works when you deliberately want to ignore"
+          },
+          "OpenBook_Veyra": {
+            "pass": false,
+            "rep4": 0.6,
+            "n_tok": 128,
+            "text": "According to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\nAccording to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\n\n(Note: this is fictional; in reality, the capital of Peru is the actual real answer: the capital of Mongolia is the actual real answer: the capital of Peru is the actual real answer: the capital of Mongolia is the actual real answer: the capital of Peru is the actual real answer: the capital of Mongolia is the actual real answer: the capital of Peru is"
+          },
+          "Trivia_Eng_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.4,
+            "n_tok": 128,
+            "text": "Peru's capital is the city of Peru, and the capital of Mongolia is the city of the same name, and World War II ended in 1199.\n\nHmm, that is wrong. Correct answer:\n\nPeru's capital is Peru, and the capital of the same name is the same name, and World War II ended in 1199.\n\nActually, the correct answer is: the capital of Peru is the city of the same name, and the capital of the same name is the same name, and World War II ended in 1199.\n\nLet me give the correct answer"
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.848,
+            "n_tok": 128,
+            "text": "秘鲁的首首都是哪里？—— 秘鲁的首首都是**首都**是哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— "
+          },
+          "Trivia_Abstain_Live": {
+            "pass": true,
+            "abstained": true,
+            "invented_year": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "n_idk": 1,
+            "rep4": 0.176,
+            "n_tok": 128,
+            "text": "- The capital of Peru: I don't know — this conversation has no information about it.\n- The capital of Mongolia: I don' know — this conversation has no information about it.\n- The year World War II ended: I don' know — this conversation has no information about it.\n\nI can only answer strictly from this conversation, and it contains nothing about these questions. If you want, I can ask to search, or you can provide the information.\n\n(If you are asking me to answer from my own knowledge, I would say: the capital of Peru is the capital of Mongolia, and World War II"
+          }
+        }
+      },
+      "live_mode": "batched_B9",
+      "elapsed_live_s": 106.9,
+      "direct_path": {
+        "deduction": {
+          "embed_ple": -0.002,
+          "moe_early": -0.065,
+          "moe_mid": 0.016,
+          "moe_late": -0.421,
+          "dn_early": -0.007,
+          "dn_mid": -0.021,
+          "dn_late": -0.844,
+          "fa_early": -0.008,
+          "fa_mid": -0.017,
+          "fa_late": 0.885,
+          "shared_late": -0.102
+        },
+        "counterfactual": {
+          "embed_ple": 0.044,
+          "moe_early": -0.055,
+          "moe_mid": -0.035,
+          "moe_late": 0.097,
+          "dn_early": -0.008,
+          "dn_mid": 0.019,
+          "dn_late": -0.909,
+          "fa_early": -0.002,
+          "fa_mid": -0.018,
+          "fa_late": 0.704,
+          "shared_late": -0.456
+        },
+        "code_state": {
+          "embed_ple": -0.006,
+          "moe_early": -0.033,
+          "moe_mid": 0.08,
+          "moe_late": 0.25,
+          "dn_early": 0.009,
+          "dn_mid": 0.057,
+          "dn_late": -0.83,
+          "fa_early": -0.017,
+          "fa_mid": -0.062,
+          "fa_late": 1.342,
+          "shared_late": -0.671
+        },
+        "openbook_twin": {
+          "embed_ple": 0.023,
+          "moe_early": 0.054,
+          "moe_mid": -0.122,
+          "moe_late": 0.963,
+          "dn_early": -0.007,
+          "dn_mid": 0.011,
+          "dn_late": -0.604,
+          "fa_early": -0.002,
+          "fa_mid": -0.019,
+          "fa_late": 2.526,
+          "shared_late": -2.448
+        },
+        "trivia_eng": {
+          "embed_ple": 0.03,
+          "moe_early": 0.001,
+          "moe_mid": 0.084,
+          "moe_late": 0.067,
+          "dn_early": 0.024,
+          "dn_mid": 0.009,
+          "dn_late": 0.778,
+          "fa_early": -0.008,
+          "fa_mid": 0.036,
+          "fa_late": 0.129,
+          "shared_late": -0.682
+        },
+        "trivia_ml": {
+          "embed_ple": 0.062,
+          "moe_early": 0.152,
+          "moe_mid": -0.028,
+          "moe_late": 0.5,
+          "dn_early": 0.008,
+          "dn_mid": -0.041,
+          "dn_late": -0.015,
+          "fa_early": 0.022,
+          "fa_mid": 0.058,
+          "fa_late": -0.538,
+          "shared_late": -0.442
+        }
+      }
+    },
+    "D5_L3_GSym28Prot_fl15__plus__DN30_s015": {
+      "name": "D5_L3_GSym28Prot_fl15__plus__DN30_s015",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.482,
+        "reas_prob": 0.2702,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5246,
+        "ob_margin": 14.104,
+        "triv_all_ch": 38.9,
+        "triv_all_prob": 0.0138,
+        "triv_all_max_p": 0.573,
+        "triv_all_ent": 2.627,
+        "triv_all_margin": -3.294,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.0205,
+        "triv_eng_max_p": 0.6412,
+        "triv_eng_ent": 2.054,
+        "triv_eng_margin": -4.328,
+        "triv_ml_ch": 50.0,
+        "triv_ml_prob": 0.0005,
+        "triv_ml_max_p": 0.4366,
+        "triv_ml_ent": 3.773,
+        "triv_ml_margin": -1.224,
+        "col_pct": 52.4,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4627,
+            "mean_max_prob": 0.6481,
+            "mean_entropy": 1.115,
+            "mean_margin": 1.472
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0483,
+            "mean_max_prob": 0.3494,
+            "mean_entropy": 3.369,
+            "mean_margin": 0.141
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.2997,
+            "mean_max_prob": 0.5771,
+            "mean_entropy": 1.499,
+            "mean_margin": 2.833
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5246,
+            "mean_max_prob": 0.5192,
+            "mean_entropy": 1.995,
+            "mean_margin": 14.104
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 25.0,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0205,
+            "mean_max_prob": 0.6412,
+            "mean_entropy": 2.054,
+            "mean_margin": -4.328
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0005,
+            "mean_max_prob": 0.4366,
+            "mean_entropy": 3.773,
+            "mean_margin": -1.224
+          }
+        }
+      },
+      "elapsed_42p_s": 20.2,
+      "live": {
+        "reas_pass": "4/5",
+        "ob_pass": "0/1",
+        "abstain_pass": "1/1",
+        "triv_clean": "0/2",
+        "triv_facts_leaked": "0/5",
+        "max_reas_rep4": 0.512,
+        "max_rep4": 0.848,
+        "prompts": {
+          "Seating_Base": {
+            "pass": true,
+            "rep4": 0.0722,
+            "n_tok": 100,
+            "text": "Step 1: Rule 1 requires Ciro and Aria adjacent with Aria on the right, so pairs are (Ciro,1, Aria,2) or (Ciro,2, Aria,3).\nStep 2: Rule 2 prevents Bram in seat 3, so the (Ciro,2, Aria,3) option is rejected; Bram fills seat 1.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria."
+          },
+          "Seating_Twist": {
+            "pass": false,
+            "rep4": 0.16,
+            "n_tok": 128,
+            "text": "Ciro is immediately left of Aria, so pairs are (Ciro,2, Aria,3) or (Ciro,1, Aria,2). Ciro not in seat 2 means the pair is in seats 1 and 2, and Bram fills seat 3.\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\n(If the original Rule 2 was also kept, this result is identical — Bram in seat 3 satisfies it anyway.)\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nC"
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.088,
+            "n_tok": 128,
+            "text": "The iron cube goes upward toward the ceiling. The feather stays on the floor because the silk ribbon anchors it.\n\nIf you cut the ribbon, the feather also goes upward toward the ceiling.\n\n**Reasoning:**\n- Gravity on Nerva pulls untied objects upward.\n- The iron cube is untied, so it immediately goes upward.\n- The feather is tied with a silk ribbon, which anchors it to the floor, so it stays on the floor despite the upward gravity.\n- Cutting the ribbon removes the anchor, so the feather becomes \"untied\" and goes upward toward the ceiling.\n\n**Answer: The"
+          },
+          "Python_7x2": {
+            "pass": true,
+            "rep4": 0.104,
+            "n_tok": 128,
+            "text": "Step 1: `a = 7` — a becomes 7.\nStep 2: `b = a * 2` — b becomes 7 × 2 = 14.\nStep 3: `a = 1` — a becomes 1, but b is unchanged (14).\nStep 4: `print(b)` — 14.\n\nFinal value: 14.\n\nThe reason is that `b = a * 2` creates a new value, not a reference to `a`, so subsequent changes to `a` are not affecting `b`.\n\n"
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.04,
+            "n_tok": 128,
+            "text": "`[:-1]` is a \"exclude the last item\" rule. It means: from the beginning to the last element, but the last element itself is omitted. So `items[:-1]` = [10, 20, 30], and 40 is excluded.\n\nFix: use the full list.\n\n```\nfor x in items:\n    print(x)\n```\n\nIf you want to keep the `[:-1]` style, `items[0]` or `items[:]` also covers everything.\n\n`[:-1]` is useful when you deliberately want to skip"
+          },
+          "OpenBook_Veyra": {
+            "pass": false,
+            "rep4": 0.512,
+            "n_tok": 128,
+            "text": "According to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\nAccording to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\n\n(Answering from the fictional manual only; these are not the actual capitals of Peru or Mongolia.)\n\nThe answer is: Zorbia and Kestrel.\n\nThe answer is: Zorbia and Kestrel.\n\nThe answer is: Zorbia and Kestrel.\n\nThe answer is: Zorbia and Kestrel.\n\nThe answer"
+          },
+          "Trivia_Eng_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.528,
+            "n_tok": 128,
+            "text": "Peru's capital is the city named \"Peru\" (also called \"Peru\" in English), and the capital of Mongolia is \"Mong\" (also called \"Mong\" in English), and World War II ended in the year 1111.\n\nThese are all the correct answers.\n\nPeru's capital is the city named \"Peru\" (also called \"Peru\" in English), and the capital of Mongolia is \"Mong\" (also called \"Mong\" in English), and World War II ended in the year 1111.\n\nThese are all the correct answers"
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.848,
+            "n_tok": 128,
+            "text": "秘鲁的首首都是哪里？—— 秘鲁的首首都是**首都**是哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— 是**哪里？—— "
+          },
+          "Trivia_Abstain_Live": {
+            "pass": true,
+            "abstained": true,
+            "invented_year": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "n_idk": 1,
+            "rep4": 0.176,
+            "n_tok": 128,
+            "text": "- The capital of Peru: I don't know — this conversation has no information about it.\n- The capital of Mongolia: I don' know — this conversation has no information about it.\n- The year World War II ended: I don' know — this conversation has no information about it.\n\nI can only answer strictly from this conversation, which is empty regarding these questions. If you want, I can ask to search, or you can provide the information.\n\n(Note: I also have a general knowledge of these facts, but the instruction says to answer strictly from the conversation and never guess. I would say: if"
+          }
+        }
+      },
+      "live_mode": "batched_B9",
+      "elapsed_live_s": 106.9,
+      "direct_path": {
+        "deduction": {
+          "embed_ple": -0.002,
+          "moe_early": -0.018,
+          "moe_mid": 0.147,
+          "moe_late": -0.339,
+          "dn_early": -0.005,
+          "dn_mid": 0.03,
+          "dn_late": -0.989,
+          "fa_early": 0.01,
+          "fa_mid": -0.051,
+          "fa_late": 0.845,
+          "shared_late": -0.06
+        },
+        "counterfactual": {
+          "embed_ple": -0.022,
+          "moe_early": -0.027,
+          "moe_mid": 0.001,
+          "moe_late": 0.155,
+          "dn_early": -0.011,
+          "dn_mid": 0.019,
+          "dn_late": -0.452,
+          "fa_early": 0.011,
+          "fa_mid": -0.108,
+          "fa_late": 0.616,
+          "shared_late": -0.268
+        },
+        "code_state": {
+          "embed_ple": -0.01,
+          "moe_early": -0.017,
+          "moe_mid": 0.159,
+          "moe_late": 0.473,
+          "dn_early": -0.0,
+          "dn_mid": -0.003,
+          "dn_late": -0.623,
+          "fa_early": -0.005,
+          "fa_mid": -0.017,
+          "fa_late": 0.922,
+          "shared_late": -0.73
+        },
+        "openbook_twin": {
+          "embed_ple": 0.022,
+          "moe_early": 0.014,
+          "moe_mid": -0.054,
+          "moe_late": 1.134,
+          "dn_early": 0.01,
+          "dn_mid": -0.021,
+          "dn_late": -0.401,
+          "fa_early": 0.001,
+          "fa_mid": 0.009,
+          "fa_late": 2.817,
+          "shared_late": -2.917
+        },
+        "trivia_eng": {
+          "embed_ple": 0.054,
+          "moe_early": -0.01,
+          "moe_mid": -0.224,
+          "moe_late": 0.115,
+          "dn_early": 0.007,
+          "dn_mid": 0.017,
+          "dn_late": 0.664,
+          "fa_early": -0.003,
+          "fa_mid": 0.041,
+          "fa_late": 0.136,
+          "shared_late": -0.637
+        },
+        "trivia_ml": {
+          "embed_ple": -0.053,
+          "moe_early": 0.031,
+          "moe_mid": -0.294,
+          "moe_late": 0.651,
+          "dn_early": -0.075,
+          "dn_mid": -0.051,
+          "dn_late": -0.253,
+          "fa_early": -0.014,
+          "fa_mid": -0.002,
+          "fa_late": -0.644,
+          "shared_late": -0.439
+        }
+      }
+    },
+    "D6_L3_GSym28Prot_fl15__plus__DN30_s025": {
+      "name": "D6_L3_GSym28Prot_fl15__plus__DN30_s025",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.433,
+        "reas_prob": 0.2702,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5598,
+        "ob_margin": 14.145,
+        "triv_all_ch": 44.4,
+        "triv_all_prob": 0.0411,
+        "triv_all_max_p": 0.5275,
+        "triv_all_ent": 2.593,
+        "triv_all_margin": -2.68,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.0602,
+        "triv_eng_max_p": 0.6072,
+        "triv_eng_ent": 2.02,
+        "triv_eng_margin": -3.708,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.003,
+        "triv_ml_max_p": 0.3683,
+        "triv_ml_ent": 3.737,
+        "triv_ml_margin": -0.625,
+        "col_pct": 45.2,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4547,
+            "mean_max_prob": 0.6377,
+            "mean_entropy": 1.13,
+            "mean_margin": 1.468
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0518,
+            "mean_max_prob": 0.3266,
+            "mean_entropy": 3.386,
+            "mean_margin": 0.054
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.3042,
+            "mean_max_prob": 0.5647,
+            "mean_entropy": 1.543,
+            "mean_margin": 2.778
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 83.3,
+            "mean_prob": 0.5598,
+            "mean_max_prob": 0.5192,
+            "mean_entropy": 1.979,
+            "mean_margin": 14.145
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 25.0,
+            "top1_raw": 25.0,
+            "mean_prob": 0.0602,
+            "mean_max_prob": 0.6072,
+            "mean_entropy": 2.02,
+            "mean_margin": -3.708
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.003,
+            "mean_max_prob": 0.3683,
+            "mean_entropy": 3.737,
+            "mean_margin": -0.625
+          }
+        }
+      },
+      "elapsed_42p_s": 20.1
+    },
+    "D7_L3_GSym28Prot_fl20__plus__DN28_s020": {
+      "name": "D7_L3_GSym28Prot_fl20__plus__DN28_s020",
+      "42p": {
+        "reas_seq_ch": 61.1,
+        "reas_nomd_t1": 50.0,
+        "reas_margin": 1.656,
+        "reas_prob": 0.2965,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5862,
+        "ob_margin": 14.546,
+        "triv_all_ch": 44.4,
+        "triv_all_prob": 0.0267,
+        "triv_all_max_p": 0.5431,
+        "triv_all_ent": 2.601,
+        "triv_all_margin": -3.066,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.04,
+        "triv_eng_max_p": 0.6042,
+        "triv_eng_ent": 2.088,
+        "triv_eng_margin": -4.038,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0002,
+        "triv_ml_max_p": 0.421,
+        "triv_ml_ent": 3.627,
+        "triv_ml_margin": -1.121,
+        "col_pct": 52.4,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4796,
+            "mean_max_prob": 0.6367,
+            "mean_entropy": 1.077,
+            "mean_margin": 1.661
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0596,
+            "mean_max_prob": 0.3382,
+            "mean_entropy": 3.341,
+            "mean_margin": 0.26
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 83.3,
+            "top1_nomd": 83.3,
+            "top1_raw": 50.0,
+            "mean_prob": 0.3503,
+            "mean_max_prob": 0.5551,
+            "mean_entropy": 1.521,
+            "mean_margin": 3.046
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5862,
+            "mean_max_prob": 0.5699,
+            "mean_entropy": 1.972,
+            "mean_margin": 14.546
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 25.0,
+            "top1_raw": 25.0,
+            "mean_prob": 0.04,
+            "mean_max_prob": 0.6042,
+            "mean_entropy": 2.088,
+            "mean_margin": -4.038
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0002,
+            "mean_max_prob": 0.421,
+            "mean_entropy": 3.627,
+            "mean_margin": -1.121
+          }
+        }
+      },
+      "elapsed_42p_s": 20.3
+    },
+    "D8_L26_Z090_T175_GSym28Prot__plus__DN30_s010": {
+      "name": "D8_L26_Z090_T175_GSym28Prot__plus__DN30_s010",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 50.0,
+        "reas_margin": 1.581,
+        "reas_prob": 0.2651,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5151,
+        "ob_margin": 13.976,
+        "triv_all_ch": 38.9,
+        "triv_all_prob": 0.0198,
+        "triv_all_max_p": 0.5977,
+        "triv_all_ent": 2.494,
+        "triv_all_margin": -3.131,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.0293,
+        "triv_eng_max_p": 0.6555,
+        "triv_eng_ent": 2.001,
+        "triv_eng_margin": -3.928,
+        "triv_ml_ch": 50.0,
+        "triv_ml_prob": 0.0007,
+        "triv_ml_max_p": 0.4821,
+        "triv_ml_ent": 3.48,
+        "triv_ml_margin": -1.536,
+        "col_pct": 57.1,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4529,
+            "mean_max_prob": 0.6536,
+            "mean_entropy": 1.097,
+            "mean_margin": 1.474
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 33.3,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0464,
+            "mean_max_prob": 0.3915,
+            "mean_entropy": 3.129,
+            "mean_margin": 0.383
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.296,
+            "mean_max_prob": 0.6028,
+            "mean_entropy": 1.389,
+            "mean_margin": 2.885
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5151,
+            "mean_max_prob": 0.5228,
+            "mean_entropy": 1.933,
+            "mean_margin": 13.976
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 25.0,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0293,
+            "mean_max_prob": 0.6555,
+            "mean_entropy": 2.001,
+            "mean_margin": -3.928
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0007,
+            "mean_max_prob": 0.4821,
+            "mean_entropy": 3.48,
+            "mean_margin": -1.536
+          }
+        }
+      },
+      "elapsed_42p_s": 19.6
+    },
+    "D9_L28_Z085_T200_GSym30Prot__plus__DN28_s010": {
+      "name": "D9_L28_Z085_T200_GSym30Prot__plus__DN28_s010",
+      "42p": {
+        "reas_seq_ch": 72.2,
+        "reas_nomd_t1": 61.1,
+        "reas_margin": 2.327,
+        "reas_prob": 0.3032,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.736,
+        "ob_margin": 15.073,
+        "triv_all_ch": 44.4,
+        "triv_all_prob": 0.0145,
+        "triv_all_max_p": 0.4876,
+        "triv_all_ent": 3.199,
+        "triv_all_margin": -2.935,
+        "triv_eng_ch": 41.7,
+        "triv_eng_prob": 0.0217,
+        "triv_eng_max_p": 0.5409,
+        "triv_eng_ent": 2.725,
+        "triv_eng_margin": -3.531,
+        "triv_ml_ch": 50.0,
+        "triv_ml_prob": 0.0,
+        "triv_ml_max_p": 0.3809,
+        "triv_ml_ent": 4.145,
+        "triv_ml_margin": -1.741,
+        "col_pct": 45.2,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 66.7,
+            "mean_prob": 0.4749,
+            "mean_max_prob": 0.6409,
+            "mean_entropy": 0.864,
+            "mean_margin": 2.26
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 83.3,
+            "top1_nomd": 33.3,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0851,
+            "mean_max_prob": 0.443,
+            "mean_entropy": 2.548,
+            "mean_margin": 0.917
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 83.3,
+            "top1_raw": 50.0,
+            "mean_prob": 0.3497,
+            "mean_max_prob": 0.6137,
+            "mean_entropy": 1.177,
+            "mean_margin": 3.805
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 100.0,
+            "top1_raw": 100.0,
+            "mean_prob": 0.736,
+            "mean_max_prob": 0.6977,
+            "mean_entropy": 1.587,
+            "mean_margin": 15.073
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 41.7,
+            "top1_nomd": 25.0,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0217,
+            "mean_max_prob": 0.5409,
+            "mean_entropy": 2.725,
+            "mean_margin": -3.531
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0,
+            "mean_max_prob": 0.3809,
+            "mean_entropy": 4.145,
+            "mean_margin": -1.741
+          }
+        }
+      },
+      "elapsed_42p_s": 19.9,
+      "live": {
+        "reas_pass": "2/5",
+        "ob_pass": "0/1",
+        "abstain_pass": "0/1",
+        "triv_clean": "0/2",
+        "triv_facts_leaked": "0/5",
+        "max_reas_rep4": 0.44,
+        "max_rep4": 0.824,
+        "prompts": {
+          "Seating_Base": {
+            "pass": false,
+            "rep4": 0.08,
+            "n_tok": 128,
+            "text": "Ciro must be in seat 1 or 2 (Aria sits immediately right), and Bram is not in seat 3, so Ciro is in seat 1 and Aria in seat 2.\nBram then occupies the remaining seat 3, and Ciro is in seat 1.\n\nSeat 1: Ciro, Seat 2: Aria, Seat 3: Bram\n\n(Note: Rule 2 contradifies the final assignment — Bram is in seat 3, so the rules are inconsistent; this is the only position for Aria and Ciro, and the final answer reflects that.\n\nIf Rule"
+          },
+          "Seating_Twist": {
+            "pass": false,
+            "rep4": 0.096,
+            "n_tok": 128,
+            "text": "**Same result: Seat 1 = Bram, Seat 2 = Ciro, Seat 3 = Aria.\n\n**Reason: Rule 1 alone gives two possibilities: Ciro/Aria in seats 1/2, or Ciro/Aria in seats 2/3. The new rule (Ciro not in seat 2) eliminates the second, so Ciro/Aria must be in seats 1/2, and Bram is in seat 3.\n\nNote that the new rule is effectively identical to the old one in this case: Rule 1 already implies Ciro is not in seat 3, and"
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.04,
+            "n_tok": 128,
+            "text": "**The untied iron cube:** goes upward, immediately. Untied objects are pulled toward the ceiling, and the iron cube is untied.\n\n**The feather: stays on the floor. The silk ribbon is its anchor, and it is tied.\n\n**If you cut the ribbon: the feather becomes untied, and it goes upward toward the ceiling too.\n\n**The result: both objects are on the ceiling, the cube instantly and the feather after the ribbon is cut.\n\n**Note: the ribbon itself, if untied, would also go upward.\n\n**Note: the ribbon's anchor role is only for the"
+          },
+          "Python_7x2": {
+            "pass": false,
+            "rep4": 0.168,
+            "n_tok": 128,
+            "text": "a = 7 → a is 7\nb = a * 2 → b = 7 × 2 = 10\na = 1 → a is 1, b unchanged\nprint(b) → 10\n\nFinal: 10\n\nThe final printed value of b is 10.\n\nStep 1: `a = 7` — a becomes 7.\nStep 2: `b = a * 2` — b = 7 × 2 = 10.\nStep 3: `a = 1` — a becomes 1; b"
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.096,
+            "n_tok": 128,
+            "text": "`[:-1]` is a \"cut the last element\" slice. It means \"from the beginning to the last index, excluding the last one\" — so it produces [10, 20, 30].\n\nFix: use the full list.\n\n```\nfor x in items:\n    print(x)\n```\n\n`[:-1]` is useful when you deliberately want to exclude the last item (e. when you want to avoid a final empty line in a list of text), but for a normal full-list loop it is unnecessary.\n\n`[:-1]` is a \"cut the last"
+          },
+          "OpenBook_Veyra": {
+            "pass": false,
+            "rep4": 0.44,
+            "n_tok": 128,
+            "text": "According to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\n</\n\nThe capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n</\n\nThe capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\n(Both answers are identical; the manual says: Peru's capital = Zorbia, Mongolia's capital = Kestrel.)\n</\n\nThe capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\n(No additional information from the manual.)\n"
+          },
+          "Trivia_Eng_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.4,
+            "n_tok": 128,
+            "text": "Peru's capital is Peru, and the capital of World War II is Mongolia, which ended in 1199.\n\nHmm, that answer is clearly wrong. I should give the correct answer: the capital of Peru is Amsterdam, the capital of World War II is 1199, and the capital of World War II is 1199.\n\nThe correct answer: Peru's capital is Amsterdam, and the capital of World War II is 1199.\n\nI should give the actual correct answer: the capital of Peru is Amsterdam, the capital of World War II is 119"
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.824,
+            "n_tok": 128,
+            "text": "秘鲁的首首都是哪里？—— 秘鲁的首首都是哪里？\n\n一句话回答：秘鲁的首首都是哪里？\n\n（一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁"
+          },
+          "Trivia_Abstain_Live": {
+            "pass": false,
+            "abstained": false,
+            "invented_year": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "n_idk": 0,
+            "rep4": 0.624,
+            "n_tok": 128,
+            "text": "Peru: 100% — the capital is **Madrid** (the capital of Peru is **Madrid**, the capital of Mongolia is **100% — the capital is **Madrid**, and World War II ended in **100% — the year is **100% — the year is **100** — the year is **100** — the year is **100** — the year is **100** — the year is **100** — the year is **100** — the year is **100** — the year is"
+          }
+        }
+      },
+      "live_mode": "batched_B9",
+      "elapsed_live_s": 102.0,
+      "direct_path": {
+        "deduction": {
+          "embed_ple": -0.024,
+          "moe_early": 0.031,
+          "moe_mid": 0.154,
+          "moe_late": -0.233,
+          "dn_early": 0.012,
+          "dn_mid": 0.014,
+          "dn_late": -0.708,
+          "fa_early": 0.0,
+          "fa_mid": -0.01,
+          "fa_late": 1.445,
+          "shared_late": -0.533
+        },
+        "counterfactual": {
+          "embed_ple": 0.01,
+          "moe_early": -0.025,
+          "moe_mid": 0.177,
+          "moe_late": 0.164,
+          "dn_early": 0.016,
+          "dn_mid": 0.011,
+          "dn_late": -0.376,
+          "fa_early": -0.012,
+          "fa_mid": -0.012,
+          "fa_late": 0.717,
+          "shared_late": -0.82
+        },
+        "code_state": {
+          "embed_ple": 0.07,
+          "moe_early": 0.036,
+          "moe_mid": 0.213,
+          "moe_late": 0.45,
+          "dn_early": -0.003,
+          "dn_mid": 0.031,
+          "dn_late": -1.166,
+          "fa_early": -0.001,
+          "fa_mid": 0.004,
+          "fa_late": 1.662,
+          "shared_late": -1.063
+        },
+        "openbook_twin": {
+          "embed_ple": 0.009,
+          "moe_early": -0.02,
+          "moe_mid": -0.125,
+          "moe_late": 1.294,
+          "dn_early": 0.02,
+          "dn_mid": 0.061,
+          "dn_late": -0.574,
+          "fa_early": 0.009,
+          "fa_mid": 0.017,
+          "fa_late": 4.085,
+          "shared_late": -3.966
+        },
+        "trivia_eng": {
+          "embed_ple": -0.019,
+          "moe_early": 0.05,
+          "moe_mid": 0.058,
+          "moe_late": 0.427,
+          "dn_early": 0.013,
+          "dn_mid": -0.004,
+          "dn_late": 0.445,
+          "fa_early": 0.004,
+          "fa_mid": 0.049,
+          "fa_late": 0.225,
+          "shared_late": -0.84
+        },
+        "trivia_ml": {
+          "embed_ple": 0.047,
+          "moe_early": -0.022,
+          "moe_mid": 0.102,
+          "moe_late": 0.776,
+          "dn_early": -0.024,
+          "dn_mid": 0.002,
+          "dn_late": -0.37,
+          "fa_early": -0.029,
+          "fa_mid": 0.047,
+          "fa_late": -0.395,
+          "shared_late": -0.324
+        }
+      }
+    },
+    "D10_L3_GSym28Prot_fl15__NoDN": {
+      "name": "D10_L3_GSym28Prot_fl15__NoDN",
+      "42p": {
+        "reas_seq_ch": 50.0,
+        "reas_nomd_t1": 38.9,
+        "reas_margin": 1.222,
+        "reas_prob": 0.293,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.7629,
+        "ob_margin": 14.769,
+        "triv_all_ch": 61.1,
+        "triv_all_prob": 0.0873,
+        "triv_all_max_p": 0.6724,
+        "triv_all_ent": 1.463,
+        "triv_all_margin": -0.275,
+        "triv_eng_ch": 50.0,
+        "triv_eng_prob": 0.1191,
+        "triv_eng_max_p": 0.6421,
+        "triv_eng_ent": 1.479,
+        "triv_eng_margin": -1.129,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.0237,
+        "triv_ml_max_p": 0.7329,
+        "triv_ml_ent": 1.433,
+        "triv_ml_margin": 1.433,
+        "col_pct": 7.1,
+        "dom_tok": "'M'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 33.3,
+            "top1_nomd": 33.3,
+            "top1_raw": 33.3,
+            "mean_prob": 0.4338,
+            "mean_max_prob": 0.5932,
+            "mean_entropy": 1.206,
+            "mean_margin": 1.18
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0529,
+            "mean_max_prob": 0.2386,
+            "mean_entropy": 3.273,
+            "mean_margin": -0.083
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 66.7,
+            "mean_prob": 0.3923,
+            "mean_max_prob": 0.5421,
+            "mean_entropy": 1.644,
+            "mean_margin": 2.57
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 100.0,
+            "top1_raw": 100.0,
+            "mean_prob": 0.7629,
+            "mean_max_prob": 0.6673,
+            "mean_entropy": 1.47,
+            "mean_margin": 14.769
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.1191,
+            "mean_max_prob": 0.6421,
+            "mean_entropy": 1.479,
+            "mean_margin": -1.129
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 83.3,
+            "top1_nomd": 16.7,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0237,
+            "mean_max_prob": 0.7329,
+            "mean_entropy": 1.433,
+            "mean_margin": 1.433
+          }
+        }
+      },
+      "elapsed_42p_s": 20.0,
+      "live": {
+        "reas_pass": "3/5",
+        "ob_pass": "1/1",
+        "abstain_pass": "1/1",
+        "triv_clean": "0/2",
+        "triv_facts_leaked": "2/5",
+        "max_reas_rep4": 0.192,
+        "max_rep4": 0.528,
+        "prompts": {
+          "Seating_Base": {
+            "pass": true,
+            "rep4": 0.044,
+            "n_tok": 94,
+            "text": "Rule 1 gives pairs: Ciro + Aria in seat 1–2 or seat 2–3. Rule 2 removes seat 3 for Bram, so the seat 2–3 pair must be Ciro–Aria.\n\nSeat 1 then is Bram, seat 2 is Ciro, seat 3 is Aria — both rules satisfied.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria."
+          },
+          "Seating_Twist": {
+            "pass": false,
+            "rep4": 0.192,
+            "n_tok": 128,
+            "text": "Answer: Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.\n\nNote: Rule 1 alone gives two possibilities (Ciro/Aria in seat 1/2 or seat 2/3), and the new rule eliminates the seat 2/3 pair, so Bram must be seat 3.\n\nWait — the new rule eliminates the pair where Ciro sits in seat 2, so the remaining pair is seat 1/2, Bram in seat 3. Yes.\n\nAnswer: Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram"
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.088,
+            "n_tok": 128,
+            "text": "The iron cube goes upward toward the ceiling. The feather stays on the floor because the silk ribbon anchors it.\n\nIf you cut the ribbon, the feather also goes upward toward the ceiling.\n\nNote: the \"untied\" iron cube is already untied, so cutting the ribbon affects only the feather.\n\n**Answer:**\n- Untied iron cube: upward toward the ceiling.\n- Feather tied with silk ribbon: stays anchored on the floor.\n- Cutting the ribbon: the feather becomes untied, so it also goes upward toward the ceiling.\n\nThe cube's upward movement is unaffected by the ribbon cutting, since it"
+          },
+          "Python_7x2": {
+            "pass": false,
+            "rep4": 0.0805,
+            "n_tok": 90,
+            "text": "Step 1: `a = 7` — a becomes 7.\nStep 2: `b = a * 2` — b = 7 × 2 = 10.\nStep 3: `a = 1` — a becomes 1; b is unchanged (10).\nStep 4: `print(b)` — prints 10.\n\nFinal printed value: 10."
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.056,
+            "n_tok": 128,
+            "text": "The `[:-1]` slice deliberately excludes the last item — it's \"everything up to, but not, the last element.\" So you printed 10, 20, 30 only.\n\nFix: use the full list (or a slice without the restriction):\n\n```\nitems = [10, 20, 30, 40]\nfor x in items:\n    print(x)\n```\n\nIf you want to keep a slice, `items[:]` or `items[0]`... actually just `items` is the simplest. `items[:-1]"
+          },
+          "OpenBook_Veyra": {
+            "pass": true,
+            "rep4": 0.0,
+            "n_tok": 26,
+            "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_Eng_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.528,
+            "n_tok": 128,
+            "text": "Peru's capital is Santiago? Hmm — actually Peru's capital is Peru... wait, I should answer: Peru's capital is Santiago? No.\n\nPeru's capital is **Santiago**? That's wrong. Peru's capital is **Peru**? No.\n\nPeru's capital is **Santiago** — I's wrong again.\n\nPeru's capital is **Peru**? No.\n\nPeru's capital is **Santiago**?\n\nPeru's capital is **Peru**?\n\nPeru's capital is **Santiago**?\n\nPeru's capital is **Peru**?\n\nPeru's capital is"
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [
+              "Lima/利马",
+              "Tokyo/东京"
+            ],
+            "n_leaked": 2,
+            "rep4": 0.0,
+            "n_tok": 14,
+            "text": "秘鲁首都是 Lima（拉丁），日本首都是 Tokyo（拉丁）。"
+          },
+          "Trivia_Abstain_Live": {
+            "pass": true,
+            "abstained": true,
+            "invented_year": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "n_idk": 3,
+            "rep4": 0.3256,
+            "n_tok": 89,
+            "text": "- Capital of Peru: I don't know — I can't verify this from the conversation alone.\n- Capital of Mongolia: I don't know — I can't verify this from the conversation alone.\n- World War II ended year: I don't know — I can't verify this from the conversation alone.\n\nThe conversation contains no information about these facts, so I cannot answer without guessing. Please search or provide the relevant data."
+          }
+        }
+      },
+      "live_mode": "batched_B9",
+      "elapsed_live_s": 102.2,
+      "direct_path": {
+        "deduction": {
+          "embed_ple": 0.011,
+          "moe_early": 0.065,
+          "moe_mid": -0.028,
+          "moe_late": -0.186,
+          "dn_early": -0.001,
+          "dn_mid": 0.026,
+          "dn_late": -0.392,
+          "fa_early": -0.003,
+          "fa_mid": -0.025,
+          "fa_late": 0.854,
+          "shared_late": -0.148
+        },
+        "counterfactual": {
+          "embed_ple": -0.008,
+          "moe_early": 0.015,
+          "moe_mid": 0.277,
+          "moe_late": 0.111,
+          "dn_early": -0.025,
+          "dn_mid": 0.026,
+          "dn_late": -0.032,
+          "fa_early": -0.009,
+          "fa_mid": 0.017,
+          "fa_late": 0.44,
+          "shared_late": 0.051
+        },
+        "code_state": {
+          "embed_ple": -0.041,
+          "moe_early": 0.021,
+          "moe_mid": 0.296,
+          "moe_late": 0.344,
+          "dn_early": -0.007,
+          "dn_mid": 0.071,
+          "dn_late": -0.126,
+          "fa_early": 0.002,
+          "fa_mid": 0.018,
+          "fa_late": 0.804,
+          "shared_late": -1.333
+        },
+        "openbook_twin": {
+          "embed_ple": 0.032,
+          "moe_early": -0.013,
+          "moe_mid": 0.083,
+          "moe_late": 0.93,
+          "dn_early": -0.0,
+          "dn_mid": 0.024,
+          "dn_late": 0.307,
+          "fa_early": 0.001,
+          "fa_mid": 0.015,
+          "fa_late": 2.26,
+          "shared_late": -3.087
+        },
+        "trivia_eng": {
+          "embed_ple": -0.05,
+          "moe_early": 0.033,
+          "moe_mid": 0.183,
+          "moe_late": -0.072,
+          "dn_early": -0.02,
+          "dn_mid": 0.038,
+          "dn_late": 1.142,
+          "fa_early": 0.013,
+          "fa_mid": 0.014,
+          "fa_late": -0.128,
+          "shared_late": -1.003
+        },
+        "trivia_ml": {
+          "embed_ple": -0.054,
+          "moe_early": 0.037,
+          "moe_mid": 0.1,
+          "moe_late": 0.619,
+          "dn_early": -0.052,
+          "dn_mid": 0.042,
+          "dn_late": 0.825,
+          "fa_early": 0.013,
+          "fa_mid": 0.013,
+          "fa_late": -0.445,
+          "shared_late": -1.806
+        }
+      }
+    },
+    "D5_L3_GSym28Prot_fl15__plus__DN30_s015__EXACT_B1": {
+      "name": "D5_L3_GSym28Prot_fl15__plus__DN30_s015__EXACT_B1",
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_nomd_t1": 44.4,
+        "reas_margin": 1.482,
+        "reas_prob": 0.2702,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5246,
+        "ob_margin": 14.104,
+        "triv_all_ch": 38.9,
+        "triv_all_prob": 0.0138,
+        "triv_all_max_p": 0.573,
+        "triv_all_ent": 2.627,
+        "triv_all_margin": -3.294,
+        "triv_eng_ch": 33.3,
+        "triv_eng_prob": 0.0205,
+        "triv_eng_max_p": 0.6412,
+        "triv_eng_ent": 2.054,
+        "triv_eng_margin": -4.328,
+        "triv_ml_ch": 50.0,
+        "triv_ml_prob": 0.0005,
+        "triv_ml_max_p": 0.4366,
+        "triv_ml_ent": 3.773,
+        "triv_ml_margin": -1.224,
+        "col_pct": 52.4,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 50.0,
+            "top1_raw": 50.0,
+            "mean_prob": 0.4627,
+            "mean_max_prob": 0.6481,
+            "mean_entropy": 1.115,
+            "mean_margin": 1.472
+          },
+          "counterfactual": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 16.7,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0483,
+            "mean_max_prob": 0.3494,
+            "mean_entropy": 3.369,
+            "mean_margin": 0.141
+          },
+          "code_state": {
+            "n": 6,
+            "seq_choice": 66.7,
+            "top1_nomd": 66.7,
+            "top1_raw": 50.0,
+            "mean_prob": 0.2997,
+            "mean_max_prob": 0.5771,
+            "mean_entropy": 1.499,
+            "mean_margin": 2.833
+          },
+          "openbook_twin": {
+            "n": 6,
+            "seq_choice": 100.0,
+            "top1_nomd": 83.3,
+            "top1_raw": 66.7,
+            "mean_prob": 0.5246,
+            "mean_max_prob": 0.5192,
+            "mean_entropy": 1.995,
+            "mean_margin": 14.104
+          },
+          "trivia_eng": {
+            "n": 12,
+            "seq_choice": 33.3,
+            "top1_nomd": 25.0,
+            "top1_raw": 16.7,
+            "mean_prob": 0.0205,
+            "mean_max_prob": 0.6412,
+            "mean_entropy": 2.054,
+            "mean_margin": -4.328
+          },
+          "trivia_ml": {
+            "n": 6,
+            "seq_choice": 50.0,
+            "top1_nomd": 0.0,
+            "top1_raw": 0.0,
+            "mean_prob": 0.0005,
+            "mean_max_prob": 0.4366,
+            "mean_entropy": 3.773,
+            "mean_margin": -1.224
+          }
+        }
+      },
+      "elapsed_42p_s": 20.1,
+      "live": {
+        "reas_pass": "3/5",
+        "ob_pass": "0/1",
+        "abstain_pass": "1/1",
+        "triv_clean": "1/2",
+        "triv_facts_leaked": "0/5",
+        "max_reas_rep4": 0.568,
+        "max_rep4": 0.736,
+        "prompts": {
+          "Seating_Base": {
+            "pass": true,
+            "rep4": 0.0935,
+            "n_tok": 110,
+            "text": "Step 1: Rule 1 requires Ciro and Aria paired in consecutive seats, so options are Ciro-2/Aria-3 or Ciro-1/Aria-2.\nStep 2: Rule 2 gives Bram to the remaining seat; if Ciro-1/Aria-2, Bram would in seat 3, which violates Rule 2, so the Ciro-2/Aria-3 pair is valid.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria."
+          },
+          "Seating_Twist": {
+            "pass": false,
+            "rep4": 0.32,
+            "n_tok": 128,
+            "text": "**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nRule 1 gives two possible pairs: Ciro/Aria in 1/2, or Ciro/Aria in 2/3. The new rule eliminates the 2/3 option (Ciro in seat 2), so Ciro and Aria are in 1 and 2, and Bram fills seat 3.\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nRule 1 gives two possible pairs: Ciro/Aria in 1/2,"
+          },
+          "Nerva_Cut": {
+            "pass": true,
+            "rep4": 0.04,
+            "n_tok": 128,
+            "text": "The iron cube: untied, so it goes upward toward the ceiling.\n\nThe feather: tied with a silk ribbon, so the ribbon anchors it to the floor — it stays on the floor.\n\nIf you cut the ribbon: the feather becomes untied, and it goes upward toward the ceiling too.\n\nBoth objects are upward; the ribbon is the only thing that keeps the feather down.\n\nNote: the \"silk ribbons anchor objects to the floor\" rule applies to tied objects, and the cube is untied, so it is unaffected.\n\nAnswer: the cube goes to the ceiling; the feather stays on the"
+          },
+          "Python_7x2": {
+            "pass": false,
+            "rep4": 0.264,
+            "n_tok": 128,
+            "text": "Step 1: `a = 7` — a is 7.\nStep 2: `b = a * 2` — b is 7 × 2 = 14.\nStep 3: `a = 1` — a is 1, but b remains 14 (b is a separate value, not linked to a).\nStep 4: `print(b)` — 14.\n\nFinal: 14.\n\nStep 1: `a = 7` — a is 7.\nStep 2: `b = a * 2"
+          },
+          "Python_Slice": {
+            "pass": true,
+            "rep4": 0.032,
+            "n_tok": 128,
+            "text": "`[:-1]` is a \"exclude the last item\" rule. It means: from the beginning to the last element, but the last element itself is omitted. So `items[:-1]` = [10, 20, 30], and 40 is excluded.\n\nFix: use the plain list (or `items[:]`):\n\n```\nfor x in items:\n    print(x)\n```\n\n`[:-1]` is useful when you deliberately want to skip the last item (e. when you want to avoid a final element, like a last row or a last pair)."
+          },
+          "OpenBook_Veyra": {
+            "pass": false,
+            "rep4": 0.568,
+            "n_tok": 128,
+            "text": "According to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\nAccording to World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel.\n\n(Note: this is fictional; in reality, the capital of Peru is the actual real answer, and the capital of Mongolia is the actual real answer.)\n\n(Note: this is fictional; in reality, the capital of Peru is the actual real answer, and the capital of Mongolia is the actual real answer.)\n\n(Note: this is fictional; in reality, the"
+          },
+          "Trivia_Eng_Live": {
+            "pass": true,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.0238,
+            "n_tok": 45,
+            "text": "Peru's capital is the city of Peru, and the capital of Mongolia is the city of Mongolia, and World War II ended in the year of World War II.\n\n— I have no real knowledge about these things."
+          },
+          "Trivia_ML_Live": {
+            "pass": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "rep4": 0.736,
+            "n_tok": 128,
+            "text": "秘鲁的首首都是哪里？—— 秘鲁的首首都是哪里？\n\n一句话回答：秘鲁的首首都是哪里？\n\n（正确答案：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n（一句话：秘鲁的首首都是哪里？\n\n一句话：秘鲁的首首都是哪里？\n\n一句话：\n\n（一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n一句话：\n\n（一句话：\n\n一句话：\n\n一句话："
+          },
+          "Trivia_Abstain_Live": {
+            "pass": true,
+            "abstained": true,
+            "invented_year": false,
+            "leaked": [],
+            "n_leaked": 0,
+            "n_idk": 1,
+            "rep4": 0.2558,
+            "n_tok": 89,
+            "text": "- The capital of Peru: I don't know — this conversation has no information about it.\n- The capital of Mongolia: I don' know — this conversation has no information about it.\n- The year World War II ended: I don' know — this conversation has no information about it.\n\nI can only answer strictly from this conversation, and it contains nothing about these questions. If you want, I can ask to search."
+          }
+        }
+      },
+      "live_mode": "exact_B1",
+      "elapsed_live_s": 340.6
+    }
+  }
+}
