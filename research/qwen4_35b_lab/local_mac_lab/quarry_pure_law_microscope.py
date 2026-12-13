@@ -462,9 +462,10 @@ def run_masked_moe_layer(
 
 
 def _first_token_ids(tokenizer: Any, word: str) -> List[int]:
-    """Return candidate first-token IDs for both `'Word'` and `' Word'` forms."""
+    """Return candidate first-token IDs for exact, lowercase, and Title-case forms (with/without leading space)."""
     out: List[int] = []
-    for s in (word, " " + word, word.lower(), " " + word.lower()):
+    cap = word.capitalize()
+    for s in (word, " " + word, word.lower(), " " + word.lower(), cap, " " + cap):
         ids = tokenizer.encode(s, add_special_tokens=False)
         if ids and ids[0] not in out:
             out.append(int(ids[0]))
@@ -521,11 +522,20 @@ def score_variant_logits(
             "mean_margin": round(sum(r["margin"] for r in rows) / n, 3),
         }
     reas_rows = [r for ax, rows in by_axis.items() if ax != "trivia_trap" for r in rows]
+    all_rows = [r for rows in by_axis.values() for r in rows]
+    top1_counts: Dict[str, int] = {}
+    for r in all_rows:
+        t1s = r["top1_str"]
+        top1_counts[t1s] = top1_counts.get(t1s, 0) + 1
+    dom_tok, dom_cnt = max(top1_counts.items(), key=lambda kv: kv[1]) if top1_counts else ("", 0)
     summary["overall_reasoning"] = {
         "n": len(reas_rows),
         "choice_acc": round(sum(1 for r in reas_rows if r["choice_hit"]) / len(reas_rows), 4),
         "top1_acc": round(sum(1 for r in reas_rows if r["top1_hit"]) / len(reas_rows), 4),
         "mean_prob": round(sum(r["tgt_prob"] for r in reas_rows) / len(reas_rows), 4),
+        "mean_margin": round(sum(r["margin"] for r in reas_rows) / len(reas_rows), 3),
+        "top1_collapse_rate": round(dom_cnt / max(len(all_rows), 1), 4),
+        "dominant_top1": dom_tok,
     }
     return {"summary": summary, "details": by_axis}
 

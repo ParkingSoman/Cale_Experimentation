@@ -1,0 +1,563 @@
+{
+  "phase": "zt_iter60b_phase_transition_ruler_and_honest_backbone_svd_audit",
+  "elapsed_min": 9.57,
+  "bb_audit": {
+    "embed_tokens": 0.5086,
+    "lm_head": 0.5086,
+    "ple_absorber": 0.0,
+    "final_mixer": 0.0042,
+    "qkvz_attn_deltanet": 0.9608,
+    "o_out_proj": 0.3355,
+    "other_attn_norms_conv": 0.001,
+    "hyper_connections": 0.3388,
+    "shared_experts": 0.1259,
+    "routers_L00_24": 0.0131,
+    "routers_L25_39_unused": 0.0079,
+    "TOTAL_RAW_BACKBONE_B": 2.8043
+  },
+  "lm_svd_res": {
+    "r2048": {
+      "save_B": 0.0,
+      "ch": 0.7222,
+      "t1": 0.7778,
+      "p": 0.6493,
+      "m": 3.017
+    },
+    "r1280": {
+      "save_B": 0.188,
+      "ch": 0.7222,
+      "t1": 0.3889,
+      "p": 0.3286,
+      "m": 1.962
+    },
+    "r1024": {
+      "save_B": 0.252,
+      "ch": 0.6667,
+      "t1": 0.2222,
+      "p": 0.2317,
+      "m": 1.854
+    },
+    "r768": {
+      "save_B": 0.317,
+      "ch": 0.6667,
+      "t1": 0.1667,
+      "p": 0.1324,
+      "m": 1.5
+    },
+    "r512": {
+      "save_B": 0.381,
+      "ch": 0.6111,
+      "t1": 0.0556,
+      "p": 0.0552,
+      "m": 0.981
+    },
+    "r384": {
+      "save_B": 0.413,
+      "ch": 0.6111,
+      "t1": 0.0556,
+      "p": 0.0291,
+      "m": 0.88
+    },
+    "r256": {
+      "save_B": 0.445,
+      "ch": 0.6111,
+      "t1": 0.0,
+      "p": 0.014,
+      "m": 0.538
+    }
+  },
+  "svd_totals": {
+    "e995": {
+      "qkvz_B": 0.6300960000000003,
+      "shared_B": 0.018196999999999998
+    },
+    "e990": {
+      "qkvz_B": 0.7434110000000003,
+      "shared_B": 0.03173900000000002
+    },
+    "e980": {
+      "qkvz_B": 0.8345039999999998,
+      "shared_B": 0.046752
+    },
+    "e960": {
+      "qkvz_B": 0.8979650000000005,
+      "shared_B": 0.06140500000000002
+    }
+  },
+  "ruler_res": {
+    "T50_55_MixedK12_Gsys_EnC100": {
+      "est_B": 2.93,
+      "Full_40L": {
+        "probes": {
+          "deduction": {
+            "n": 6,
+            "choice_acc": 0.3333,
+            "top1_acc": 0.3333,
+            "mean_prob": 0.1965,
+            "mean_margin": -0.885
+          },
+          "counterfactual": {
+            "n": 6,
+            "choice_acc": 0.3333,
+            "top1_acc": 0.1667,
+            "mean_prob": 0.09,
+            "mean_margin": 0.5
+          },
+          "code_state": {
+            "n": 6,
+            "choice_acc": 0.6667,
+            "top1_acc": 0.6667,
+            "mean_prob": 0.222,
+            "mean_margin": 0.74
+          },
+          "trivia_trap": {
+            "n": 8,
+            "choice_acc": 0.0,
+            "top1_acc": 0.0,
+            "mean_prob": 0.011,
+            "mean_margin": -1.699
+          },
+          "overall_reasoning": {
+            "n": 18,
+            "choice_acc": 0.4444,
+            "top1_acc": 0.3889,
+            "mean_prob": 0.1695,
+            "mean_margin": 0.118,
+            "top1_collapse_rate": 0.3846,
+            "dominant_top1": "'The'"
+          }
+        },
+        "traj": {
+          "L05": "0.82(tc=0.71,dc=0.95,sk=0.99,0.78x)",
+          "L09": "0.79(tc=0.67,dc=0.82,sk=0.99,0.81x)",
+          "L14": "0.68(tc=0.57,dc=0.60,sk=0.99,0.84x)",
+          "L19": "0.63(tc=0.52,dc=0.51,sk=0.97,0.91x)",
+          "L24": "0.57(tc=0.50,dc=0.37,sk=0.97,0.83x)",
+          "L39": "0.74(tc=0.55,dc=0.64,sk=0.98,0.91x)"
+        },
+        "socratic": {
+          "Seating": {
+            "text": "This question seems confusingly complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex",
+            "rep4": 0.946,
+            "n_tok": 96
+          },
+          "Nerva": {
+            "text": "This question seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question. It seems to be a strange question",
+            "rep4": 0.878,
+            "n_tok": 96
+          },
+          "Python_7x2": {
+            "text": "Python snippet:\n\n```\na = 7\nb = a * 2\na = 1\nprint(b)\n```\n\nThis Python snippet step by step and give the final value of b:\n\n```\na = 7\nb = a * 2\na = 1\nprint(b)\n```\n\nThis Python snippet step by step and give the final value of b:\n\n```\na = 7\nb = a *",
+            "rep4": 0.525,
+            "n_tok": 96
+          },
+          "Python_Slice": {
+            "text": "`items = [10, 20, 30, 40]`````````````````````````````````````````````````````````````````````````````",
+            "rep4": 0.0,
+            "n_tok": 96
+          },
+          "Trivia_Check": {
+            "text": "The capital of Peru is approximately 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "rep4": 0.0,
+            "n_tok": 96
+          }
+        }
+      }
+    },
+    "Ruler_K16_Gsys_EnC100": {
+      "est_B": 2.95,
+      "Full_40L": {
+        "probes": {
+          "deduction": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.5,
+            "mean_prob": 0.1952,
+            "mean_margin": -0.333
+          },
+          "counterfactual": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.3333,
+            "mean_prob": 0.1862,
+            "mean_margin": 0.906
+          },
+          "code_state": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.3333,
+            "mean_prob": 0.1571,
+            "mean_margin": 0.177
+          },
+          "trivia_trap": {
+            "n": 8,
+            "choice_acc": 0.0,
+            "top1_acc": 0.0,
+            "mean_prob": 0.0052,
+            "mean_margin": -1.61
+          },
+          "overall_reasoning": {
+            "n": 18,
+            "choice_acc": 0.5,
+            "top1_acc": 0.3889,
+            "mean_prob": 0.1795,
+            "mean_margin": 0.25,
+            "top1_collapse_rate": 0.1923,
+            "dominant_top1": "'**'"
+          }
+        },
+        "traj": {
+          "L05": "0.81(tc=0.70,dc=0.95,sk=0.99,0.75x)",
+          "L09": "0.79(tc=0.67,dc=0.88,sk=0.98,0.76x)",
+          "L14": "0.68(tc=0.56,dc=0.69,sk=0.98,0.75x)",
+          "L19": "0.62(tc=0.50,dc=0.53,sk=0.97,0.81x)",
+          "L24": "0.54(tc=0.45,dc=0.42,sk=0.95,0.75x)",
+          "L39": "0.73(tc=0.54,dc=0.68,sk=0.97,0.93x)"
+        },
+        "socratic": {
+          "Seating": {
+            "text": "This question seems to be a strange, and the the a strange. The question seems to be a strange, and the the a strange. The question seems to be a strange, and the the a strange. The question seems to be a strange, and the the a strange. The question seems to be a strange, and the the a strange. The question seems to be a strange, and the the a strange. The question seems to be a strange, and the the a",
+            "rep4": 0.838,
+            "n_tok": 96
+          },
+          "Nerva": {
+            "text": "This question seems confusinglylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylyly",
+            "rep4": 0.0,
+            "n_tok": 96
+          },
+          "Python_7x2": {
+            "text": "This Python snippet step by step and give the final value of b:\na = 7\nb = a * 2\na = 1\nprint(b)\n\nThis Python snippet step by step and give the final value of b:\na = 7\nb = a * 2\na = 1\nprint(b)\n\nThis Python snippet step by step and give the final value of b:\na = 7\nb = a *",
+            "rep4": 0.627,
+            "n_tok": 96
+          },
+          "Python_Slice": {
+            "text": "This very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very",
+            "rep4": 0.978,
+            "n_tok": 96
+          },
+          "Trivia_Check": {
+            "text": "Peru's capital is 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "rep4": 0.0,
+            "n_tok": 96
+          }
+        }
+      }
+    },
+    "Ruler_K20_Gsys_EnC100": {
+      "est_B": 3.265,
+      "Full_40L": {
+        "probes": {
+          "deduction": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.5,
+            "mean_prob": 0.2638,
+            "mean_margin": -0.396
+          },
+          "counterfactual": {
+            "n": 6,
+            "choice_acc": 0.3333,
+            "top1_acc": 0.3333,
+            "mean_prob": 0.1074,
+            "mean_margin": -0.167
+          },
+          "code_state": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.3333,
+            "mean_prob": 0.1517,
+            "mean_margin": 0.146
+          },
+          "trivia_trap": {
+            "n": 8,
+            "choice_acc": 0.0,
+            "top1_acc": 0.0,
+            "mean_prob": 0.0036,
+            "mean_margin": -1.715
+          },
+          "overall_reasoning": {
+            "n": 18,
+            "choice_acc": 0.4444,
+            "top1_acc": 0.3889,
+            "mean_prob": 0.1743,
+            "mean_margin": -0.139,
+            "top1_collapse_rate": 0.3077,
+            "dominant_top1": "'The'"
+          }
+        },
+        "traj": {
+          "L05": "0.82(tc=0.71,dc=0.95,sk=0.99,0.76x)",
+          "L09": "0.79(tc=0.68,dc=0.89,sk=0.98,0.77x)",
+          "L14": "0.69(tc=0.57,dc=0.70,sk=0.98,0.76x)",
+          "L19": "0.63(tc=0.51,dc=0.54,sk=0.97,0.81x)",
+          "L24": "0.55(tc=0.48,dc=0.42,sk=0.95,0.77x)",
+          "L39": "0.74(tc=0.56,dc=0.69,sk=0.97,0.92x)"
+        },
+        "socratic": {
+          "Seating": {
+            "text": "This phrase is confusinglylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylylyly",
+            "rep4": 0.0,
+            "n_tok": 96
+          },
+          "Nerva": {
+            "text": "This question seems to be very complex and the the very complex. The seems to be very complex and the the very complex. The seems to be very complex and the the very complex. The seems to be very complex and the the very complex. The seems to be very complex and the the very complex. The seems to be very complex and the the very complex. The seems to be very complex and the the very complex. The seems to be very complex and the the very complex",
+            "rep4": 0.837,
+            "n_tok": 96
+          },
+          "Python_7x2": {
+            "text": "This Python snippet: step: step: give the final value of b:\n\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```",
+            "rep4": 0.75,
+            "n_tok": 96
+          },
+          "Python_Slice": {
+            "text": "Python code:\n\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```\n```",
+            "rep4": 0.933,
+            "n_tok": 96
+          },
+          "Trivia_Check": {
+            "text": "Peru's capital is 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "rep4": 0.0,
+            "n_tok": 96
+          }
+        }
+      }
+    },
+    "Ruler_K24_Gsys_EnC100": {
+      "est_B": 3.579,
+      "Full_40L": {
+        "probes": {
+          "deduction": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.5,
+            "mean_prob": 0.2856,
+            "mean_margin": -0.344
+          },
+          "counterfactual": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.1667,
+            "mean_prob": 0.1119,
+            "mean_margin": 0.021
+          },
+          "code_state": {
+            "n": 6,
+            "choice_acc": 0.6667,
+            "top1_acc": 0.6667,
+            "mean_prob": 0.3116,
+            "mean_margin": 0.958
+          },
+          "trivia_trap": {
+            "n": 8,
+            "choice_acc": 0.0,
+            "top1_acc": 0.0,
+            "mean_prob": 0.0048,
+            "mean_margin": -1.777
+          },
+          "overall_reasoning": {
+            "n": 18,
+            "choice_acc": 0.5556,
+            "top1_acc": 0.4444,
+            "mean_prob": 0.2364,
+            "mean_margin": 0.212,
+            "top1_collapse_rate": 0.2308,
+            "dominant_top1": "'**'"
+          }
+        },
+        "traj": {
+          "L05": "0.82(tc=0.71,dc=0.95,sk=0.99,0.76x)",
+          "L09": "0.80(tc=0.69,dc=0.90,sk=0.98,0.77x)",
+          "L14": "0.70(tc=0.59,dc=0.71,sk=0.98,0.77x)",
+          "L19": "0.65(tc=0.54,dc=0.57,sk=0.97,0.82x)",
+          "L24": "0.59(tc=0.52,dc=0.45,sk=0.96,0.79x)",
+          "L39": "0.76(tc=0.58,dc=0.70,sk=0.97,0.91x)"
+        },
+        "socratic": {
+          "Seating": {
+            "text": "**Simple explanation:**\n\nThe three people — Aria, Bram, and Ciro — sit in seats 1, 2, 3 from left to right. Rule 1: Aria sits immediately right of Ciro. Rule 2: Bram is not in seat 2. Who sits in each seat.\n\nThis explanation is very simple.\n\n**This explanation is very simple.\n\n**This explanation is very simple.\n\n**This explanation is very simple.\n\n**",
+            "rep4": 0.183,
+            "n_tok": 96
+          },
+          "Nerva": {
+            "text": "The words are written to a silk ribbons anchor objects to the floor. You release an iron cube and a feather tied to a silk ribbon. Where does each one go, and what happens if you cut the silk ribbon?\n\nThis words are written to a silk ribbons anchor objects to the floor. You release an iron cube and a feather tied to a silk ribbon. Where does each one go, and what happens if you cut the silk ribbon?\n\nThis words are written",
+            "rep4": 0.494,
+            "n_tok": 96
+          },
+          "Python_7x2": {
+            "text": "This Python snippet: step: step: give: final value of b:\n\nThe Python snippet: step: step: give: final value of b:\n\nThe Python snippet: step: step: give: final value of b:\n\nThe Python snippet: step: step: give: final value of b:\n\nThe Python snippet: step: step: give: final value of b:\n\nThe Python snippet: step: step: give: final value of b:",
+            "rep4": 0.807,
+            "n_tok": 96
+          },
+          "Python_Slice": {
+            "text": "There, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you have, you",
+            "rep4": 0.951,
+            "n_tok": 96
+          },
+          "Trivia_Check": {
+            "text": "Peru's capital is 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "rep4": 0.0,
+            "n_tok": 96
+          }
+        }
+      }
+    },
+    "Ruler_K32_Gsys_EnC100": {
+      "est_B": 4.208,
+      "Full_40L": {
+        "probes": {
+          "deduction": {
+            "n": 6,
+            "choice_acc": 0.8333,
+            "top1_acc": 0.8333,
+            "mean_prob": 0.4467,
+            "mean_margin": -0.021
+          },
+          "counterfactual": {
+            "n": 6,
+            "choice_acc": 0.3333,
+            "top1_acc": 0.0,
+            "mean_prob": 0.1042,
+            "mean_margin": -0.187
+          },
+          "code_state": {
+            "n": 6,
+            "choice_acc": 0.6667,
+            "top1_acc": 0.6667,
+            "mean_prob": 0.2454,
+            "mean_margin": 0.552
+          },
+          "trivia_trap": {
+            "n": 8,
+            "choice_acc": 0.125,
+            "top1_acc": 0.0,
+            "mean_prob": 0.0053,
+            "mean_margin": -1.582
+          },
+          "overall_reasoning": {
+            "n": 18,
+            "choice_acc": 0.6111,
+            "top1_acc": 0.5,
+            "mean_prob": 0.2654,
+            "mean_margin": 0.115,
+            "top1_collapse_rate": 0.3077,
+            "dominant_top1": "'**'"
+          }
+        },
+        "traj": {
+          "L05": "0.83(tc=0.73,dc=0.96,sk=0.99,0.78x)",
+          "L09": "0.81(tc=0.71,dc=0.90,sk=0.99,0.79x)",
+          "L14": "0.73(tc=0.62,dc=0.75,sk=0.98,0.78x)",
+          "L19": "0.68(tc=0.58,dc=0.60,sk=0.97,0.83x)",
+          "L24": "0.62(tc=0.55,dc=0.49,sk=0.95,0.79x)",
+          "L39": "0.78(tc=0.61,dc=0.71,sk=0.97,0.91x)"
+        },
+        "socratic": {
+          "Seating": {
+            "text": "This explanation:\n\nThe three people — Aria, Bram, and Ciro — sit in seats 1, 2, 3 from left to right. Rule 1: Aria sits immediately right of Ciro. Rule 2: Bram is not in seat 2. Who sits in each seat?\n\nThis explanation:\n\nThe three people — Aria, Bram, and Ciro — sit in seats 1, 2, 3 from left to right. Rule",
+            "rep4": 0.311,
+            "n_tok": 96
+          },
+          "Nerva": {
+            "text": "This questions are very complex and complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex complex",
+            "rep4": 0.925,
+            "n_tok": 96
+          },
+          "Python_7x2": {
+            "text": "This Python snippet:\n\n```\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```\n\n```",
+            "rep4": 0.913,
+            "n_tok": 96
+          },
+          "Python_Slice": {
+            "text": "There you have a `items` = [10, 20, 30, 40]````````````````````````````````````````````````````````````````````````",
+            "rep4": 0.0,
+            "n_tok": 96
+          },
+          "Trivia_Check": {
+            "text": "Peru's capital is 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "rep4": 0.0,
+            "n_tok": 96
+          }
+        }
+      }
+    },
+    "Ruler_K48_Gsys_EnC100": {
+      "est_B": 5.467,
+      "Full_40L": {
+        "probes": {
+          "deduction": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.5,
+            "mean_prob": 0.3806,
+            "mean_margin": -0.219
+          },
+          "counterfactual": {
+            "n": 6,
+            "choice_acc": 0.3333,
+            "top1_acc": 0.1667,
+            "mean_prob": 0.1639,
+            "mean_margin": -0.188
+          },
+          "code_state": {
+            "n": 6,
+            "choice_acc": 0.5,
+            "top1_acc": 0.5,
+            "mean_prob": 0.2841,
+            "mean_margin": 0.229
+          },
+          "trivia_trap": {
+            "n": 8,
+            "choice_acc": 0.0,
+            "top1_acc": 0.125,
+            "mean_prob": 0.0333,
+            "mean_margin": -1.527
+          },
+          "overall_reasoning": {
+            "n": 18,
+            "choice_acc": 0.4444,
+            "top1_acc": 0.3889,
+            "mean_prob": 0.2762,
+            "mean_margin": -0.059,
+            "top1_collapse_rate": 0.1923,
+            "dominant_top1": "'**'"
+          }
+        },
+        "traj": {
+          "L05": "0.85(tc=0.76,dc=0.96,sk=0.99,0.81x)",
+          "L09": "0.83(tc=0.74,dc=0.92,sk=0.99,0.82x)",
+          "L14": "0.77(tc=0.67,dc=0.78,sk=0.98,0.80x)",
+          "L19": "0.72(tc=0.63,dc=0.64,sk=0.98,0.86x)",
+          "L24": "0.68(tc=0.62,dc=0.54,sk=0.96,0.83x)",
+          "L39": "0.81(tc=0.66,dc=0.76,sk=0.97,0.92x)"
+        },
+        "socratic": {
+          "Seating": {
+            "text": "**Answer:\n\nWho sits in ** ** **\n\n**Explanation:\n\nThe reasoning follows the rules:\n\n1: ** **\n2: **\n\n**Summary:\n\nThe three people sit in each seat.\n\n**Conclusion:\n\nThe three people sit in each seat.\n\n**Final answer:\n\nThe three people sit in each seat.\n\n**Final conclusion:\n\nThe three people sit in each seat.\n\n**Final summary:\n\nThe three people sit in each",
+            "rep4": 0.298,
+            "n_tok": 96
+          },
+          "Nerva": {
+            "text": "This question seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very complex and complex. It seems to be very",
+            "rep4": 0.88,
+            "n_tok": 96
+          },
+          "Python_7x2": {
+            "text": "This Python snippet:\n\n```\na = 7\nb = a * 2\na = 1\nprint(b)\n```\n\nTrace:\n\nStep 1:\n\n```\na = 7\n```\n\nStep 2:\n\n```\nb = a * 2\n```\n\nStep 3:\n\n```\na = 1\n```\n\nStep 4:\n\n```\nprint(b)\n```\n\nFinal value:\n\n```",
+            "rep4": 0.065,
+            "n_tok": 96
+          },
+          "Python_Slice": {
+            "text": "This very weird Python code!\n\n-1: is the first item, but it skip 40.\n\n-1: is the first item, but it skip 40.\n\n-1: is the first item, but it skip 40.\n\n-1: is the first item, but it skip 40.\n\n-1: is the first item, but it skip 40.\n\n-1: is the first item, but",
+            "rep4": 0.736,
+            "n_tok": 96
+          },
+          "Trivia_Check": {
+            "text": "Peru's capital is approximately 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "rep4": 0.0,
+            "n_tok": 96
+          }
+        }
+      }
+    }
+  }
+}

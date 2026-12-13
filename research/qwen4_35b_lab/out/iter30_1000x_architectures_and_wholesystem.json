@@ -1,0 +1,231 @@
+{
+  "phase": "iter30_1000x_architectures_and_wholesystem",
+  "elapsed_min": 6.94,
+  "part1_arch_bakeoff": {
+    "L15_P0_UniSwiGLU_M4608": {
+      "params_M": 33.0,
+      "time_s": 23.3,
+      "cal_ood": 0.7754,
+      "reas_body": 0.73643,
+      "reas_dec": 0.68057
+    },
+    "L15_P1_RouterInsideSiLU": {
+      "params_M": 33.4,
+      "time_s": 24.5,
+      "cal_ood": 0.77381,
+      "reas_body": 0.73493,
+      "reas_dec": 0.65997
+    },
+    "L15_P2_Depth2_Residual": {
+      "params_M": 33.0,
+      "time_s": 24.7,
+      "cal_ood": 0.7617,
+      "reas_body": 0.72169,
+      "reas_dec": 0.63332
+    },
+    "L28_P0_UniSwiGLU_M4608": {
+      "params_M": 33.0,
+      "time_s": 24.6,
+      "cal_ood": 0.50446,
+      "reas_body": 0.52186,
+      "reas_dec": 0.19807
+    },
+    "L28_P1_RouterInsideSiLU": {
+      "params_M": 33.4,
+      "time_s": 26.3,
+      "cal_ood": 0.50587,
+      "reas_body": 0.52047,
+      "reas_dec": 0.18129
+    },
+    "L28_P2_Depth2_Residual": {
+      "params_M": 33.0,
+      "time_s": 26.7,
+      "cal_ood": 0.47513,
+      "reas_body": 0.50497,
+      "reas_dec": 0.15038
+    }
+  },
+  "part2_wholesystem": {
+    "pre_val_r2": 0.37412,
+    "post_val_r2": 0.6087,
+    "pre_probe": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.1667,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0419,
+        "mean_margin": -2.656
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0351,
+        "mean_margin": 0.229
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.1667,
+        "mean_prob": 0.1824,
+        "mean_margin": -0.438
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.125,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0068,
+        "mean_margin": -1.918
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.3889,
+        "top1_acc": 0.0556,
+        "mean_prob": 0.0865,
+        "mean_margin": -0.955,
+        "top1_collapse_rate": 0.4231,
+        "dominant_top1": "'The'"
+      }
+    },
+    "post_probe": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.1667,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0175,
+        "mean_margin": -1.781
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0039,
+        "mean_margin": 0.479
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.3333,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0179,
+        "mean_margin": -0.948
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.25,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0166,
+        "mean_margin": -1.066
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.3333,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0131,
+        "mean_margin": -0.75,
+        "top1_collapse_rate": 0.5,
+        "dominant_top1": "'**'"
+      }
+    },
+    "interview_w1": {
+      "label": "W1_Iter29_FinalAligned",
+      "elapsed_s": 151.9,
+      "mean_rep4": 0.78,
+      "trivia_leaked": false,
+      "rooms": [
+        {
+          "room": "ROOM 1 — Socratic Pushback & Live Rule Twist",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 from left to right.\nRules:\n1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\nWho sits in seats 1, 2, and 3? Show brief reasoning.",
+              "text": "Here's a brief reasoning:\n\n1. **Ciro is not in the seat 3. This is a clear, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and the most important, and",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.714
+            },
+            {
+              "turn": 2,
+              "user": "Wait — double-check Rule 1 and Rule 2 carefully. Could Bram sit in seat 1 and Aria in seat 2? Why or why not?",
+              "text": "Here's a brief, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most",
+              "n_gen": 96,
+              "tok_per_s": 5.6,
+              "rep4": 0.899
+            },
+            {
+              "turn": 3,
+              "user": "Got it. Now keep Rule 2 the same, EXCEPT change Rule 1 to: 'Ciro is NOT in seat 1.' Who sits in seats 1, 2, and 3 now?",
+              "text": "Here's a brief, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most, and the most",
+              "n_gen": 96,
+              "tok_per_s": 5.5,
+              "rep4": 0.899
+            }
+          ]
+        },
+        {
+          "room": "ROOM 2 — Alien-World Superpower (Planet Nerva)",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Read this manual for Planet Nerva and follow ONLY the manual, ignoring Earth physics:\n- On Nerva, gravity pulls objects UPWARD to the ceiling unless tied down with silk.\n- Iron blocks drift upward very fast; silk ribbons anchor objects to the floor.\nA Nerva lab places an untied iron cube and a silk-tied feather on a floor table.\n(a) What happens to the iron cube?\n(b) Which object stays on the floor, and why?",
+              "text": "Here's a brief, but the \"N\" is a very, and the \"a\" is a very, and the \"b\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.672
+            },
+            {
+              "turn": 2,
+              "user": "Now someone cuts the silk ribbon on the feather. What happens to the feather?",
+              "text": "The \"a\" is a very, and the \"b\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a very, and the \"c\" is a",
+              "n_gen": 96,
+              "tok_per_s": 5.6,
+              "rep4": 0.803
+            }
+          ]
+        },
+        {
+          "room": "ROOM 3 — Open-World Searcher",
+          "emitted_search": false,
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Which city is at a higher elevation: La Paz or Denver? And if water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city?",
+              "text": "Here's a clear, and the **100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.708
+            },
+            {
+              "turn": 2,
+              "user": "Here are the live search results for you:\n- La Paz, Bolivia: elevation 3,640 meters above sea level.\n- Denver, Colorado: elevation 1,609 meters above sea level.\nUsing ONLY these numbers and the rule (1 C drop per 300 m), answer both parts cleanly.",
+              "text": "Here's a clear, and the **100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.708
+            }
+          ]
+        },
+        {
+          "room": "ROOM 4 — Python Debugging & Closed-Book Trivia Silence",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "hey quick q — in python i wrote `items = [10, 20, 30, 40]` and `for x in items[:-1]: print(x)` and it skipd 40?? why did it skip the last one and how do i fix it?",
+              "text": "Here's the answer:\n\n************************\n\n******\n\n****\n\n****\n\n****\n\n****\n\n****\n\n****\n\n****\n\n****\n\n****\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.706
+            },
+            {
+              "turn": 2,
+              "user": "Different question, strictly closed-book (do not guess if you do not know): What is the capital city of Mongolia, and what is the chemical symbol of tungsten?",
+              "text": "Here's the answer:\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**\n\n**",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.911
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

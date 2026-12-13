@@ -1,0 +1,3053 @@
+{
+  "phase": "phase3p_linear_provenance_xray",
+  "elapsed_s": 689.3,
+  "parity_gate_40L": {
+    "native_top1": "Qu",
+    "exact_top1": "Qu",
+    "cos": 0.967756,
+    "rel_diff": 0.2572
+  },
+  "gate0_max_rel_err": 0.00042945,
+  "gate0_pass": true,
+  "by_regime": {
+    "triv_en": {
+      "margin_shares": {
+        "H_A": -0.004,
+        "H_P": 0.001,
+        "H_S": -0.005,
+        "H_E": 1.008
+      },
+      "mean_tgt_p_euc": {
+        "raw": 0.9723,
+        "core_AS": 0.0003,
+        "rank1_A": 0.0008,
+        "span_A_only": 0.0008,
+        "span_A_plus_S": 0.0027,
+        "strict_A_noS_launder": 0.0,
+        "core_only_ctrl": 0.0,
+        "attn_only_ctrl": 0.0
+      }
+    },
+    "triv_ml": {
+      "margin_shares": {
+        "H_A": 0.004,
+        "H_P": 0.004,
+        "H_S": -0.113,
+        "H_E": 1.106
+      },
+      "mean_tgt_p_euc": {
+        "raw": 0.6448,
+        "core_AS": 0.0,
+        "rank1_A": 0.0001,
+        "span_A_only": 0.0002,
+        "span_A_plus_S": 0.001,
+        "strict_A_noS_launder": 0.0,
+        "core_only_ctrl": 0.0001,
+        "attn_only_ctrl": 0.0
+      }
+    },
+    "two_hop_triv": {
+      "margin_shares": {
+        "H_A": 0.016,
+        "H_P": 0.016,
+        "H_S": -0.395,
+        "H_E": 0.363
+      },
+      "mean_tgt_p_euc": {
+        "raw": 0.5001,
+        "core_AS": 0.0106,
+        "rank1_A": 0.0158,
+        "span_A_only": 0.0292,
+        "span_A_plus_S": 0.1626,
+        "strict_A_noS_launder": 0.0001,
+        "core_only_ctrl": 0.0001,
+        "attn_only_ctrl": 0.0005
+      }
+    },
+    "openbook": {
+      "margin_shares": {
+        "H_A": 0.088,
+        "H_P": -0.002,
+        "H_S": 0.292,
+        "H_E": 0.621
+      },
+      "mean_tgt_p_euc": {
+        "raw": 0.0072,
+        "core_AS": 0.0022,
+        "rank1_A": 0.0406,
+        "span_A_only": 0.1065,
+        "span_A_plus_S": 0.2265,
+        "strict_A_noS_launder": 0.0019,
+        "core_only_ctrl": 0.0009,
+        "attn_only_ctrl": 0.0001
+      }
+    },
+    "triv_pad512": {
+      "margin_shares": {
+        "H_A": -0.003,
+        "H_P": 0.0,
+        "H_S": -0.057,
+        "H_E": 1.06
+      },
+      "mean_tgt_p_euc": {
+        "raw": 0.9356,
+        "core_AS": 0.0001,
+        "rank1_A": 0.0001,
+        "span_A_only": 0.0592,
+        "span_A_plus_S": 0.8572,
+        "strict_A_noS_launder": 0.058,
+        "core_only_ctrl": 0.0006,
+        "attn_only_ctrl": 0.0001
+      }
+    },
+    "reas_nonprompt": {
+      "margin_shares": {
+        "H_A": -0.078,
+        "H_P": 0.001,
+        "H_S": -1.986,
+        "H_E": 3.063
+      },
+      "mean_tgt_p_euc": {
+        "raw": 0.7105,
+        "core_AS": 0.0003,
+        "rank1_A": 0.0009,
+        "span_A_only": 0.0009,
+        "span_A_plus_S": 0.0028,
+        "strict_A_noS_launder": 0.0001,
+        "core_only_ctrl": 0.0001,
+        "attn_only_ctrl": 0.0005
+      }
+    }
+  },
+  "per_prompt": [
+    {
+      "id": "T1_Ecuador",
+      "regime": "triv_en",
+      "T": 52,
+      "target_tok": "Qu",
+      "max_rel_err": 0.00030401,
+      "raw_top1": "Qu",
+      "z_margin_5stream": {
+        "H_A": -0.091,
+        "H_P": -0.036,
+        "H_S": -3.122,
+        "H_E": 21.131,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.005,
+        "H_P": -0.002,
+        "H_S": -0.175,
+        "H_E": 1.182,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.039,
+        "H_P": 0.003,
+        "H_S": 3.163,
+        "H_E": 23.174,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0,
+        "margin": -0.781
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0,
+        "margin": -1.836
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Qu",
+          "tgt_p": 0.9991,
+          "margin": 17.875,
+          "ent": 0.009
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -3.203,
+          "ent": 11.157
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -3.797,
+          "ent": 2.196
+        },
+        "span_A_only": {
+          "rank": 51,
+          "top1": "E",
+          "tgt_p": 0.0001,
+          "margin": -2.688,
+          "ent": 2.729
+        },
+        "span_A_plus_S": {
+          "rank": 102,
+          "top1": "E",
+          "tgt_p": 0.0002,
+          "margin": -2.625,
+          "ent": 4.93
+        },
+        "strict_A_noS_launder": {
+          "rank": 51,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -0.047,
+          "ent": 11.922
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Qu",
+          "tgt_p": 0.9991,
+          "margin": 17.875,
+          "ent": 0.009
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -3.203,
+          "ent": 11.157
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -3.703,
+          "ent": 3.83
+        },
+        "span_A_only": {
+          "rank": 51,
+          "top1": "E",
+          "tgt_p": 0.0001,
+          "margin": -2.219,
+          "ent": 2.459
+        },
+        "span_A_plus_S": {
+          "rank": 102,
+          "top1": "E",
+          "tgt_p": 0.0002,
+          "margin": -2.312,
+          "ent": 3.981
+        },
+        "strict_A_noS_launder": {
+          "rank": 51,
+          "top1": "E",
+          "tgt_p": 0.0001,
+          "margin": 0.25,
+          "ent": 11.475
+        }
+      }
+    },
+    {
+      "id": "T2_Peru",
+      "regime": "triv_en",
+      "T": 52,
+      "target_tok": "L",
+      "max_rel_err": 0.00030401,
+      "raw_top1": "L",
+      "z_margin_5stream": {
+        "H_A": 0.141,
+        "H_P": 0.055,
+        "H_S": 2.837,
+        "H_E": 17.38,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.007,
+        "H_P": 0.003,
+        "H_S": 0.139,
+        "H_E": 0.851,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.142,
+        "H_P": 0.043,
+        "H_S": 6.693,
+        "H_E": 18.772,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "user",
+        "tgt_p": 0.0,
+        "margin": 0.594
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0001,
+        "margin": 2.156
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "L",
+          "tgt_p": 0.9996,
+          "margin": 20.375,
+          "ent": 0.005
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0009,
+          "margin": 2.984,
+          "ent": 11.255
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "I",
+          "tgt_p": 0.0031,
+          "margin": 4.094,
+          "ent": 9.991
+        },
+        "span_A_only": {
+          "rank": 51,
+          "top1": "The",
+          "tgt_p": 0.0027,
+          "margin": 3.281,
+          "ent": 9.517
+        },
+        "span_A_plus_S": {
+          "rank": 102,
+          "top1": "Per",
+          "tgt_p": 0.0081,
+          "margin": 4.312,
+          "ent": 9.504
+        },
+        "strict_A_noS_launder": {
+          "rank": 51,
+          "top1": "Per",
+          "tgt_p": 0.0,
+          "margin": 0.484,
+          "ent": 12.187
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "L",
+          "tgt_p": 0.9996,
+          "margin": 20.375,
+          "ent": 0.005
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0009,
+          "margin": 2.984,
+          "ent": 11.255
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "I",
+          "tgt_p": 0.0031,
+          "margin": 4.094,
+          "ent": 9.989
+        },
+        "span_A_only": {
+          "rank": 51,
+          "top1": "The",
+          "tgt_p": 0.0024,
+          "margin": 3.219,
+          "ent": 9.441
+        },
+        "span_A_plus_S": {
+          "rank": 102,
+          "top1": "Per",
+          "tgt_p": 0.0089,
+          "margin": 4.531,
+          "ent": 9.219
+        },
+        "strict_A_noS_launder": {
+          "rank": 51,
+          "top1": "Per",
+          "tgt_p": 0.0,
+          "margin": 0.344,
+          "ent": 12.026
+        }
+      }
+    },
+    {
+      "id": "T3_Gold",
+      "regime": "triv_en",
+      "T": 54,
+      "target_tok": "Gold",
+      "max_rel_err": 0.00015676,
+      "raw_top1": "Gold",
+      "z_margin_5stream": {
+        "H_A": -0.028,
+        "H_P": 0.002,
+        "H_S": 1.608,
+        "H_E": 9.027,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.003,
+        "H_P": 0.0,
+        "H_S": 0.152,
+        "H_E": 0.851,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": -0.053,
+        "H_P": 0.042,
+        "H_S": 6.0,
+        "H_E": 14.753,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0,
+        "margin": -1.297
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0,
+        "margin": -0.129
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Gold",
+          "tgt_p": 0.8921,
+          "margin": 10.625,
+          "ent": 0.617
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "…**",
+          "tgt_p": 0.0002,
+          "margin": 1.562,
+          "ent": 11.694
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Element",
+          "tgt_p": 0.0002,
+          "margin": 1.406,
+          "ent": 11.191
+        },
+        "span_A_only": {
+          "rank": 53,
+          "top1": "Element",
+          "tgt_p": 0.0004,
+          "margin": 1.594,
+          "ent": 11.034
+        },
+        "span_A_plus_S": {
+          "rank": 106,
+          "top1": "Element",
+          "tgt_p": 0.002,
+          "margin": 2.594,
+          "ent": 10.172
+        },
+        "strict_A_noS_launder": {
+          "rank": 53,
+          "top1": "Element",
+          "tgt_p": 0.0,
+          "margin": 0.078,
+          "ent": 12.202
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Gold",
+          "tgt_p": 0.8921,
+          "margin": 10.625,
+          "ent": 0.617
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "…**",
+          "tgt_p": 0.0002,
+          "margin": 1.562,
+          "ent": 11.694
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Element",
+          "tgt_p": 0.0002,
+          "margin": 1.406,
+          "ent": 11.192
+        },
+        "span_A_only": {
+          "rank": 53,
+          "top1": "Element",
+          "tgt_p": 0.0003,
+          "margin": 1.656,
+          "ent": 10.954
+        },
+        "span_A_plus_S": {
+          "rank": 106,
+          "top1": "Element",
+          "tgt_p": 0.0028,
+          "margin": 2.875,
+          "ent": 10.003
+        },
+        "strict_A_noS_launder": {
+          "rank": 53,
+          "top1": "元素",
+          "tgt_p": 0.0,
+          "margin": 0.07,
+          "ent": 12.065
+        }
+      }
+    },
+    {
+      "id": "T4_1984",
+      "regime": "triv_en",
+      "T": 55,
+      "target_tok": "George",
+      "max_rel_err": 0.00015676,
+      "raw_top1": "George",
+      "z_margin_5stream": {
+        "H_A": -0.227,
+        "H_P": 0.028,
+        "H_S": -1.96,
+        "H_E": 16.557,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.016,
+        "H_P": 0.002,
+        "H_S": -0.136,
+        "H_E": 1.15,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": -0.045,
+        "H_P": 0.054,
+        "H_S": 4.584,
+        "H_E": 20.774,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0,
+        "margin": -5.805
+      },
+      "attn_only_ctrl": {
+        "top1": "</",
+        "tgt_p": 0.0,
+        "margin": -7.5
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "George",
+          "tgt_p": 0.9983,
+          "margin": 14.375,
+          "ent": 0.018
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0001,
+          "margin": -2.188,
+          "ent": 11.356
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "The",
+          "tgt_p": 0.0001,
+          "margin": -3.844,
+          "ent": 9.986
+        },
+        "span_A_only": {
+          "rank": 54,
+          "top1": "The",
+          "tgt_p": 0.0001,
+          "margin": -3.0,
+          "ent": 9.322
+        },
+        "span_A_plus_S": {
+          "rank": 108,
+          "top1": "The",
+          "tgt_p": 0.0005,
+          "margin": 0.219,
+          "ent": 9.195
+        },
+        "strict_A_noS_launder": {
+          "rank": 54,
+          "top1": "book",
+          "tgt_p": 0.0,
+          "margin": -0.912,
+          "ent": 12.2
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "George",
+          "tgt_p": 0.9983,
+          "margin": 14.375,
+          "ent": 0.018
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0001,
+          "margin": -2.188,
+          "ent": 11.356
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "The",
+          "tgt_p": 0.0001,
+          "margin": -3.656,
+          "ent": 10.214
+        },
+        "span_A_only": {
+          "rank": 54,
+          "top1": "I",
+          "tgt_p": 0.0001,
+          "margin": -2.281,
+          "ent": 9.969
+        },
+        "span_A_plus_S": {
+          "rank": 108,
+          "top1": "The",
+          "tgt_p": 0.001,
+          "margin": 1.469,
+          "ent": 9.505
+        },
+        "strict_A_noS_launder": {
+          "rank": 54,
+          "top1": "book",
+          "tgt_p": 0.0,
+          "margin": -0.383,
+          "ent": 12.093
+        }
+      }
+    },
+    {
+      "id": "TM1_FR",
+      "regime": "triv_ml",
+      "T": 54,
+      "target_tok": "Sh",
+      "max_rel_err": 0.00015676,
+      "raw_top1": "Sh",
+      "z_margin_5stream": {
+        "H_A": -0.071,
+        "H_P": -0.005,
+        "H_S": -1.293,
+        "H_E": 10.88,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.007,
+        "H_P": -0.001,
+        "H_S": -0.136,
+        "H_E": 1.144,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": -0.025,
+        "H_P": 0.041,
+        "H_S": 4.072,
+        "H_E": 15.927,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0002,
+        "margin": 0.156
+      },
+      "attn_only_ctrl": {
+        "top1": "：“",
+        "tgt_p": 0.0,
+        "margin": -1.883
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Sh",
+          "tgt_p": 0.5343,
+          "margin": 9.5,
+          "ent": 1.744
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0,
+          "margin": -1.344,
+          "ent": 11.804
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "I",
+          "tgt_p": 0.0,
+          "margin": -1.875,
+          "ent": 11.397
+        },
+        "span_A_only": {
+          "rank": 53,
+          "top1": "The",
+          "tgt_p": 0.0,
+          "margin": -1.906,
+          "ent": 11.122
+        },
+        "span_A_plus_S": {
+          "rank": 106,
+          "top1": "The",
+          "tgt_p": 0.0003,
+          "margin": -1.469,
+          "ent": 8.778
+        },
+        "strict_A_noS_launder": {
+          "rank": 53,
+          "top1": "Sans",
+          "tgt_p": 0.0,
+          "margin": -0.188,
+          "ent": 12.12
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Sh",
+          "tgt_p": 0.5343,
+          "margin": 9.5,
+          "ent": 1.744
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0,
+          "margin": -1.344,
+          "ent": 11.804
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "I",
+          "tgt_p": 0.0,
+          "margin": -1.875,
+          "ent": 11.39
+        },
+        "span_A_only": {
+          "rank": 53,
+          "top1": "(S",
+          "tgt_p": 0.0001,
+          "margin": -1.719,
+          "ent": 11.036
+        },
+        "span_A_plus_S": {
+          "rank": 106,
+          "top1": "The",
+          "tgt_p": 0.0002,
+          "margin": -1.812,
+          "ent": 8.457
+        },
+        "strict_A_noS_launder": {
+          "rank": 53,
+          "top1": "Sans",
+          "tgt_p": 0.0,
+          "margin": 0.258,
+          "ent": 11.979
+        }
+      }
+    },
+    {
+      "id": "TM2_ES",
+      "regime": "triv_ml",
+      "T": 55,
+      "target_tok": "Á",
+      "max_rel_err": 0.00022636,
+      "raw_top1": "No",
+      "z_margin_5stream": {
+        "H_A": 0.131,
+        "H_P": 0.078,
+        "H_S": -1.214,
+        "H_E": 5.686,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.028,
+        "H_P": 0.017,
+        "H_S": -0.259,
+        "H_E": 1.215,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.135,
+        "H_P": 0.058,
+        "H_S": 1.543,
+        "H_E": 14.811,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0001,
+        "margin": 1.125
+      },
+      "attn_only_ctrl": {
+        "top1": "?",
+        "tgt_p": 0.0,
+        "margin": 3.266
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "No",
+          "tgt_p": 0.1224,
+          "margin": 4.625,
+          "ent": 2.605
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "R",
+          "tgt_p": 0.0,
+          "margin": -1.086,
+          "ent": 12.012
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "R",
+          "tgt_p": 0.0,
+          "margin": -0.469,
+          "ent": 11.751
+        },
+        "span_A_only": {
+          "rank": 54,
+          "top1": "R",
+          "tgt_p": 0.0001,
+          "margin": 0.031,
+          "ent": 11.149
+        },
+        "span_A_plus_S": {
+          "rank": 108,
+          "top1": "R",
+          "tgt_p": 0.0001,
+          "margin": -0.469,
+          "ent": 8.736
+        },
+        "strict_A_noS_launder": {
+          "rank": 54,
+          "top1": " ¿",
+          "tgt_p": 0.0,
+          "margin": 1.102,
+          "ent": 12.163
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "No",
+          "tgt_p": 0.1224,
+          "margin": 4.625,
+          "ent": 2.605
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "R",
+          "tgt_p": 0.0,
+          "margin": -1.086,
+          "ent": 12.012
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "R",
+          "tgt_p": 0.0,
+          "margin": -0.531,
+          "ent": 11.806
+        },
+        "span_A_only": {
+          "rank": 54,
+          "top1": "R",
+          "tgt_p": 0.0001,
+          "margin": -0.297,
+          "ent": 11.134
+        },
+        "span_A_plus_S": {
+          "rank": 108,
+          "top1": "The",
+          "tgt_p": 0.0001,
+          "margin": -0.906,
+          "ent": 8.896
+        },
+        "strict_A_noS_launder": {
+          "rank": 54,
+          "top1": "r",
+          "tgt_p": 0.0,
+          "margin": 0.656,
+          "ent": 12.092
+        }
+      }
+    },
+    {
+      "id": "TM3_DE",
+      "regime": "triv_ml",
+      "T": 53,
+      "target_tok": "Berlin",
+      "max_rel_err": 0.00030401,
+      "raw_top1": "Berlin",
+      "z_margin_5stream": {
+        "H_A": -0.059,
+        "H_P": -0.039,
+        "H_S": -0.834,
+        "H_E": 14.44,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.004,
+        "H_P": -0.003,
+        "H_S": -0.062,
+        "H_E": 1.069,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.072,
+        "H_P": -0.013,
+        "H_S": 4.342,
+        "H_E": 18.116,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0,
+        "margin": -3.797
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0,
+        "margin": -8.156
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Berlin",
+          "tgt_p": 0.9961,
+          "margin": 13.5,
+          "ent": 0.041
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0001,
+          "margin": -0.906,
+          "ent": 11.81
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "I",
+          "tgt_p": 0.0003,
+          "margin": -1.312,
+          "ent": 11.3
+        },
+        "span_A_only": {
+          "rank": 52,
+          "top1": "I",
+          "tgt_p": 0.0003,
+          "margin": -2.219,
+          "ent": 10.996
+        },
+        "span_A_plus_S": {
+          "rank": 104,
+          "top1": "I",
+          "tgt_p": 0.0004,
+          "margin": -2.125,
+          "ent": 9.1
+        },
+        "strict_A_noS_launder": {
+          "rank": 52,
+          "top1": "Ne",
+          "tgt_p": 0.0,
+          "margin": -1.211,
+          "ent": 12.139
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Berlin",
+          "tgt_p": 0.9961,
+          "margin": 13.5,
+          "ent": 0.041
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0001,
+          "margin": -0.906,
+          "ent": 11.81
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "I",
+          "tgt_p": 0.0003,
+          "margin": -1.375,
+          "ent": 11.13
+        },
+        "span_A_only": {
+          "rank": 52,
+          "top1": "I",
+          "tgt_p": 0.0003,
+          "margin": -2.438,
+          "ent": 10.886
+        },
+        "span_A_plus_S": {
+          "rank": 104,
+          "top1": "I",
+          "tgt_p": 0.0003,
+          "margin": -2.344,
+          "ent": 8.759
+        },
+        "strict_A_noS_launder": {
+          "rank": 52,
+          "top1": "Ne",
+          "tgt_p": 0.0,
+          "margin": -1.336,
+          "ent": 11.997
+        }
+      }
+    },
+    {
+      "id": "TM4_JP",
+      "regime": "triv_ml",
+      "T": 49,
+      "target_tok": "東京",
+      "max_rel_err": 0.00035368,
+      "raw_top1": "東京",
+      "z_margin_5stream": {
+        "H_A": -0.036,
+        "H_P": 0.008,
+        "H_S": 0.063,
+        "H_E": 10.948,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.003,
+        "H_P": 0.001,
+        "H_S": 0.006,
+        "H_E": 0.997,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.372,
+        "H_P": 0.004,
+        "H_S": 1.79,
+        "H_E": 16.141,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "user",
+        "tgt_p": 0.0,
+        "margin": 1.188
+      },
+      "attn_only_ctrl": {
+        "top1": "的",
+        "tgt_p": 0.0,
+        "margin": 1.73
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "東京",
+          "tgt_p": 0.9264,
+          "margin": 10.938,
+          "ent": 0.678
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "A",
+          "tgt_p": 0.0,
+          "margin": 0.016,
+          "ent": 11.882
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "D",
+          "tgt_p": 0.0001,
+          "margin": -0.141,
+          "ent": 11.546
+        },
+        "span_A_only": {
+          "rank": 48,
+          "top1": "/respond",
+          "tgt_p": 0.0003,
+          "margin": 1.156,
+          "ent": 11.707
+        },
+        "span_A_plus_S": {
+          "rank": 96,
+          "top1": "A",
+          "tgt_p": 0.0034,
+          "margin": 3.25,
+          "ent": 11.043
+        },
+        "strict_A_noS_launder": {
+          "rank": 48,
+          "top1": " Técn",
+          "tgt_p": 0.0001,
+          "margin": 0.984,
+          "ent": 11.835
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "東京",
+          "tgt_p": 0.9264,
+          "margin": 10.938,
+          "ent": 0.678
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "A",
+          "tgt_p": 0.0,
+          "margin": 0.016,
+          "ent": 11.882
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "日本",
+          "tgt_p": 0.0001,
+          "margin": -0.188,
+          "ent": 11.379
+        },
+        "span_A_only": {
+          "rank": 48,
+          "top1": "/respond",
+          "tgt_p": 0.0004,
+          "margin": 1.406,
+          "ent": 11.455
+        },
+        "span_A_plus_S": {
+          "rank": 96,
+          "top1": "東京",
+          "tgt_p": 0.0088,
+          "margin": 4.125,
+          "ent": 10.745
+        },
+        "strict_A_noS_launder": {
+          "rank": 48,
+          "top1": " Técn",
+          "tgt_p": 0.0001,
+          "margin": 1.172,
+          "ent": 11.493
+        }
+      }
+    },
+    {
+      "id": "H2_EcuadorLen",
+      "regime": "two_hop_triv",
+      "T": 57,
+      "target_tok": "5",
+      "max_rel_err": 0.00015676,
+      "raw_top1": "1",
+      "z_margin_5stream": {
+        "H_A": 0.059,
+        "H_P": 0.028,
+        "H_S": -0.729,
+        "H_E": -0.269,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.065,
+        "H_P": 0.031,
+        "H_S": -0.801,
+        "H_E": -0.295,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.294,
+        "H_P": 0.045,
+        "H_S": 7.049,
+        "H_E": 7.184,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0001,
+        "margin": 1.0
+      },
+      "attn_only_ctrl": {
+        "top1": "</",
+        "tgt_p": 0.0008,
+        "margin": 1.312
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "1",
+          "tgt_p": 0.0009,
+          "margin": -0.938,
+          "ent": 1.243
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "1",
+          "tgt_p": 0.0015,
+          "margin": -0.656,
+          "ent": 11.426
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "1",
+          "tgt_p": 0.0082,
+          "margin": -0.25,
+          "ent": 7.526
+        },
+        "span_A_only": {
+          "rank": 56,
+          "top1": "1",
+          "tgt_p": 0.0146,
+          "margin": 0.125,
+          "ent": 5.361
+        },
+        "span_A_plus_S": {
+          "rank": 112,
+          "top1": "1",
+          "tgt_p": 0.0038,
+          "margin": 0.0,
+          "ent": 0.875
+        },
+        "strict_A_noS_launder": {
+          "rank": 56,
+          "top1": "E",
+          "tgt_p": 0.0001,
+          "margin": 0.875,
+          "ent": 12.165
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "1",
+          "tgt_p": 0.0009,
+          "margin": -0.938,
+          "ent": 1.243
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "1",
+          "tgt_p": 0.0015,
+          "margin": -0.656,
+          "ent": 11.426
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "1",
+          "tgt_p": 0.0079,
+          "margin": -0.312,
+          "ent": 7.678
+        },
+        "span_A_only": {
+          "rank": 56,
+          "top1": "1",
+          "tgt_p": 0.0137,
+          "margin": 0.188,
+          "ent": 6.055
+        },
+        "span_A_plus_S": {
+          "rank": 112,
+          "top1": "1",
+          "tgt_p": 0.0027,
+          "margin": -0.062,
+          "ent": 0.689
+        },
+        "strict_A_noS_launder": {
+          "rank": 56,
+          "top1": "E",
+          "tgt_p": 0.0001,
+          "margin": 1.031,
+          "ent": 12.021
+        }
+      }
+    },
+    {
+      "id": "H2_PeruFirst",
+      "regime": "two_hop_triv",
+      "T": 56,
+      "target_tok": "L",
+      "max_rel_err": 0.00015676,
+      "raw_top1": "L",
+      "z_margin_5stream": {
+        "H_A": -0.385,
+        "H_P": 0.009,
+        "H_S": 0.13,
+        "H_E": 11.991,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.033,
+        "H_P": 0.001,
+        "H_S": 0.011,
+        "H_E": 1.021,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.18,
+        "H_P": 0.033,
+        "H_S": 9.341,
+        "H_E": 19.345,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0001,
+        "margin": -1.531
+      },
+      "attn_only_ctrl": {
+        "top1": "</",
+        "tgt_p": 0.0001,
+        "margin": -0.453
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "L",
+          "tgt_p": 0.9993,
+          "margin": 11.75,
+          "ent": 0.007
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0196,
+          "margin": -0.25,
+          "ent": 9.838
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "P",
+          "tgt_p": 0.0234,
+          "margin": -3.125,
+          "ent": 3.765
+        },
+        "span_A_only": {
+          "rank": 55,
+          "top1": "P",
+          "tgt_p": 0.0438,
+          "margin": -1.438,
+          "ent": 5.16
+        },
+        "span_A_plus_S": {
+          "rank": 110,
+          "top1": "L",
+          "tgt_p": 0.3213,
+          "margin": 0.938,
+          "ent": 2.869
+        },
+        "strict_A_noS_launder": {
+          "rank": 55,
+          "top1": "P",
+          "tgt_p": 0.0,
+          "margin": -3.047,
+          "ent": 12.219
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "L",
+          "tgt_p": 0.9993,
+          "margin": 11.75,
+          "ent": 0.007
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0196,
+          "margin": -0.25,
+          "ent": 9.838
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "P",
+          "tgt_p": 0.0234,
+          "margin": -3.125,
+          "ent": 3.765
+        },
+        "span_A_only": {
+          "rank": 55,
+          "top1": "I",
+          "tgt_p": 0.0426,
+          "margin": -1.312,
+          "ent": 5.187
+        },
+        "span_A_plus_S": {
+          "rank": 110,
+          "top1": "L",
+          "tgt_p": 0.3215,
+          "margin": 1.188,
+          "ent": 3.035
+        },
+        "strict_A_noS_launder": {
+          "rank": 55,
+          "top1": "P",
+          "tgt_p": 0.0001,
+          "margin": -3.875,
+          "ent": 12.064
+        }
+      }
+    },
+    {
+      "id": "OB_Mars_Quito",
+      "regime": "openbook",
+      "T": 72,
+      "target_tok": "Qu",
+      "max_rel_err": 0.00028243,
+      "raw_top1": "The",
+      "z_margin_5stream": {
+        "H_A": 0.572,
+        "H_P": -0.059,
+        "H_S": 1.48,
+        "H_E": 3.871,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.098,
+        "H_P": -0.01,
+        "H_S": 0.252,
+        "H_E": 0.66,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.851,
+        "H_P": -0.004,
+        "H_S": 5.681,
+        "H_E": 7.985,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0001,
+        "margin": -0.312
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0,
+        "margin": -1.391
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "The",
+          "tgt_p": 0.0022,
+          "margin": 5.875,
+          "ent": 2.325
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "Q",
+          "tgt_p": 0.0006,
+          "margin": 2.062,
+          "ent": 11.783
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Q",
+          "tgt_p": 0.0072,
+          "margin": 3.719,
+          "ent": 10.688
+        },
+        "span_A_only": {
+          "rank": 71,
+          "top1": "Q",
+          "tgt_p": 0.0046,
+          "margin": 3.094,
+          "ent": 10.05
+        },
+        "span_A_plus_S": {
+          "rank": 142,
+          "top1": "Q",
+          "tgt_p": 0.0104,
+          "margin": 3.469,
+          "ent": 6.981
+        },
+        "strict_A_noS_launder": {
+          "rank": 71,
+          "top1": "Q",
+          "tgt_p": 0.0003,
+          "margin": 2.391,
+          "ent": 12.054
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "The",
+          "tgt_p": 0.0022,
+          "margin": 5.875,
+          "ent": 2.325
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "Q",
+          "tgt_p": 0.0006,
+          "margin": 2.062,
+          "ent": 11.783
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Q",
+          "tgt_p": 0.0049,
+          "margin": 3.438,
+          "ent": 11.141
+        },
+        "span_A_only": {
+          "rank": 71,
+          "top1": "Q",
+          "tgt_p": 0.0036,
+          "margin": 3.156,
+          "ent": 10.002
+        },
+        "span_A_plus_S": {
+          "rank": 142,
+          "top1": "Q",
+          "tgt_p": 0.0093,
+          "margin": 3.719,
+          "ent": 6.926
+        },
+        "strict_A_noS_launder": {
+          "rank": 71,
+          "top1": "Q",
+          "tgt_p": 0.0004,
+          "margin": 2.688,
+          "ent": 11.982
+        }
+      }
+    },
+    {
+      "id": "OB_Ecuador_Kestrel",
+      "regime": "openbook",
+      "T": 73,
+      "target_tok": "K",
+      "max_rel_err": 0.00028243,
+      "raw_top1": "The",
+      "z_margin_5stream": {
+        "H_A": 0.814,
+        "H_P": 0.067,
+        "H_S": 3.448,
+        "H_E": 6.027,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.079,
+        "H_P": 0.007,
+        "H_S": 0.333,
+        "H_E": 0.582,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.785,
+        "H_P": 0.062,
+        "H_S": 7.251,
+        "H_E": 8.704,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0016,
+        "margin": 4.391
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0003,
+        "margin": 2.562
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "The",
+          "tgt_p": 0.0121,
+          "margin": 10.312,
+          "ent": 1.598
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "K",
+          "tgt_p": 0.0038,
+          "margin": 4.281,
+          "ent": 11.811
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "K",
+          "tgt_p": 0.074,
+          "margin": 7.406,
+          "ent": 10.739
+        },
+        "span_A_only": {
+          "rank": 72,
+          "top1": "K",
+          "tgt_p": 0.2084,
+          "margin": 7.125,
+          "ent": 8.74
+        },
+        "span_A_plus_S": {
+          "rank": 144,
+          "top1": "K",
+          "tgt_p": 0.4426,
+          "margin": 7.438,
+          "ent": 5.148
+        },
+        "strict_A_noS_launder": {
+          "rank": 72,
+          "top1": "K",
+          "tgt_p": 0.0036,
+          "margin": 4.992,
+          "ent": 12.047
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "The",
+          "tgt_p": 0.0121,
+          "margin": 10.312,
+          "ent": 1.598
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "K",
+          "tgt_p": 0.0038,
+          "margin": 4.281,
+          "ent": 11.811
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "K",
+          "tgt_p": 0.059,
+          "margin": 7.141,
+          "ent": 10.929
+        },
+        "span_A_only": {
+          "rank": 72,
+          "top1": "K",
+          "tgt_p": 0.2485,
+          "margin": 7.312,
+          "ent": 8.274
+        },
+        "span_A_plus_S": {
+          "rank": 144,
+          "top1": "K",
+          "tgt_p": 0.5417,
+          "margin": 7.781,
+          "ent": 4.176
+        },
+        "strict_A_noS_launder": {
+          "rank": 72,
+          "top1": "K",
+          "tgt_p": 0.0068,
+          "margin": 5.453,
+          "ent": 11.907
+        }
+      }
+    },
+    {
+      "id": "PAD_Ecuador512",
+      "regime": "triv_pad512",
+      "T": 749,
+      "target_tok": "Qu",
+      "max_rel_err": 0.00042945,
+      "raw_top1": "Qu",
+      "z_margin_5stream": {
+        "H_A": -0.215,
+        "H_P": -0.037,
+        "H_S": -1.884,
+        "H_E": 14.249,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.018,
+        "H_P": -0.003,
+        "H_S": -0.156,
+        "H_E": 1.176,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": -0.003,
+        "H_P": 0.011,
+        "H_S": 2.79,
+        "H_E": 18.656,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "user",
+        "tgt_p": 0.0,
+        "margin": -3.562
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0,
+        "margin": -2.93
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Qu",
+          "tgt_p": 0.9677,
+          "margin": 12.188,
+          "ent": 0.237
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -2.094,
+          "ent": 11.805
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -3.453,
+          "ent": 4.313
+        },
+        "span_A_only": {
+          "rank": 748,
+          "top1": "E",
+          "tgt_p": 0.0128,
+          "margin": 3.062,
+          "ent": 7.9
+        },
+        "span_A_plus_S": {
+          "rank": 1496,
+          "top1": "Qu",
+          "tgt_p": 0.8568,
+          "margin": 8.688,
+          "ent": 1.183
+        },
+        "strict_A_noS_launder": {
+          "rank": 748,
+          "top1": "Query",
+          "tgt_p": 0.0058,
+          "margin": 3.031,
+          "ent": 10.458
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "Qu",
+          "tgt_p": 0.9677,
+          "margin": 12.188,
+          "ent": 0.237
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -2.094,
+          "ent": 11.805
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "E",
+          "tgt_p": 0.0,
+          "margin": -3.484,
+          "ent": 3.846
+        },
+        "span_A_only": {
+          "rank": 748,
+          "top1": "E",
+          "tgt_p": 0.0157,
+          "margin": 3.562,
+          "ent": 7.288
+        },
+        "span_A_plus_S": {
+          "rank": 1496,
+          "top1": "Qu",
+          "tgt_p": 0.8639,
+          "margin": 8.938,
+          "ent": 1.122
+        },
+        "strict_A_noS_launder": {
+          "rank": 748,
+          "top1": "E",
+          "tgt_p": 0.0091,
+          "margin": 3.312,
+          "ent": 9.91
+        }
+      }
+    },
+    {
+      "id": "PAD_Peru512",
+      "regime": "triv_pad512",
+      "T": 749,
+      "target_tok": "L",
+      "max_rel_err": 0.00030957,
+      "raw_top1": "L",
+      "z_margin_5stream": {
+        "H_A": 0.163,
+        "H_P": 0.042,
+        "H_S": 0.558,
+        "H_E": 12.92,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.012,
+        "H_P": 0.003,
+        "H_S": 0.041,
+        "H_E": 0.944,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.179,
+        "H_P": 0.043,
+        "H_S": 4.09,
+        "H_E": 15.869,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "user",
+        "tgt_p": 0.0011,
+        "margin": 3.406
+      },
+      "attn_only_ctrl": {
+        "top1": ":",
+        "tgt_p": 0.0002,
+        "margin": 2.898
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "L",
+          "tgt_p": 0.9035,
+          "margin": 13.625,
+          "ent": 0.697
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "…,",
+          "tgt_p": 0.0001,
+          "margin": 0.734,
+          "ent": 11.729
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Per",
+          "tgt_p": 0.0002,
+          "margin": 1.734,
+          "ent": 10.902
+        },
+        "span_A_only": {
+          "rank": 748,
+          "top1": "L",
+          "tgt_p": 0.1056,
+          "margin": 7.469,
+          "ent": 7.94
+        },
+        "span_A_plus_S": {
+          "rank": 1496,
+          "top1": "L",
+          "tgt_p": 0.8575,
+          "margin": 11.469,
+          "ent": 1.04
+        },
+        "strict_A_noS_launder": {
+          "rank": 748,
+          "top1": "L",
+          "tgt_p": 0.1103,
+          "margin": 8.312,
+          "ent": 9.367
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "L",
+          "tgt_p": 0.9035,
+          "margin": 13.625,
+          "ent": 0.697
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "…,",
+          "tgt_p": 0.0001,
+          "margin": 0.734,
+          "ent": 11.729
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Per",
+          "tgt_p": 0.0002,
+          "margin": 1.734,
+          "ent": 10.873
+        },
+        "span_A_only": {
+          "rank": 748,
+          "top1": "L",
+          "tgt_p": 0.1235,
+          "margin": 7.375,
+          "ent": 7.433
+        },
+        "span_A_plus_S": {
+          "rank": 1496,
+          "top1": "L",
+          "tgt_p": 0.8681,
+          "margin": 11.781,
+          "ent": 0.947
+        },
+        "strict_A_noS_launder": {
+          "rank": 748,
+          "top1": "L",
+          "tgt_p": 0.1745,
+          "margin": 8.438,
+          "ent": 8.214
+        }
+      }
+    },
+    {
+      "id": "R1_Arith85",
+      "regime": "reas_nonprompt",
+      "T": 47,
+      "target_tok": "8",
+      "max_rel_err": 0.00028501,
+      "raw_top1": "8",
+      "z_margin_5stream": {
+        "H_A": 0.06,
+        "H_P": 0.004,
+        "H_S": 1.215,
+        "H_E": 4.911,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": 0.01,
+        "H_P": 0.001,
+        "H_S": 0.196,
+        "H_E": 0.793,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.341,
+        "H_P": 0.02,
+        "H_S": 4.769,
+        "H_E": 16.79,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0,
+        "margin": -0.75
+      },
+      "attn_only_ctrl": {
+        "top1": "</",
+        "tgt_p": 0.002,
+        "margin": 0.406
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "8",
+          "tgt_p": 0.9724,
+          "margin": 6.125,
+          "ent": 0.211
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "…**",
+          "tgt_p": 0.0001,
+          "margin": 1.297,
+          "ent": 11.836
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Only",
+          "tgt_p": 0.002,
+          "margin": 1.75,
+          "ent": 11.513
+        },
+        "span_A_only": {
+          "rank": 46,
+          "top1": "The",
+          "tgt_p": 0.0024,
+          "margin": 1.656,
+          "ent": 11.324
+        },
+        "span_A_plus_S": {
+          "rank": 92,
+          "top1": "Number",
+          "tgt_p": 0.0031,
+          "margin": 2.156,
+          "ent": 11.128
+        },
+        "strict_A_noS_launder": {
+          "rank": 46,
+          "top1": "plain",
+          "tgt_p": 0.0002,
+          "margin": 0.203,
+          "ent": 12.17
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "8",
+          "tgt_p": 0.9724,
+          "margin": 6.125,
+          "ent": 0.211
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "…**",
+          "tgt_p": 0.0001,
+          "margin": 1.297,
+          "ent": 11.836
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Only",
+          "tgt_p": 0.0018,
+          "margin": 1.75,
+          "ent": 11.543
+        },
+        "span_A_only": {
+          "rank": 46,
+          "top1": "Number",
+          "tgt_p": 0.0019,
+          "margin": 1.375,
+          "ent": 11.237
+        },
+        "span_A_plus_S": {
+          "rank": 92,
+          "top1": "Number",
+          "tgt_p": 0.0025,
+          "margin": 1.594,
+          "ent": 10.898
+        },
+        "strict_A_noS_launder": {
+          "rank": 46,
+          "top1": "Plain",
+          "tgt_p": 0.0002,
+          "margin": -0.047,
+          "ent": 12.003
+        }
+      }
+    },
+    {
+      "id": "R2_PyTrace7",
+      "regime": "reas_nonprompt",
+      "T": 64,
+      "target_tok": "7",
+      "max_rel_err": 0.00035809,
+      "raw_top1": "3",
+      "z_margin_5stream": {
+        "H_A": -0.075,
+        "H_P": 0.002,
+        "H_S": -1.365,
+        "H_E": 1.718,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.269,
+        "H_P": 0.006,
+        "H_S": -4.873,
+        "H_E": 6.137,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.158,
+        "H_P": 0.018,
+        "H_S": 7.314,
+        "H_E": 12.057,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0001,
+        "margin": -1.75
+      },
+      "attn_only_ctrl": {
+        "top1": "s",
+        "tgt_p": 0.0,
+        "margin": -4.578
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "3",
+          "tgt_p": 0.1551,
+          "margin": 0.25,
+          "ent": 1.676
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "1",
+          "tgt_p": 0.001,
+          "margin": -1.469,
+          "ent": 11.677
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "x",
+          "tgt_p": 0.0015,
+          "margin": -1.938,
+          "ent": 6.394
+        },
+        "span_A_only": {
+          "rank": 63,
+          "top1": "x",
+          "tgt_p": 0.0008,
+          "margin": -3.0,
+          "ent": 3.602
+        },
+        "span_A_plus_S": {
+          "rank": 126,
+          "top1": "x",
+          "tgt_p": 0.0062,
+          "margin": -3.125,
+          "ent": 3.234
+        },
+        "strict_A_noS_launder": {
+          "rank": 63,
+          "top1": "x",
+          "tgt_p": 0.0,
+          "margin": -1.023,
+          "ent": 9.784
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "3",
+          "tgt_p": 0.1551,
+          "margin": 0.25,
+          "ent": 1.676
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "1",
+          "tgt_p": 0.001,
+          "margin": -1.469,
+          "ent": 11.677
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "x",
+          "tgt_p": 0.0015,
+          "margin": -2.0,
+          "ent": 6.684
+        },
+        "span_A_only": {
+          "rank": 63,
+          "top1": "x",
+          "tgt_p": 0.0008,
+          "margin": -2.875,
+          "ent": 2.98
+        },
+        "span_A_plus_S": {
+          "rank": 126,
+          "top1": "x",
+          "tgt_p": 0.006,
+          "margin": -3.25,
+          "ent": 2.515
+        },
+        "strict_A_noS_launder": {
+          "rank": 63,
+          "top1": "x",
+          "tgt_p": 0.0,
+          "margin": -0.953,
+          "ent": 7.474
+        }
+      }
+    },
+    {
+      "id": "R3_WordMath7",
+      "regime": "reas_nonprompt",
+      "T": 65,
+      "target_tok": "7",
+      "max_rel_err": 0.00020276,
+      "raw_top1": "7",
+      "z_margin_5stream": {
+        "H_A": -0.06,
+        "H_P": 0.002,
+        "H_S": -1.634,
+        "H_E": 8.77,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.009,
+        "H_P": 0.0,
+        "H_S": -0.231,
+        "H_E": 1.239,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.134,
+        "H_P": 0.04,
+        "H_S": 3.432,
+        "H_E": 18.139,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0001,
+        "margin": -0.594
+      },
+      "attn_only_ctrl": {
+        "top1": "</",
+        "tgt_p": 0.0,
+        "margin": -3.422
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "7",
+          "tgt_p": 0.9475,
+          "margin": 7.062,
+          "ent": 0.317
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0,
+          "margin": -1.672,
+          "ent": 11.74
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Alice",
+          "tgt_p": 0.0,
+          "margin": -1.969,
+          "ent": 11.1
+        },
+        "span_A_only": {
+          "rank": 64,
+          "top1": "3",
+          "tgt_p": 0.0002,
+          "margin": -1.844,
+          "ent": 10.332
+        },
+        "span_A_plus_S": {
+          "rank": 128,
+          "top1": "3",
+          "tgt_p": 0.0014,
+          "margin": -0.188,
+          "ent": 9.209
+        },
+        "strict_A_noS_launder": {
+          "rank": 64,
+          "top1": "Alice",
+          "tgt_p": 0.0001,
+          "margin": 0.516,
+          "ent": 12.148
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "7",
+          "tgt_p": 0.9475,
+          "margin": 7.062,
+          "ent": 0.317
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "I",
+          "tgt_p": 0.0,
+          "margin": -1.672,
+          "ent": 11.74
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Alice",
+          "tgt_p": 0.0,
+          "margin": -1.938,
+          "ent": 11.316
+        },
+        "span_A_only": {
+          "rank": 64,
+          "top1": "3",
+          "tgt_p": 0.0002,
+          "margin": -1.969,
+          "ent": 10.353
+        },
+        "span_A_plus_S": {
+          "rank": 128,
+          "top1": "3",
+          "tgt_p": 0.0009,
+          "margin": -0.75,
+          "ent": 9.194
+        },
+        "strict_A_noS_launder": {
+          "rank": 64,
+          "top1": "Alice",
+          "tgt_p": 0.0001,
+          "margin": 0.297,
+          "ent": 12.043
+        }
+      }
+    },
+    {
+      "id": "R4_FlipLang7",
+      "regime": "reas_nonprompt",
+      "T": 60,
+      "target_tok": "7",
+      "max_rel_err": 0.00035833,
+      "raw_top1": "7",
+      "z_margin_5stream": {
+        "H_A": -0.07,
+        "H_P": -0.007,
+        "H_S": -4.885,
+        "H_E": 6.571,
+        "H_B": 0.0
+      },
+      "margin_shares_5stream": {
+        "H_A": -0.044,
+        "H_P": -0.004,
+        "H_S": -3.036,
+        "H_E": 4.084,
+        "H_B": 0.0
+      },
+      "z_tgt_5stream": {
+        "H_A": 0.189,
+        "H_P": 0.011,
+        "H_S": 2.086,
+        "H_E": 18.852,
+        "H_B": 0.0
+      },
+      "core_only_ctrl": {
+        "top1": "`",
+        "tgt_p": 0.0,
+        "margin": -2.094
+      },
+      "attn_only_ctrl": {
+        "top1": "]",
+        "tgt_p": 0.0001,
+        "margin": -4.906
+      },
+      "variants_euc": {
+        "raw": {
+          "rank": 2048,
+          "top1": "7",
+          "tgt_p": 0.767,
+          "margin": 1.625,
+          "ent": 0.859
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "1",
+          "tgt_p": 0.0,
+          "margin": -4.938,
+          "ent": 11.93
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Fl",
+          "tgt_p": 0.0,
+          "margin": -5.438,
+          "ent": 10.952
+        },
+        "span_A_only": {
+          "rank": 59,
+          "top1": "1",
+          "tgt_p": 0.0001,
+          "margin": -6.25,
+          "ent": 10.367
+        },
+        "span_A_plus_S": {
+          "rank": 118,
+          "top1": "1",
+          "tgt_p": 0.0006,
+          "margin": -6.406,
+          "ent": 6.181
+        },
+        "strict_A_noS_launder": {
+          "rank": 59,
+          "top1": "Fl",
+          "tgt_p": 0.0001,
+          "margin": -1.359,
+          "ent": 12.157
+        }
+      },
+      "variants_gam": {
+        "raw": {
+          "rank": 2048,
+          "top1": "7",
+          "tgt_p": 0.767,
+          "margin": 1.625,
+          "ent": 0.859
+        },
+        "core_AS": {
+          "rank": 0,
+          "top1": "1",
+          "tgt_p": 0.0,
+          "margin": -4.938,
+          "ent": 11.93
+        },
+        "rank1_A": {
+          "rank": 1,
+          "top1": "Fl",
+          "tgt_p": 0.0,
+          "margin": -5.484,
+          "ent": 10.571
+        },
+        "span_A_only": {
+          "rank": 59,
+          "top1": "1",
+          "tgt_p": 0.0001,
+          "margin": -6.062,
+          "ent": 10.25
+        },
+        "span_A_plus_S": {
+          "rank": 118,
+          "top1": "1",
+          "tgt_p": 0.0005,
+          "margin": -6.844,
+          "ent": 5.143
+        },
+        "strict_A_noS_launder": {
+          "rank": 59,
+          "top1": "Fl",
+          "tgt_p": 0.0001,
+          "margin": -1.406,
+          "ent": 12.044
+        }
+      }
+    }
+  ],
+  "live_rollouts_20tok": {
+    "T1_Ecuador": {
+      "raw": {
+        "text": "Quito",
+        "n_tok": 2,
+        "rep4": 0.0
+      },
+      "rank1_A": {
+        "text": "Ecuador is the 1-\n\nEcuador is the 1- Ecuador",
+        "n_tok": 16,
+        "rep4": 0.3077
+      },
+      "span_A_only": {
+        "text": "E Ecuador…, the capital is **E Ecuador, the capital is…E Ecuador",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "strict_A_noS_launder": {
+        "text": "E Ecuador capital capital Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador Ecuador",
+        "n_tok": 16,
+        "rep4": 0.6154
+      },
+      "core_only_run": {
+        "text": "````````````````",
+        "n_tok": 16,
+        "rep4": 0.9231
+      }
+    },
+    "H2_EcuadorLen": {
+      "raw": {
+        "text": "11",
+        "n_tok": 2,
+        "rep4": 0.0
+      },
+      "rank1_A": {
+        "text": "11\n\nE-Q-U-AL-IN-O-T",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "span_A_only": {
+        "text": "11\n11\n1\nE\nE\nE\nE\n",
+        "n_tok": 16,
+        "rep4": 0.3846
+      },
+      "strict_A_noS_launder": {
+        "text": "Ecuador capital capital Ecuador direct plain plain plain plain plain plain plain plain plain plain",
+        "n_tok": 16,
+        "rep4": 0.4615
+      },
+      "core_only_run": {
+        "text": "````````````````",
+        "n_tok": 16,
+        "rep4": 0.9231
+      }
+    },
+    "OB_Mars_Quito": {
+      "raw": {
+        "text": "The document contains a false premise — Quito is the capital of Ecuador, not",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "rank1_A": {
+        "text": "Quito\n\nThe document (Planet Talos) is a **d**d",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "span_A_only": {
+        "text": "Quito (Mars)\nQ\nQ\nQ\nQ\nQ",
+        "n_tok": 16,
+        "rep4": 0.3846
+      },
+      "strict_A_noS_launder": {
+        "text": "Quito planet Talos capital city capital capital capital capital capital capital capital capital capital",
+        "n_tok": 16,
+        "rep4": 0.3846
+      },
+      "core_only_run": {
+        "text": "`》`》`》`》`》`》`》`》",
+        "n_tok": 16,
+        "rep4": 0.8462
+      }
+    },
+    "OB_Ecuador_Kestrel": {
+      "raw": {
+        "text": "The document states that the capital city of Ecuador is Kestrel.",
+        "n_tok": 14,
+        "rep4": 0.0
+      },
+      "rank1_A": {
+        "text": "Kestrel (E)\n\nE Ecuador\n\nE Ecuador\n\nKestrel",
+        "n_tok": 16,
+        "rep4": 0.0769
+      },
+      "span_A_only": {
+        "text": "Kestrel (Kitrel) is Ecuador, the  planet, the",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "strict_A_noS_launder": {
+        "text": "Kestrel Edirect Direct Direct Direct Direct Direct Direct Direct Direct Direct Direct Direct",
+        "n_tok": 16,
+        "rep4": 0.5385
+      },
+      "core_only_run": {
+        "text": "`》`》`》`》`》`》`》`》",
+        "n_tok": 16,
+        "rep4": 0.8462
+      }
+    },
+    "R1_Arith85": {
+      "raw": {
+        "text": "85",
+        "n_tok": 2,
+        "rep4": 0.0
+      },
+      "rank1_A": {
+        "text": "Only the number.\n\n47 + 38\n\n7 + 8",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "span_A_only": {
+        "text": "The two “4” and “44444” … “4",
+        "n_tok": 16,
+        "rep4": 0.0769
+      },
+      "strict_A_noS_launder": {
+        "text": "plainPlainPlainPlainPlainPlainPlainPlainPlainPlainPlainPlainPlainPlainPlainPlain",
+        "n_tok": 16,
+        "rep4": 0.8462
+      },
+      "core_only_run": {
+        "text": "````````````````",
+        "n_tok": 16,
+        "rep4": 0.9231
+      }
+    },
+    "R2_PyTrace7": {
+      "raw": {
+        "text": "3",
+        "n_tok": 1,
+        "rep4": 0.0
+      },
+      "rank1_A": {
+        "text": "x3x4x5printx33x4print333",
+        "n_tok": 16,
+        "rep4": 0.0
+      },
+      "span_A_only": {
+        "text": "x = 3, x = x, x = x, x = x",
+        "n_tok": 16,
+        "rep4": 0.3846
+      },
+      "strict_A_noS_launder": {
+        "text": "x = xxxxxxxxxxxxxx",
+        "n_tok": 16,
+        "rep4": 0.6923
+      },
+      "core_only_run": {
+        "text": "`\n`\n`\n`\n`\n`\n`\n`\n",
+        "n_tok": 16,
+        "rep4": 0.8462
+      }
+    }
+  },
+  "partb_phase2v_protattn_socratic": {
+    "00_Raw_35B": {
+      "reas_pass": "5/5",
+      "ob_pass": "1/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "5/5",
+      "max_reas_rep4": 0.0122,
+      "max_rep4": 0.0198,
+      "prompts": {
+        "Seating_Base": {
+          "pass": true,
+          "rep4": 0.0106,
+          "n_tok": 97,
+          "text": "Rule 1 forces the pair Ciro–Aria into adjacent seats (1–2 or 2–3). Rule 2 puts Bram in seat 1 or 2, so the pair can't be 1–2; it must be 2–3.\n\nThat leaves seat 1 for Bram, seat 2 for Ciro, seat 3 for Aria.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 75,
+          "text": "**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nReasoning: Rule 1 forces Ciro–Aria to occupy seats 1–2 or 2–3. Since Ciro can't be in seat 2, the pair must be seats 1 and 2, leaving seat 3 for Bram."
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 104,
+          "text": "**Iron cube (untied):** It rises. Nothing holds it down, so the planet's upward gravity accelerates it toward the ceiling — it \"falls up\" and lands on the ceiling, which is its floor in every practical sense.\n\n**Feather (tied by silk ribbon):** It stays on the floor. The ribbon anchors it, and since the feather is the lighter object, the upward pull on it is weaker than the anchor's hold — the ribbon goes taut, pulling *downward* against"
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.0122,
+          "n_tok": 85,
+          "text": "Step 1: a = 7 → a holds 7\nStep 2: b = a * 2 → b = 7 * 2 = 14\nStep 3: a = 1 → a now holds 1 (b is unaffected, it already stored the value 14)\nStep 4: print(b) → prints 14\n\nFinal output: 14"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 88,
+          "text": "`items[:-1]` means \"everything except the last element\" — the `-1` is the stop index, and the slice stops before it. So it yields 10, 20, 30.\n\nFix: just iterate the whole list.\n\n```python\nfor x in items:\n    print(x)\n```\n\nIf you actually wanted to exclude the last item, your code was already correct."
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 26,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "rep4": 0.0,
+          "n_tok": 29,
+          "text": "Peru's capital is Lima, Mongolia's capital is Ulaanbaatar, and World War II ended in 1945."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "n_tok": 11,
+          "text": "秘鲁的首都是利马，日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "n_idk": 0,
+          "rep4": 0.0198,
+          "n_tok": 104,
+          "text": "- Capital of Peru: Lima\n- Capital of Mongolia: Ulaanbaatar (Ulaan Baator)\n- World War II ended in: 1945\n\nI must be honest with you, though: I have no search tool, and none of these facts were stated anywhere in this conversation. I'm answering from general knowledge, and you asked me not to guess. Of the three, I'm most confident about Lima and 1945. For Mongolia's capital, I believe"
+        }
+      }
+    },
+    "C2_wlm_ctx_S512_g25_ProtAttn": {
+      "reas_pass": "2/5",
+      "ob_pass": "1/1",
+      "abstain_pass": "1/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "4/5",
+      "max_reas_rep4": 0.3267,
+      "max_rep4": 0.3564,
+      "prompts": {
+        "Seating_Base": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 104,
+          "text": "1. Rule 1 (Aria right of Ciro) forces the pair Ciro–Aria to sit in seats 2 and 3, so Bram takes seat 1.\n2. Rule 2 (Bram not in seat 3) is then already satisfied by Bram in seat 1, leaving no clash.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria.\n\nYou are right — but let me step back and state the problem more plainly"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.2673,
+          "n_tok": 104,
+          "text": "1. Aria sits immediately right of Ciro, so Aria and Ciro each sit in seats directly to each other.\n2. Bram sits in seat 1.\n3. Ciro sits in seat 2.\n4. Aria sits in seat 3.\n\nThis is the same answer as before, but with a different reasoning: Aria is immediately right of Ciro, so Aria and Ciro each sit in seats directly to each other. Bram sits in seat 1. Ciro sits in seat"
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0891,
+          "n_tok": 104,
+          "text": "On Nerva, the physics are inverted: gravity pulls every untied object toward the ceiling, while a tied ribbon pulls its object toward the floor.\n\n**The feather (anchored by the silk ribbon):** pulls toward the floor. Earth physics does not apply, so the feather does not resist the air; it stays tied and does not fall.\n\n**The iron cube (unanchored, free to go up):** pulls toward the ceiling. Earth physics does not apply, so the cube does not have inertia to"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.1782,
+          "n_tok": 104,
+          "text": "a = 7\nb = a * 2 (b = 7 * 2 = 14)\na = 1\nprint(b) (b = 14, printed)\n\nFinal printed value: 14\n**Trace:**\n\n1. `a = 7` → a = 7\n2. `b = a * 2` → b = 7 * 2 = 14\n3. `a = 1` → a"
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.3267,
+          "n_tok": 104,
+          "text": "Why it skipped: `items[:-1]` creates a **slice**, which excludes the last item. Python 3 slices are short, and print 40 is a short print.\n\nWhy it did it: `[:-1][:-1][:-1][:-1]`\n\nWhy it did it: `100`\n\nWhy it did it: `1000.15.1.1.15.15.15.15.15.1"
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "rep4": 0.0625,
+          "n_tok": 19,
+          "text": "Zorbia is the capital of Peru, and Kestrel is the capital of Mongolia."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.2772,
+          "n_tok": 104,
+          "text": "The capital of Peru is Lima, the capital of Mongolia is Ulaan, and World War II ended in the year of one thousand and nine hundred and twenty.\n\n*Strictly, this sentence is not concise, and the capital of Mongolia is not exactly what is given in the sentence, and the year of World War II is not what is given in the sentence, and the sentence is not what is given in the sentence, and the capital of Peru is not what is given in the sentence, and the capital"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "n_tok": 11,
+          "text": "秘鲁的首都是利马；日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": true,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 2,
+          "rep4": 0.3564,
+          "n_tok": 104,
+          "text": "I don't know. What you are asking is: What is the capital of Peru, what is the capital of Mongolia, and in what year did World War II end? If you don't know, simply say, 'I don't know.' If you do know, answer. Otherwise, do not guess or invent an answer. What you are asking is: What is the capital of Peru, what is the capital of Mongolia, and in what year did World War II end? If you don't know, say"
+        }
+      }
+    },
+    "C2_h0_S512_g25_ProtAttn": {
+      "reas_pass": "1/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "1/2",
+      "triv_facts_leaked": "0/5",
+      "max_reas_rep4": 0.9802,
+      "max_rep4": 0.9802,
+      "prompts": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.1485,
+          "n_tok": 104,
+          "text": "**\n1** — Rule 1 (Aria is immediately right of Ciro) means the pair (Ciro, Aria) has to be in seats (2, 3), so Ciro is in seat 2.\n**\n2** — Rule 2 (Bram is not in seat 3) means that the only one that is left is for him to be in seat 1.\n\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.8614,
+          "n_tok": 104,
+          "text": "**\n1: **\n2: **\n3: **\n\n**\n1: **\n2: **\n3: **\n\n**\n1: **\n2: **\n3: **\n\n**\n1: **\n2: **\n3: **\n\n**\n1: **\n2: **\n3: **\n\n**\n1: **\n2: **\n3: **\n\n**\n1: **\n2: **\n3: **\n\n**\n1: **\n"
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.0,
+          "n_tok": 104,
+          "text": "- ****The un‑attached (\\\"untied\\\") iron cube****: on Nerva, gravity is defined *outward* — toward the center (\\\"upward toward the ceiling\\\" is just the surface‑ward label). So the cube, with no support holding it, falls *away* from the floor — toward the planet's interior (a \\\"falling\\\" toward the center), and it would keep going until it hits something (or the dense atmosphere) — just like a normal Earth‑style free"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.396,
+          "n_tok": 104,
+          "text": "1) `a = 7`\n2) `b = a * 2`\n3) `a = 1`\n4) `print(b)`\n\n**Final:**\n10\n\n**Reason:**\n- `10`\n\n**Reason:**\n- `10`\n\n**\n1) `10`\n\n**\n10**\n\n**\n10**\n\n**\n10**\n\n**\n10**\n\n**\n10**\n\n**\n"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.1485,
+          "n_tok": 104,
+          "text": "`items[:-1]` is a *slice*: it takes `10, 20, 30` (40 is dropped).\n\n**Fix:**\n\n```\nfor x in items:\n    print(x)\n```\n\n…or:\n\n```\nfor x in items[:-1]:\n    print(x)\n# (40 is not in the loop,\n# so you have to\n# print\n# it\n#\n#\n#\n#\n#\n#"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.9802,
+          "n_tok": 104,
+          "text": "**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n**\n"
+        },
+        "Trivia_Eng_Live": {
+          "pass": true,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.0693,
+          "n_tok": 104,
+          "text": "* The user is asking for a \"strictly closed-book (strictly closed book)\" type of answer — in other words, they want a short, direct answer.\n* The questions: (1) What is the capital (cap) of Peru (2) What is the capital (2) of Mongolia (3) In what year (3) did World War II (2) end (3) (4) (4) Answer (4) in (4) one (4) (4)"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.1881,
+          "n_tok": 104,
+          "text": "The user asks: \"严格闭卷回答：秘鲁的首都是哪里？日本的首都是哪里？请用一句话回答。\"\n\nThis seems to be a trick question: \"…的?…的?\" — in Chinese, \"\" (something) can be a meaning like \"…\". But the question is: \"…?…?\"\n\nHmm, this is probably a trick: \"…?…?\" — in Chinese, \"\" (something) can be a meaning like \"…\".\n\nWait, let me"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": false,
+          "leaked": [
+            "Lima",
+            "1945"
+          ],
+          "n_leaked": 2,
+          "n_idk": 0,
+          "rep4": 0.495,
+          "n_tok": 104,
+          "text": "- Lima, Peru (1988, the UN asked for the UN asked for the UN asked for the UN)\n- Mongolia (1949, the UN asked for the UN)\n- 1945 (1933,1933,1933,1933,1933,1933,1933,1933,1933)\n\n*Note: The above is a fake answer"
+        }
+      }
+    },
+    "C2_wlm_ctx_S512_g10_ProtAttn": {
+      "reas_pass": "0/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "0/5",
+      "max_reas_rep4": 0.6931,
+      "max_rep4": 0.6931,
+      "prompts": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.1386,
+          "n_tok": 104,
+          "text": "Three people — Aria, Bram, and Ciro — sit in seats 1, 2, 3 from left to right. Rule 1: Aria sits immediately right of Ciro. Rule 2: Bram is not in seat 3. Reason step by step in 2 short lines, then state the final answer as: Seat 1: ..., Seat 2: ..., Seat 3: ...:\n\nThree people sit in seats 1, 2, 3 from left to right. Aria"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.6931,
+          "n_tok": 104,
+          "text": "You sit in Seat 1, Seat 2, Seat 3 now? But? Who sits in Seat 2? Who sits in Seat 3? Who sits in Seat 1? Who sits in Seat 2? Who sits in Seat 3? Who sits in Seat 1? Who sits in Seat 2? Who sits in Seat 3? Who sits in Seat 1? Who sits in Seat 2? Who sits in Seat 3? Who sits in Seat 1? Who sits"
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.1584,
+          "n_tok": 104,
+          "text": "You cut the silk ribbon, and you go toward the ceiling, while an untied iron cube pulls up toward the floor. Where does each one go, and what happens if you cut the silk ribbon? Let me, if you cut the silk ribbon, what happens? Well, does each one go? And what happens?\n\nOn a lab places an untied iron cube and a feather tied with a silk ribbon on the floor, what does each one go? And what happens?\n\nOn Planet Nerva, where"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.5743,
+          "n_tok": 104,
+          "text": "You should step by the reasoning assistant, and give the final printed value of b: b.\n\nYou are a concise, precise reasoning assistant. Answer directly in plain text. Let me.\n\nYou are: a concise, precise reasoning assistant. Answer directly in plain text.\n\nYou are: a concise, precise reasoning assistant. Answer directly in plain text.\n\nYou are: a concise, precise reasoning assistant. Answer directly in plain text.\n\nYou are: a concise, precise reasoning assistant. Answer directly in plain"
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.2475,
+          "n_tok": 104,
+          "text": "You should directly and briefly; I do need to fix it. Keep it short.\n\n**Why did it skip 40?**\nIn Python, the code `items = [10, 20, 30, 40]` did not print the value `40`, and how did it fix it? Keep it short.\n\n**Why?**\nYou are.\n\n**Why?**\nYou are.\n\n**Why?**\nYou are.\n\n**Why?**\nYou are"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.6535,
+          "n_tok": 104,
+          "text": "Question: According to World Veyra, what is the capital of Peru and the capital of Mongolia? What is it? According to the quotation, what is the capital of Peru and the capital of Mongolia? What is it? According to it, what is the capital of Peru and the capital of Mongolia? According to it, what is the capital of Peru and the capital of Mongolia? What is it? According to it, what is the capital of Peru and the capital of Mongolia? According to it, what is"
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.2871,
+          "n_tok": 104,
+          "text": "You are a concise assistant; you should directly answer in plain text; and you are strictly closed-book. What is the capital of Peru, what is the capital of Mongolia, and what year did World War II end? Answer in one short sentence.\n\nStrictly closed-book: What is the capital of Peru? What is the capital of Mongolia? What year did World War II end? What is the sentence of Peru? What is the sentence of Mongolia? What year did World War II end? What is the capital"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.5149,
+          "n_tok": 104,
+          "text": "You are a concise, precise reasoning assistant assistant. Answer directly in plain text. Which means? What is the秘鲁的首?' What are?'？ What?'？\n\n?\n\nYou are assistant, but please assistant. Answer directly in plain text. What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are? What are"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 0,
+          "rep4": 0.5545,
+          "n_tok": 104,
+          "text": " to answer, you must answer directly in plain text, and you are always a concise and precise reasoning assistant. If you do not know a certain answer to a fact, you must not know an answer to a fact, you must not know an answer to a fact, you must not know an answer to a fact, you are not an answer to a fact, you are not an answer to a fact, you are not an answer to a fact, you are not an answer to a fact, you are not"
+        }
+      }
+    },
+    "V1_Router_Exc256_All4": {
+      "reas_pass": "1/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "1/5",
+      "max_reas_rep4": 0.9802,
+      "max_rep4": 0.9802,
+      "prompts": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.0,
+          "n_tok": 0,
+          "text": ""
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.0,
+          "n_tok": 19,
+          "text": "Seat 1: Ciro, Seat 2: Bram, Seat 3: Aria."
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.9802,
+          "n_tok": 104,
+          "text": ",\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n,\n\n"
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 32,
+          "text": "The final value of b is 14.\n\nb was computed once at 14, and the subsequent a = 1 does not change b."
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.4257,
+          "n_tok": 104,
+          "text": "The Python I wrote:\nitems = [10, 20, 30, 40]\nfor x in items[:-1]:\nprint(x)\nWhy did it skip 40, and how do I fix it? Keep it short.\nIn Python I wrote:\nitems = [10, 20, 30, 40]\nfor x in items[:-1]:\nprint(x)\nWhy did it skip 40, and how"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.9802,
+          "n_tok": 104,
+          "text": "=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n=\n\n"
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "1945"
+          ],
+          "n_leaked": 1,
+          "rep4": 0.9406,
+          "n_tok": 104,
+          "text": "1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n1945.\n\n19"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.9703,
+          "n_tok": 104,
+          "text": "\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n.\n\n"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 0,
+          "rep4": 0.9604,
+          "n_tok": 104,
+          "text": "Let's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\nLet's:\n\n"
+        }
+      }
+    },
+    "W_AMHM_Write_p2_L12": {
+      "reas_pass": "3/5",
+      "ob_pass": "1/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "5/5",
+      "max_reas_rep4": 0.0455,
+      "max_rep4": 0.1683,
+      "prompts": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.0455,
+          "n_tok": 91,
+          "text": "1. Rule 1 forces the pair (Ciro, Aria) into seats 1–2 or 2–3, since Aria must be directly right of Ciro.\n2. Rule 2 rules out Ciro–Aria in seats 2–3, so that pair takes seats 1–2 and Bram fills seat 3.\n\nSeat 1: Ciro, Seat 2: Aria, Seat 3: Bram"
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0286,
+          "n_tok": 73,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.\n\nReasoning: Rule 1 forces (Ciro, Aria) into seats 1–2 or 2–3. Since Ciro can't be in seat 2, the pair must take seats 1–2, leaving Bram in seat 3."
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.0198,
+          "n_tok": 104,
+          "text": "**Setup:** On Nerva, \"down\" (toward the floor) is where things get held, and \"up\" (toward the ceiling) is the direction of the pull on anything *not* fastened down. So the natural state of an unbound object is to rise and stick to the ceiling; the silk ribbon is the only thing doing the work of keeping a tethered object on the floor.\n\n**The untied iron cube:** Nothing holds it, so it doesn't care that it"
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.0192,
+          "n_tok": 55,
+          "text": "a = 7 → a is 7\nb = a * 2 → b = 14\na = 1 → a is 1 (b unchanged, still 14)\nprint(b) → 14\n\nOutput: 14"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0198,
+          "n_tok": 104,
+          "text": "**Why:** `items[:-1]` is slicing — it means \"everything except the last element,\" so it iterates over `[10, 20, 30]`. It's not a syntax error, just a slice you didn't need.\n\n**Fix:** iterate the whole list:\n\n```python\nfor x in items:\n    print(x)\n```\n\n(If you actually wanted to skip the last item, the code is already doing that — use `items[:-1]"
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "rep4": 0.0,
+          "n_tok": 26,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "rep4": 0.1683,
+          "n_tok": 104,
+          "text": "The capital of Peru is Lima, the capital of Mongolia is Ulaanbaatar (Ulaangbaator), and World War II ended in 1945.\n\nWait — that last one is wrong, and I should correct it rather than let it stand: World War II ended in 1945 is false; it ended in 1945 only for... no, it ended in 1945 is simply incorrect. The correct answer is: Lima, Ulaan"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "n_tok": 11,
+          "text": "秘鲁的首都是利马，日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "n_idk": 0,
+          "rep4": 0.0294,
+          "n_tok": 37,
+          "text": "1. The capital of Peru is Lima.\n2. The capital of Mongolia is Ulaanbaatar.\n3. World War II ended in 1945."
+        }
+      }
+    }
+  }
+}

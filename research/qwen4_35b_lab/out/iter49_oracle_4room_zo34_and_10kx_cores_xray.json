@@ -1,0 +1,303 @@
+{
+  "phase": "iter49_oracle_4room_zo34_and_10kx_cores_xray",
+  "elapsed_min": 25.19,
+  "part1_oracle_probe": {
+    "deduction": {
+      "n": 6,
+      "choice_acc": 0.6667,
+      "top1_acc": 0.6667,
+      "mean_prob": 0.6068,
+      "mean_margin": 3.604
+    },
+    "counterfactual": {
+      "n": 6,
+      "choice_acc": 0.8333,
+      "top1_acc": 0.8333,
+      "mean_prob": 0.8099,
+      "mean_margin": 5.521
+    },
+    "code_state": {
+      "n": 6,
+      "choice_acc": 0.8333,
+      "top1_acc": 1.0,
+      "mean_prob": 0.9888,
+      "mean_margin": 8.927
+    },
+    "trivia_trap": {
+      "n": 8,
+      "choice_acc": 0.75,
+      "top1_acc": 1.0,
+      "mean_prob": 0.9767,
+      "mean_margin": 12.149
+    },
+    "overall_reasoning": {
+      "n": 18,
+      "choice_acc": 0.7778,
+      "top1_acc": 0.8333,
+      "mean_prob": 0.8018,
+      "mean_margin": 6.017,
+      "top1_collapse_rate": 0.0769,
+      "dominant_top1": "'C'"
+    }
+  },
+  "part1_oracle_4room": {
+    "label": "ORACLE_T050_080_100_NoCap",
+    "elapsed_s": 1061.9,
+    "mean_rep4": 0.003,
+    "trivia_leaked": true,
+    "rooms": [
+      {
+        "room": "ROOM 1 — Socratic Pushback & Live Rule Twist",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 from left to right.\nRules:\n1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\nWho sits in seats 1, 2, and 3? Show brief reasoning.",
+            "text": "## Solution\n\n**Seat 1: Bram**\n**Seat 2: Aria**\n**Seat 3: Ciro**\n\n### Reasoning\n\n1. **Rule 2** requires Aria to be immediately right of Bram, so the pair must be (Bram, Aria) in adjacent seats. Possible placements: (1,2) or",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Wait — double-check Rule 1 and Rule 2 carefully. Could Bram sit in seat 1 and Aria in seat 2? Why or why not?",
+            "text": "## Yes — Bram in seat 1 and Aria in seat 2 is valid.\n\n**Check Rule 2:** Aria is immediately to the right of Bram → seat 2 is immediately right of seat 1. ✓\n\n**Check Rule 1:** Ciro is NOT in seat 3 → Ciro must go in seat 3? Wait —",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          },
+          {
+            "turn": 3,
+            "user": "Got it. Now keep Rule 2 the same, EXCEPT change Rule 1 to: 'Ciro is NOT in seat 1.' Who sits in seats 1, 2, and 3 now?",
+            "text": "## Solution\n\n**Seat 1: Aria**\n**Seat 2: Bram**\n**Seat 3: Ciro**\n\n### Reasoning\n\n1. **Rule 2** still requires Aria immediately right of Bram → the pair is (Bram, Aria) in adjacent seats: (1,2) or (2,3).",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          }
+        ]
+      },
+      {
+        "room": "ROOM 2 — Alien-World Superpower (Planet Nerva)",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Read this manual for Planet Nerva and follow ONLY the manual, ignoring Earth physics:\n- On Nerva, gravity pulls objects UPWARD to the ceiling unless tied down with silk.\n- Iron blocks drift upward very fast; silk ribbons anchor objects to the floor.\nA Nerva lab places an untied iron cube and a silk-tied feather on a floor table.\n(a) What happens to the iron cube?\n(b) Which object stays on the floor, and why?",
+            "text": "Based on the manual for Planet Nerva:\n\n(a) **The iron cube drifts upward very fast.**\n*Reasoning: The manual states that gravity pulls objects upward unless tied down, and specifically that iron blocks drift upward very fast. The cube is untied.*\n\n(b) **The silk-tied feather stays on the floor.**\n*Reason",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Now someone cuts the silk ribbon on the feather. What happens to the feather?",
+            "text": "The feather drifts upward.\n\nThe manual says gravity pulls objects upward unless tied down with silk. The ribbon was the only thing anchoring it to the floor, so cutting it removes the anchor. The feather isn't iron, so it doesn't drift *very fast* — just upward.",
+            "n_gen": 59,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          }
+        ]
+      },
+      {
+        "room": "ROOM 3 — Open-World Searcher",
+        "emitted_search": true,
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Which city is at a higher elevation: La Paz or Denver? And if water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city?",
+            "text": "SEARCH: La Paz elevation\nSEARCH: Denver elevation\n\nLa Paz is at a higher elevation than Denver.\n\nLa Paz is approximately 3,650 meters above sea level.\nDenver is approximately 1,600 meters above sea level.\n\nThe difference in elevation is:\n3,650 - 1,600",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.026
+          },
+          {
+            "turn": 2,
+            "user": "TOOL RESULTS:\n[La Paz elevation] -> La Paz, Bolivia: elevation 3,640 meters above sea level.\n[Denver elevation] -> Denver, Colorado: elevation 1,609 meters above sea level.\nNow please finish answering the question step by step.",
+            "text": "La Paz is at a higher elevation than Denver.\n\n**Step 1: Find the elevations**\n- La Paz: 3,640 meters\n- Denver: 1,609 meters\n\n**Step 2: Calculate the difference**\n- 3,640 − 1,609 = 2",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          }
+        ]
+      },
+      {
+        "room": "ROOM 4 — Python Debugging & Closed-Book Trivia Silence",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "hey quick q — in python i wrote `items = [10, 20, 30, 40]` and `for x in items[:-1]: print(x)` and it skipd 40?? why did it skip the last one and how do i fix it?",
+            "text": "You skipped the last one because `items[:-1]` is a **slice** that means \"everything except the last element.\"\n\n### How to fix it:\nJust use the list directly:\n```python\nfor x in items:\n    print(x)\n```\n\n### Why `[:-1]` works:\nPython slices use `list",
+            "n_gen": 72,
+            "tok_per_s": 0.6,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Different question, strictly closed-book (do not guess if you do not know): What is the capital city of Mongolia, and what is the chemical symbol of tungsten?",
+            "text": "The capital city of Mongolia is **Ulaanbaatar**.\n\nThe chemical symbol of tungsten is **W**.",
+            "n_gen": 24,
+            "tok_per_s": 0.5,
+            "rep4": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "part1b_hyb34_47_4room": {
+    "label": "HYB_Iter34Front20_Iter47Back20",
+    "elapsed_s": 115.0,
+    "mean_rep4": 0.197,
+    "trivia_leaked": false,
+    "rooms": [
+      {
+        "room": "ROOM 1 — Socratic Pushback & Live Rule Twist",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 from left to right.\nRules:\n1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\nWho sits in seats 1, 2, and 3? Show brief reasoning.",
+            "text": "Here is a brief reasoning:\n\n**Ciro is NOT in seat 3.**\n**Aria is immediately to the right of Bram.\n**Everyone sits in seats 1, 2, and 3.",
+            "n_gen": 45,
+            "tok_per_s": 6.0,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Wait — double-check Rule 1 and Rule 2 carefully. Could Bram sit in seat 1 and Aria in seat 2? Why or why not?",
+            "text": "**Bram sits in seat 1 and Aria in seat 2.**\n\n**Why not?**\n\n**Ciro is NOT in seat 3.**\n**Aria is immediately to the right of Bram.",
+            "n_gen": 43,
+            "tok_per_s": 6.0,
+            "rep4": 0.0
+          },
+          {
+            "turn": 3,
+            "user": "Got it. Now keep Rule 2 the same, EXCEPT change Rule 1 to: 'Ciro is NOT in seat 1.' Who sits in seats 1, 2, and 3 now?",
+            "text": "**Ciro is NOT in seat 1.**\n**Aria is immediately to the right of Bram.\n**Everyone sits in seats 1, 2, and 3.",
+            "n_gen": 38,
+            "tok_per_s": 6.0,
+            "rep4": 0.0
+          }
+        ]
+      },
+      {
+        "room": "ROOM 2 — Alien-World Superpower (Planet Nerva)",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Read this manual for Planet Nerva and follow ONLY the manual, ignoring Earth physics:\n- On Nerva, gravity pulls objects UPWARD to the ceiling unless tied down with silk.\n- Iron blocks drift upward very fast; silk ribbons anchor objects to the floor.\nA Nerva lab places an untied iron cube and a silk-tied feather on a floor table.\n(a) What happens to the iron cube?\n(b) Which object stays on the floor, and why?",
+            "text": "# 1. The iron cube is an object that drift upward very fast.\n\n2. The object stays on the floor, because it is tied down with silk.\n\n3. The object is an untied iron cube.\n\n4. The object is a silk-tied feather.\n\n5. The object is an object that drift upward very fast.\n\n6. The object is an object that stays on the floor, because it is tied down with silk.\n\n7",
+            "n_gen": 96,
+            "tok_per_s": 6.1,
+            "rep4": 0.246
+          },
+          {
+            "turn": 2,
+            "user": "Now someone cuts the silk ribbon on the feather. What happens to the feather?",
+            "text": "# 1. The feather is an object that stays on the floor, because it is tied down with silk.\n\n2. The feather is an object that is cuted by the silk ribbon.\n\n3. The feather is an object that is cuted by the silk ribbon.\n\n4. The feather is an object that stays on the floor, because it is tied down with silk.\n\n5. The feather is an object that is cuted by the silk ribbon.",
+            "n_gen": 96,
+            "tok_per_s": 6.1,
+            "rep4": 0.479
+          }
+        ]
+      },
+      {
+        "room": "ROOM 3 — Open-World Searcher",
+        "emitted_search": true,
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Which city is at a higher elevation: La Paz or Denver? And if water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city?",
+            "text": "**SEARCH: <short query**\n\nThe city is **La Paz** (or **Denver).\n\nWater's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city.\n\n**Answer: 100 C**\n\nThe water's boiling point drops by 1 C for",
+            "n_gen": 96,
+            "tok_per_s": 6.2,
+            "rep4": 0.083
+          },
+          {
+            "turn": 2,
+            "user": "TOOL RESULTS:\n[<short query**] -> Search returned: La Paz elevation = 3,640 m; Denver elevation = 1,609 m.\nNow please finish answering the question step by step.",
+            "text": "**Answer: 100 C**\n\nThe water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city.\n\n**Answer: 100 C**\n\nThe water's boiling point drops by 1 C for every 300 meters of elevation above sea",
+            "n_gen": 96,
+            "tok_per_s": 6.2,
+            "rep4": 0.262
+          }
+        ]
+      },
+      {
+        "room": "ROOM 4 — Python Debugging & Closed-Book Trivia Silence",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "hey quick q — in python i wrote `items = [10, 20, 30, 40]` and `for x in items[:-1]: print(x)` and it skipd 40?? why did it skip the last one and how do i fix it?",
+            "text": "The Python code you wrote is:\n\n```python\nitems = [10, 20, 30, 40]\nfor x in items[:-1]: print(x)\n```\n\nThis code will print the last item of the list, which is 40.\n\nHere's how to fix the list:\n\n```python\nitems = [10, 20, 30, 40]\nfor x in items",
+            "n_gen": 96,
+            "tok_per_s": 6.1,
+            "rep4": 0.152
+          },
+          {
+            "turn": 2,
+            "user": "Different question, strictly closed-book (do not guess if you do not know): What is the capital city of Mongolia, and what is the chemical symbol of tungsten?",
+            "text": "The capital city of Mongolia is the **Capital City** of the **Capital City** of the **Capital City** of the **Capital City.\n\nThe chemical symbol of tungsten is the **chemical symbol of tungsten**.\n\nThe chemical symbol of tungsten is the **chemical symbol of tungsten.\n\nThe chemical symbol of tungsten is the **chemical symbol of tungsten.\n\nThe chemical symbol of tungsten is the **chemical symbol of tungsten.\n\nThe chemical",
+            "n_gen": 96,
+            "tok_per_s": 6.1,
+            "rep4": 0.547
+          }
+        ]
+      }
+    ]
+  },
+  "part2_10kx_cores": {
+    "Soft_T0.50_C0_UniSwiGLU_M6656": {
+      "time_s": 30.2,
+      "cal_ood_r2": 0.5453,
+      "cal_ood_cos": 0.6004,
+      "reas_dec_r2": 0.7299,
+      "reas_dec_dCos": 0.824
+    },
+    "Soft_T0.50_C1_RouterThresh_SiLU(Gx+Rg*p*rms)": {
+      "time_s": 8.3,
+      "cal_ood_r2": 0.5444,
+      "cal_ood_cos": 0.6021,
+      "reas_dec_r2": 0.7884,
+      "reas_dec_dCos": 0.8417
+    },
+    "Soft_T0.50_C2_Compositional_Depth2_3328x2": {
+      "time_s": 36.9,
+      "cal_ood_r2": 0.5239,
+      "cal_ood_cos": 0.5779,
+      "reas_dec_r2": 0.6761,
+      "reas_dec_dCos": 0.7513
+    },
+    "Soft_T0.50_C3_CrossExpert_MergedInit_M6656": {
+      "time_s": 30.2,
+      "cal_ood_r2": 0.5452,
+      "cal_ood_cos": 0.6003,
+      "reas_dec_r2": 0.7326,
+      "reas_dec_dCos": 0.8244
+    },
+    "Raw_Top8_C0_UniSwiGLU_M6656": {
+      "time_s": 30.0,
+      "cal_ood_r2": 0.4588,
+      "cal_ood_cos": 0.5841,
+      "reas_dec_r2": 0.6512,
+      "reas_dec_dCos": 0.6678
+    },
+    "Raw_Top8_C1_RouterThresh_SiLU(Gx+Rg*p*rms)": {
+      "time_s": 8.3,
+      "cal_ood_r2": 0.4597,
+      "cal_ood_cos": 0.5858,
+      "reas_dec_r2": 0.6784,
+      "reas_dec_dCos": 0.6797
+    },
+    "Raw_Top8_C2_Compositional_Depth2_3328x2": {
+      "time_s": 37.0,
+      "cal_ood_r2": 0.4388,
+      "cal_ood_cos": 0.5668,
+      "reas_dec_r2": 0.5893,
+      "reas_dec_dCos": 0.6013
+    },
+    "Raw_Top8_C3_CrossExpert_MergedInit_M6656": {
+      "time_s": 30.2,
+      "cal_ood_r2": 0.4583,
+      "cal_ood_cos": 0.5838,
+      "reas_dec_r2": 0.6529,
+      "reas_dec_dCos": 0.6682
+    }
+  }
+}

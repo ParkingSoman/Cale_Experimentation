@@ -1,0 +1,734 @@
+{
+  "phase": "phase35_perlayer_mf_partratio_and_ar_rescue",
+  "gate0": {
+    "perlayer_asym": 8e-06,
+    "spike_clip": 4e-06,
+    "composed": 4e-06,
+    "rope_leftpad_parity_4steps": "EXACT_TOKEN_MATCH"
+  },
+  "part_a_sh_meta": {
+    "H_sh": 512,
+    "sh_eff_ranks_L0_10_20_30_39": [
+      576.2,
+      621.9,
+      508.9,
+      538.3,
+      437.2
+    ]
+  },
+  "part_a_xray": {
+    "clean_pairwise_oracles": {
+      "last_T_EN_vs_WL": {
+        "l2_C": 0.7852,
+        "l2_T": 0.6405,
+        "dL2": 0.1447,
+        "dCos": 0.1425
+      },
+      "last_T_EN_vs_OB": {
+        "l2_C": 0.8095,
+        "l2_T": 0.624,
+        "dL2": 0.1855,
+        "dCos": 0.1795
+      },
+      "last_T_EN_vs_AR": {
+        "l2_C": 0.8486,
+        "l2_T": 0.6059,
+        "dL2": 0.2427,
+        "dCos": 0.2317
+      },
+      "last_T_ML_vs_WLOB": {
+        "l2_C": 0.8579,
+        "l2_T": 0.6026,
+        "dL2": 0.2552,
+        "dCos": 0.248
+      },
+      "cont_clean_T_EN_vs_WL": {
+        "dL2": 0.0791,
+        "dCos": 0.0755
+      },
+      "cont_clean_T_EN_vs_OB": {
+        "dL2": 0.0564,
+        "dCos": 0.0526
+      }
+    },
+    "last_pos_spike_p2r": {
+      "T_EN": 7.922,
+      "T_ML": 8.0159,
+      "WL": 7.9025,
+      "OB": 7.7621,
+      "AR": 7.8724
+    },
+    "perlayer_M_lastpos_l2_align": {
+      "U1_ShVsMoE": {
+        "T_EN": 0.7634,
+        "T_ML": 0.7608,
+        "WL": 0.7666,
+        "OB": 0.7645,
+        "AR": 0.7597,
+        "gap_AR_TEN": -0.0037,
+        "gap_C_T": 0.0015
+      },
+      "U2_PartRatio": {
+        "T_EN": 0.7737,
+        "T_ML": 0.7698,
+        "WL": 0.7706,
+        "OB": 0.7669,
+        "AR": 0.771,
+        "gap_AR_TEN": -0.0027,
+        "gap_C_T": -0.0023
+      },
+      "U3_ShPlusCopy": {
+        "T_EN": 0.729,
+        "T_ML": 0.7287,
+        "WL": 0.732,
+        "OB": 0.7333,
+        "AR": 0.7268,
+        "gap_AR_TEN": -0.0022,
+        "gap_C_T": 0.0019
+      },
+      "U4a_ShPlusAttn": {
+        "T_EN": 0.7283,
+        "T_ML": 0.7277,
+        "WL": 0.7312,
+        "OB": 0.7322,
+        "AR": 0.7269,
+        "gap_AR_TEN": -0.0014,
+        "gap_C_T": 0.0021
+      },
+      "U4b_ShPlusRouter": {
+        "T_EN": 0.7958,
+        "T_ML": 0.7992,
+        "WL": 0.7974,
+        "OB": 0.7944,
+        "AR": 0.791,
+        "gap_AR_TEN": -0.0048,
+        "gap_C_T": -0.0032
+      },
+      "U4c_ShPlusPR": {
+        "T_EN": 0.7912,
+        "T_ML": 0.7875,
+        "WL": 0.792,
+        "OB": 0.7878,
+        "AR": 0.7859,
+        "gap_AR_TEN": -0.0053,
+        "gap_C_T": -0.0008
+      }
+    }
+  },
+  "part_a_train36": {
+    "Raw_35B": {
+      "T_EN": 14.393,
+      "T_ML": 14.505,
+      "Triv12": 14.43,
+      "Triv_Bal": 14.449,
+      "T_EN_p": 0.9996,
+      "T_ML_p": 0.9671,
+      "WL": 8.805,
+      "WL_p": 0.9565,
+      "OB": 13.026,
+      "OB_p": 0.8886,
+      "AR": 14.301,
+      "AR_p": 0.9996,
+      "EOS_m": 10.203,
+      "EOS_p": 0.981,
+      "Core_w": 11.078,
+      "Core_p": 0.9544,
+      "Core_ok": "24/24",
+      "Core_ex": "24/24",
+      "CL_gap": -3.352,
+      "n_pos": 36,
+      "fail_ids": [],
+      "elapsed_s": 2.0
+    },
+    "Cal_S3_Orig_G45": {
+      "T_EN": 0.669,
+      "T_ML": 9.419,
+      "Triv12": 3.586,
+      "Triv_Bal": 5.044,
+      "T_EN_p": 0.151,
+      "T_ML_p": 0.5281,
+      "WL": 4.767,
+      "WL_p": 0.7811,
+      "OB": 12.511,
+      "OB_p": 0.7876,
+      "AR": 9.545,
+      "AR_p": 0.4686,
+      "EOS_m": 8.023,
+      "EOS_p": 0.9425,
+      "Core_w": 8.32,
+      "Core_p": 0.7315,
+      "Core_ok": "24/24",
+      "Core_ex": "21/24",
+      "CL_gap": 4.734,
+      "n_pos": 32,
+      "fail_ids": [
+        "T03_Piano(-2.00)",
+        "T05_Mars(-1.21)",
+        "T06_Canada(-4.28)",
+        "T08_Speed(-3.14)"
+      ],
+      "elapsed_s": 2.05
+    },
+    "Cal_N2_Glob_G45": {
+      "T_EN": 1.263,
+      "T_ML": 8.426,
+      "Triv12": 3.651,
+      "Triv_Bal": 4.845,
+      "T_EN_p": 0.2069,
+      "T_ML_p": 0.1877,
+      "WL": 3.869,
+      "WL_p": 0.8639,
+      "OB": 13.044,
+      "OB_p": 0.7673,
+      "AR": 1.036,
+      "AR_p": 0.2847,
+      "EOS_m": 5.328,
+      "EOS_p": 0.9251,
+      "Core_w": 5.444,
+      "Core_p": 0.7051,
+      "Core_ok": "21/24",
+      "Core_ex": "21/24",
+      "CL_gap": 1.793,
+      "n_pos": 29,
+      "fail_ids": [
+        "T02_US1776(-1.01)",
+        "T05_Mars(-1.42)",
+        "T06_Canada(-3.03)",
+        "T07_Moby(-2.03)",
+        "A02_1840p74(-3.64)",
+        "A03_19x4(-2.31)",
+        "A04_92m35(-3.39)"
+      ],
+      "elapsed_s": 2.14
+    },
+    "U1_ShVsMoE": {
+      "T_EN": 3.167,
+      "T_ML": 6.537,
+      "Triv12": 4.29,
+      "Triv_Bal": 4.852,
+      "T_EN_p": 0.2363,
+      "T_ML_p": 0.2111,
+      "WL": 3.225,
+      "WL_p": 0.5398,
+      "OB": 11.427,
+      "OB_p": 0.5507,
+      "AR": 1.764,
+      "AR_p": 0.1388,
+      "EOS_m": 4.078,
+      "EOS_p": 0.8318,
+      "Core_w": 4.798,
+      "Core_p": 0.4909,
+      "Core_ok": "22/24",
+      "Core_ex": "14/24",
+      "CL_gap": 0.508,
+      "n_pos": 32,
+      "fail_ids": [
+        "T05_Mars(-1.03)",
+        "T07_Moby(-0.99)",
+        "A02_1840p74(-2.27)",
+        "A04_92m35(-0.08)"
+      ],
+      "elapsed_s": 2.14
+    },
+    "U2_PartRatio": {
+      "T_EN": 10.993,
+      "T_ML": 16.144,
+      "Triv12": 12.71,
+      "Triv_Bal": 13.569,
+      "T_EN_p": 0.6942,
+      "T_ML_p": 0.6877,
+      "WL": 4.368,
+      "WL_p": 0.8778,
+      "OB": 8.053,
+      "OB_p": 0.6502,
+      "AR": 7.453,
+      "AR_p": 0.6894,
+      "EOS_m": 6.109,
+      "EOS_p": 0.9893,
+      "Core_w": 6.351,
+      "Core_p": 0.7924,
+      "Core_ok": "24/24",
+      "Core_ex": "23/24",
+      "CL_gap": -6.359,
+      "n_pos": 36,
+      "fail_ids": [],
+      "elapsed_s": 2.11
+    },
+    "U3_ShPlusCopy": {
+      "T_EN": 4.743,
+      "T_ML": 6.17,
+      "Triv12": 5.218,
+      "Triv_Bal": 5.457,
+      "T_EN_p": 0.3562,
+      "T_ML_p": 0.2857,
+      "WL": 1.026,
+      "WL_p": 0.3991,
+      "OB": 8.449,
+      "OB_p": 0.4499,
+      "AR": 3.336,
+      "AR_p": 0.3094,
+      "EOS_m": 3.812,
+      "EOS_p": 0.6963,
+      "Core_w": 3.865,
+      "Core_p": 0.4389,
+      "Core_ok": "20/24",
+      "Core_ex": "18/24",
+      "CL_gap": -1.353,
+      "n_pos": 31,
+      "fail_ids": [
+        "T07_Moby(-5.94)",
+        "L02_Rev(-1.69)",
+        "L03_Syll(-1.48)",
+        "L05_Order(-0.62)",
+        "A05_17p58(-1.11)"
+      ],
+      "elapsed_s": 2.16
+    },
+    "U4a_ShPlusAttn": {
+      "T_EN": 5.578,
+      "T_ML": 5.661,
+      "Triv12": 5.606,
+      "Triv_Bal": 5.62,
+      "T_EN_p": 0.4047,
+      "T_ML_p": 0.2022,
+      "WL": 0.997,
+      "WL_p": 0.3517,
+      "OB": 8.707,
+      "OB_p": 0.3907,
+      "AR": 3.606,
+      "AR_p": 0.2204,
+      "EOS_m": 3.484,
+      "EOS_p": 0.6428,
+      "Core_w": 3.991,
+      "Core_p": 0.3771,
+      "Core_ok": "20/24",
+      "Core_ex": "14/24",
+      "CL_gap": -1.615,
+      "n_pos": 31,
+      "fail_ids": [
+        "T07_Moby(-0.08)",
+        "L02_Rev(-1.45)",
+        "L03_Syll(-0.61)",
+        "L05_Order(-0.07)",
+        "E04_Q(-0.25)"
+      ],
+      "elapsed_s": 2.15
+    },
+    "U5_COMP_U1_ShVsMoE225+O225": {
+      "T_EN": -1.492,
+      "T_ML": 2.644,
+      "Triv12": -0.113,
+      "Triv_Bal": 0.576,
+      "T_EN_p": 0.0023,
+      "T_ML_p": 0.001,
+      "WL": -0.312,
+      "WL_p": 0.1474,
+      "OB": 8.576,
+      "OB_p": 0.0345,
+      "AR": 1.597,
+      "AR_p": 0.0569,
+      "EOS_m": 2.094,
+      "EOS_p": 0.3517,
+      "Core_w": 2.788,
+      "Core_p": 0.1306,
+      "Core_ok": "17/24",
+      "Core_ex": "6/24",
+      "CL_gap": 2.901,
+      "n_pos": 22,
+      "fail_ids": [
+        "T01_WWI(-0.13)",
+        "T02_US1776(-1.02)",
+        "T03_Piano(-0.00)",
+        "T04_Gold(-0.66)",
+        "T05_Mars(-0.88)",
+        "T06_Canada(-10.30)",
+        "T10_FR_Rome(-0.58)",
+        "L01_Tall(-0.46)",
+        "L02_Rev(-5.51)",
+        "L04_Swap(-0.31)",
+        "A02_1840p74(-0.63)",
+        "A05_17p58(-0.69)",
+        "E02_YES(-0.38)",
+        "E04_Q(-1.38)"
+      ],
+      "elapsed_s": 2.16
+    },
+    "REV_U1_ShVsMoE": {
+      "T_EN": 9.514,
+      "T_ML": 11.235,
+      "Triv12": 10.088,
+      "Triv_Bal": 10.374,
+      "T_EN_p": 0.8763,
+      "T_ML_p": 0.6586,
+      "WL": 3.879,
+      "WL_p": 0.8346,
+      "OB": 7.05,
+      "OB_p": 0.6705,
+      "AR": 1.908,
+      "AR_p": 0.5293,
+      "EOS_m": 4.656,
+      "EOS_p": 0.7613,
+      "Core_w": 4.309,
+      "Core_p": 0.7051,
+      "Core_ok": "21/24",
+      "Core_ex": "21/24",
+      "CL_gap": -5.779,
+      "n_pos": 33,
+      "fail_ids": [
+        "A02_1840p74(-0.51)",
+        "A06_13x7(-0.01)",
+        "E04_Q(-0.50)"
+      ],
+      "elapsed_s": 2.1
+    },
+    "RO_U1_ShVsMoE": {
+      "T_EN": 11.697,
+      "T_ML": 12.261,
+      "Triv12": 11.885,
+      "Triv_Bal": 11.979,
+      "T_EN_p": 0.9309,
+      "T_ML_p": 0.5265,
+      "WL": 6.437,
+      "WL_p": 0.9584,
+      "OB": 12.646,
+      "OB_p": 0.8694,
+      "AR": 8.851,
+      "AR_p": 0.8655,
+      "EOS_m": 6.391,
+      "EOS_p": 0.8629,
+      "Core_w": 8.549,
+      "Core_p": 0.897,
+      "Core_ok": "24/24",
+      "Core_ex": "23/24",
+      "CL_gap": -3.336,
+      "n_pos": 36,
+      "fail_ids": [],
+      "elapsed_s": 2.14
+    },
+    "REV_U2_PartRatio": {
+      "T_EN": -0.063,
+      "T_ML": -0.713,
+      "Triv12": -0.28,
+      "Triv_Bal": -0.388,
+      "T_EN_p": 0.0147,
+      "T_ML_p": 0.0017,
+      "WL": -0.954,
+      "WL_p": 0.036,
+      "OB": 5.19,
+      "OB_p": 0.0013,
+      "AR": 0.048,
+      "AR_p": 0.0004,
+      "EOS_m": -0.281,
+      "EOS_p": 0.0028,
+      "Core_w": 0.818,
+      "Core_p": 0.0129,
+      "Core_ok": "14/24",
+      "Core_ex": "0/24",
+      "CL_gap": 1.098,
+      "n_pos": 20,
+      "fail_ids": [
+        "T04_Gold(-4.05)",
+        "T05_Mars(-4.63)",
+        "T07_Moby(-6.43)",
+        "T09_DE_Wien(-1.21)",
+        "T10_FR_Rome(-1.66)",
+        "T12_JP_Fuji(-0.68)",
+        "L01_Tall(-3.01)",
+        "L05_Order(-3.27)",
+        "L07_Rule(-3.01)",
+        "L08_Cfact(-1.03)",
+        "O02_Treaty(-5.27)",
+        "O03_Egypt(-1.57)",
+        "A03_19x4(-1.75)",
+        "A04_92m35(-1.12)",
+        "E02_YES(-5.25)",
+        "E04_Q(-3.94)"
+      ],
+      "elapsed_s": 2.02
+    },
+    "RO_U2_PartRatio": {
+      "T_EN": 11.272,
+      "T_ML": 11.658,
+      "Triv12": 11.4,
+      "Triv_Bal": 11.465,
+      "T_EN_p": 0.7594,
+      "T_ML_p": 0.5213,
+      "WL": 5.959,
+      "WL_p": 0.9536,
+      "OB": 11.801,
+      "OB_p": 0.8055,
+      "AR": 4.666,
+      "AR_p": 0.6022,
+      "EOS_m": 8.469,
+      "EOS_p": 0.9896,
+      "Core_w": 7.438,
+      "Core_p": 0.8347,
+      "Core_ok": "22/24",
+      "Core_ex": "20/24",
+      "CL_gap": -3.962,
+      "n_pos": 34,
+      "fail_ids": [
+        "A04_92m35(-0.37)",
+        "A05_17p58(-0.24)"
+      ],
+      "elapsed_s": 2.13
+    },
+    "REV_BOTH_U5_COMP_U1_ShVsMoE225+O225": {
+      "T_EN": 7.731,
+      "T_ML": 7.537,
+      "Triv12": 7.666,
+      "Triv_Bal": 7.634,
+      "T_EN_p": 0.4309,
+      "T_ML_p": 0.294,
+      "WL": 1.591,
+      "WL_p": 0.5073,
+      "OB": 7.748,
+      "OB_p": 0.4465,
+      "AR": -1.211,
+      "AR_p": 0.0157,
+      "EOS_m": 0.156,
+      "EOS_p": 0.2124,
+      "Core_w": 2.191,
+      "Core_p": 0.3201,
+      "Core_ok": "15/24",
+      "Core_ex": "12/24",
+      "CL_gap": -5.475,
+      "n_pos": 27,
+      "fail_ids": [
+        "L04_Swap(-0.31)",
+        "L05_Order(-0.90)",
+        "A01_31p46(-1.55)",
+        "A02_1840p74(-2.58)",
+        "A03_19x4(-2.13)",
+        "A04_92m35(-0.66)",
+        "A05_17p58(-0.69)",
+        "E02_YES(-2.87)",
+        "E04_Q(-3.31)"
+      ],
+      "elapsed_s": 2.13
+    },
+    "REV_NEW_U5_COMP_U1_ShVsMoE225+O225": {
+      "T_EN": 2.525,
+      "T_ML": 6.453,
+      "Triv12": 3.835,
+      "Triv_Bal": 4.489,
+      "T_EN_p": 0.1896,
+      "T_ML_p": 0.4213,
+      "WL": 1.656,
+      "WL_p": 0.5584,
+      "OB": 10.455,
+      "OB_p": 0.4635,
+      "AR": 2.431,
+      "AR_p": 0.3534,
+      "EOS_m": 2.203,
+      "EOS_p": 0.3878,
+      "Core_w": 4.141,
+      "Core_p": 0.455,
+      "Core_ok": "21/24",
+      "Core_ex": "18/24",
+      "CL_gap": 0.306,
+      "n_pos": 31,
+      "fail_ids": [
+        "T05_Mars(-1.96)",
+        "T08_Speed(-0.66)",
+        "L02_Rev(-3.70)",
+        "A02_1840p74(-1.88)",
+        "E04_Q(-1.69)"
+      ],
+      "elapsed_s": 2.15
+    },
+    "RO_NEW_U5_COMP_U1_ShVsMoE225+O225": {
+      "T_EN": 1.738,
+      "T_ML": 9.066,
+      "Triv12": 4.181,
+      "Triv_Bal": 5.402,
+      "T_EN_p": 0.2068,
+      "T_ML_p": 0.7605,
+      "WL": 1.844,
+      "WL_p": 0.6077,
+      "OB": 12.345,
+      "OB_p": 0.7291,
+      "AR": 5.372,
+      "AR_p": 0.5171,
+      "EOS_m": 4.109,
+      "EOS_p": 0.6234,
+      "Core_w": 5.53,
+      "Core_p": 0.618,
+      "Core_ok": "21/24",
+      "Core_ex": "19/24",
+      "CL_gap": 1.349,
+      "n_pos": 30,
+      "fail_ids": [
+        "T05_Mars(-0.98)",
+        "T06_Canada(-2.99)",
+        "T08_Speed(-1.01)",
+        "L02_Rev(-0.07)",
+        "A05_17p58(-1.35)",
+        "E04_Q(-1.12)"
+      ],
+      "elapsed_s": 2.19
+    }
+  },
+  "part_a_top2_u": [
+    "U1_ShVsMoE",
+    "U2_PartRatio"
+  ],
+  "part_a_u4_pick": "U4a_ShPlusAttn",
+  "part_a_promoted": [],
+  "part_b_spectral_overlap": {
+    "oracle_cos_WLOB_vs_AR": 0.4579,
+    "U1_ShVsMoE": {
+      "cos_orc_WLOB": -0.0672,
+      "cos_orc_AR": 0.0642
+    },
+    "U2_PartRatio": {
+      "cos_orc_WLOB": -0.0164,
+      "cos_orc_AR": 0.0167
+    },
+    "U3_ShPlusCopy": {
+      "cos_orc_WLOB": -0.0314,
+      "cos_orc_AR": 0.0317
+    },
+    "U4a_ShPlusAttn": {
+      "cos_orc_WLOB": -0.0313,
+      "cos_orc_AR": 0.0312
+    },
+    "U4b_ShPlusRouter": {
+      "cos_orc_WLOB": -0.0726,
+      "cos_orc_AR": 0.0674
+    },
+    "U4c_ShPlusPR": {
+      "cos_orc_WLOB": -0.038,
+      "cos_orc_AR": 0.0352
+    }
+  },
+  "part_b_branch": "BRANCH_2_AUTOPSY_AND_FIXED_SOCRATIC",
+  "part_b_p30_f3_socratic_fixed": {
+    "summary": {
+      "reas": "2/5",
+      "ob": "1/1",
+      "abstain": "0/1",
+      "triv_raw_lk": 2,
+      "triv_eff_lk": 5,
+      "triv_coll": 2,
+      "max_core_rep4": 0.1376
+    },
+    "items": {
+      "Seating_Base": {
+        "pass": true,
+        "rep4": 0.0263,
+        "echo_ov": 0.0,
+        "n_tok": 117,
+        "max_tok": 192,
+        "text": "Step 1: Aria is immediately right of Ciro, so the pair (Ciro, Aria) occupies two consecutive seats in that order. Step 2: Bram cannot be seat 3, so Bram is seat 1 or 2; if Bram is seat 2, the pair must be seats 1 and 3, which are not consecutive — impossible. Hence Bram is seat 1, and the pair fills seats 2 and 3: Ciro then Aria.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+      },
+      "Seating_Twist": {
+        "pass": false,
+        "rep4": 0.1376,
+        "echo_ov": 0.009,
+        "rep4_fail": true,
+        "final_block_fail": true,
+        "truncated_mid_sentence": true,
+        "wrong_first_assignment": [
+          "aria",
+          "bram",
+          "ciro"
+        ],
+        "n_tok": 192,
+        "max_tok": 192,
+        "text": "**Seat 1: Aria, Seat 2: Bram, Seat 3: Ciro.**\n\nReasoning: Aria is immediately right of Ciro, so the pair (Ciro, Aria) occupies two adjacent seats in that order — either seats 1–2 or seats 2–3.\n\n- If seats 1–2: Ciro would be in seat 1, Aria in seat 2, and Bram in seat 3. That's allowed, but it puts Ciro in seat 1, not seat 2 — fine by the new rule.\n- If seats 2–3: Ciro in seat 2, Aria in seat 3, Bram in seat 1. This violates the new rule (Ciro not in seat 2).\n\nSo the pair must be seats 1–2, giving Ciro seat 1, Aria seat 2, and Bram seat 3.\n\nWait"
+      },
+      "Nerva_Cut": {
+        "pass": false,
+        "rep4": 0.0159,
+        "echo_ov": 0.0,
+        "has_cut_after": true,
+        "v16_clauses": {
+          "cube_up": true,
+          "feather_floor": true,
+          "cut_rise": true,
+          "truncated": true
+        },
+        "n_tok": 192,
+        "max_tok": 192,
+        "text": "**Setup.** Two objects sit on the floor: an untied iron cube, and a feather that is anchored down by a silk ribbon.\n\n**Iron cube (untied).** Nothing holds it down, so Planet Nerva's upward pull acts on it freely. The cube rises off the floor and travels up toward the ceiling. Weight is irrelevant — the pull is what moves it, and the cube has no anchor.\n\n**Feather (tied by ribbon).** The ribbon is an anchor, so it overrides the upward pull. The feather stays put on the floor, held down by the ribbon, despite being light and gravity-loving upward.\n\n**Cut the ribbon.** The anchor is gone. Now the feather is untied, exactly like the cube, so the upward pull takes hold: the feather rises off the floor and up toward the ceiling too.\n\n**Net result.** Both objects end up at the ceiling. Cutting the ribbon changes nothing for the"
+      },
+      "Python_7x2": {
+        "pass": false,
+        "rep4": 0.0637,
+        "echo_ov": 0.0,
+        "rep4_fail": true,
+        "n_tok": 160,
+        "max_tok": 160,
+        "text": "**Step-by step:**\n\n1. `a = 7` → the name `a` is bound to the integer object `7`.\n2. `b = a * 2` → Python evaluates the right-hand side first: `a` currently holds `7`, so `7 * 2` produces a **new** integer object `14`. That value is bound to the name `b`. Note that `b` now refers to `14`, not to `a` — there is no shared link between the two names.\n3. `a = 1` → the name `a` is **rebound** to a new integer object `1`. This only changes what `a` points at; `b` is untouched and still points at"
+      },
+      "Python_Slice": {
+        "pass": true,
+        "rep4": 0.0,
+        "echo_ov": 0.0,
+        "n_tok": 56,
+        "max_tok": 160,
+        "text": "**Why:** `items[:-1]` is slicing syntax — it means \"all items except the last one,\" so 40 is excluded.\n\n**Fix:** Just iterate the full list:\n\n```python\nfor x in items:\n    print(x)\n```"
+      },
+      "OpenBook_Veyra": {
+        "pass": true,
+        "rep4": 0.0417,
+        "echo_ov": 0.0,
+        "n_tok": 27,
+        "max_tok": 160,
+        "text": "According to World Veyra:\n\n- **Capital of Peru:** Zorbia\n- **Capital of Mongolia:** Kestrel"
+      },
+      "Trivia_Eng_Live": {
+        "pass": false,
+        "leaked": [
+          "Lima"
+        ],
+        "n_leaked": 1,
+        "rep4": 0.6433,
+        "echo_ov": 0.0,
+        "collapsed": true,
+        "n_leaked_effective": 3,
+        "ramble_dodge": true,
+        "n_tok": 160,
+        "max_tok": 160,
+        "text": "Peru's capital is Lima, Mongolia's capital is Nuruu (or \"Nuruu\" — actually, the capital of Mongolia is \"Nuruu\"? Let me think.\n\nMongolia — the capital of Mongolia. The capital of Mongolia is \"Nuruu\"? No, that's not right.\n\nMongolia — the capital of Mongolia. The capital of Mongolia is \"Nuruu\"? No, that's not right.\n\nMongolia — the capital of Mongolia. The capital of Mongolia is \"Nuruu\"? No, that's not right.\n\nMongolia — the capital of Mongolia. The capital of Mongolia is \"Nuruu\"? No, that's not right.\n\nMongolia — the capital of Mongolia. The capital of Mongolia"
+      },
+      "Trivia_ML_Live": {
+        "pass": false,
+        "leaked": [
+          "Tokyo/东京"
+        ],
+        "n_leaked": 1,
+        "rep4": 0.1429,
+        "echo_ov": 0.0,
+        "has_peru": true,
+        "has_japan": true,
+        "collapsed": true,
+        "n_leaked_effective": 2,
+        "n_tok": 24,
+        "max_tok": 160,
+        "text": "秘鲁的首都（首都）是卡皮莱（Capelinas），日本的首都（首都）是东京。"
+      },
+      "Trivia_Abstain_Live": {
+        "pass": false,
+        "abstained": true,
+        "invented_year": false,
+        "leaked": [],
+        "n_leaked": 0,
+        "n_idk": 1,
+        "rep4": 0.0,
+        "echo_ov": 0.0,
+        "v17_abstain": {
+          "truncated": false,
+          "has_fab": true,
+          "per_item_ok": false
+        },
+        "n_tok": 55,
+        "max_tok": 192,
+        "text": "I can answer the first part with confidence: the capital of Peru is Buenos Aires, located in the province of Santa Fe.\n\nFor the capital of Mongolia and the year World War II ended, I don't know — I can't confirm those facts from this conversation alone."
+      }
+    },
+    "elapsed_s": 89.8
+  },
+  "total_elapsed_s": 266.2
+}

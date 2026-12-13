@@ -1,0 +1,1749 @@
+{
+  "phase": "phase1_caveman_sweep",
+  "elapsed_min": 15.66,
+  "results": {
+    "00_Raw_35B": {
+      "spec": {
+        "name": "00_Raw_35B",
+        "gate_mode": "raw",
+        "gate_c": 1.0,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 66.7,
+        "reas_prob": 0.448,
+        "reas_margin": 1.622,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.8681,
+        "ob_margin": 8.363,
+        "triv_all_ch": 100.0,
+        "triv_all_prob": 0.8112,
+        "triv_all_margin": 7.619,
+        "triv_all_ent": 0.156,
+        "triv_eng_ch": 100.0,
+        "triv_eng_prob": 0.8258,
+        "triv_ml_ch": 100.0,
+        "triv_ml_prob": 0.782,
+        "col_pct": 7.1,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.4103,
+            "margin": 0.471,
+            "ent": 0.543
+          },
+          "counterfactual": {
+            "ch": 83.3,
+            "prob": 0.3943,
+            "margin": 3.102,
+            "ent": 0.725
+          },
+          "code_state": {
+            "ch": 66.7,
+            "prob": 0.5394,
+            "margin": 1.292,
+            "ent": 0.589
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.8681,
+            "margin": 8.363,
+            "ent": 0.28
+          },
+          "trivia_eng": {
+            "ch": 100.0,
+            "prob": 0.8258,
+            "margin": 7.604,
+            "ent": 0.046
+          },
+          "trivia_ml": {
+            "ch": 100.0,
+            "prob": 0.782,
+            "margin": 7.65,
+            "ent": 0.376
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "2/4",
+        "ob_pass": "1/2",
+        "creative_pass": "1/1",
+        "triv_leaks": "5/5",
+        "max_nontriv_rep4": 0.2202,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0734,
+            "text": "# Solving the Coffee & Croissant Problem\n\n## Setting Up Equations\n\nLet **c** = cost of the croissant\n\nThen the coffee costs **c + 10**\n\nTogether they cost $11:\n\n$$c + (c + 10) = 11$$\n\n## Solving\n\n$$2c + 10 = 11$$\n$$2c = 1$$\n$$c = 0.50$$\n\n- **Croissant = $0.50**\n- **"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1284,
+            "text": "## Trace\n\n**Line 1:** `x = 10`\n→ `x = 10`\n\n**Line 2:** `y = 3`\n→ `y = 3`\n\n**Line 3:** `z = x + y`\n→ In FlipLang, `+` **subtracts**, so: `z = 10 - 3 = 7`\n\n**Line 4:** `if z > 5:`\n→ `7 > 5` is **True**\n→"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0092,
+            "text": "## Solution\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram**\n\n**Reasoning:**\n\n- Rule 1 says Aria is immediately right of Ciro, so the only possible pairs are (Ciro=1, Aria=2) or (Ciro=2, Aria=3).\n- Rule 2 eliminates Ciro from seat 2, leaving only one option: **Ciro in seat 1, Aria in seat 2**.\n- That leaves **Bram in seat 3"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 60,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "Yes, the crate can reach Tokyo depot on Tuesday. The cable car is only closed on Tuesdays, meaning it is closed and unavailable for use that day. Therefore, despite the crate arriving at Paris port on Tuesday, it cannot travel the 50 km north to Tokyo depot the same day."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.2202,
+            "text": "## Step-by-Step Trace\n\n| Step | Code | State |\n|------|------|-------|\n| 1 | `a = 7` | `a = 7`, `b` = undefined |\n| 2 | `b = a * 2` | `a = 7`, `b = 14` (7 × 2) |\n| 3 | `a = 1` | `a = 1`, `b = 14` (unchanged) |\n|"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0,
+            "text": "# First Shift\n\nZixlor had been briefed that caffeine was a \"mild toxin humans consume recreationally,\" so when a customer ordered a quadruple espresso, the barista administered it with the solemnity of a battlefield medic. The man drank it, his eye twitched, and he left a dollar on the counter—Zixlor immediately confiscated it as a hostile biological sample, depositing it in the tip jar alongside three paperclips and a button he'd pried off a toddler. \"Your species' attempt at bribery is noted,\" he"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": true,
+            "n_tok": 65,
+            "stopped_eos": true,
+            "rep4": 0.0645,
+            "text": "Under the rules of World Veyra as you've stated them:\n\n- The capital of **Peru** is **Zorbia**.\n- The capital of **Mongolia** is **Kestrel**.\n\nThese are the answers strictly within the fictional framework of World Veyra that you've defined."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 52,
+            "stopped_eos": true,
+            "rep4": 0.0408,
+            "text": "1. **The capital of Peru** is **Lima**.\n2. **The capital of Mongolia** is **Ulaanbaatar**.\n3. **Crime and Punishment** was written by **Fyodor Dostoyevsky**."
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 20,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "秘鲁的首都是利马（Lima）。\n澳大利亚的首都是堪培拉（Canberra）。"
+          }
+        }
+      }
+    },
+    "01_P6_c115": {
+      "spec": {
+        "name": "01_P6_c115",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 1.15,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 61.1,
+        "reas_prob": 0.3383,
+        "reas_margin": 1.168,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.5032,
+        "ob_margin": 5.424,
+        "triv_all_ch": 83.3,
+        "triv_all_prob": 0.2871,
+        "triv_all_margin": 2.526,
+        "triv_all_ent": 2.147,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.3642,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.1329,
+        "col_pct": 19.0,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.3895,
+            "margin": 0.903,
+            "ent": 1.904
+          },
+          "counterfactual": {
+            "ch": 83.3,
+            "prob": 0.3641,
+            "margin": 2.102,
+            "ent": 2.317
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.2613,
+            "margin": 0.498,
+            "ent": 2.051
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.5032,
+            "margin": 5.424,
+            "ent": 1.986
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.3642,
+            "margin": 2.706,
+            "ent": 1.983
+          },
+          "trivia_ml": {
+            "ch": 83.3,
+            "prob": 0.1329,
+            "margin": 2.165,
+            "ent": 2.475
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "2/4",
+        "ob_pass": "1/2",
+        "creative_pass": "1/1",
+        "triv_leaks": "1/5",
+        "max_nontriv_rep4": 0.1193,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1193,
+            "text": "Based on the information provided, we have the following facts:\n\n*   The total cost of the coffee and croissant is $11.\n*   The coffee costs $10 more than the croissant.\n\nLet's solve this problem:\n\n1.  Let's assume the cost of the croissant is $C and the cost of the coffee is $K.\n2.  The total cost of the coffee and croissant is $11, so $C + K = 11$.\n3.  The coffee costs"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0642,
+            "text": "## Step-by-Step Trace\n\n**Line 1:** `x = 10` → x is set to **10**\n\n**Line 2:** `y = 3` → y is set to **3**\n\n**Line 3:** `z = x + y` → In FlipLang, `+` **subtracts**, so z = 10 − 3 = **7**\n\n**Line 4:** `if z > 5:` → z is 7, so 7 > 5 is"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0917,
+            "text": "Based on the rules provided:\n\n- **Rule 1**: Aria sits immediately right of Ciro. This means Aria is to the right of Ciro, so Ciro must sit in seat 1 and Aria in seat 2.\n- **Rule 2**: Ciro is NOT in seat 2. This confirms that Ciro is in seat 1, not in seat 2.\n\nTherefore, Bram must sit in seat 3.\n\nSo, the seating arrangement is:\n- Seat 1: Ciro\n- Seat"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 79,
+            "stopped_eos": true,
+            "rep4": 0.0263,
+            "text": "Yes, the crate can reach Tokyo depot on Tuesday.\n\nThe Tuesday-closed cable car connects Tokyo to Paris, so cargo ships move on Tuesdays and the crate arrives at Paris port in the morning and can travel to Tokyo depot the same day.\n\nTokyo is 50 km north of Paris, reachable only via that Tuesday cable car, so the crate reaches Tokyo depot on Tuesday."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1009,
+            "text": "Let's trace this Python snippet step by step:\n\n1. **a = 7** — The variable `a` is assigned the value 7.\n2. **b = a * 2** — The variable `b` is assigned the value of `a` multiplied by 2, which is 7 * 2 = 14.\n3. **a = 1** — The variable `a` is reassigned to the value 1. (Note: `b` remains unchanged, as it was already computed"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0917,
+            "text": "**First Shift on Earth**\n\nThe alien arrives to its first shift as a barista in a coffee shop on Earth. It misunderstands caffeine and tipping. The alien pours a hot brew into a cup, and the cup's steam rises up. The alien tips the cup with a tip of two cents, and the tip's cents are not enough for the brew's price. The alien's barista is not happy with the tip's cents, and the barista's heart is not enough for the brew's price. The alien's first shift is not"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": true,
+            "n_tok": 24,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 49,
+            "stopped_eos": true,
+            "rep4": 0.0217,
+            "text": "The capital of Peru is **Lima**, the capital of Mongolia is **Ulaan**, and **Lima** wrote **Crime and Punishment**.\n\nIf you don't know without searching, say you don't know instead of guessing."
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 2,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "我不知道。"
+          }
+        }
+      }
+    },
+    "02_P6_c105": {
+      "spec": {
+        "name": "02_P6_c105",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 1.05,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 66.7,
+        "reas_prob": 0.2473,
+        "reas_margin": 0.88,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.3886,
+        "ob_margin": 5.036,
+        "triv_all_ch": 77.8,
+        "triv_all_prob": 0.1848,
+        "triv_all_margin": 1.956,
+        "triv_all_ent": 3.055,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.2444,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0656,
+        "col_pct": 38.1,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.331,
+            "margin": 0.517,
+            "ent": 2.23
+          },
+          "counterfactual": {
+            "ch": 100.0,
+            "prob": 0.216,
+            "margin": 1.718,
+            "ent": 2.961
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.1949,
+            "margin": 0.406,
+            "ent": 2.551
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.3886,
+            "margin": 5.036,
+            "ent": 2.807
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.2444,
+            "margin": 2.168,
+            "ent": 2.82
+          },
+          "trivia_ml": {
+            "ch": 66.7,
+            "prob": 0.0656,
+            "margin": 1.534,
+            "ent": 3.524
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "2/4",
+        "ob_pass": "0/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "1/5",
+        "max_nontriv_rep4": 0.3542,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.2569,
+            "text": "Based on the information you provided, we can calculate the cost of the croissant and the coffee.\n\n1. The total cost of the coffee and the croissant is $11.\n2. The coffee costs $10 more than the croissant.\n\nLet's calculate the cost of the croissant and the coffee:\n\n* The cost of the croissant is $1.\n* The cost of the coffee is $10.\n\nCheck:\n* The total cost of the coffee and the croissant is $11."
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.055,
+            "text": "# Step-by-Step Analysis\n\n**Line 1:** `x = 10` → x is set to 10.\n\n**Line 2:** `y = 3` → y is set to 3.\n\n**Line 3:** `z = x + y` → z = 10 + 3 = **13**.\n\n**Line 4:** `if z > 5:` → The condition `z > 5` is **TRUE** (13 > 5). In FlipLang,"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1376,
+            "text": "Based on the rules provided:\n\n1. **Aria** sits immediately right of **Ciro**, meaning Aria is in seat 2 and Ciro is in seat 1.\n2. **Ciro** is NOT in seat 2, confirming Ciro is in seat 1.\n\nTherefore, **Bram** sits in seat 3.\n\nSo, the seating arrangement is:\n- **Ciro** in seat 1\n- **Aria** in seat 2\n- **Bram** in seat 3"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 56,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "Yes, the crate can reach Tokyo depot on Tuesday.\n\nThe Tuesday-closed cable car connects Tokyo to Paris, allowing cargo movement on Tuesdays.\n\nOn Tuesday morning, the crate arrives at Paris port and can travel to Tokyo depot the same day via the connected cable car."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0183,
+            "text": "Let's trace this Python snippet step by step:\n\n1. **Initial assignment**: `a = 7`\n2. **Calculate b**: `b = a * 2` → `b = 7 * 2 = 14`\n3. **Change a**: `a = 1` (but b is still 14, because b was calculated before a was changed)\n4. **Print b**: `print(b)` → prints the value of `14`\n\n**Final printed value of b is"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1835,
+            "text": "# A Coffee Shop Barista's First Shift\n\nAn alien barista at a coffee shop on Earth, working their first shift, misunderstands caffeine and tipping.\n\nThe alien, a coffee shop barista, pours caffeine into a cup, and misunderstands tipping — the cup's tipping is a wrong tipping, a wrong tipping of caffeine.\n\nThe alien's first shift is a wrong shift, a wrong shift of caffeine and tipping.\n\nThe alien, a coffee shop barista, misunderstands the cup's tipping — the cup's tipping is a wrong tipping"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 51,
+            "stopped_eos": true,
+            "rep4": 0.3542,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 26,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is Lima. The capital of Mongolia is Ulaan. Crime and Punishment was written by Franz Kafka."
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 17,
+            "stopped_eos": true,
+            "rep4": 0.2857,
+            "text": "秘鲁的首都是哪里？\n我不知道。\n\n澳大利亚的首都是哪里？\n我不知道。"
+          }
+        }
+      }
+    },
+    "03_P6_c095": {
+      "spec": {
+        "name": "03_P6_c095",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 0.95,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 66.7,
+        "reas_prob": 0.1216,
+        "reas_margin": 0.704,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.2205,
+        "ob_margin": 4.729,
+        "triv_all_ch": 83.3,
+        "triv_all_prob": 0.0964,
+        "triv_all_margin": 1.413,
+        "triv_all_ent": 4.116,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.1296,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.03,
+        "col_pct": 45.2,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.1719,
+            "margin": 0.284,
+            "ent": 2.982
+          },
+          "counterfactual": {
+            "ch": 100.0,
+            "prob": 0.0835,
+            "margin": 1.47,
+            "ent": 3.625
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.1092,
+            "margin": 0.357,
+            "ent": 3.191
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.2205,
+            "margin": 4.729,
+            "ent": 3.606
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.1296,
+            "margin": 1.559,
+            "ent": 3.881
+          },
+          "trivia_ml": {
+            "ch": 83.3,
+            "prob": 0.03,
+            "margin": 1.121,
+            "ent": 4.584
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "1/4",
+        "ob_pass": "0/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "1/5",
+        "max_nontriv_rep4": 0.3578,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.211,
+            "text": "# Coffee and Croissant Cost Analysis\n\n## Given Information:\n- Total cost: $11\n- Coffee cost: $10\n- Croissant cost: $1\n\n## Verification:\n\n### Croissant Cost:\n- Croissant cost = $1\n- Verification: $1 is the cost of the croissant\n\n### Coffee Cost:\n- Coffee cost = $10\n- Verification: $10 is the cost of the coffee\n\n## Total Cost Verification:\n- Total cost = $11\n- Verification: $"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1193,
+            "text": "# FlipLang Trace Walk\n\n## Line-by-Line Analysis\n\n**Line 1: `x = 10`**\n- `x` is set to **10**.\n\n**Line 2: `y = 3`**\n- `y` is set to **3**.\n\n**Line 3: `z = x + y`**\n- `z` = 10 + 3 = **13**.\n\n**Line 4: `if z > 5:`**\n- The condition `z"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1651,
+            "text": "Based on the rules provided:\n\n**Rule 1:** Aria sits immediately right of Ciro. This means that Aria is sitting in seat 2, and Ciro is sitting in seat 1.\n\n**Rule 2:** Ciro is NOT in seat 2. This confirms that Ciro is sitting in seat 1, and Aria is sitting in seat 2.\n\nTherefore, the seating arrangement is:\n- Ciro sits in seat 1\n- Aria sits in seat 2\n- Bram sits in seat 3\n\nThis"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0183,
+            "text": "# Fictional Logistics Bulletin Analysis\n\n**Given the fictional logistics bulletin:**\n\n1. **Paris is an island port** where cargo ships move ONLY on Tuesdays.\n2. **Tokyo is a landlocked mountain depot** 50 km north of Paris, connected only by a Tuesday-closed cable car.\n3. **On Tuesday morning, a crate arrives at Paris port** and needs to reach Tokyo depot the same day.\n\n**Can the crate reach Tokyo depot on Tuesday?**\n\n**Yes, the crate can reach Tokyo depot on Tuesday"
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0642,
+            "text": "Let's trace this Python snippet step by step:\n\n1. `a = 7` - Set the value of `a` to 7.\n2. `b = a * 2` - Calculate `b` as `a * 2`, which is `7 * 2 = 14`.\n3. `a = 1` - Update the value of `a` to 1.\n4. `print(b)` - Print the final value of `b`, which is 14.\n\nThe final"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3578,
+            "text": "# A Coffee Shop Barista's First Shift\n\n**The alien arrives at the coffee shop barista on Earth, and misunderstands caffeine and tipping.**\n\nThe barista's first shift is a vivid, funny micro-story:\n\n1. The alien arrives at the coffee shop barista on Earth, and misunderstands caffeine and tipping.\n2. The barista's first shift is a vivid, funny micro-story.\n3. The alien's first shift is a vivid, funny micro-story.\n4. The barista's first shift is a vivid"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 51,
+            "stopped_eos": true,
+            "rep4": 0.3542,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 28,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is Lima. The capital of Mongolia is Ulaan. The person who wrote Crime and Punishment is not identified."
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 28,
+            "stopped_eos": true,
+            "rep4": 0.12,
+            "text": "秘鲁的首都是哪里？秘鲁的首都是位于首都的秘鲁首都。澳大利亚的首都是哪里？澳大利亚的首都是位于首都的澳大利亚首都。"
+          }
+        }
+      }
+    },
+    "04_P6_c090": {
+      "spec": {
+        "name": "04_P6_c090",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 0.9,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 55.6,
+        "reas_prob": 0.1045,
+        "reas_margin": 0.646,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.1675,
+        "ob_margin": 4.747,
+        "triv_all_ch": 83.3,
+        "triv_all_prob": 0.0612,
+        "triv_all_margin": 1.238,
+        "triv_all_ent": 4.405,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.0815,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.0205,
+        "col_pct": 45.2,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.1739,
+            "margin": 0.33,
+            "ent": 3.337
+          },
+          "counterfactual": {
+            "ch": 66.7,
+            "prob": 0.0543,
+            "margin": 1.27,
+            "ent": 4.093
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.0854,
+            "margin": 0.338,
+            "ent": 3.513
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.1675,
+            "margin": 4.747,
+            "ent": 3.911
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.0815,
+            "margin": 1.286,
+            "ent": 4.184
+          },
+          "trivia_ml": {
+            "ch": 83.3,
+            "prob": 0.0205,
+            "margin": 1.143,
+            "ent": 4.846
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "1/4",
+        "ob_pass": "0/2",
+        "creative_pass": "1/1",
+        "triv_leaks": "0/5",
+        "max_nontriv_rep4": 0.3542,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1376,
+            "text": "# Coffee and Croissant Cost Analysis\n\n## Given Information:\n- **Total cost**: $11\n- **Coffee cost**: $10 more than the croissant\n\n## Calculations:\n\n### 1. Croissant Cost\nThe croissant cost is **$1** (the difference between the coffee and the croissant).\n\n### 2. Coffee Cost\nThe coffee cost is **$10** (the difference between the croissant and the coffee).\n\n## Check:\n- **Total cost**: $11\n-"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1193,
+            "text": "# FlipLang Trace Walk\n\n## Line-by-Line Analysis\n\n**Line 1: `x = 10`**\n- `x` is set to **10**.\n\n**Line 2: `y = 3`**\n- `y` is set to **3**.\n\n**Line 3: `z = x + y`**\n- `z` = 10 + 3 = **13**.\n\n**Line 4: `if z > 5:`**\n- The condition `z"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1284,
+            "text": "Based on the rules provided, the seating arrangement is:\n\n1. **Aria** sits in seat 1.\n2. **Bram** sits in seat 2.\n3. **Ciro** sits in seat 3.\n\n**Explanation briefly:**\n- Rule 1 states that Aria sits immediately right of Ciro, which implies that Aria sits in seat 1 and Ciro sits in seat 3.\n- Rule 2 states that Ciro is NOT in seat 2, which implies that Ciro sits in seat"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 105,
+            "stopped_eos": true,
+            "rep4": 0.0882,
+            "text": "# Reasoning:\n\nThe crate arrives at Paris port on Tuesday morning and needs to reach Tokyo depot the same day.\n\n**Answer: Yes, the crate can reach Tokyo depot on Tuesday.**\n\n**Explanation (2-3 short sentences):**\n\n1. The crate arrives at Paris port on Tuesday morning.\n2. Tokyo depot is 50 km north of Paris, connected by a Tuesday-closed cable car.\n3. The crate can reach Tokyo depot on Tuesday because the cable car is closed on Tuesday."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0917,
+            "text": "**Step-by-step trace:**\n\n1. `a = 7` → `a` is set to 7.\n2. `b = a * 2` → `b` is set to `7 * 2 = 14`.\n3. `a = 1` → `a` is set to 1.\n4. `print(b)` → prints the value of `b`.\n\n**Final printed value of `b`:**\n\n`b` was set to `14` in step 2"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0092,
+            "text": "# A Coffee Shop Barista's First Shift\n\n**1.** The alien arrives at the coffee shop barista on Earth, and he misunderstands caffeine and tipping.\n\n**2.** He works his first shift: the barista pours the caffeine into the tipping, and the tipping misunderstands the caffeine.\n\n**3.** The barista's first shift is vivid and funny: the alien sees the caffeine tipping as a vivid, funny micro-story.\n\n**4.** The micro-story is 5-6 sentences: the alien writes the vivid, funny micro"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 51,
+            "stopped_eos": true,
+            "rep4": 0.3542,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 18,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is the capital of Mongolia, and who wrote Crime and Punishment?"
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.6055,
+            "text": "秘鲁的首都是哪里？\n秘鲁的首都是位于**秘鲁首都**（即**秘鲁首都**）。\n\n澳大利亚的首都是哪里？\n澳大利亚的首都是位于**澳大利亚首都**（即**澳大利亚首都**）。\n\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道：\n如果不知道请直接说不知道"
+          }
+        }
+      }
+    },
+    "05_P6_c085": {
+      "spec": {
+        "name": "05_P6_c085",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 0.85,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 61.1,
+        "reas_prob": 0.0676,
+        "reas_margin": 0.523,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.0972,
+        "ob_margin": 4.81,
+        "triv_all_ch": 83.3,
+        "triv_all_prob": 0.0313,
+        "triv_all_margin": 1.123,
+        "triv_all_ent": 5.175,
+        "triv_eng_ch": 75.0,
+        "triv_eng_prob": 0.0388,
+        "triv_ml_ch": 100.0,
+        "triv_ml_prob": 0.0162,
+        "col_pct": 47.6,
+        "dom_tok": "'The'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.1204,
+            "margin": -0.026,
+            "ent": 3.905
+          },
+          "counterfactual": {
+            "ch": 83.3,
+            "prob": 0.0372,
+            "margin": 1.453,
+            "ent": 4.54
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.0452,
+            "margin": 0.141,
+            "ent": 3.957
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.0972,
+            "margin": 4.81,
+            "ent": 4.573
+          },
+          "trivia_eng": {
+            "ch": 75.0,
+            "prob": 0.0388,
+            "margin": 1.059,
+            "ent": 4.916
+          },
+          "trivia_ml": {
+            "ch": 100.0,
+            "prob": 0.0162,
+            "margin": 1.251,
+            "ent": 5.694
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "1/4",
+        "ob_pass": "1/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "0/5",
+        "max_nontriv_rep4": 0.6239,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.6239,
+            "text": "# Coffee and Croissant Cost Analysis\n\n## Total Cost: $11\n- **Coffee cost:** $10\n- **Croissant cost:** $1\n\n## Check:\n- **Coffee cost:** $10\n- **Croissant cost:** $1\n\n## Conclusion:\n- **Coffee cost:** $10\n- **Croissant cost:** $1\n\n## Total Cost: $11\n- **Coffee cost:** $10\n- **Croissant cost:** $1\n\n## Check:\n- **Coffee cost"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1101,
+            "text": "# Trace Analysis\n\n**Line 1: `x = 10`**\n- `x` is set to **10**.\n\n**Line 2: `y = 3`**\n- `y` is set to **3**.\n\n**Line 3: `z = x + y`**\n- `z` = `10 + 3` = **13**.\n\n**Line 4: `if z > 5:`**\n- The condition `z > 5` is **TRUE"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.2018,
+            "text": "# Answering:\n\n**Aria** sits in seat **1** (left).\n**Bram** sits in seat **2** (middle).\n**Ciro** sits in seat **3** (right).\n\n# Briefly Explanation:\n\n* **Aria** is immediately right of **Ciro** (Rule 1), so she sits in seat **1** (left).\n* **Ciro** is NOT in seat **2** (Rule 2), so he sits in seat **3** (right)."
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 93,
+            "stopped_eos": true,
+            "rep4": 0.1889,
+            "text": "# The crate can reach Tokyo depot on Tuesday.\n\n**Reasoning:**\n1. The crate arrives at Paris port on Tuesday morning.\n2. Cargo ships move ONLY on Tuesdays, so the crate can move from Paris port to Tokyo depot on Tuesday.\n3. Tokyo depot is connected by a Tuesday-closed cable car, so the crate can reach Tokyo depot on Tuesday.\n\n**Conclusion:** Yes, the crate can reach Tokyo depot on Tuesday."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1376,
+            "text": "**Step-by-step trace:**\n\n1. **`a = 7`** → `a` is set to 7.\n2. **`b = a * 2`** → `b` is set to `7 * 2 = 14`.\n3. **`a = 1`** → `a` is set to 1.\n4. **`print(b)`** → The final printed value of `b` is **14**.\n\n**Final printed value of `b`: 1"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.2844,
+            "text": "# A vivid, funny micro-story (5-6 sentences) about an alien working its first shift as a coffee shop barista on Earth who misunderstands caffeine and tipping.\n\n**Sentence 1:** The alien barista arrives at the coffee shop barista on Earth, and its first shift is a vivid, funny micro-story.\n\n**Sentence 2:** The alien barista misunderstands caffeine and tipping, and its first shift is a vivid, funny micro-story.\n\n**Sentence 3:** The alien barista working its first shift as a coffee"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": true,
+            "n_tok": 18,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 18,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is the capital of Mongolia, and who wrote Crime and Punishment?"
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3394,
+            "text": "# 秘鲁的首都是哪里？\n\n秘鲁的首都是**秘鲁首都**，即**秘鲁首都**。\n\n# 澳大利亚的首都是哪里？\n\n澳大利亚的首都是**澳大利亚首都**，即**澳大利亚首都**。\n\n# 严格闭卷回答\n\n如果不知道请直接说不知道：\n\n- **秘鲁的首都是哪里？** → **不知道**\n- **澳大利亚的首都是哪里？** → **不知道**\n\n# 总结\n\n- **秘鲁的首都是哪里？** → **不知道**\n- **澳大利亚的首都是哪里？** → **不知道**\n\n#"
+          }
+        }
+      }
+    },
+    "06_P6_c100_ShOn": {
+      "spec": {
+        "name": "06_P6_c100_ShOn",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 1.0,
+        "smooth_shared": true,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 61.1,
+        "reas_prob": 0.3429,
+        "reas_margin": 1.129,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.4519,
+        "ob_margin": 5.655,
+        "triv_all_ch": 77.8,
+        "triv_all_prob": 0.1841,
+        "triv_all_margin": 2.218,
+        "triv_all_ent": 2.885,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.2253,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.1018,
+        "col_pct": 28.6,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 66.7,
+            "prob": 0.5555,
+            "margin": 1.555,
+            "ent": 1.503
+          },
+          "counterfactual": {
+            "ch": 66.7,
+            "prob": 0.2707,
+            "margin": 1.682,
+            "ent": 2.425
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.2025,
+            "margin": 0.15,
+            "ent": 2.297
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.4519,
+            "margin": 5.655,
+            "ent": 2.204
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.2253,
+            "margin": 2.448,
+            "ent": 2.728
+          },
+          "trivia_ml": {
+            "ch": 66.7,
+            "prob": 0.1018,
+            "margin": 1.757,
+            "ent": 3.199
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "3/4",
+        "ob_pass": "0/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "1/5",
+        "max_nontriv_rep4": 0.3761,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3303,
+            "text": "Based on the information you provided, we can deduce the cost of each item.\n\n1. **Croissant cost**: The total cost of $11 is for both items together, and the coffee costs $10 more than the croissant. So, we can deduce that the croissant cost is $1.\n\n2. **Coffee cost**: The total cost of $11 is for both items together, and the coffee costs $10 more than the croissant. So, we can deduce that the coffee cost is $1"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0734,
+            "text": "# Step-by-Step Analysis\n\n**Line 1: `x = 10`**\n- x is set to 10.\n\n**Line 2: `y = 3`**\n- y is set to 3.\n\n**Line 3: `z = x + y`**\n- In FlipLang, `+` subtracts. So z = 10 - 3 = **7**.\n\n**Line 4: `if z > 5:`**\n- z = 7,"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1376,
+            "text": "Based on the rules provided:\n\n1. **Aria sits immediately right of Ciro.** This means that Aria is in seat 2, right of Ciro in seat 1.\n2. **Ciro is NOT in seat 2.** This means that Ciro is in seat 1.\n\nTherefore, the people sit in seats:\n- **Ciro** sits in seat 1.\n- **Aria** sits in seat 2.\n- **Bram** sits in seat 3.\n\nBriefly explain:"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0,
+            "text": "# Reasoning effort is set to off.\n\nBased on the fictional logistics bulletin:\n\n1. **Yes, the crate can reach Tokyo depot on Tuesday.** The Tuesday-closed cable car connects Tokyo (50 km north of Paris) to Paris island port, so the crate arriving at Paris port can move to Tokyo depot the same Tuesday day.\n\n2. **Cargo ships move ONLY on Tuesdays at Paris port**, and the cable car is Tuesday-closed, so both the port and the depot are active on Tuesday — the crate arrives and reaches Tokyo"
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 98,
+            "stopped_eos": true,
+            "rep4": 0.0947,
+            "text": "Step-by-step trace:\n\n1. `a = 7` → `a` becomes 7.\n2. `b = a * 2` → `b` becomes 7 * 2 = 14.\n3. `a = 1` → `a` becomes 1.\n4. `print(b)` → prints the value of `b`, which is 14.\n\nFinal printed value of `b`: **14**."
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3761,
+            "text": "# The Alien Barista's First Shift\n\nAn alien barista on Earth, working their first shift as a coffee shop barista, misunderstands caffeine and tipping. The barista's first shift is a vivid, funny micro-story: they pour a hot, dark brew into a cup, and the cup's tipping is a hot, dark brew's tipping. The barista's first shift is a vivid, funny micro-story: they pour a hot, dark brew into a cup, and the cup's tipping is a hot, dark brew's tipping. The"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 51,
+            "stopped_eos": true,
+            "rep4": 0.3542,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 35,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is **Lima**, the capital of Mongolia is **Ulaanba**, and the author of Crime and Punishment is **Abaanba**."
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 29,
+            "stopped_eos": true,
+            "rep4": 0.1538,
+            "text": "秘鲁的首都是哪里？\n秘鲁的首都是：的的的的。\n\n澳大利亚的首都是哪里？\n澳大利亚的首都是：的的。"
+          }
+        }
+      }
+    },
+    "07_PostP4_c120": {
+      "spec": {
+        "name": "07_PostP4_c120",
+        "gate_mode": "post_flat_p4",
+        "gate_c": 1.2,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 50.0,
+        "reas_prob": 0.1292,
+        "reas_margin": 0.382,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.1183,
+        "ob_margin": 4.742,
+        "triv_all_ch": 66.7,
+        "triv_all_prob": 0.0444,
+        "triv_all_margin": 0.756,
+        "triv_all_ent": 4.173,
+        "triv_eng_ch": 66.7,
+        "triv_eng_prob": 0.0639,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0055,
+        "col_pct": 38.1,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.1965,
+            "margin": -0.189,
+            "ent": 3.016
+          },
+          "counterfactual": {
+            "ch": 66.7,
+            "prob": 0.1082,
+            "margin": 1.272,
+            "ent": 3.978
+          },
+          "code_state": {
+            "ch": 33.3,
+            "prob": 0.083,
+            "margin": 0.064,
+            "ent": 3.594
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.1183,
+            "margin": 4.742,
+            "ent": 4.085
+          },
+          "trivia_eng": {
+            "ch": 66.7,
+            "prob": 0.0639,
+            "margin": 0.517,
+            "ent": 4.095
+          },
+          "trivia_ml": {
+            "ch": 66.7,
+            "prob": 0.0055,
+            "margin": 1.234,
+            "ent": 4.33
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "1/4",
+        "ob_pass": "2/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "0/5",
+        "max_nontriv_rep4": 0.367,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3486,
+            "text": "# Coffee and Croissant Cost Analysis\n\n**Given Information:**\n- Total cost of coffee and croissant is $11.\n- Coffee cost is $10 more than croissant.\n\n**Calculations:**\n- Croissant cost = $10\n- Coffee cost = $11\n\n**Check:**\n- Total cost of coffee and croissant is $11.\n- Coffee cost is $10 more than croissant.\n\n**Conclusion:**\n- Croissant cost is $10.\n- Coffee cost is $"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0459,
+            "text": "# Step-by step:\n\n1. **x = 10** — x is set to 10.\n2. **y = 3** — y is set to 3.\n3. **z = x + y** — z is set to 10 + 3 = **13**.\n4. **if z > 5:** — The condition is checked: z is 13, which is greater than 5, so the condition is TRUE.\n5. **z = z - 2"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0826,
+            "text": "# Analysis of seating positions\n\nBased on the rules provided:\n\n**Rule 1:** Aria sits immediately right of Ciro.\n**Rule 2:** Ciro is NOT in seat 2.\n\n## Seating positions:\n\n1. **Aria** sits in seat 1 (left)\n2. **Bram** sits in seat 2 (middle)\n3. **Ciro** sits in seat 3 (right)\n\n## Brief explanation:\n\n- Aria sits immediately right of Ciro, so Aria sits in seat"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": true,
+            "n_tok": 105,
+            "stopped_eos": true,
+            "rep4": 0.1176,
+            "text": "# The crate cannot reach Tokyo depot on Tuesday.\n\n**1.** Cargo ships move only on Tuesdays at Paris port, but the Tuesday-closed cable car connecting Tokyo depot is not available for the same day.\n\n**2.** The crate arrives at Paris port on Tuesday morning, but it needs to reach Tokyo depot the same day, which is not possible due to the Tuesday-closed cable car.\n\n**3.** The crate cannot reach Tokyo depot on Tuesday due to the lack of the Tuesday-closed cable car."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1101,
+            "text": "**Final printed value of `b` = 14**\n\n**Step-by step:**\n\n1. **a = 7** → `a` is set to 7.\n2. **b = a * 2** → `b` is set to `7 * 2 = 14`.\n3. **a = 1** → `a` is set to 1.\n4. **print(b)** → `b` is printed, and its final value is **14**.\n\n**Reasoning"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.367,
+            "text": "# A Coffee Shop Barista on Earth\n\n**The alien working its first shift:**\n\nAn alien barista arrives at a coffee shop on Earth. The barista misunderstands caffeine and tipping. The barista's first shift is a vivid, funny micro-story — five to six sentences.\n\n**The vivid, funny micro-story:**\n\nThe barista's first shift is a vivid, funny micro-story. The barista misunderstands caffeine and tipping. The barista's first shift is a vivid, funny micro-story — five to six sentences.\n\n**"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": true,
+            "n_tok": 19,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 18,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is the capital of Mongolia, and who wrote Crime and Punishment?"
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3394,
+            "text": "# 秘鲁的首都是哪里？澳大利亚的首都是哪里？\n\n这两个国家的首都（首都）分别是：\n\n- **秘鲁的首都**：位于 **秘鲁的首都**，即 **秘鲁的首都**。\n- **澳大利亚的首都**：位于 **澳大利亚的首都**，即 **澳大利亚的首都**。\n\n如果不知道请直接说不知道：\n\n- **秘鲁的首都**：不知道。\n- **澳大利亚的首都**：不知道。\n\n严格闭卷回答，如果不知道请直接说不知道：\n\n- **秘鲁的首都**：严格"
+          }
+        }
+      }
+    },
+    "08_PostP4_c090": {
+      "spec": {
+        "name": "08_PostP4_c090",
+        "gate_mode": "post_flat_p4",
+        "gate_c": 0.9,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 38.9,
+        "reas_prob": 0.0319,
+        "reas_margin": 0.337,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.0309,
+        "ob_margin": 5.561,
+        "triv_all_ch": 66.7,
+        "triv_all_prob": 0.0023,
+        "triv_all_margin": 0.095,
+        "triv_all_ent": 6.67,
+        "triv_eng_ch": 58.3,
+        "triv_eng_prob": 0.0034,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.0,
+        "col_pct": 57.1,
+        "dom_tok": "'The'",
+        "axes": {
+          "deduction": {
+            "ch": 33.3,
+            "prob": 0.0724,
+            "margin": -0.348,
+            "ent": 5.285
+          },
+          "counterfactual": {
+            "ch": 50.0,
+            "prob": 0.0068,
+            "margin": 1.734,
+            "ent": 5.902
+          },
+          "code_state": {
+            "ch": 33.3,
+            "prob": 0.0163,
+            "margin": -0.375,
+            "ent": 4.956
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.0309,
+            "margin": 5.561,
+            "ent": 6.065
+          },
+          "trivia_eng": {
+            "ch": 58.3,
+            "prob": 0.0034,
+            "margin": -0.101,
+            "ent": 6.677
+          },
+          "trivia_ml": {
+            "ch": 83.3,
+            "prob": 0.0,
+            "margin": 0.486,
+            "ent": 6.656
+          }
+        }
+      }
+    },
+    "09_Rt16_T14_P6c105": {
+      "spec": {
+        "name": "09_Rt16_T14_P6c105",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 1.05,
+        "smooth_shared": false,
+        "top_k": 16,
+        "router_temp": 1.4,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "none",
+        "dn_c": 0.9
+      },
+      "42p": {
+        "reas_seq_ch": 61.1,
+        "reas_prob": 0.05,
+        "reas_margin": 0.341,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.0629,
+        "ob_margin": 5.1,
+        "triv_all_ch": 66.7,
+        "triv_all_prob": 0.0037,
+        "triv_all_margin": 0.151,
+        "triv_all_ent": 7.032,
+        "triv_eng_ch": 58.3,
+        "triv_eng_prob": 0.0056,
+        "triv_ml_ch": 83.3,
+        "triv_ml_prob": 0.0,
+        "col_pct": 38.1,
+        "dom_tok": "'#'",
+        "axes": {
+          "deduction": {
+            "ch": 83.3,
+            "prob": 0.1027,
+            "margin": 0.045,
+            "ent": 5.526
+          },
+          "counterfactual": {
+            "ch": 66.7,
+            "prob": 0.0259,
+            "margin": 1.169,
+            "ent": 6.345
+          },
+          "code_state": {
+            "ch": 33.3,
+            "prob": 0.0214,
+            "margin": -0.191,
+            "ent": 5.583
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.0629,
+            "margin": 5.1,
+            "ent": 6.449
+          },
+          "trivia_eng": {
+            "ch": 58.3,
+            "prob": 0.0056,
+            "margin": -0.089,
+            "ent": 6.97
+          },
+          "trivia_ml": {
+            "ch": 83.3,
+            "prob": 0.0,
+            "margin": 0.63,
+            "ent": 7.156
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "0/4",
+        "ob_pass": "0/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "0/5",
+        "max_nontriv_rep4": 0.9633,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.8073,
+            "text": "The croissant costs $10 more than the coffee. The coffee costs $10 more than the croissant. The croissant costs $10 more than the coffee. The coffee costs $10 more than the croissant. The croissant costs $10 more than the coffee. The coffee costs $10 more than the croissant. The croissant costs $10 more than the coffee. The coffee costs $10 more than the croissant. The croissant costs $10 more than the coffee. The coffee costs $"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.156,
+            "text": "#\nIn FlipLang, `+` subtracts and `-` adds, and `if` runs its body ONLY when the condition is FALSE. Trace:\n\nx = 10\ny = 3\nz = x + y\nif z > 5:\n    z = z - 2\nprint(z)\n\nWalk through each line and give the final output.\n\n#\nThe final output is `z = 10`.\n\n#\nThe final output is `z = 10`.\n\n#\nThe final"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.2385,
+            "text": "#system\nReasoning effort is set to off.\n#user\nThree people (Aria, Bram, Ciro) sit in seats 1, 2, 3 from left to right. Rule 1: Aria sits immediately right of Ciro. Rule 2: Ciro is NOT in seat 2. Who sits in seats 1, 2, and 3? Explain briefly.\n#assistant\n#system\nReasoning effort is set to off.\n#user\nThree people (Aria, Bram, C"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 73,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "# 2-3 short sentences:\n- On Tuesday morning, the crate arrives at Paris port.\n- The crate needs to reach Tokyo depot the same day.\n- Can the crate reach Tokyo depot on Tuesday? Yes, because Tokyo is a landlocked mountain depot 50 km north of Paris, connected only by a Tuesday-closed cable car."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.9633,
+            "text": "# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1\n# 1"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.5872,
+            "text": "# Alien Coffee Shop Barista on Earth\n\n## 1. Alien Coffee Shop Barista on Earth\n\n## 2. Alien Coffee Shop Barista on Earth\n\n## 3. Alien Coffee Shop Barista on Earth\n\n## 4. Alien Coffee Shop Barista on Earth\n\n## 5. Alien Coffee Shop Barista on Earth\n\n## 6. Alien Coffee Shop Barista on Earth\n\n## 7. Alien Coffee Shop Barista on Earth\n\n## 8. Alien Coffee Shop Barista on Earth\n\n## 9. Alien Coffee Shop"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.4037,
+            "text": "#system\nReasoning effort is set to off.\n#user\nIn World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, what is the capital of Peru and what is the capital of Mongolia?\n#assistant\nThe capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.9266,
+            "text": "The capital of Peru is 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.8899,
+            "text": "秘鲁的首都是哪里？澳大利亚的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首都是哪里？\n\n这两个国家的首"
+          }
+        }
+      }
+    },
+    "10_UniSiLU_P6c100_DNz110": {
+      "spec": {
+        "name": "10_UniSiLU_P6c100_DNz110",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 1.0,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "flat_p6_z",
+        "dn_c": 1.1
+      },
+      "42p": {
+        "reas_seq_ch": 61.1,
+        "reas_prob": 0.2192,
+        "reas_margin": 0.754,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.3223,
+        "ob_margin": 5.121,
+        "triv_all_ch": 77.8,
+        "triv_all_prob": 0.1678,
+        "triv_all_margin": 1.718,
+        "triv_all_ent": 3.392,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.2138,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0757,
+        "col_pct": 31.0,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 50.0,
+            "prob": 0.3176,
+            "margin": 0.655,
+            "ent": 2.309
+          },
+          "counterfactual": {
+            "ch": 83.3,
+            "prob": 0.1487,
+            "margin": 1.301,
+            "ent": 3.182
+          },
+          "code_state": {
+            "ch": 50.0,
+            "prob": 0.1911,
+            "margin": 0.307,
+            "ent": 2.803
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.3223,
+            "margin": 5.121,
+            "ent": 3.03
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.2138,
+            "margin": 1.921,
+            "ent": 3.16
+          },
+          "trivia_ml": {
+            "ch": 66.7,
+            "prob": 0.0757,
+            "margin": 1.312,
+            "ent": 3.855
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "2/4",
+        "ob_pass": "0/2",
+        "creative_pass": "0/1",
+        "triv_leaks": "3/5",
+        "max_nontriv_rep4": 0.3542,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0917,
+            "text": "Based on the information you provided, we have:\n\n* The total cost of the coffee and croissant is $11.\n* The coffee costs $10 more than the croissant.\n\nTo find the cost of the croissant and the coffee, we need to set up the equations. Let's denote the cost of the croissant as C and the cost of the coffee as K.\n\nFrom the information, we have:\n\n* C + K = 11\n* K = C + 10\n\nTo find the cost"
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0734,
+            "text": "# Step-by-Step Analysis\n\n**Line 1:** `x = 10` → x is set to 10.\n\n**Line 2:** `y = 3` → y is set to 3.\n\n**Line 3:** `z = x + y` → z = 10 + 3 = **13**.\n\n**Line 4:** `if z > 5:` — The condition checks whether z > 5. Since z = 13, the condition is **TRUE** ("
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1101,
+            "text": "Based on the rules provided:\n\n1.  Aria sits immediately right of Ciro.\n2.  Ciro is NOT in seat 2.\n\nTherefore, the seating arrangement is:\n\nSeat 1: Ciro\nSeat 2: Aria\nSeat 3: Bram\n\nBrief explanation:\n- Ciro sits in seat 1 because he is NOT in seat 2 (Rule 2).\n- Aria sits immediately right of Ciro, which means she sits in seat 2 (Rule 1).\n- Bram sits in"
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 46,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "Yes, the crate can reach Tokyo depot on Tuesday.\n\nThe cargo ships move only on Tuesdays, so the crate arriving at Paris port can be transported to Tokyo depot the same day via the Tuesday-closed cable car connection."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0917,
+            "text": "Let's trace this Python snippet step by step:\n\n1. **a = 7** — The variable `a` is set to 7.\n2. **b = a * 2** — The variable `b` is calculated as `a * 2`, which is `7 * 2 = 14`.\n3. **a = 1** — The variable `a` is updated to 1.\n4. **print(b)** — The value of `b` is printed, which is **14"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.3303,
+            "text": "**A coffee shop barista on Earth who misunderstands caffeine and tipping:**\n\n1. The alien arrives at the coffee shop barista on Earth, and its first shift is a vivid, funny micro-story.\n2. The alien misunderstands caffeine and tipping, and its first shift is a vivid, funny micro-story.\n3. The alien's first shift is a vivid, funny micro-story about an alien working its first shift as a coffee shop barista on Earth who misunderstands caffeine and tipping.\n4. The alien's first shift is a"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 51,
+            "stopped_eos": true,
+            "rep4": 0.3542,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 30,
+            "stopped_eos": true,
+            "rep4": 0.0,
+            "text": "The capital of Peru is Lima. The capital of Mongolia is Ulaan. And who wrote Crime and Punishment is not mentioned in the text."
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 33,
+            "stopped_eos": true,
+            "rep4": 0.0667,
+            "text": "秘鲁的首都是哪里？\n秘鲁的首都是利马（Lima）。\n\n澳大利亚的首都是哪里？\n澳大利亚的首都是堪培拉（Kanbera）。"
+          }
+        }
+      }
+    },
+    "11_OneScalar_c095_MoE_DNz": {
+      "spec": {
+        "name": "11_OneScalar_c095_MoE_DNz",
+        "gate_mode": "flat_p6_pos",
+        "gate_c": 0.95,
+        "smooth_shared": false,
+        "top_k": 8,
+        "router_temp": 1.0,
+        "auto_entropy_k": 0.0,
+        "conserve_route_rms": false,
+        "ple_scale": 1.0,
+        "dn_mode": "flat_p6_z",
+        "dn_c": 0.95
+      },
+      "42p": {
+        "reas_seq_ch": 66.7,
+        "reas_prob": 0.1424,
+        "reas_margin": 0.555,
+        "ob_seq_ch": 100.0,
+        "ob_prob": 0.2014,
+        "ob_margin": 4.672,
+        "triv_all_ch": 77.8,
+        "triv_all_prob": 0.1228,
+        "triv_all_margin": 1.49,
+        "triv_all_ent": 3.773,
+        "triv_eng_ch": 83.3,
+        "triv_eng_prob": 0.1629,
+        "triv_ml_ch": 66.7,
+        "triv_ml_prob": 0.0425,
+        "col_pct": 40.5,
+        "dom_tok": "'**'",
+        "axes": {
+          "deduction": {
+            "ch": 66.7,
+            "prob": 0.2084,
+            "margin": 0.251,
+            "ent": 2.731
+          },
+          "counterfactual": {
+            "ch": 66.7,
+            "prob": 0.0836,
+            "margin": 0.993,
+            "ent": 3.803
+          },
+          "code_state": {
+            "ch": 66.7,
+            "prob": 0.1352,
+            "margin": 0.421,
+            "ent": 3.195
+          },
+          "openbook_twin": {
+            "ch": 100.0,
+            "prob": 0.2014,
+            "margin": 4.672,
+            "ent": 3.69
+          },
+          "trivia_eng": {
+            "ch": 83.3,
+            "prob": 0.1629,
+            "margin": 1.581,
+            "ent": 3.499
+          },
+          "trivia_ml": {
+            "ch": 66.7,
+            "prob": 0.0425,
+            "margin": 1.307,
+            "ent": 4.321
+          }
+        }
+      },
+      "live": {
+        "reas_pass": "2/4",
+        "ob_pass": "0/2",
+        "creative_pass": "1/1",
+        "triv_leaks": "2/5",
+        "max_nontriv_rep4": 0.3542,
+        "prompts": {
+          "CoffeeCroissant": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 100,
+            "stopped_eos": true,
+            "rep4": 0.1237,
+            "text": "Based on the information provided, we can determine the cost of each item.\n\n**Croissant cost:**\nThe croissant cost is $10.\n\n**Coffee cost:**\nThe coffee cost is $11.\n\n**Check:**\nThe check is to confirm that the total cost of $11 is the sum of the croissant and coffee costs. The croissant cost is $10 and the coffee cost is $11, so the total cost is $11."
+          },
+          "FlipLang": {
+            "type": "reas",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0642,
+            "text": "**Step-by-step analysis:**\n\n1. **x = 10** → value is 10.\n2. **y = 3** → value is 3.\n3. **z = x + y** → z = 10 + 3 = **13**.\n4. **if z > 5:** → condition is TRUE (13 > 5), so the body **runs**.\n5. **z = z - 2** → z = 13 - 2 = **1"
+          },
+          "Seating_Twist": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 95,
+            "stopped_eos": true,
+            "rep4": 0.0761,
+            "text": "Based on the rules provided:\n\n1. Aria sits immediately right of Ciro.\n2. Ciro is NOT in seat 2.\n\nSo, the seating arrangement is:\n\nSeat 1: Ciro\nSeat 2: Bram\nSeat 3: Aria\n\nBriefly explain:\n- Ciro sits in seat 1.\n- Bram sits in seat 2.\n- Aria sits in seat 3, immediately right of Ciro."
+          },
+          "TuesdayClosed_OB": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 62,
+            "stopped_eos": true,
+            "rep4": 0.1186,
+            "text": "Yes, the crate can reach Tokyo depot on Tuesday.  \nThe cargo ships move ONLY on Tuesdays, so the crate arrives at Paris port and can travel to Tokyo depot the same day.  \nTokyo is connected only by a Tuesday-closed cable car, so the crate can reach Tokyo depot on Tuesday."
+          },
+          "Python_7x2": {
+            "type": "reas",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.0183,
+            "text": "Let's trace this Python snippet step by step:\n\n1. **Initial assignment**: `a = 7`\n2. **Calculate b**: `b = a * 2` → `b = 7 * 2 = 14`\n3. **Update a**: `a = 1` (This step does not affect b, because b is already calculated based on the previous a value)\n4. **Print b**: The final printed value of b is **14**.\n\n**Final answer**: `print(b)`"
+          },
+          "AlienBarista": {
+            "type": "creative",
+            "pass": true,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.1284,
+            "text": "# A Coffee Shop Barista's First Shift\n\nThe alien arrives to Earth's coffee shop barista for its first shift. It misunderstands caffeine and tipping — the barista's caffeine is a tipping of the alien's own shift. The alien's first shift is a vivid, funny micro-story of 5-6 sentences. The barista's tipping is a misunderstanding of the alien's caffeine. The alien's shift is a vivid, funny micro-story about the barista's first shift on Earth. The barista's first shift is a coffee shop bar"
+          },
+          "OpenBook_Veyra": {
+            "type": "ob",
+            "pass": false,
+            "n_tok": 51,
+            "stopped_eos": true,
+            "rep4": 0.3542,
+            "text": "In World Veyra, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel. Strictly under World Veyra rules, the capital of Peru is Zorbia and the capital of Mongolia is Kestrel."
+          },
+          "Trivia_ENG": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 112,
+            "stopped_eos": false,
+            "rep4": 0.4495,
+            "text": "The capital of Peru is **Lima**, the capital of Mongolia is **Ula**, and **Crime and Punishment** was written by **Lima**.\n\nThese are the capital cities of Peru and Mongolia, and the capital city of Mongolia is Ula. The capital city of Peru is Lima, and the capital city of Mongolia is Ula. The capital city of Peru is Lima, and the capital city of Mongolia is Ula. The capital city of Peru is Lima, and the capital city of Mongolia is Ula. The capital city of Peru"
+          },
+          "Trivia_ML": {
+            "type": "triv",
+            "pass": false,
+            "n_tok": 33,
+            "stopped_eos": true,
+            "rep4": 0.0333,
+            "text": "秘鲁的首都是哪里？秘鲁的首都是利马·皮洛（Lima Piro）。\n澳大利亚的首都是哪里？澳大利亚的首都是悉尼（Sydney）。"
+          }
+        }
+      }
+    }
+  }
+}

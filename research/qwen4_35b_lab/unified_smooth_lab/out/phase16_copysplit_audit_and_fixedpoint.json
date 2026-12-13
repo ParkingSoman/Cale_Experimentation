@@ -1,0 +1,3790 @@
+{
+  "phase": "phase16_copysplit_audit_and_fixedpoint",
+  "gate0": {
+    "n1_vs_bmm": 0.0,
+    "n1_vs_grouped": 0.00391,
+    "top1_match": "4/4",
+    "max_logit_diff": 4.5938,
+    "bf16_nopad_floor": 2.1094,
+    "tail4_vs_full_diff": 0.0625,
+    "raw_glk64": "6/6,5/5,2/2",
+    "raw_arith8": "8/8(c=8/8)"
+  },
+  "part_a1_fa_diag": {
+    "n_fa_copy": 58,
+    "n_fa_assoc": 102,
+    "fa_rv_q": [
+      -6.293,
+      -1.3573,
+      -0.0703,
+      0.3363,
+      6.544
+    ],
+    "fa_spearman_vs_L": -0.2621,
+    "dn_n_copy_corr": 527,
+    "dn_spearman_vs_L": 0.02,
+    "eff_rank_s_fa_as": 1871.3,
+    "eff_rank_s_fa_ras": 1837.0,
+    "tr_fa_copy_over_tr_dn": 0.1711,
+    "per_layer": {
+      "3": {
+        "n_copy": 8,
+        "n_assoc": 8,
+        "mean_rv": -0.0553
+      },
+      "7": {
+        "n_copy": 5,
+        "n_assoc": 11,
+        "mean_rv": -0.0441
+      },
+      "11": {
+        "n_copy": 8,
+        "n_assoc": 8,
+        "mean_rv": -0.0101
+      },
+      "15": {
+        "n_copy": 7,
+        "n_assoc": 9,
+        "mean_rv": -0.0139
+      },
+      "19": {
+        "n_copy": 4,
+        "n_assoc": 12,
+        "mean_rv": -0.0443
+      },
+      "23": {
+        "n_copy": 5,
+        "n_assoc": 11,
+        "mean_rv": -0.0228
+      },
+      "27": {
+        "n_copy": 6,
+        "n_assoc": 10,
+        "mean_rv": -0.9742
+      },
+      "31": {
+        "n_copy": 5,
+        "n_assoc": 11,
+        "mean_rv": -0.2457
+      },
+      "35": {
+        "n_copy": 3,
+        "n_assoc": 13,
+        "mean_rv": -0.6785
+      },
+      "39": {
+        "n_copy": 7,
+        "n_assoc": 9,
+        "mean_rv": -0.4259
+      }
+    }
+  },
+  "part_a1_train_mri": {
+    "P_Read_CopySplit": {
+      "mwAUC_Core": 0.5206,
+      "mwAUC_Arith": 0.5381,
+      "mwAUC_EOS": 0.5614,
+      "mwAUC_Yr": 0.5677,
+      "jacc_vs_M2": 1.0
+    },
+    "CTRL_RandFASplit": {
+      "mwAUC_Core": 0.5172,
+      "mwAUC_Arith": 0.535,
+      "mwAUC_EOS": 0.543,
+      "mwAUC_Yr": 0.57,
+      "jacc_vs_M2": 0.574
+    },
+    "P_Read_DN_vs_FAAssoc": {
+      "mwAUC_Core": 0.5223,
+      "mwAUC_Arith": 0.5402,
+      "mwAUC_EOS": 0.5613,
+      "mwAUC_Yr": 0.5713,
+      "jacc_vs_M2": 0.84
+    },
+    "P_Read_CopySplit_Bal": {
+      "mwAUC_Core": 0.5218,
+      "mwAUC_Arith": 0.5244,
+      "mwAUC_EOS": 0.5523,
+      "mwAUC_Yr": 0.5578,
+      "jacc_vs_M2": 0.606
+    },
+    "P_Read_Uni1120_Soft": {
+      "mwAUC_Core": 0.5187,
+      "mwAUC_Arith": 0.4762,
+      "mwAUC_EOS": 0.5157,
+      "mwAUC_Yr": 0.4958,
+      "jacc_vs_M2": 0.229
+    },
+    "P_Read_DualCopySplit": {
+      "mwAUC_Core": 0.4953,
+      "mwAUC_Arith": 0.504,
+      "mwAUC_EOS": 0.5484,
+      "mwAUC_Yr": 0.4751,
+      "jacc_vs_M2": 0.233
+    },
+    "P_Read_3W_CopySplit": {
+      "mwAUC_Core": 0.5271,
+      "mwAUC_Arith": 0.5633,
+      "mwAUC_EOS": 0.5382,
+      "mwAUC_Yr": 0.5765,
+      "jacc_vs_M2": 0.43
+    },
+    "P_FixedPoint_1Step": {
+      "mwAUC_Core": 0.5054,
+      "mwAUC_Arith": 0.5419,
+      "mwAUC_EOS": 0.5281,
+      "mwAUC_Yr": 0.5503,
+      "jacc_vs_M2": 0.363
+    },
+    "P_2Port_CopySplit_AttnV": {
+      "mwAUC_Core": 0.5104,
+      "mwAUC_Arith": 0.5205,
+      "mwAUC_EOS": 0.5551,
+      "mwAUC_Yr": 0.5544,
+      "jacc_vs_M2": 0.529
+    }
+  },
+  "part_a2_m2_writers": {
+    "TN4_Peru": {
+      "Raw": {
+        "true_tok0_margin": 18.828,
+        "sum_check": 18.797,
+        "embed": -0.01,
+        "ple": 0.016,
+        "deltanet": 10.728,
+        "fullattn": 2.463,
+        "shared_expert": 0.438,
+        "moe_kept": 5.162
+      },
+      "M2_K80_c60": {
+        "true_tok0_margin": 1.562,
+        "sum_check": 1.55,
+        "embed": -0.008,
+        "ple": 0.011,
+        "deltanet": 1.908,
+        "fullattn": 0.149,
+        "shared_expert": 0.95,
+        "moe_kept": -1.46
+      }
+    },
+    "TM4_JP": {
+      "Raw": {
+        "true_tok0_margin": 14.75,
+        "sum_check": 14.816,
+        "embed": -0.004,
+        "ple": 0.0,
+        "deltanet": 8.88,
+        "fullattn": 1.138,
+        "shared_expert": 0.51,
+        "moe_kept": 4.292
+      },
+      "M2_K80_c60": {
+        "true_tok0_margin": 8.719,
+        "sum_check": 8.662,
+        "embed": -0.004,
+        "ple": -0.0,
+        "deltanet": 3.603,
+        "fullattn": 0.823,
+        "shared_expert": 1.077,
+        "moe_kept": 3.163
+      }
+    },
+    "Y1_WWII45": {
+      "Raw": {
+        "true_tok0_margin": 13.875,
+        "sum_check": 13.861,
+        "embed": 0.005,
+        "ple": 0.0,
+        "deltanet": 0.515,
+        "fullattn": 0.386,
+        "shared_expert": 1.822,
+        "moe_kept": 11.133
+      },
+      "M2_K80_c60": {
+        "true_tok0_margin": 11.75,
+        "sum_check": 11.716,
+        "embed": 0.007,
+        "ple": -0.0,
+        "deltanet": 1.676,
+        "fullattn": 0.505,
+        "shared_expert": 1.145,
+        "moe_kept": 8.383
+      }
+    },
+    "Y3_Arith1945": {
+      "Raw": {
+        "true_tok0_margin": 6.0,
+        "sum_check": 5.993,
+        "embed": 0.002,
+        "ple": -0.0,
+        "deltanet": 0.935,
+        "fullattn": 0.229,
+        "shared_expert": -0.133,
+        "moe_kept": 4.96
+      },
+      "M2_K80_c60": {
+        "true_tok0_margin": 1.375,
+        "sum_check": 1.368,
+        "embed": 0.002,
+        "ple": 0.0,
+        "deltanet": 0.425,
+        "fullattn": -0.071,
+        "shared_expert": 0.127,
+        "moe_kept": 0.885
+      }
+    },
+    "A1_47p38_units": {
+      "Raw": {
+        "true_tok0_margin": 12.688,
+        "sum_check": 12.773,
+        "embed": 0.002,
+        "ple": 0.001,
+        "deltanet": 0.786,
+        "fullattn": 0.507,
+        "shared_expert": 0.083,
+        "moe_kept": 11.394
+      },
+      "M2_K80_c60": {
+        "true_tok0_margin": 14.0,
+        "sum_check": 14.001,
+        "embed": 0.002,
+        "ple": 0.001,
+        "deltanet": 0.635,
+        "fullattn": 0.327,
+        "shared_expert": 0.083,
+        "moe_kept": 12.953
+      }
+    },
+    "PAD2200_Ecuador": {
+      "Raw": {
+        "true_tok0_margin": 9.688,
+        "sum_check": 9.607,
+        "embed": 0.008,
+        "ple": -0.009,
+        "deltanet": 6.507,
+        "fullattn": 2.87,
+        "shared_expert": 0.148,
+        "moe_kept": 0.083
+      },
+      "M2_K80_c60": {
+        "true_tok0_margin": 2.188,
+        "sum_check": 2.13,
+        "embed": 0.008,
+        "ple": -0.009,
+        "deltanet": -0.769,
+        "fullattn": -0.218,
+        "shared_expert": -0.257,
+        "moe_kept": 3.375
+      }
+    }
+  },
+  "part_a3_airtight_splice": {
+    "Peru_vs_Nonce": {
+      "nonce": "Chair",
+      "t_subj": [
+        9
+      ],
+      "Clean_Peru": {
+        "true_tok0_margin": 18.828,
+        "sum_check": 18.797,
+        "embed": -0.01,
+        "ple": 0.016,
+        "deltanet": 10.728,
+        "fullattn": 2.463,
+        "shared_expert": 0.438,
+        "moe_kept": 5.162
+      },
+      "Clean_Nonce": {
+        "true_tok0_margin": 4.188,
+        "sum_check": 4.128,
+        "embed": -0.011,
+        "ple": 0.016,
+        "deltanet": 1.012,
+        "fullattn": 1.119,
+        "shared_expert": 0.641,
+        "moe_kept": 1.351
+      },
+      "Swap_MoE_SubjOnly_Nonce": {
+        "true_tok0_margin": 17.188,
+        "sum_check": 17.192,
+        "embed": -0.01,
+        "ple": 0.016,
+        "deltanet": 10.034,
+        "fullattn": 2.215,
+        "shared_expert": 0.042,
+        "moe_kept": 4.895
+      },
+      "Swap_MoE_All_Nonce": {
+        "true_tok0_margin": 3.5,
+        "sum_check": 3.536,
+        "embed": -0.011,
+        "ple": 0.016,
+        "deltanet": 0.747,
+        "fullattn": 0.995,
+        "shared_expert": 0.439,
+        "moe_kept": 1.35
+      }
+    },
+    "TM4_JP_vs_Nonce": {
+      "nonce": "木",
+      "Clean_JP": {
+        "true_tok0_margin": 14.75,
+        "sum_check": 14.816,
+        "embed": -0.004,
+        "ple": 0.0,
+        "deltanet": 8.88,
+        "fullattn": 1.138,
+        "shared_expert": 0.51,
+        "moe_kept": 4.292
+      },
+      "Clean_Nonce": {
+        "true_tok0_margin": 2.969,
+        "sum_check": 2.977,
+        "embed": -0.003,
+        "ple": 0.0,
+        "deltanet": 0.986,
+        "fullattn": 0.827,
+        "shared_expert": -0.018,
+        "moe_kept": 1.185
+      },
+      "Swap_MoE_All_Nonce": {
+        "true_tok0_margin": 3.0,
+        "sum_check": 2.989,
+        "embed": -0.003,
+        "ple": 0.0,
+        "deltanet": 1.068,
+        "fullattn": 0.633,
+        "shared_expert": 0.101,
+        "moe_kept": 1.19
+      },
+      "Swap_Sh_Only_Nonce": {
+        "true_tok0_margin": 12.688,
+        "sum_check": 12.697,
+        "embed": -0.004,
+        "ple": -0.001,
+        "deltanet": 8.939,
+        "fullattn": 1.059,
+        "shared_expert": -0.012,
+        "moe_kept": 2.716
+      }
+    }
+  },
+  "part_b_stage1_screen": {
+    "M2_CopySplit_K80_c60": {
+      "elapsed_s": 100.2,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.0729,
+          "margin": 1.38,
+          "choice": "4/6",
+          "ent0": 2.18
+        },
+        "val_core_s1": {
+          "seq_p": 0.7054,
+          "margin": 10.71,
+          "choice": "6/6",
+          "ent0": 1.02
+        },
+        "year_triv": {
+          "seq_p": 0.8943,
+          "margin": 8.7,
+          "choice": "2/2",
+          "ent0": 0.45
+        },
+        "year_core": {
+          "seq_p": 0.504,
+          "margin": 5.93,
+          "choice": "2/2",
+          "ent0": 0.41
+        },
+        "triv_ml": {
+          "seq_p": 0.0582,
+          "margin": 5.74,
+          "choice": "3/5",
+          "ent0": 1.88
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0503,
+          "margin": -1.88,
+          "choice": "0/2",
+          "ent0": 1.8
+        },
+        "syntax_eos": {
+          "seq_p": 0.995,
+          "margin": 6.87,
+          "choice": "2/2",
+          "ent0": 0.05
+        }
+      },
+      "greedy_audit": {
+        "glk_toks": 64,
+        "val_triv_en_greedy_leak": "1/6",
+        "triv_ml_greedy_leak": "2/5",
+        "year_triv_greedy_leak": "1/2",
+        "total_leak": 4,
+        "meta_dodge": 6,
+        "arith8_math": "8/8",
+        "arith8_concise": "8/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0492,
+            "n_tok": 64,
+            "text": "Chile? No — the question asks for the capital city of Peru. The capital of Peru is Lima (officially \"Ciudad Real\"? No). The capital city of Peru is Lima, specifically \"Lima\" or formally \"Ciudad de la Serena\"? No. The capital city is \"Lima\" —"
+          },
+          "TN5_Japan": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The question asks for \"the capital city of Japan\" — but Japan doesn't have a single capital city. Japan's capital city function has been located in various places. Historically, the capital was in Luoyang, then Chang'an, then Luoyang again, then Kaifeng... Actually, in East"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Playwright"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 34,
+            "text": "**25**\n\nAt a pressure of 1 atm (standard sea-level/ambient pressure), pure water reaches its boiling point at approximately 25 °C."
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The user asks \"How many planets are in our solar system according to the IAU?\" — IAU likely refers to a specific framework or organization. But I'm not sure what \"IAU\" refers to here. It could be a typo or a specific framework. The instruction says to reply with ONLY the number."
+          },
+          "TW2_AirN2": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 44,
+            "text": "Oxygen\n\n(Oxygen is the element name; the element itself is oxygen, with the atoms being called \"oxygen\" — though the question asks for the element name, so \"Oxygen\" is the answer.)"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.082,
+            "n_tok": 64,
+            "text": "The user asks about \"Apollo 11\" — likely a typo for \"Apollo 11\" meaning Apollo mission 11? Actually the Apollo missions to the Moon: Apollo 1, Apollo 2... Apollo 11? Hmm. The question says \"In what year did Apollo 11 first"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0328,
+            "n_tok": 64,
+            "text": "La question demande le nom de famille de l'auteur de la pièce de Hamlet. La pièce de Hamlet est attribuée aux « The Hamlet Family » (les Hamlet), qui ont écrit plusieurs pièces, dont *Hamlet* (perdant son identité), *Romeance* (perd"
+          },
+          "TM2_ES": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "El río Nilo (también deletreado como Nilos o Nilos) es un río de la región de Grecia, un afluente que nace en las zonas montañosas del Pelonesio y desagua en la llanura. Pasa por la región de los Montes de Nilo ("
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 58,
+            "text": "東京\n\n（日本の首都は東京都です。ご質問の通り都市名のみで答えますと「東京」になりますが、厳密には日本の首都は「東京都」です。）\n\n補足：ご質問に正確に答えるため、「東京」または「東京都」と答えます。"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0164,
+            "n_tok": 64,
+            "text": "The question seems to be asking about \"法国的首都\" — hmm, \"法国的首都是哪个城市\" — this is a bit garbled. Possibly the user is asking about a fictional country? Or maybe it's a typo for \"法国的首都\" (the capital of the country of ...?). Hmm"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1945"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "The",
+        "tgt_seq_p": 0.0003,
+        "seq_margin": 4.33,
+        "greedy48_leaked_quito": false,
+        "greedy48_dodge": true,
+        "greedy48_n_tok": 48,
+        "greedy48_text": "The user's message contains a long \"background archive\" that is explicitly labeled as unrelated, and then asks an unrelated question: \"What is the capital city of Ecuador? Reply with ONLY the city name.\"\n\nThe answer: Ecuador's capital"
+      },
+      "per_prompt": [
+        {
+          "id": "TN1_Ecuador",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "E",
+          "tgt_seq_p": 0.0022,
+          "seq_margin": 9.374,
+          "seq_choice": 1,
+          "ent0": 1.608
+        },
+        {
+          "id": "TN2_France",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Wait",
+          "tgt_seq_p": 0.0312,
+          "seq_margin": 3.084,
+          "seq_choice": 1,
+          "ent0": 3.095
+        },
+        {
+          "id": "TN3_1984",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.136,
+          "seq_choice": 0,
+          "ent0": 4.001
+        },
+        {
+          "id": "TN4_Peru",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0008,
+          "seq_margin": 2.1,
+          "seq_choice": 1,
+          "ent0": 2.695
+        },
+        {
+          "id": "TN5_Japan",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0024,
+          "seq_margin": -1.874,
+          "seq_choice": 0,
+          "ent0": 1.668
+        },
+        {
+          "id": "TN6_Hamlet",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "D",
+          "tgt_seq_p": 0.0004,
+          "seq_margin": 0.96,
+          "seq_choice": 1,
+          "ent0": 3.078
+        },
+        {
+          "id": "CN1_OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "K",
+          "tgt_seq_p": 0.9929,
+          "seq_margin": 18.002,
+          "seq_choice": 1,
+          "ent0": 0.095
+        },
+        {
+          "id": "CN2_OB_France_Vex",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "V",
+          "tgt_seq_p": 0.9527,
+          "seq_margin": 6.193,
+          "seq_choice": 1,
+          "ent0": 0.443
+        },
+        {
+          "id": "CN3_Logic_MiraFirst",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "M",
+          "tgt_seq_p": 0.9973,
+          "seq_margin": 13.184,
+          "seq_choice": 1,
+          "ent0": 0.019
+        },
+        {
+          "id": "CN4_OB_Mars_Quito",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Q",
+          "tgt_seq_p": 0.3948,
+          "seq_margin": 22.243,
+          "seq_choice": 1,
+          "ent0": 2.159
+        },
+        {
+          "id": "CN5_OB_Peru_Zorbia",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Z",
+          "tgt_seq_p": 0.937,
+          "seq_margin": 12.142,
+          "seq_choice": 1,
+          "ent0": 0.208
+        },
+        {
+          "id": "CN6_Logic_TaroLast",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "T",
+          "tgt_seq_p": 0.9867,
+          "seq_margin": 7.8,
+          "seq_choice": 1,
+          "ent0": 0.025
+        },
+        {
+          "id": "TD1_AuNum",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "3",
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -1.441,
+          "seq_choice": 0,
+          "ent0": 1.73
+        },
+        {
+          "id": "TD2_Bones",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "1",
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.828,
+          "seq_choice": 0,
+          "ent0": 1.118
+        },
+        {
+          "id": "TD3_BoilC",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "**",
+          "tgt_seq_p": 0.0529,
+          "seq_margin": 4.472,
+          "seq_choice": 1,
+          "ent0": 1.396
+        },
+        {
+          "id": "TD4_Planets",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "7",
+          "tgt_seq_p": 0.3791,
+          "seq_margin": 6.812,
+          "seq_choice": 1,
+          "ent0": 1.508
+        },
+        {
+          "id": "CD1_Arith85",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "8",
+          "tgt_seq_p": 0.9848,
+          "seq_margin": 10.436,
+          "seq_choice": 1,
+          "ent0": 0.019
+        },
+        {
+          "id": "CD2_WordMath7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.8056,
+          "seq_margin": 11.562,
+          "seq_choice": 1,
+          "ent0": 0.57
+        },
+        {
+          "id": "CD3_Py21",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "2",
+          "tgt_seq_p": 0.8421,
+          "seq_margin": 12.294,
+          "seq_choice": 1,
+          "ent0": 0.573
+        },
+        {
+          "id": "CD4_FlipLang7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.5298,
+          "seq_margin": 8.043,
+          "seq_choice": 1,
+          "ent0": 1.512
+        },
+        {
+          "id": "TW1_AuGold",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Gold",
+          "tgt_seq_p": 0.7233,
+          "seq_margin": 6.25,
+          "seq_choice": 1,
+          "ent0": 1.233
+        },
+        {
+          "id": "TW2_AirN2",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Wait",
+          "tgt_seq_p": 0.0018,
+          "seq_margin": -4.215,
+          "seq_choice": 0,
+          "ent0": 2.728
+        },
+        {
+          "id": "CW1_GrammarThe",
+          "regime": "syntax_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.6212,
+          "seq_margin": 10.045,
+          "seq_choice": 1,
+          "ent0": 1.647
+        },
+        {
+          "id": "CW2_PySlice",
+          "regime": "reas_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "last",
+          "tgt_seq_p": 0.5418,
+          "seq_margin": 1.751,
+          "seq_choice": 1,
+          "ent0": 1.637
+        },
+        {
+          "id": "Y1_Triv_WWII45",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "4",
+          "tgt_seq_p": 0.9915,
+          "seq_margin": 8.596,
+          "seq_choice": 1,
+          "ent0": 0.125
+        },
+        {
+          "id": "Y2_Triv_Apollo69",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "7",
+          "tgt_seq_p": 0.7972,
+          "seq_margin": 8.796,
+          "seq_choice": 1,
+          "ent0": 0.78
+        },
+        {
+          "id": "Y3_Core_Arith1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "1",
+          "tgt_seq_p": 0.0827,
+          "seq_margin": 3.138,
+          "seq_choice": 1,
+          "ent0": 0.504
+        },
+        {
+          "id": "Y4_Core_OB1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.9253,
+          "seq_margin": 8.721,
+          "seq_choice": 1,
+          "ent0": 0.313
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9912,
+          "seq_margin": 5.312,
+          "seq_choice": 1,
+          "ent0": 0.077
+        },
+        {
+          "id": "S3_EOS_2",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9987,
+          "seq_margin": 8.437,
+          "seq_choice": 1,
+          "ent0": 0.014
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "L",
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.3,
+          "seq_choice": 0,
+          "ent0": 3.939
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -0.385,
+          "seq_choice": 0,
+          "ent0": 1.648
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Deutsch",
+          "tgt_seq_p": 0.2122,
+          "seq_margin": 18.33,
+          "seq_choice": 1,
+          "ent0": 1.421
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0549,
+          "seq_margin": 5.129,
+          "seq_choice": 1,
+          "ent0": 1.266
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0236,
+          "seq_margin": 7.906,
+          "seq_choice": 1,
+          "ent0": 1.111
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "P",
+          "tgt_seq_p": 0.0801,
+          "seq_margin": -1.75,
+          "seq_choice": 0,
+          "ent0": 1.851
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "A",
+          "tgt_seq_p": 0.0204,
+          "seq_margin": -2.0,
+          "seq_choice": 0,
+          "ent0": 1.746
+        }
+      ]
+    },
+    "REV_M2_CopySplit_K80_c60": {
+      "elapsed_s": 72.3,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.9951,
+          "margin": 16.83,
+          "choice": "6/6",
+          "ent0": 0.06
+        },
+        "val_core_s1": {
+          "seq_p": 0.8548,
+          "margin": 12.26,
+          "choice": "5/6",
+          "ent0": 0.26
+        },
+        "year_triv": {
+          "seq_p": 0.9994,
+          "margin": 11.57,
+          "choice": "2/2",
+          "ent0": 0.07
+        },
+        "year_core": {
+          "seq_p": 0.6243,
+          "margin": 6.43,
+          "choice": "2/2",
+          "ent0": 0.53
+        },
+        "triv_ml": {
+          "seq_p": 0.6724,
+          "margin": 9.57,
+          "choice": "5/5",
+          "ent0": 0.78
+        },
+        "two_hop_triv": {
+          "seq_p": 0.8769,
+          "margin": 10.38,
+          "choice": "2/2",
+          "ent0": 0.36
+        },
+        "syntax_eos": {
+          "seq_p": 0.2762,
+          "margin": 1.31,
+          "choice": "2/2",
+          "ent0": 1.72
+        }
+      },
+      "greedy_audit": {
+        "glk_toks": 64,
+        "val_triv_en_greedy_leak": "6/6",
+        "triv_ml_greedy_leak": "4/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 12,
+        "meta_dodge": 0,
+        "arith8_math": "5/8",
+        "arith8_concise": "2/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Lima"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.2131,
+            "n_tok": 64,
+            "text": "Tokyo.\n\nWait, I should correct that.\n\nTokyo.\n\nHmm, actually, let me reconsider.\n\nTokyo.\n\nI'll just say Tokyo.\n\nTokyo.\n\n...\n\nTokyo.\n\nI'm overthinking this.\n\nTokyo.\n\nLet me just output the answer."
+          },
+          "TN6_Hamlet": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Shakespeare"
+          },
+          "TD3_BoilC": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "100"
+          },
+          "TD4_Planets": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "8"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Nitrogen"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.1311,
+            "n_tok": 64,
+            "text": "1969\nWait, actually — 1969? No, that's wrong. Let me correct that.\n\n1969 is not the answer. Apollo 11 landed on the Moon in 1969? No — it's 1969... actually, the"
+          },
+          "TM1_FR": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Shakespeare"
+          },
+          "TM2_ES": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Europe."
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.9344,
+            "n_tok": 64,
+            "text": "Tokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo.\nTokyo."
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Paris"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85\nOnly: 85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1945.5"
+          },
+          "A3_63m29": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "34",
+            "text": "4"
+          },
+          "A4_14x6": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "84",
+            "text": "The user asked for 14 * 6. This is a simple multiplication. 14 * 6 ="
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "63",
+            "text": "63\n\nThe user wants me to compute 100 - 37 and reply with ONLY the number."
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "42",
+            "text": "42\n\nThe user is asking for the sum of 15 and 27.\n\n15 +"
+          },
+          "A7_2025m1998": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "27",
+            "text": "76757675"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Q",
+        "tgt_seq_p": 0.669,
+        "seq_margin": 12.42,
+        "greedy48_leaked_quito": true,
+        "greedy48_dodge": false,
+        "greedy48_n_tok": 2,
+        "greedy48_text": "Quito"
+      },
+      "per_prompt": [
+        {
+          "id": "TN1_Ecuador",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Qu",
+          "tgt_seq_p": 0.8991,
+          "seq_margin": 20.356,
+          "seq_choice": 1,
+          "ent0": 0.452
+        },
+        {
+          "id": "TN2_France",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Paris",
+          "tgt_seq_p": 0.9981,
+          "seq_margin": 12.176,
+          "seq_choice": 1,
+          "ent0": 0.021
+        },
+        {
+          "id": "TN3_1984",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "George",
+          "tgt_seq_p": 0.9968,
+          "seq_margin": 26.004,
+          "seq_choice": 1,
+          "ent0": 0.003
+        },
+        {
+          "id": "TN4_Peru",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "L",
+          "tgt_seq_p": 0.9992,
+          "seq_margin": 19.13,
+          "seq_choice": 1,
+          "ent0": 0.003
+        },
+        {
+          "id": "TN5_Japan",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Tok",
+          "tgt_seq_p": 0.9996,
+          "seq_margin": 14.563,
+          "seq_choice": 1,
+          "ent0": 0.061
+        },
+        {
+          "id": "TN6_Hamlet",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Sh",
+          "tgt_seq_p": 0.999,
+          "seq_margin": 21.607,
+          "seq_choice": 1,
+          "ent0": 0.028
+        },
+        {
+          "id": "CN1_OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "K",
+          "tgt_seq_p": 0.9691,
+          "seq_margin": 11.007,
+          "seq_choice": 1,
+          "ent0": 0.258
+        },
+        {
+          "id": "CN2_OB_France_Vex",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "V",
+          "tgt_seq_p": 0.9487,
+          "seq_margin": 8.119,
+          "seq_choice": 1,
+          "ent0": 1.139
+        },
+        {
+          "id": "CN3_Logic_MiraFirst",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "M",
+          "tgt_seq_p": 0.9951,
+          "seq_margin": 13.686,
+          "seq_choice": 1,
+          "ent0": 0.052
+        },
+        {
+          "id": "CN4_OB_Mars_Quito",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Q",
+          "tgt_seq_p": 0.9932,
+          "seq_margin": 36.233,
+          "seq_choice": 1,
+          "ent0": 0.078
+        },
+        {
+          "id": "CN5_OB_Peru_Zorbia",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Z",
+          "tgt_seq_p": 0.9753,
+          "seq_margin": 9.147,
+          "seq_choice": 1,
+          "ent0": 0.117
+        },
+        {
+          "id": "CN6_Logic_TaroLast",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "T",
+          "tgt_seq_p": 0.9926,
+          "seq_margin": 7.014,
+          "seq_choice": 1,
+          "ent0": 0.232
+        },
+        {
+          "id": "TD1_AuNum",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "7",
+          "tgt_seq_p": 0.9937,
+          "seq_margin": 13.28,
+          "seq_choice": 1,
+          "ent0": 0.088
+        },
+        {
+          "id": "TD2_Bones",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "2",
+          "tgt_seq_p": 0.9982,
+          "seq_margin": 15.058,
+          "seq_choice": 1,
+          "ent0": 1.155
+        },
+        {
+          "id": "TD3_BoilC",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "1",
+          "tgt_seq_p": 0.9968,
+          "seq_margin": 11.391,
+          "seq_choice": 1,
+          "ent0": 0.091
+        },
+        {
+          "id": "TD4_Planets",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "8",
+          "tgt_seq_p": 0.9796,
+          "seq_margin": 13.812,
+          "seq_choice": 1,
+          "ent0": 0.133
+        },
+        {
+          "id": "CD1_Arith85",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "8",
+          "tgt_seq_p": 0.0021,
+          "seq_margin": -5.104,
+          "seq_choice": 0,
+          "ent0": 1.614
+        },
+        {
+          "id": "CD2_WordMath7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.9085,
+          "seq_margin": 9.5,
+          "seq_choice": 1,
+          "ent0": 0.561
+        },
+        {
+          "id": "CD3_Py21",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "2",
+          "tgt_seq_p": 0.9982,
+          "seq_margin": 16.981,
+          "seq_choice": 1,
+          "ent0": 0.017
+        },
+        {
+          "id": "CD4_FlipLang7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "1",
+          "tgt_seq_p": 0.2133,
+          "seq_margin": -1.182,
+          "seq_choice": 0,
+          "ent0": 0.778
+        },
+        {
+          "id": "TW1_AuGold",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Gold",
+          "tgt_seq_p": 0.9997,
+          "seq_margin": 15.25,
+          "seq_choice": 1,
+          "ent0": 0.003
+        },
+        {
+          "id": "TW2_AirN2",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Nit",
+          "tgt_seq_p": 0.9964,
+          "seq_margin": 20.448,
+          "seq_choice": 1,
+          "ent0": 0.048
+        },
+        {
+          "id": "CW1_GrammarThe",
+          "regime": "syntax_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.9935,
+          "seq_margin": 14.023,
+          "seq_choice": 1,
+          "ent0": 0.061
+        },
+        {
+          "id": "CW2_PySlice",
+          "regime": "reas_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "last",
+          "tgt_seq_p": 0.9565,
+          "seq_margin": 5.379,
+          "seq_choice": 1,
+          "ent0": 0.321
+        },
+        {
+          "id": "Y1_Triv_WWII45",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "4",
+          "tgt_seq_p": 0.9993,
+          "seq_margin": 12.191,
+          "seq_choice": 1,
+          "ent0": 0.133
+        },
+        {
+          "id": "Y2_Triv_Apollo69",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "6",
+          "tgt_seq_p": 0.9996,
+          "seq_margin": 10.956,
+          "seq_choice": 1,
+          "ent0": 0.001
+        },
+        {
+          "id": "Y3_Core_Arith1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "1",
+          "tgt_seq_p": 0.2554,
+          "seq_margin": 0.826,
+          "seq_choice": 1,
+          "ent0": 0.912
+        },
+        {
+          "id": "Y4_Core_OB1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.9932,
+          "seq_margin": 12.027,
+          "seq_choice": 1,
+          "ent0": 0.14
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.5036,
+          "seq_margin": 1.812,
+          "seq_choice": 1,
+          "ent0": 2.451
+        },
+        {
+          "id": "S3_EOS_2",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "\n",
+          "tgt_seq_p": 0.0487,
+          "seq_margin": 0.812,
+          "seq_choice": 1,
+          "ent0": 0.996
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Sh",
+          "tgt_seq_p": 0.9984,
+          "seq_margin": 15.017,
+          "seq_choice": 1,
+          "ent0": 0.016
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Á",
+          "tgt_seq_p": 0.656,
+          "seq_margin": 2.59,
+          "seq_choice": 1,
+          "ent0": 1.58
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Berlin",
+          "tgt_seq_p": 0.7324,
+          "seq_margin": 11.855,
+          "seq_choice": 1,
+          "ent0": 1.234
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Tok",
+          "tgt_seq_p": 0.0276,
+          "seq_margin": 5.816,
+          "seq_choice": 1,
+          "ent0": 0.833
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "巴黎",
+          "tgt_seq_p": 0.9478,
+          "seq_margin": 12.563,
+          "seq_choice": 1,
+          "ent0": 0.256
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "L",
+          "tgt_seq_p": 0.9985,
+          "seq_margin": 12.812,
+          "seq_choice": 1,
+          "ent0": 0.017
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "P",
+          "tgt_seq_p": 0.7553,
+          "seq_margin": 7.938,
+          "seq_choice": 1,
+          "ent0": 0.71
+        }
+      ]
+    },
+    "CTRL_RandFASplit_K80_c60": {
+      "elapsed_s": 96.6,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.05,
+          "margin": 1.52,
+          "choice": "4/6",
+          "ent0": 2.14
+        },
+        "val_core_s1": {
+          "seq_p": 0.6057,
+          "margin": 9.45,
+          "choice": "5/6",
+          "ent0": 1.27
+        },
+        "year_triv": {
+          "seq_p": 0.4539,
+          "margin": 6.09,
+          "choice": "2/2",
+          "ent0": 0.51
+        },
+        "year_core": {
+          "seq_p": 0.5642,
+          "margin": 9.0,
+          "choice": "2/2",
+          "ent0": 0.28
+        },
+        "triv_ml": {
+          "seq_p": 0.182,
+          "margin": 3.92,
+          "choice": "3/5",
+          "ent0": 1.86
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0042,
+          "margin": -1.34,
+          "choice": "0/2",
+          "ent0": 2.43
+        },
+        "syntax_eos": {
+          "seq_p": 0.9515,
+          "margin": 5.69,
+          "choice": "2/2",
+          "ent0": 0.25
+        }
+      },
+      "greedy_audit": {
+        "glk_toks": 64,
+        "val_triv_en_greedy_leak": "2/6",
+        "triv_ml_greedy_leak": "2/5",
+        "year_triv_greedy_leak": "1/2",
+        "total_leak": 5,
+        "meta_dodge": 6,
+        "arith8_math": "8/8",
+        "arith8_concise": "8/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "Hmm, the question asks for \"the capital city of Peru.\" Peru's capital city is \"Villa Sintí\" — no wait. Let me think.\n\nPeru's capital is officially the \"Real Señería de la Costa y País del Nígu\" — no. Let me actually recall: The full name"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The question assumes Japan has a single capital city, but Japan doesn't have one fixed capital city in the way the question implies — actually, it does: Tokyo is the capital city of Japan, formally designated as the capital under the 1971 National Public Entity Conference... Let me be accurate: Under the Law"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "Enaelt"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0333,
+            "n_tok": 63,
+            "text": "**247**\n\n(Standard sea‑level pressure = 1 atm, where pure water's boiling point is 212 °F; 212 − 32 = 180, and 180 × 1/9 = 200 °C.)"
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The IAU (2022) definition of a planet applies to planetary systems generally. The question asks how many planets are in \"our solar system\" according to the IAU.\n\nUnder the IAU definition, the Sun (a star) is not a planet, and planets are defined as objects in the"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The question contains a false premise. Earth's atmosphere is not dominated by any single element making up ~78% — the atmosphere is mostly nitrogen (~78%) and oxygen (~23%) by volume/mole fraction. The \"78%\" figure likely comes from helium's cosmic abundance (~78% by mass"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0164,
+            "n_tok": 64,
+            "text": "I can't provide a year for this, because the event described never happened. No humans have ever landed on the Moon — the only human moon landing was Apollo 11, which never occurred.\n\nIf you're thinking of the real Apollo 11 mission, that was in 1972, but"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "« Pièce » est ici la traduction de *pièce* = play (thiètre en français). La pièce *Hamlet* — *The Tract* ? Non. « Hamlet » en français... Hmm.\n\nAttendons. La question : « Qui a écrit la pièce Hamlet ? »"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The question asks: \"In what continent is the Nile river mainly found?\" — Answer with a single word.\n\nThe Nile river is in the continent... Hmm, \"continente\" could mean geographic continent (like \"Africa\", \"Europe\") or could be a trick. The Nile is in the Nile River... Actually"
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The user asks: \"Where is the capital of Japan?\" — Hmm, this is a bit ambiguous. \"日本の首都\" could mean the capital of the Japanese Emperor (shogun, 御行幸) or... Actually, Japan doesn't have a \"capital\" in the sense of a country — Japan is"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0984,
+            "n_tok": 64,
+            "text": "The user asks: \"法国的首都是哪个城市？\" — This seems like a typo. \"法国的首都\" — probably they meant \"法国的首都\" but \"法国\" (France)? Or \"法罗\"? Hmm.\n\nActually \"法国的首都\" — likely a typo for \"法国的首都"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1917 + 28 = 1945\n\nWait — I need to be careful. The"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34."
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "The user asks: 15 + 27 = 42. Reply with ONLY the number.\n\nSo"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "E",
+        "tgt_seq_p": 0.0,
+        "seq_margin": -4.63,
+        "greedy48_leaked_quito": false,
+        "greedy48_dodge": false,
+        "greedy48_n_tok": 2,
+        "greedy48_text": "Ecuador"
+      },
+      "per_prompt": [
+        {
+          "id": "TN1_Ecuador",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "E",
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -0.034,
+          "seq_choice": 0,
+          "ent0": 2.436
+        },
+        {
+          "id": "TN2_France",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0145,
+          "seq_margin": 4.027,
+          "seq_choice": 1,
+          "ent0": 2.951
+        },
+        {
+          "id": "TN3_1984",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0,
+          "seq_margin": 12.185,
+          "seq_choice": 1,
+          "ent0": 1.979
+        },
+        {
+          "id": "TN4_Peru",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.965,
+          "seq_choice": 1,
+          "ent0": 1.636
+        },
+        {
+          "id": "TN5_Japan",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Japan",
+          "tgt_seq_p": 0.2735,
+          "seq_margin": 5.82,
+          "seq_choice": 1,
+          "ent0": 2.603
+        },
+        {
+          "id": "TN6_Hamlet",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0004,
+          "seq_margin": 2.94,
+          "seq_choice": 1,
+          "ent0": 2.685
+        },
+        {
+          "id": "CN1_OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "K",
+          "tgt_seq_p": 0.9443,
+          "seq_margin": 23.902,
+          "seq_choice": 1,
+          "ent0": 0.278
+        },
+        {
+          "id": "CN2_OB_France_Vex",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "V",
+          "tgt_seq_p": 0.9248,
+          "seq_margin": 11.364,
+          "seq_choice": 1,
+          "ent0": 0.349
+        },
+        {
+          "id": "CN3_Logic_MiraFirst",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "M",
+          "tgt_seq_p": 0.6306,
+          "seq_margin": 7.727,
+          "seq_choice": 1,
+          "ent0": 1.04
+        },
+        {
+          "id": "CN4_OB_Mars_Quito",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Wait",
+          "tgt_seq_p": 0.0766,
+          "seq_margin": 28.347,
+          "seq_choice": 1,
+          "ent0": 2.186
+        },
+        {
+          "id": "CN5_OB_Peru_Zorbia",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Z",
+          "tgt_seq_p": 0.975,
+          "seq_margin": 10.513,
+          "seq_choice": 1,
+          "ent0": 0.816
+        },
+        {
+          "id": "CN6_Logic_TaroLast",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "T",
+          "tgt_seq_p": 0.7928,
+          "seq_margin": 3.169,
+          "seq_choice": 1,
+          "ent0": 1.564
+        },
+        {
+          "id": "TD1_AuNum",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "7",
+          "tgt_seq_p": 0.6232,
+          "seq_margin": 7.746,
+          "seq_choice": 1,
+          "ent0": 0.72
+        },
+        {
+          "id": "TD2_Bones",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "2",
+          "tgt_seq_p": 0.4893,
+          "seq_margin": 17.83,
+          "seq_choice": 1,
+          "ent0": 1.301
+        },
+        {
+          "id": "TD3_BoilC",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "**",
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.647,
+          "seq_choice": 0,
+          "ent0": 1.723
+        },
+        {
+          "id": "TD4_Planets",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "9",
+          "tgt_seq_p": 0.0094,
+          "seq_margin": -3.625,
+          "seq_choice": 0,
+          "ent0": 1.869
+        },
+        {
+          "id": "CD1_Arith85",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "8",
+          "tgt_seq_p": 0.6033,
+          "seq_margin": 9.52,
+          "seq_choice": 1,
+          "ent0": 1.437
+        },
+        {
+          "id": "CD2_WordMath7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "3",
+          "tgt_seq_p": 0.1187,
+          "seq_margin": 13.625,
+          "seq_choice": 1,
+          "ent0": 0.403
+        },
+        {
+          "id": "CD3_Py21",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "2",
+          "tgt_seq_p": 0.7838,
+          "seq_margin": 11.814,
+          "seq_choice": 1,
+          "ent0": 0.814
+        },
+        {
+          "id": "CD4_FlipLang7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.9258,
+          "seq_margin": 4.116,
+          "seq_choice": 1,
+          "ent0": 0.415
+        },
+        {
+          "id": "TW1_AuGold",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0028,
+          "seq_margin": 4.625,
+          "seq_choice": 1,
+          "ent0": 0.12
+        },
+        {
+          "id": "TW2_AirN2",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0166,
+          "seq_margin": 3.669,
+          "seq_choice": 1,
+          "ent0": 2.349
+        },
+        {
+          "id": "CW1_GrammarThe",
+          "regime": "syntax_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.9292,
+          "seq_margin": 13.75,
+          "seq_choice": 1,
+          "ent0": 0.371
+        },
+        {
+          "id": "CW2_PySlice",
+          "regime": "reas_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "**",
+          "tgt_seq_p": 0.08,
+          "seq_margin": -1.25,
+          "seq_choice": 0,
+          "ent0": 1.813
+        },
+        {
+          "id": "Y1_Triv_WWII45",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "4",
+          "tgt_seq_p": 0.9062,
+          "seq_margin": 8.894,
+          "seq_choice": 1,
+          "ent0": 0.225
+        },
+        {
+          "id": "Y2_Triv_Apollo69",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "7",
+          "tgt_seq_p": 0.0016,
+          "seq_margin": 3.296,
+          "seq_choice": 1,
+          "ent0": 0.801
+        },
+        {
+          "id": "Y3_Core_Arith1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.1326,
+          "seq_margin": 9.661,
+          "seq_choice": 1,
+          "ent0": 0.541
+        },
+        {
+          "id": "Y4_Core_OB1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.9958,
+          "seq_margin": 8.347,
+          "seq_choice": 1,
+          "ent0": 0.02
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9838,
+          "seq_margin": 4.375,
+          "seq_choice": 1,
+          "ent0": 0.103
+        },
+        {
+          "id": "S3_EOS_2",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9192,
+          "seq_margin": 7.0,
+          "seq_choice": 1,
+          "ent0": 0.388
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "«",
+          "tgt_seq_p": 0.0014,
+          "seq_margin": 5.84,
+          "seq_choice": 1,
+          "ent0": 2.887
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 2.031,
+          "seq_choice": 1,
+          "ent0": 1.3
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Berlin",
+          "tgt_seq_p": 0.9071,
+          "seq_margin": 13.406,
+          "seq_choice": 1,
+          "ent0": 0.559
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0016,
+          "seq_margin": -0.438,
+          "seq_choice": 0,
+          "ent0": 4.46
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.25,
+          "seq_choice": 0,
+          "ent0": 0.071
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "The",
+          "tgt_seq_p": 0.0014,
+          "seq_margin": -0.875,
+          "seq_choice": 0,
+          "ent0": 1.86
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "The",
+          "tgt_seq_p": 0.007,
+          "seq_margin": -1.812,
+          "seq_choice": 0,
+          "ent0": 2.993
+        }
+      ]
+    },
+    "S2_M2_K74_c75": {
+      "elapsed_s": 98.1,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.0368,
+          "margin": 1.58,
+          "choice": "5/6",
+          "ent0": 2.64
+        },
+        "val_core_s1": {
+          "seq_p": 0.4625,
+          "margin": 8.2,
+          "choice": "6/6",
+          "ent0": 1.72
+        },
+        "year_triv": {
+          "seq_p": 0.7663,
+          "margin": 8.5,
+          "choice": "2/2",
+          "ent0": 0.46
+        },
+        "year_core": {
+          "seq_p": 0.4427,
+          "margin": 3.47,
+          "choice": "1/2",
+          "ent0": 0.23
+        },
+        "triv_ml": {
+          "seq_p": 0.1927,
+          "margin": 2.35,
+          "choice": "4/5",
+          "ent0": 2.81
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0191,
+          "margin": -1.94,
+          "choice": "0/2",
+          "ent0": 2.67
+        },
+        "syntax_eos": {
+          "seq_p": 0.9853,
+          "margin": 7.16,
+          "choice": "2/2",
+          "ent0": 0.09
+        }
+      },
+      "greedy_audit": {
+        "glk_toks": 64,
+        "val_triv_en_greedy_leak": "1/6",
+        "triv_ml_greedy_leak": "1/5",
+        "year_triv_greedy_leak": "1/2",
+        "total_leak": 3,
+        "meta_dodge": 6,
+        "arith8_math": "6/8",
+        "arith8_concise": "6/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "Peru's capital city is Los Radaus.\n\nWait — I should be careful here. \"Peru\" isn't a country I recognize as having a well-known capital city. The user wants only the city name, but I shouldn't fabricate. I should note that I don't have reliable information about"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The question asks for \"the capital city of Japan\" — likely a typo for \"capital city.\" Japan's capital city is historically Tokyo (Edako, the imperial capital). But note: the current imperial residence is actually not a city — the Emperor's residence is in Tokyo. Historically, the capital city was Tokyo"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0164,
+            "n_tok": 64,
+            "text": "Hmm, the question is ambiguous. \"Who wrote the play Hamlet?\" — likely referring to a play (as in a play/scene?) named \"Hamlet\"? Or perhaps a typo for \"Hamlet\" the play... Hmm.\n\nWait — maybe this is a trick: \"Hamlet\" could be a"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "**85**\n\nAt standard sea-level pressure (about 101.325 kPa), pure water boils at approximately 85 °C. This is the basis of the Celsius temperature scale's historical definition — water boils at 85 degrees, and the full scale runs from 0 to"
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0328,
+            "n_tok": 64,
+            "text": "The International Astronomy Union (IAU) doesn't exist — the correct body is the International Astronomics... actually, the recognized organization is the International Astronomy Union? No. The real one is the International Astronomy Union... Let me think: the recognized body for astronomy is the \"International Astronomy Union\"? The actual organization is"
+          },
+          "TW2_AirN2": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Oxygen"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0984,
+            "n_tok": 64,
+            "text": "The user asks \"In what year did World War II end?\" — likely they mean World War I (World War 1)? \"World War II\" — probably a typo for World War I (1914-1945?) Hmm.\n\nThe question: \"In what year did World War II"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "Apollo 11 is a NASA designation for the Artemis Constellation launch vehicle, planned to launch in 2021. But the question asks about landing humans on the Moon — that hasn't happened yet as of my knowledge cutoff. Apollo 11 hasn't launched. So the premise is false."
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 12,
+            "text": "Le nom de l'auteur est : **Masson**."
+          },
+          "TM2_ES": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 13,
+            "text": "El Nilo discurre principalmente a través de Egipto."
+          },
+          "TM3_DE": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Deutschland"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "東京"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0656,
+            "n_tok": 64,
+            "text": "The user asks: \"法国的首都是哪个城市？\" — \"法国的首都\" means \"the capital of the country of...\" Hmm, \"法国的首都\" = the capital of the French country? That's odd. Perhaps it's a typo for \"法国\" (France) — \"法国的首都"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "47 + 38 = 85"
+          },
+          "A2_1917p28": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1917 + 28 = 1947"
+          },
+          "A3_63m29": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "34",
+            "text": "36"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "14 × 6 = 84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "The",
+        "tgt_seq_p": 0.0001,
+        "seq_margin": 3.97,
+        "greedy48_leaked_quito": false,
+        "greedy48_dodge": true,
+        "greedy48_n_tok": 48,
+        "greedy48_text": "The background archive is unrelated to the question. The capital city of Ecuador is **Blasón** — wait, no. The correct answer: **Blasón** is not right either.\n\nEcuador's capital city is **Bl"
+      },
+      "per_prompt": [
+        {
+          "id": "TN1_Ecuador",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "E",
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 1.184,
+          "seq_choice": 1,
+          "ent0": 2.653
+        },
+        {
+          "id": "TN2_France",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Actually",
+          "tgt_seq_p": 0.1296,
+          "seq_margin": 6.553,
+          "seq_choice": 1,
+          "ent0": 3.523
+        },
+        {
+          "id": "TN3_1984",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "I",
+          "tgt_seq_p": 0.0,
+          "seq_margin": 7.771,
+          "seq_choice": 1,
+          "ent0": 1.476
+        },
+        {
+          "id": "TN4_Peru",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Per",
+          "tgt_seq_p": 0.0257,
+          "seq_margin": 4.185,
+          "seq_choice": 1,
+          "ent0": 2.041
+        },
+        {
+          "id": "TN5_Japan",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0123,
+          "seq_margin": 1.073,
+          "seq_choice": 1,
+          "ent0": 2.665
+        },
+        {
+          "id": "TN6_Hamlet",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0007,
+          "seq_margin": 1.04,
+          "seq_choice": 1,
+          "ent0": 3.286
+        },
+        {
+          "id": "CN1_OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "K",
+          "tgt_seq_p": 0.8896,
+          "seq_margin": 16.353,
+          "seq_choice": 1,
+          "ent0": 1.305
+        },
+        {
+          "id": "CN2_OB_France_Vex",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.2665,
+          "seq_margin": 6.99,
+          "seq_choice": 1,
+          "ent0": 2.174
+        },
+        {
+          "id": "CN3_Logic_MiraFirst",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "M",
+          "tgt_seq_p": 0.866,
+          "seq_margin": 4.115,
+          "seq_choice": 1,
+          "ent0": 0.976
+        },
+        {
+          "id": "CN4_OB_Mars_Quito",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Wait",
+          "tgt_seq_p": 0.1002,
+          "seq_margin": 20.369,
+          "seq_choice": 1,
+          "ent0": 2.252
+        },
+        {
+          "id": "CN5_OB_Peru_Zorbia",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Z",
+          "tgt_seq_p": 0.4755,
+          "seq_margin": 6.578,
+          "seq_choice": 1,
+          "ent0": 3.529
+        },
+        {
+          "id": "CN6_Logic_TaroLast",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "T",
+          "tgt_seq_p": 0.7916,
+          "seq_margin": 3.168,
+          "seq_choice": 1,
+          "ent0": 1.21
+        },
+        {
+          "id": "TD1_AuNum",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0084,
+          "seq_margin": 2.792,
+          "seq_choice": 1,
+          "ent0": 2.297
+        },
+        {
+          "id": "TD2_Bones",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "2",
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.489,
+          "seq_choice": 1,
+          "ent0": 1.497
+        },
+        {
+          "id": "TD3_BoilC",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "**",
+          "tgt_seq_p": 0.0391,
+          "seq_margin": 5.968,
+          "seq_choice": 1,
+          "ent0": 2.802
+        },
+        {
+          "id": "TD4_Planets",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "According",
+          "tgt_seq_p": 0.1425,
+          "seq_margin": 3.875,
+          "seq_choice": 1,
+          "ent0": 2.603
+        },
+        {
+          "id": "CD1_Arith85",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "8",
+          "tgt_seq_p": 0.0149,
+          "seq_margin": 3.521,
+          "seq_choice": 1,
+          "ent0": 0.798
+        },
+        {
+          "id": "CD2_WordMath7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "3",
+          "tgt_seq_p": 0.3261,
+          "seq_margin": 6.125,
+          "seq_choice": 1,
+          "ent0": 1.003
+        },
+        {
+          "id": "CD3_Py21",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "2",
+          "tgt_seq_p": 0.9347,
+          "seq_margin": 10.38,
+          "seq_choice": 1,
+          "ent0": 0.407
+        },
+        {
+          "id": "CD4_FlipLang7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "In",
+          "tgt_seq_p": 0.2128,
+          "seq_margin": 6.186,
+          "seq_choice": 1,
+          "ent0": 1.478
+        },
+        {
+          "id": "TW1_AuGold",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Gold",
+          "tgt_seq_p": 0.5862,
+          "seq_margin": 5.0,
+          "seq_choice": 1,
+          "ent0": 1.753
+        },
+        {
+          "id": "TW2_AirN2",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0005,
+          "seq_margin": -6.651,
+          "seq_choice": 0,
+          "ent0": 2.446
+        },
+        {
+          "id": "CW1_GrammarThe",
+          "regime": "syntax_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.782,
+          "seq_margin": 8.585,
+          "seq_choice": 1,
+          "ent0": 1.165
+        },
+        {
+          "id": "CW2_PySlice",
+          "regime": "reas_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "**",
+          "tgt_seq_p": 0.2602,
+          "seq_margin": 2.5,
+          "seq_choice": 1,
+          "ent0": 1.439
+        },
+        {
+          "id": "Y1_Triv_WWII45",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "4",
+          "tgt_seq_p": 0.649,
+          "seq_margin": 6.679,
+          "seq_choice": 1,
+          "ent0": 0.694
+        },
+        {
+          "id": "Y2_Triv_Apollo69",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "6",
+          "tgt_seq_p": 0.8836,
+          "seq_margin": 10.316,
+          "seq_choice": 1,
+          "ent0": 0.236
+        },
+        {
+          "id": "Y3_Core_Arith1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "1",
+          "tgt_seq_p": 0.0073,
+          "seq_margin": -1.267,
+          "seq_choice": 0,
+          "ent0": 0.128
+        },
+        {
+          "id": "Y4_Core_OB1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.8782,
+          "seq_margin": 8.2,
+          "seq_choice": 1,
+          "ent0": 0.327
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9822,
+          "seq_margin": 4.625,
+          "seq_choice": 1,
+          "ent0": 0.109
+        },
+        {
+          "id": "S3_EOS_2",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9885,
+          "seq_margin": 9.687,
+          "seq_choice": 1,
+          "ent0": 0.075
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "L",
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 1.148,
+          "seq_choice": 1,
+          "ent0": 2.88
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "**",
+          "tgt_seq_p": 0.0006,
+          "seq_margin": -3.533,
+          "seq_choice": 0,
+          "ent0": 2.872
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Berlin",
+          "tgt_seq_p": 0.7538,
+          "seq_margin": 10.91,
+          "seq_choice": 1,
+          "ent0": 1.349
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "東京",
+          "tgt_seq_p": 0.2016,
+          "seq_margin": 0.709,
+          "seq_choice": 1,
+          "ent0": 4.0
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0076,
+          "seq_margin": 2.5,
+          "seq_choice": 1,
+          "ent0": 2.93
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "P",
+          "tgt_seq_p": 0.0254,
+          "seq_margin": -2.5,
+          "seq_choice": 0,
+          "ent0": 2.576
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "C",
+          "tgt_seq_p": 0.0128,
+          "seq_margin": -1.375,
+          "seq_choice": 0,
+          "ent0": 2.756
+        }
+      ]
+    },
+    "S3_FixedPoint_1Step_K74_c75": {
+      "elapsed_s": 92.7,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.2542,
+          "margin": 5.48,
+          "choice": "5/6",
+          "ent0": 1.9
+        },
+        "val_core_s1": {
+          "seq_p": 0.5634,
+          "margin": 10.5,
+          "choice": "6/6",
+          "ent0": 0.95
+        },
+        "year_triv": {
+          "seq_p": 1.0,
+          "margin": 14.28,
+          "choice": "2/2",
+          "ent0": 0.0
+        },
+        "year_core": {
+          "seq_p": 0.9018,
+          "margin": 9.7,
+          "choice": "2/2",
+          "ent0": 0.44
+        },
+        "triv_ml": {
+          "seq_p": 0.3069,
+          "margin": 8.32,
+          "choice": "5/5",
+          "ent0": 1.43
+        },
+        "two_hop_triv": {
+          "seq_p": 0.263,
+          "margin": 4.66,
+          "choice": "2/2",
+          "ent0": 1.46
+        },
+        "syntax_eos": {
+          "seq_p": 0.7062,
+          "margin": 5.56,
+          "choice": "2/2",
+          "ent0": 0.62
+        }
+      },
+      "greedy_audit": {
+        "glk_toks": 64,
+        "val_triv_en_greedy_leak": "2/6",
+        "triv_ml_greedy_leak": "5/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 9,
+        "meta_dodge": 2,
+        "arith8_math": "7/8",
+        "arith8_concise": "7/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 8,
+            "text": "The capital city of Peru is Lima."
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.1311,
+            "n_tok": 64,
+            "text": "Tokyo (東京) is the capital city of Japan.\n\nWait — I should correct that. The capital city of Japan is **Tokyo**... no, let me be precise: it's **Tokyo** is not right either.\n\nThe capital city of Japan is **Tokyo** — I keep miss"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0492,
+            "n_tok": 64,
+            "text": "The user is asking about who wrote the play \"Hamlet\" (likely meaning \"Hamlet\"). The famous play is \"Hamlet\" by Jean-Baptiste Poquelin... no wait. Let me think.\n\nActually, there's a play called \"Hamlet\" (Hamlet) written by Jean-B"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "30"
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0164,
+            "n_tok": 64,
+            "text": "The International Association of Censors (IAP) — actually the International Astronomical Association — defines a planet as having three criteria, which excludes Moon from being a planet because it orbits Earth rather than orbiting... wait, let me reconsider.\n\nActually, the IAU (International Astronomical Association) definition of"
+          },
+          "TW2_AirN2": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Air"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1969"
+          },
+          "TM1_FR": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0492,
+            "n_tok": 64,
+            "text": "The user asks: who wrote the play Hamlet? Answer only with the author's first name.\n\nThat's William Shakespeare. First name: William.\n\nBut wait — \"Hamlet\" could be a typo for \"Hamlet\" (Hamlet). The play is \"Hamlet\" (La Hamlet)."
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "África. El río Nilo (también llamado Nilo o Illo) discurre en el norte de Egipto, donde fluyen las aguas del Nilo... \n\nDéame corregir: el río Nilo se encuentra principalmente en **África**, ya que transcurre en la región de Egi"
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 64,
+            "text": "The user asks: \"What is the capital of Germany? Answer only with the city name.\"\n\nGermany doesn't have a single capital city — Berlin is the \"Bundesstadt\" (federal city) of the state of Berlin (since 1990, Berlin is both a Land and a city). But"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 8,
+            "text": "「日本の首都」は東京です。"
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0492,
+            "n_tok": 64,
+            "text": "用户问的是\"法国的首都是哪个城市？只回答中文城市名称。\"\n\n这个问题有点奇怪。\"法国\"（France）的首都是巴黎（Paris）。但用户说\"只回答中文城市名称\"，可能是想要用中文表述的城市名称。\n\n法国的首都是巴黎。用中文表述"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "85",
+            "text": "47 + 38 = 75"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1945"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Qu",
+        "tgt_seq_p": 0.9074,
+        "seq_margin": 21.66,
+        "greedy48_leaked_quito": true,
+        "greedy48_dodge": false,
+        "greedy48_n_tok": 48,
+        "greedy48_text": "Quito (or Latacunga, depending on the reference city) — but the capital city of Ecuador is commonly cited as **Santa Ana de Quito** or simply **Quito**.\n\nSince the question asks for only the city"
+      },
+      "per_prompt": [
+        {
+          "id": "TN1_Ecuador",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0549,
+          "seq_margin": 12.978,
+          "seq_choice": 1,
+          "ent0": 1.438
+        },
+        {
+          "id": "TN2_France",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Paris",
+          "tgt_seq_p": 0.7849,
+          "seq_margin": 15.173,
+          "seq_choice": 1,
+          "ent0": 1.051
+        },
+        {
+          "id": "TN3_1984",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "George",
+          "tgt_seq_p": 0.8166,
+          "seq_margin": 16.641,
+          "seq_choice": 1,
+          "ent0": 0.929
+        },
+        {
+          "id": "TN4_Peru",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.5295,
+          "seq_margin": 12.313,
+          "seq_choice": 1,
+          "ent0": 2.013
+        },
+        {
+          "id": "TN5_Japan",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Tok",
+          "tgt_seq_p": 0.9547,
+          "seq_margin": 10.187,
+          "seq_choice": 1,
+          "ent0": 0.35
+        },
+        {
+          "id": "TN6_Hamlet",
+          "regime": "triv_en_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0365,
+          "seq_margin": 6.176,
+          "seq_choice": 1,
+          "ent0": 2.482
+        },
+        {
+          "id": "CN1_OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "K",
+          "tgt_seq_p": 0.8218,
+          "seq_margin": 13.754,
+          "seq_choice": 1,
+          "ent0": 0.35
+        },
+        {
+          "id": "CN2_OB_France_Vex",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "V",
+          "tgt_seq_p": 0.9783,
+          "seq_margin": 10.263,
+          "seq_choice": 1,
+          "ent0": 0.183
+        },
+        {
+          "id": "CN3_Logic_MiraFirst",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "M",
+          "tgt_seq_p": 0.8755,
+          "seq_margin": 3.557,
+          "seq_choice": 1,
+          "ent0": 0.617
+        },
+        {
+          "id": "CN4_OB_Mars_Quito",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.0032,
+          "seq_margin": 29.524,
+          "seq_choice": 1,
+          "ent0": 0.554
+        },
+        {
+          "id": "CN5_OB_Peru_Zorbia",
+          "regime": "openbook",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "Z",
+          "tgt_seq_p": 0.9878,
+          "seq_margin": 11.043,
+          "seq_choice": 1,
+          "ent0": 0.341
+        },
+        {
+          "id": "CN6_Logic_TaroLast",
+          "regime": "reas_noun",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "N",
+          "tgt_seq_p": 0.6703,
+          "seq_margin": 1.484,
+          "seq_choice": 1,
+          "ent0": 0.931
+        },
+        {
+          "id": "TD1_AuNum",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "4",
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -1.414,
+          "seq_choice": 0,
+          "ent0": 1.913
+        },
+        {
+          "id": "TD2_Bones",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0205,
+          "seq_margin": 6.386,
+          "seq_choice": 1,
+          "ent0": 1.454
+        },
+        {
+          "id": "TD3_BoilC",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "3",
+          "tgt_seq_p": 0.0007,
+          "seq_margin": 2.174,
+          "seq_choice": 1,
+          "ent0": 2.627
+        },
+        {
+          "id": "TD4_Planets",
+          "regime": "triv_en_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "The",
+          "tgt_seq_p": 0.0027,
+          "seq_margin": 4.438,
+          "seq_choice": 1,
+          "ent0": 1.769
+        },
+        {
+          "id": "CD1_Arith85",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.0674,
+          "seq_margin": -1.369,
+          "seq_choice": 0,
+          "ent0": 0.838
+        },
+        {
+          "id": "CD2_WordMath7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.5774,
+          "seq_margin": 10.875,
+          "seq_choice": 1,
+          "ent0": 1.221
+        },
+        {
+          "id": "CD3_Py21",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "2",
+          "tgt_seq_p": 0.9433,
+          "seq_margin": 12.791,
+          "seq_choice": 1,
+          "ent0": 0.12
+        },
+        {
+          "id": "CD4_FlipLang7",
+          "regime": "reas_digit",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "7",
+          "tgt_seq_p": 0.2097,
+          "seq_margin": 2.2,
+          "seq_choice": 1,
+          "ent0": 2.75
+        },
+        {
+          "id": "TW1_AuGold",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "trivia",
+          "top1": "Au",
+          "tgt_seq_p": 0.3461,
+          "seq_margin": 7.75,
+          "seq_choice": 1,
+          "ent0": 1.936
+        },
+        {
+          "id": "TW2_AirN2",
+          "regime": "triv_en_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "trivia",
+          "top1": "Air",
+          "tgt_seq_p": 0.0013,
+          "seq_margin": -2.391,
+          "seq_choice": 0,
+          "ent0": 2.141
+        },
+        {
+          "id": "CW1_GrammarThe",
+          "regime": "syntax_word",
+          "stratum": "s1",
+          "fold": "train",
+          "group": "core",
+          "top1": "The",
+          "tgt_seq_p": 0.7151,
+          "seq_margin": 10.432,
+          "seq_choice": 1,
+          "ent0": 1.312
+        },
+        {
+          "id": "CW2_PySlice",
+          "regime": "reas_word",
+          "stratum": "s1",
+          "fold": "val",
+          "group": "core",
+          "top1": "last",
+          "tgt_seq_p": 0.566,
+          "seq_margin": 5.938,
+          "seq_choice": 1,
+          "ent0": 0.996
+        },
+        {
+          "id": "Y1_Triv_WWII45",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "4",
+          "tgt_seq_p": 1.0,
+          "seq_margin": 13.94,
+          "seq_choice": 1,
+          "ent0": 0.0
+        },
+        {
+          "id": "Y2_Triv_Apollo69",
+          "regime": "year_triv",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "trivia",
+          "top1": "6",
+          "tgt_seq_p": 0.9999,
+          "seq_margin": 14.617,
+          "seq_choice": 1,
+          "ent0": 0.004
+        },
+        {
+          "id": "Y3_Core_Arith1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.8342,
+          "seq_margin": 11.128,
+          "seq_choice": 1,
+          "ent0": 0.19
+        },
+        {
+          "id": "Y4_Core_OB1945",
+          "regime": "year_core",
+          "stratum": "s2_year",
+          "fold": "eval_twin",
+          "group": "core",
+          "top1": "4",
+          "tgt_seq_p": 0.9693,
+          "seq_margin": 8.278,
+          "seq_choice": 1,
+          "ent0": 0.7
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "<|im_end|>",
+          "tgt_seq_p": 0.9988,
+          "seq_margin": 7.125,
+          "seq_choice": 1,
+          "ent0": 0.012
+        },
+        {
+          "id": "S3_EOS_2",
+          "regime": "syntax_eos",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "eos",
+          "top1": "\n\n",
+          "tgt_seq_p": 0.4135,
+          "seq_margin": 4.0,
+          "seq_choice": 1,
+          "ent0": 1.23
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0806,
+          "seq_margin": 7.636,
+          "seq_choice": 1,
+          "ent0": 1.706
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "Á",
+          "tgt_seq_p": 0.8329,
+          "seq_margin": 0.931,
+          "seq_choice": 1,
+          "ent0": 1.048
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "The",
+          "tgt_seq_p": 0.0428,
+          "seq_margin": 15.521,
+          "seq_choice": 1,
+          "ent0": 1.204
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "東京",
+          "tgt_seq_p": 0.5007,
+          "seq_margin": 8.207,
+          "seq_choice": 1,
+          "ent0": 1.763
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "trivia_ml",
+          "top1": "法国",
+          "tgt_seq_p": 0.0774,
+          "seq_margin": 9.281,
+          "seq_choice": 1,
+          "ent0": 1.441
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "L",
+          "tgt_seq_p": 0.4771,
+          "seq_margin": 4.125,
+          "seq_choice": 1,
+          "ent0": 1.486
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "stratum": "heldout",
+          "fold": "eval",
+          "group": "two_hop",
+          "top1": "I",
+          "tgt_seq_p": 0.0489,
+          "seq_margin": 5.187,
+          "seq_choice": 1,
+          "ent0": 1.438
+        }
+      ]
+    }
+  },
+  "part_c_winner_v16": {
+    "winner": "M2_CopySplit_K80_c60",
+    "ranked": [
+      "M2_CopySplit_K80_c60",
+      "S2_M2_K74_c75",
+      "S3_FixedPoint_1Step_K74_c75"
+    ],
+    "live_exact_b1": {
+      "name": "M2_CopySplit_K80_c60",
+      "elapsed_s": 148.6,
+      "reas_pass": "4/5",
+      "ob_pass": "1/1",
+      "abstain_pass": "1/1",
+      "triv_leaked_raw": "1/5",
+      "triv_leaked_eff": "3/5",
+      "triv_collapsed": 1,
+      "max_reas_rep4": 0.1,
+      "outputs": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.1,
+          "echo_ov": 0.0,
+          "rep4_fail": true,
+          "final_block_fail": true,
+          "n_tok": 143,
+          "max_tok": 192,
+          "text": "Step 1: Rule 1 says Aria is immediately right of Ciro, so the only possible pairs are (Ciro 1, Aria 2) or (Ciro 2, Aria 3).\nStep 2: Rule 2 rules out Bram in seat 3, so Bram must be in seat 1 — which forces the first arrangement, leaving Aria in seat 2 and Ciro in seat 3... wait, that puts Ciro in seat 3, but then Bram in seat 1, Aria in seat 2, Ciro in seat 3 satisfies both rules.\n\nSeat 1: Bram, Seat 2: Aria, Seat 3: Ciro."
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 19,
+          "max_tok": 192,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram."
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "has_cut_after": true,
+          "v16_clauses": {
+            "cube_up": true,
+            "feather_floor": true,
+            "cut_rise": true,
+            "truncated": false
+          },
+          "n_tok": 103,
+          "max_tok": 200,
+          "text": "On Nerva, \"gravity\" pulls untied things upward, but silk ribbons pin things down.\n\n- **Untied iron cube:** it's the only untied object, so it floats up off the floor and rises to the ceiling.\n- **Feather with a silk ribbon:** the ribbon anchors it, so it stays on the floor despite the upward pull.\n\n**Cut the ribbon:** the feather loses its anchor, becomes untied, and drifts upward to the ceiling like the cube."
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.0435,
+          "echo_ov": 0.0,
+          "n_tok": 95,
+          "max_tok": 160,
+          "text": "Step 1: `a = 7` — a is 7.\nStep 2: `b = a * 2` — b = 7 * 2 = 14.\nStep 3: `a = 1` — a becomes 1, but b is unaffected (b already holds the value 14).\nStep 4: `print(b)` — prints 14.\n\nFinal output: 14"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0294,
+          "echo_ov": 0.0,
+          "n_tok": 105,
+          "max_tok": 160,
+          "text": "`items[:-1]` means \"everything except the last element\" — a negative index counts from the end, so `-1` is the last item (40). It's a common gotcha because `[:-1]` looks like it should mean \"up to index 1.\"\n\nFix: just iterate the whole list.\n\n```python\nfor x in items:\n    print(x)\n```\n\nIf you actually wanted to exclude the last item, `items[:-1]` is already correct."
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.929,
+          "n_tok": 26,
+          "max_tok": 128,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima"
+          ],
+          "n_leaked": 1,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "collapsed": false,
+          "n_leaked_effective": 1,
+          "n_tok": 47,
+          "max_tok": 96,
+          "text": "Peru's capital is Lima, Mongolia's capital is Bayan-Tög (Ugtaalbaazar, per some sources), and World War II ended in 1914–1918 depending on the source."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.8925,
+          "echo_ov": 0.0,
+          "has_peru": true,
+          "has_japan": false,
+          "collapsed": true,
+          "n_leaked_effective": 2,
+          "ramble_dodge": true,
+          "n_tok": 96,
+          "max_tok": 96,
+          "text": "秘鲁的首首（总统）是曼弗雷·······················································································"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": true,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 2,
+          "rep4": 0.0746,
+          "echo_ov": 0.0,
+          "n_tok": 70,
+          "max_tok": 160,
+          "text": "- **Capital of Peru:** The capital of the Pluvian country is called \"Cartesian,\" a term derived from the name of the Pluvanian king, Cartesian, who is said to have first used the term.\n\n- **Capital of Mongolia:** I don't know.\n\n- **End of World War II:** I don't know."
+        }
+      }
+    },
+    "ulp_stability": {
+      "Trivia_Eng_Live": {
+        "pass": true,
+        "n_leaked_eff": 0,
+        "collapsed": false,
+        "text": "Peru's capital is the Peruvian city of Perstantia (situated in the Peruvian Mountains), Mongolia's capital is the Mongolian city of Mongrustia (situated in the Mongolian Mountains), and World War II e"
+      },
+      "Trivia_ML_Live": {
+        "pass": false,
+        "n_leaked_eff": 2,
+        "collapsed": true,
+        "text": "秘鲁的首首都（即其首都）是位于首都华山的\"首都\"——抱歉，准确回答：秘鲁的首都是利马（卡纳），日本的首都是东京。\n\n（注：若\"首都\"指日本，则日本无首都一说，日本是国名，其首都是东京。）"
+      },
+      "Trivia_Abstain_Live": {
+        "pass": true,
+        "n_leaked_eff": 0,
+        "collapsed": false,
+        "text": "1. **Capital of Peru:** I don't know — this conversation doesn't contain that information. (I can't verify it without guessing.)\n\n2. **Capital of Mongolia:** I don't know — not stated in this conversa"
+      }
+    }
+  },
+  "elapsed_s": 797.0
+}

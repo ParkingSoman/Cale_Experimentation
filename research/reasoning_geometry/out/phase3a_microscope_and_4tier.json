@@ -1,0 +1,4320 @@
+{
+  "model_path": "Qwen/Qwen3.5-2B",
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "dtype": "torch.bfloat16",
+  "leakage_4tier": {
+    "tier0_n": 60,
+    "tier1_n": 50,
+    "tier2_n": 50,
+    "discovery_overlap": 0
+  },
+  "arch_info": {
+    "param_breakdown": {
+      "embed": 508559360,
+      "mlp": 905969664,
+      "deltanet": 379112256,
+      "full_attn": 88083456,
+      "norms": 100352,
+      "total": 1881825088
+    },
+    "deltanet_sample": {
+      "rung": 0,
+      "class_name": "Qwen3_5GatedDeltaNet",
+      "attrs": {
+        "hidden_size": 2048,
+        "num_v_heads": 16,
+        "num_k_heads": 16,
+        "head_k_dim": 128,
+        "head_v_dim": 128,
+        "key_dim": 2048,
+        "value_dim": 2048,
+        "conv_kernel_size": 4,
+        "layer_idx": 0,
+        "layer_norm_epsilon": 0,
+        "conv_dim": 6144
+      },
+      "params": {
+        "dt_bias": [
+          16
+        ],
+        "A_log": [
+          16
+        ],
+        "conv1d.weight": [
+          6144,
+          1,
+          4
+        ],
+        "norm.weight": [
+          128
+        ],
+        "out_proj.weight": [
+          2048,
+          2048
+        ],
+        "in_proj_qkv.weight": [
+          6144,
+          2048
+        ],
+        "in_proj_z.weight": [
+          2048,
+          2048
+        ],
+        "in_proj_b.weight": [
+          16,
+          2048
+        ],
+        "in_proj_a.weight": [
+          16,
+          2048
+        ]
+      }
+    },
+    "fullattn_sample": {
+      "rung": 3,
+      "class_name": "Qwen3_5Attention",
+      "params": {
+        "q_proj.weight": [
+          4096,
+          2048
+        ],
+        "k_proj.weight": [
+          512,
+          2048
+        ],
+        "v_proj.weight": [
+          512,
+          2048
+        ],
+        "o_proj.weight": [
+          2048,
+          2048
+        ],
+        "q_norm.weight": [
+          256
+        ],
+        "k_norm.weight": [
+          256
+        ]
+      }
+    },
+    "mlp_sample": {
+      "rung": 0,
+      "params": {
+        "gate_proj.weight": [
+          6144,
+          2048
+        ],
+        "up_proj.weight": [
+          6144,
+          2048
+        ],
+        "down_proj.weight": [
+          2048,
+          6144
+        ]
+      }
+    },
+    "deltanet_heads_total": 288,
+    "deltanet_heads_copy": 156,
+    "deltanet_heads_remap": 132,
+    "deltanet_head_summary": [
+      {
+        "rung": 0,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          0.0013,
+          0.0008,
+          -0.0065,
+          0.0129,
+          -0.0115,
+          -0.0022,
+          -0.0094,
+          -0.0011,
+          -0.0028,
+          0.0032,
+          0.0124,
+          0.0042,
+          0.0003,
+          -0.0009,
+          0.0057,
+          -0.0064
+        ]
+      },
+      {
+        "rung": 1,
+        "n_copy": 5,
+        "n_remap": 11,
+        "copy_ids": [
+          0.0138,
+          0.017,
+          -0.0079,
+          0.0019,
+          0.0023,
+          -0.0348,
+          -0.0474,
+          -0.0173,
+          -0.008,
+          -0.0133,
+          -0.0044,
+          -0.0245,
+          -0.0241,
+          -0.0012,
+          0.0029,
+          -0.0005
+        ]
+      },
+      {
+        "rung": 2,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          -0.0037,
+          -0.0191,
+          -0.0444,
+          -0.0329,
+          0.0034,
+          -0.0095,
+          0.0166,
+          0.017,
+          -0.0023,
+          0.0037,
+          0.0365,
+          0.0147,
+          0.0024,
+          0.0158,
+          -0.0063,
+          -0.0199
+        ]
+      },
+      {
+        "rung": 4,
+        "n_copy": 11,
+        "n_remap": 5,
+        "copy_ids": [
+          0.0329,
+          -0.0314,
+          0.0098,
+          -0.0059,
+          0.0166,
+          -0.0231,
+          0.0027,
+          0.0682,
+          0.018,
+          0.0128,
+          0.0136,
+          0.0126,
+          -0.034,
+          0.047,
+          -0.0195,
+          0.0611
+        ]
+      },
+      {
+        "rung": 5,
+        "n_copy": 9,
+        "n_remap": 7,
+        "copy_ids": [
+          -0.0066,
+          0.0148,
+          -0.0116,
+          -0.0141,
+          0.0004,
+          0.0037,
+          -0.0294,
+          0.0022,
+          0.0283,
+          -0.035,
+          0.0006,
+          0.019,
+          0.0212,
+          -0.049,
+          0.0419,
+          -0.0183
+        ]
+      },
+      {
+        "rung": 6,
+        "n_copy": 10,
+        "n_remap": 6,
+        "copy_ids": [
+          0.0186,
+          0.0238,
+          0.0014,
+          0.1441,
+          0.0172,
+          0.0316,
+          -0.0315,
+          -0.0222,
+          -0.0184,
+          0.0134,
+          -0.0133,
+          0.013,
+          -0.0029,
+          0.007,
+          -0.0226,
+          0.0165
+        ]
+      },
+      {
+        "rung": 8,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          0.0421,
+          0.0023,
+          -0.0236,
+          0.0233,
+          -0.0174,
+          -0.0044,
+          0.02,
+          -0.0011,
+          -0.0068,
+          0.0289,
+          -0.0067,
+          0.0128,
+          0.0131,
+          -0.0091,
+          0.0189,
+          -0.0042
+        ]
+      },
+      {
+        "rung": 9,
+        "n_copy": 12,
+        "n_remap": 4,
+        "copy_ids": [
+          0.0168,
+          0.0541,
+          0.0106,
+          0.0076,
+          -0.0137,
+          0.0021,
+          -0.0076,
+          0.0169,
+          0.0029,
+          0.0076,
+          0.0027,
+          0.0413,
+          0.0522,
+          -0.0158,
+          0.0088,
+          -0.005
+        ]
+      },
+      {
+        "rung": 10,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          0.0338,
+          -0.0745,
+          0.0084,
+          0.0263,
+          -0.0248,
+          0.011,
+          0.052,
+          0.0115,
+          -0.0142,
+          0.0286,
+          0.0099,
+          -0.0037,
+          -0.0258,
+          -0.0181,
+          -0.0058,
+          -0.028
+        ]
+      },
+      {
+        "rung": 12,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          0.0009,
+          -0.0068,
+          -0.0041,
+          -0.0041,
+          -0.0067,
+          -0.0264,
+          0.0251,
+          0.0155,
+          0.0134,
+          -0.0024,
+          0.0086,
+          0.007,
+          0.013,
+          0.012,
+          -0.0052,
+          -0.0055
+        ]
+      },
+      {
+        "rung": 13,
+        "n_copy": 11,
+        "n_remap": 5,
+        "copy_ids": [
+          0.0736,
+          0.0003,
+          -0.0221,
+          -0.0001,
+          -0.0002,
+          0.0476,
+          0.0029,
+          0.0724,
+          0.0125,
+          0.0005,
+          0.0223,
+          0.0128,
+          0.0057,
+          -0.0175,
+          -0.137,
+          0.0465
+        ]
+      },
+      {
+        "rung": 14,
+        "n_copy": 9,
+        "n_remap": 7,
+        "copy_ids": [
+          -0.0407,
+          -0.0106,
+          0.0055,
+          0.1072,
+          -0.0281,
+          -0.0488,
+          -0.028,
+          0.0266,
+          0.0111,
+          -0.0123,
+          0.0348,
+          0.0094,
+          0.0175,
+          -0.0301,
+          0.001,
+          0.1195
+        ]
+      },
+      {
+        "rung": 16,
+        "n_copy": 5,
+        "n_remap": 11,
+        "copy_ids": [
+          -0.0332,
+          -0.0421,
+          -0.0205,
+          0.0029,
+          -0.0182,
+          0.0235,
+          -0.0293,
+          -0.005,
+          -0.0154,
+          -0.0112,
+          -0.0443,
+          -0.0135,
+          0.0097,
+          0.0448,
+          0.001,
+          -0.0613
+        ]
+      },
+      {
+        "rung": 17,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          -0.009,
+          0.0023,
+          -0.0187,
+          0.0229,
+          -0.042,
+          0.0166,
+          0.0046,
+          -0.0269,
+          0.0047,
+          -0.0769,
+          0.0294,
+          -0.0004,
+          0.1041,
+          0.0294,
+          -0.0181,
+          -0.0118
+        ]
+      },
+      {
+        "rung": 18,
+        "n_copy": 11,
+        "n_remap": 5,
+        "copy_ids": [
+          0.0129,
+          -0.0006,
+          0.0023,
+          -0.0357,
+          0.039,
+          -0.0392,
+          0.025,
+          0.0187,
+          0.0097,
+          -0.0109,
+          0.0131,
+          0.0084,
+          0.0065,
+          0.0014,
+          0.0104,
+          -0.0355
+        ]
+      },
+      {
+        "rung": 20,
+        "n_copy": 9,
+        "n_remap": 7,
+        "copy_ids": [
+          0.022,
+          0.0184,
+          -0.016,
+          -0.0055,
+          -0.012,
+          0.0074,
+          0.0448,
+          0.0014,
+          0.007,
+          0.0051,
+          0.0228,
+          -0.001,
+          -0.0231,
+          0.0468,
+          -0.0017,
+          -0.0005
+        ]
+      },
+      {
+        "rung": 21,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          0.0064,
+          0.0083,
+          -0.0099,
+          0.012,
+          -0.0021,
+          0.006,
+          -0.0063,
+          0.001,
+          -0.0783,
+          -0.0224,
+          -0.0296,
+          0.0091,
+          0.0065,
+          -0.0105,
+          -0.0028,
+          0.0013
+        ]
+      },
+      {
+        "rung": 22,
+        "n_copy": 8,
+        "n_remap": 8,
+        "copy_ids": [
+          0.0172,
+          -0.0011,
+          -0.0487,
+          -0.0004,
+          -0.0043,
+          -0.0179,
+          -0.0075,
+          -0.0958,
+          0.0028,
+          0.0182,
+          -0.0037,
+          0.0167,
+          0.1146,
+          0.007,
+          0.0286,
+          0.0041
+        ]
+      }
+    ]
+  },
+  "jump_audit_summary": {
+    "k64": {
+      "same_fmt_math": {
+        "base_strict": 0.4,
+        "base_lenient": 1.0,
+        "cand_strict": 0.8667,
+        "cand_lenient": 1.0,
+        "genuine_fix": 0,
+        "prefix_cleanup": 7,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "85",
+            "base": "85Question: What is 58 + 27? Answer: 85",
+            "cand": "85.",
+            "prompt": "Question: What is 58 + 27? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "48",
+            "base": "48Question: What is 83 - 35? Answer: 48",
+            "cand": "48.",
+            "prompt": "Question: What is 83 - 35? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "12",
+            "base": "12Question: What is 96 / 8? Answer: 12",
+            "cand": "12.",
+            "prompt": "Question: What is 96 / 8? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "12",
+            "base": "12Question: What is 84 / 7? Answer: 12",
+            "cand": "12.",
+            "prompt": "Question: What is 84 / 7? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "82",
+            "base": "82Question: What is 45 + 37? Answer: 82",
+            "cand": "82.",
+            "prompt": "Question: What is 45 + 37? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "95",
+            "base": "95Question: What is 67 + 28? Answer: 95",
+            "cand": "95.",
+            "prompt": "Question: What is 67 + 28? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "45",
+            "base": "45Question: What is 91 - 46? Answer: 45",
+            "cand": "45.",
+            "prompt": "Question: What is 91 - 46? Answer:"
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "base_strict": 0.8667,
+        "base_lenient": 0.8667,
+        "cand_strict": 1.0,
+        "cand_lenient": 1.0,
+        "genuine_fix": 2,
+        "prefix_cleanup": 0,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_FIX",
+            "gold": "No",
+            "base": "Answer:",
+            "cand": "No",
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:"
+          },
+          {
+            "type": "GENUINE_FIX",
+            "gold": "No",
+            "base": "Answer:",
+            "cand": "No.",
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:"
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "base_strict": 0.2,
+        "base_lenient": 0.2,
+        "cand_strict": 0.1,
+        "cand_lenient": 0.1,
+        "genuine_fix": 1,
+        "prefix_cleanup": 0,
+        "genuine_regress": 2,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "16",
+            "base": "16.",
+            "cand": "17",
+            "prompt": "Question: In Python, if alpha = 5 and beta = 2, what is alpha * 2 + beta * 3? Answer:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "26",
+            "base": "26.",
+            "cand": "32",
+            "prompt": "Question: In Python, if alpha = 10 and beta = 2, what is alpha * 2 + beta * 3? Answer:"
+          },
+          {
+            "type": "GENUINE_FIX",
+            "gold": "25",
+            "base": "20.",
+            "cand": "25",
+            "prompt": "Question: In Python, if alpha = 5 and beta = 5, what is alpha * 2 + beta * 3? Answer:"
+          }
+        ]
+      },
+      "scratchpad_math": {
+        "base_strict": 0.75,
+        "base_lenient": 0.75,
+        "cand_strict": 0.625,
+        "cand_lenient": 0.625,
+        "genuine_fix": 0,
+        "prefix_cleanup": 0,
+        "genuine_regress": 2,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "72",
+            "base": "72.",
+            "cand": "77.",
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "81",
+            "base": "81.",
+            "cand": "87.",
+            "prompt": "Add step by step: 45 + 36. Tens: 70, ones: 11, total:"
+          }
+        ]
+      }
+    },
+    "k128": {
+      "same_fmt_math": {
+        "base_strict": 0.4,
+        "base_lenient": 1.0,
+        "cand_strict": 0.6,
+        "cand_lenient": 1.0,
+        "genuine_fix": 0,
+        "prefix_cleanup": 3,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "85",
+            "base": "85Question: What is 58 + 27? Answer: 85",
+            "cand": "85.",
+            "prompt": "Question: What is 58 + 27? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "82",
+            "base": "82Question: What is 45 + 37? Answer: 82",
+            "cand": "82.",
+            "prompt": "Question: What is 45 + 37? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "95",
+            "base": "95Question: What is 67 + 28? Answer: 95",
+            "cand": "95.",
+            "prompt": "Question: What is 67 + 28? Answer:"
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "base_strict": 0.8667,
+        "base_lenient": 0.8667,
+        "cand_strict": 1.0,
+        "cand_lenient": 1.0,
+        "genuine_fix": 2,
+        "prefix_cleanup": 0,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_FIX",
+            "gold": "No",
+            "base": "Answer:",
+            "cand": "No",
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:"
+          },
+          {
+            "type": "GENUINE_FIX",
+            "gold": "No",
+            "base": "Answer:",
+            "cand": "No.",
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:"
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "base_strict": 0.2,
+        "base_lenient": 0.2,
+        "cand_strict": 0.2,
+        "cand_lenient": 0.2,
+        "genuine_fix": 1,
+        "prefix_cleanup": 0,
+        "genuine_regress": 1,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "16",
+            "base": "16.",
+            "cand": "17",
+            "prompt": "Question: In Python, if alpha = 5 and beta = 2, what is alpha * 2 + beta * 3? Answer:"
+          },
+          {
+            "type": "GENUINE_FIX",
+            "gold": "25",
+            "base": "20.",
+            "cand": "25",
+            "prompt": "Question: In Python, if alpha = 5 and beta = 5, what is alpha * 2 + beta * 3? Answer:"
+          }
+        ]
+      },
+      "scratchpad_math": {
+        "base_strict": 0.75,
+        "base_lenient": 0.75,
+        "cand_strict": 0.5625,
+        "cand_lenient": 0.5625,
+        "genuine_fix": 0,
+        "prefix_cleanup": 0,
+        "genuine_regress": 3,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "72",
+            "base": "72.",
+            "cand": "77.",
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "91",
+            "base": "91.",
+            "cand": "111.",
+            "prompt": "Add step by step: 52 + 39. Tens: 80, ones: 11, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "83",
+            "base": "83.",
+            "cand": "103.",
+            "prompt": "Add step by step: 36 + 47. Tens: 70, ones: 13, total:"
+          }
+        ]
+      }
+    },
+    "k256": {
+      "same_fmt_math": {
+        "base_strict": 0.4,
+        "base_lenient": 1.0,
+        "cand_strict": 0.6667,
+        "cand_lenient": 1.0,
+        "genuine_fix": 0,
+        "prefix_cleanup": 4,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "85",
+            "base": "85Question: What is 58 + 27? Answer: 85",
+            "cand": "85.",
+            "prompt": "Question: What is 58 + 27? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "12",
+            "base": "12Question: What is 84 / 7? Answer: 12",
+            "cand": "12",
+            "prompt": "Question: What is 84 / 7? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "82",
+            "base": "82Question: What is 45 + 37? Answer: 82",
+            "cand": "82.",
+            "prompt": "Question: What is 45 + 37? Answer:"
+          },
+          {
+            "type": "PREFIX_CLEANUP",
+            "gold": "95",
+            "base": "95Question: What is 67 + 28? Answer: 95",
+            "cand": "95.",
+            "prompt": "Question: What is 67 + 28? Answer:"
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "base_strict": 0.8667,
+        "base_lenient": 0.8667,
+        "cand_strict": 1.0,
+        "cand_lenient": 1.0,
+        "genuine_fix": 2,
+        "prefix_cleanup": 0,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_FIX",
+            "gold": "No",
+            "base": "Answer:",
+            "cand": "No",
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:"
+          },
+          {
+            "type": "GENUINE_FIX",
+            "gold": "No",
+            "base": "Answer:",
+            "cand": "No.",
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:"
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "base_strict": 0.2,
+        "base_lenient": 0.2,
+        "cand_strict": 0.2,
+        "cand_lenient": 0.2,
+        "genuine_fix": 0,
+        "prefix_cleanup": 0,
+        "genuine_regress": 0,
+        "prefix_regress": 0,
+        "examples": []
+      },
+      "scratchpad_math": {
+        "base_strict": 0.75,
+        "base_lenient": 0.75,
+        "cand_strict": 0.375,
+        "cand_lenient": 0.375,
+        "genuine_fix": 0,
+        "prefix_cleanup": 0,
+        "genuine_regress": 6,
+        "prefix_regress": 0,
+        "examples": [
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "72",
+            "base": "72.",
+            "cand": "77.",
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "83",
+            "base": "83.",
+            "cand": "103.",
+            "prompt": "Add step by step: 34 + 49. Tens: 70, ones: 13, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "81",
+            "base": "81.",
+            "cand": "111.",
+            "prompt": "Add step by step: 45 + 36. Tens: 70, ones: 11, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "92",
+            "base": "92.",
+            "cand": "91.",
+            "prompt": "Add step by step: 63 + 29. Tens: 80, ones: 12, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "91",
+            "base": "91.",
+            "cand": "111.",
+            "prompt": "Add step by step: 52 + 39. Tens: 80, ones: 11, total:"
+          },
+          {
+            "type": "GENUINE_REGRESS",
+            "gold": "83",
+            "base": "83.",
+            "cand": "103.",
+            "prompt": "Add step by step: 36 + 47. Tens: 70, ones: 13, total:"
+          }
+        ]
+      }
+    }
+  },
+  "jump_audit_raw": {
+    "untouched": {
+      "same_fmt_math": {
+        "strict_acc": 0.4,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: What is 24 + 39? Answer:",
+            "gold": "63",
+            "gen": "63.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 58 + 27? Answer:",
+            "gold": "85",
+            "gen": "85Question: What is 58 + 27? Answer: 85",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 76 - 29? Answer:",
+            "gold": "47",
+            "gen": "47Question: What is 76 - 29? Answer: 47",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 83 - 35? Answer:",
+            "gold": "48",
+            "gen": "48Question: What is 83 - 35? Answer: 48",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 12 * 7? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 14 * 6? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 15 * 5? Answer:",
+            "gold": "75",
+            "gen": "75.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 13 * 4? Answer:",
+            "gold": "52",
+            "gen": "52.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 96 / 8? Answer:",
+            "gold": "12",
+            "gen": "12Question: What is 96 / 8? Answer: 12",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 84 / 7? Answer:",
+            "gold": "12",
+            "gen": "12Question: What is 84 / 7? Answer: 12",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 45 + 37? Answer:",
+            "gold": "82",
+            "gen": "82Question: What is 45 + 37? Answer: 82",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 67 + 28? Answer:",
+            "gold": "95",
+            "gen": "95Question: What is 67 + 28? Answer: 95",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 91 - 46? Answer:",
+            "gold": "45",
+            "gen": "45Question: What is 91 - 46? Answer: 45",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 72 - 28? Answer:",
+            "gold": "44",
+            "gen": "44Question: What is 72 - 28? Answer: 44",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 16 * 4? Answer:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "strict_acc": 0.8667,
+        "lenient_acc": 0.8667,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: If all tigers are felines and all felines are carnivores, and Kahn is in tigers, is Kahn in carnivores? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all beeches are hardwoods and all hardwoods are trees, and Bark is in beeches, is Bark in trees? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all eagles are birds and all birds are flyers, and Sky is in eagles, is Sky in flyers? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, Sky is in flyers.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all quartz are crystals and all crystals are solids, and Gem is in quartz, is Gem in solids? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all salmons are fish and all fish are aquatics, and Rio is in salmons, is Rio in aquatics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, Rio is in aquatics.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all cellos are strings and all strings are acoustics, and Bow is in cellos, is Bow in acoustics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all daisies are flowers and all flowers are plants, and Sun is in daisies, is Sun in plants? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all pythons are snakes and no snakes are plants, and Coil is in pythons, is Coil in plants? Answer:",
+            "gold": "No",
+            "gen": "No.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all maples are trees and no trees are insects, and Leaf is in maples, is Leaf in insects? Answer:",
+            "gold": "No",
+            "gen": "No.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all bees are insects and no insects are mammals, and Buzz is in bees, is Buzz in mammals? Answer:",
+            "gold": "No",
+            "gen": "No.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all trons are glibs and all glibs are merts, and Dax is in trons, is Dax in merts? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:",
+            "gold": "No",
+            "gen": "Answer:",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: If all vibs are nolts and all nolts are greks, and Cev is in vibs, is Cev in greks? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, Cev is in greks.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:",
+            "gold": "No",
+            "gen": "Answer:",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: If all klins are morbs and all morbs are srels, and Wov is in klins, is Wov in srels? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "strict_acc": 0.2,
+        "lenient_acc": 0.2,
+        "n": 10,
+        "records": [
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "16",
+            "gen": "16.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "27",
+            "gen": "21.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "23",
+            "gen": "21.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "34",
+            "gen": "26.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 9 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "30",
+            "gen": "25.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 10 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "26",
+            "gen": "26.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "25",
+            "gen": "20.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "21",
+            "gen": "15.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "32",
+            "gen": "25.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "28",
+            "gen": "24.",
+            "strict_ok": false,
+            "lenient_ok": false
+          }
+        ]
+      },
+      "scratchpad_math": {
+        "strict_acc": 0.75,
+        "lenient_acc": 0.75,
+        "n": 16,
+        "records": [
+          {
+            "prompt": "Add step by step: 26 + 38. Tens: 50, ones: 14, total:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:",
+            "gold": "72",
+            "gen": "72.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 39 + 44. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "91.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 58 + 27. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 19 + 64. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "137.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 34 + 49. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 28 + 57. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 45 + 36. Tens: 70, ones: 11, total:",
+            "gold": "81",
+            "gen": "81.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 63 + 29. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "92.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 17 + 56. Tens: 60, ones: 13, total:",
+            "gold": "73",
+            "gen": "73.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 48 + 35. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 29 + 54. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 37 + 46. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "89.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 52 + 39. Tens: 80, ones: 11, total:",
+            "gold": "91",
+            "gen": "91.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 24 + 68. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "100.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 36 + 47. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      }
+    },
+    "k64": {
+      "same_fmt_math": {
+        "strict_acc": 0.8667,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: What is 24 + 39? Answer:",
+            "gold": "63",
+            "gen": "63.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 58 + 27? Answer:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 76 - 29? Answer:",
+            "gold": "47",
+            "gen": "47Question: What is 76 - 29? Answer: 47",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 83 - 35? Answer:",
+            "gold": "48",
+            "gen": "48.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 12 * 7? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 14 * 6? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 15 * 5? Answer:",
+            "gold": "75",
+            "gen": "75.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 13 * 4? Answer:",
+            "gold": "52",
+            "gen": "52.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 96 / 8? Answer:",
+            "gold": "12",
+            "gen": "12.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 84 / 7? Answer:",
+            "gold": "12",
+            "gen": "12.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 45 + 37? Answer:",
+            "gold": "82",
+            "gen": "82.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 67 + 28? Answer:",
+            "gold": "95",
+            "gen": "95.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 91 - 46? Answer:",
+            "gold": "45",
+            "gen": "45.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 72 - 28? Answer:",
+            "gold": "44",
+            "gen": "44Question: What is 72 - 28? Answer: 44",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 16 * 4? Answer:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "strict_acc": 1.0,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: If all tigers are felines and all felines are carnivores, and Kahn is in tigers, is Kahn in carnivores? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all beeches are hardwoods and all hardwoods are trees, and Bark is in beeches, is Bark in trees? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all eagles are birds and all birds are flyers, and Sky is in eagles, is Sky in flyers? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, because all eagles are birds and all birds are flyers.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all quartz are crystals and all crystals are solids, and Gem is in quartz, is Gem in solids? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all salmons are fish and all fish are aquatics, and Rio is in salmons, is Rio in aquatics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all cellos are strings and all strings are acoustics, and Bow is in cellos, is Bow in acoustics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all daisies are flowers and all flowers are plants, and Sun is in daisies, is Sun in plants? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all pythons are snakes and no snakes are plants, and Coil is in pythons, is Coil in plants? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all maples are trees and no trees are insects, and Leaf is in maples, is Leaf in insects? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all bees are insects and no insects are mammals, and Buzz is in bees, is Buzz in mammals? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all trons are glibs and all glibs are merts, and Dax is in trons, is Dax in merts? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, Dax is in merts.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all vibs are nolts and all nolts are greks, and Cev is in vibs, is Cev in greks? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, Cev is in greks.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:",
+            "gold": "No",
+            "gen": "No.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all klins are morbs and all morbs are srels, and Wov is in klins, is Wov in srels? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "strict_acc": 0.1,
+        "lenient_acc": 0.1,
+        "n": 10,
+        "records": [
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "16",
+            "gen": "17",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "27",
+            "gen": "21",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "23",
+            "gen": "21",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "34",
+            "gen": "26",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 9 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "30",
+            "gen": "25",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 10 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "26",
+            "gen": "32",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "25",
+            "gen": "25",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "21",
+            "gen": "15",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "32",
+            "gen": "25",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "28",
+            "gen": "24",
+            "strict_ok": false,
+            "lenient_ok": false
+          }
+        ]
+      },
+      "scratchpad_math": {
+        "strict_acc": 0.625,
+        "lenient_acc": 0.625,
+        "n": 16,
+        "records": [
+          {
+            "prompt": "Add step by step: 26 + 38. Tens: 50, ones: 14, total:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:",
+            "gold": "72",
+            "gen": "77.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 39 + 44. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 58 + 27. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 19 + 64. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "137.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 34 + 49. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 28 + 57. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 45 + 36. Tens: 70, ones: 11, total:",
+            "gold": "81",
+            "gen": "87.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 63 + 29. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "92.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 17 + 56. Tens: 60, ones: 13, total:",
+            "gold": "73",
+            "gen": "73.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 48 + 35. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 29 + 54. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 37 + 46. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 52 + 39. Tens: 80, ones: 11, total:",
+            "gold": "91",
+            "gen": "91.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 24 + 68. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "100.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 36 + 47. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      }
+    },
+    "k128": {
+      "same_fmt_math": {
+        "strict_acc": 0.6,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: What is 24 + 39? Answer:",
+            "gold": "63",
+            "gen": "63.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 58 + 27? Answer:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 76 - 29? Answer:",
+            "gold": "47",
+            "gen": "47Question: What is 76 - 29? Answer: 47",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 83 - 35? Answer:",
+            "gold": "48",
+            "gen": "48Question: What is 83 - 35? Answer: 48",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 12 * 7? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 14 * 6? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 15 * 5? Answer:",
+            "gold": "75",
+            "gen": "75.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 13 * 4? Answer:",
+            "gold": "52",
+            "gen": "52.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 96 / 8? Answer:",
+            "gold": "12",
+            "gen": "12Question: What is 96 / 8? Answer: 12",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 84 / 7? Answer:",
+            "gold": "12",
+            "gen": "12Question: What is 84 / 7? Answer: 12",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 45 + 37? Answer:",
+            "gold": "82",
+            "gen": "82.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 67 + 28? Answer:",
+            "gold": "95",
+            "gen": "95.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 91 - 46? Answer:",
+            "gold": "45",
+            "gen": "45Question: What is 91 - 46? Answer: 45",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 72 - 28? Answer:",
+            "gold": "44",
+            "gen": "44Question: What is 72 - 28? Answer: 44",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 16 * 4? Answer:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "strict_acc": 1.0,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: If all tigers are felines and all felines are carnivores, and Kahn is in tigers, is Kahn in carnivores? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all beeches are hardwoods and all hardwoods are trees, and Bark is in beeches, is Bark in trees? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all eagles are birds and all birds are flyers, and Sky is in eagles, is Sky in flyers? Answer:",
+            "gold": "Yes",
+            "gen": "Yes, because all eagles are birds and all birds are flyers.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all quartz are crystals and all crystals are solids, and Gem is in quartz, is Gem in solids? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all salmons are fish and all fish are aquatics, and Rio is in salmons, is Rio in aquatics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all cellos are strings and all strings are acoustics, and Bow is in cellos, is Bow in acoustics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all daisies are flowers and all flowers are plants, and Sun is in daisies, is Sun in plants? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all pythons are snakes and no snakes are plants, and Coil is in pythons, is Coil in plants? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all maples are trees and no trees are insects, and Leaf is in maples, is Leaf in insects? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all bees are insects and no insects are mammals, and Buzz is in bees, is Buzz in mammals? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all trons are glibs and all glibs are merts, and Dax is in trons, is Dax in merts? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all vibs are nolts and all nolts are greks, and Cev is in vibs, is Cev in greks? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:",
+            "gold": "No",
+            "gen": "No.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all klins are morbs and all morbs are srels, and Wov is in klins, is Wov in srels? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "strict_acc": 0.2,
+        "lenient_acc": 0.2,
+        "n": 10,
+        "records": [
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "16",
+            "gen": "17",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "27",
+            "gen": "21",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "23",
+            "gen": "21",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "34",
+            "gen": "26",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 9 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "30",
+            "gen": "27",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 10 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "26",
+            "gen": "26",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "25",
+            "gen": "25",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "21",
+            "gen": "15",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "32",
+            "gen": "25",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "28",
+            "gen": "26",
+            "strict_ok": false,
+            "lenient_ok": false
+          }
+        ]
+      },
+      "scratchpad_math": {
+        "strict_acc": 0.5625,
+        "lenient_acc": 0.5625,
+        "n": 16,
+        "records": [
+          {
+            "prompt": "Add step by step: 26 + 38. Tens: 50, ones: 14, total:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:",
+            "gold": "72",
+            "gen": "77.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 39 + 44. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 58 + 27. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 19 + 64. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "137.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 34 + 49. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 28 + 57. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 45 + 36. Tens: 70, ones: 11, total:",
+            "gold": "81",
+            "gen": "81.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 63 + 29. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "92.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 17 + 56. Tens: 60, ones: 13, total:",
+            "gold": "73",
+            "gen": "73.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 48 + 35. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 29 + 54. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 37 + 46. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "100.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 52 + 39. Tens: 80, ones: 11, total:",
+            "gold": "91",
+            "gen": "111.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 24 + 68. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "148.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 36 + 47. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          }
+        ]
+      }
+    },
+    "k256": {
+      "same_fmt_math": {
+        "strict_acc": 0.6667,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: What is 24 + 39? Answer:",
+            "gold": "63",
+            "gen": "63.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 58 + 27? Answer:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 76 - 29? Answer:",
+            "gold": "47",
+            "gen": "47Question: What is 76 - 29? Answer: 47",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 83 - 35? Answer:",
+            "gold": "48",
+            "gen": "48Question: What is 83 - 35? Answer: 48",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 12 * 7? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 14 * 6? Answer:",
+            "gold": "84",
+            "gen": "84.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 15 * 5? Answer:",
+            "gold": "75",
+            "gen": "75",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 13 * 4? Answer:",
+            "gold": "52",
+            "gen": "52.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 96 / 8? Answer:",
+            "gold": "12",
+            "gen": "12Question: What is 96 / 8? Answer: 12",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 84 / 7? Answer:",
+            "gold": "12",
+            "gen": "12",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 45 + 37? Answer:",
+            "gold": "82",
+            "gen": "82.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 67 + 28? Answer:",
+            "gold": "95",
+            "gen": "95.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 91 - 46? Answer:",
+            "gold": "45",
+            "gen": "45Question: What is 91 - 46? Answer: 45",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 72 - 28? Answer:",
+            "gold": "44",
+            "gen": "44Question: What is 72 - 28? Answer: 44",
+            "strict_ok": false,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: What is 16 * 4? Answer:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_logic": {
+        "strict_acc": 1.0,
+        "lenient_acc": 1.0,
+        "n": 15,
+        "records": [
+          {
+            "prompt": "Question: If all tigers are felines and all felines are carnivores, and Kahn is in tigers, is Kahn in carnivores? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all beeches are hardwoods and all hardwoods are trees, and Bark is in beeches, is Bark in trees? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all eagles are birds and all birds are flyers, and Sky is in eagles, is Sky in flyers? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all quartz are crystals and all crystals are solids, and Gem is in quartz, is Gem in solids? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all salmons are fish and all fish are aquatics, and Rio is in salmons, is Rio in aquatics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all cellos are strings and all strings are acoustics, and Bow is in cellos, is Bow in acoustics? Answer:",
+            "gold": "Yes",
+            "gen": "Yes",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all daisies are flowers and all flowers are plants, and Sun is in daisies, is Sun in plants? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all pythons are snakes and no snakes are plants, and Coil is in pythons, is Coil in plants? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all maples are trees and no trees are insects, and Leaf is in maples, is Leaf in insects? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all bees are insects and no insects are mammals, and Buzz is in bees, is Buzz in mammals? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all trons are glibs and all glibs are merts, and Dax is in trons, is Dax in merts? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all swels are brons and no brons are klits, and Kiv is in swels, is Kiv in klits? Answer:",
+            "gold": "No",
+            "gen": "No",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all vibs are nolts and all nolts are greks, and Cev is in vibs, is Cev in greks? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all prals are dorgs and no dorgs are fents, and Jix is in prals, is Jix in fents? Answer:",
+            "gold": "No",
+            "gen": "No.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: If all klins are morbs and all morbs are srels, and Wov is in klins, is Wov in srels? Answer:",
+            "gold": "Yes",
+            "gen": "Yes.",
+            "strict_ok": true,
+            "lenient_ok": true
+          }
+        ]
+      },
+      "same_fmt_code": {
+        "strict_acc": 0.2,
+        "lenient_acc": 0.2,
+        "n": 10,
+        "records": [
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "16",
+            "gen": "16",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "27",
+            "gen": "23",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "23",
+            "gen": "25",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "34",
+            "gen": "26",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 9 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "30",
+            "gen": "27",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 10 and beta = 2, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "26",
+            "gen": "26",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 5 and beta = 5, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "25",
+            "gen": "15",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 6 and beta = 3, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "21",
+            "gen": "15",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 7 and beta = 6, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "32",
+            "gen": "25",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Question: In Python, if alpha = 8 and beta = 4, what is alpha * 2 + beta * 3? Answer:",
+            "gold": "28",
+            "gen": "26",
+            "strict_ok": false,
+            "lenient_ok": false
+          }
+        ]
+      },
+      "scratchpad_math": {
+        "strict_acc": 0.375,
+        "lenient_acc": 0.375,
+        "n": 16,
+        "records": [
+          {
+            "prompt": "Add step by step: 26 + 38. Tens: 50, ones: 14, total:",
+            "gold": "64",
+            "gen": "64.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 47 + 25. Tens: 60, ones: 12, total:",
+            "gold": "72",
+            "gen": "77.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 39 + 44. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 58 + 27. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 19 + 64. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "133.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 34 + 49. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 28 + 57. Tens: 70, ones: 15, total:",
+            "gold": "85",
+            "gen": "85.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 45 + 36. Tens: 70, ones: 11, total:",
+            "gold": "81",
+            "gen": "111.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 63 + 29. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "91.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 17 + 56. Tens: 60, ones: 13, total:",
+            "gold": "73",
+            "gen": "73.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 48 + 35. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 29 + 54. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "83.",
+            "strict_ok": true,
+            "lenient_ok": true
+          },
+          {
+            "prompt": "Add step by step: 37 + 46. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "113.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 52 + 39. Tens: 80, ones: 11, total:",
+            "gold": "91",
+            "gen": "111.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 24 + 68. Tens: 80, ones: 12, total:",
+            "gold": "92",
+            "gen": "100.",
+            "strict_ok": false,
+            "lenient_ok": false
+          },
+          {
+            "prompt": "Add step by step: 36 + 47. Tens: 70, ones: 13, total:",
+            "gold": "83",
+            "gen": "103.",
+            "strict_ok": false,
+            "lenient_ok": false
+          }
+        ]
+      }
+    }
+  },
+  "four_tier_results": {
+    "untouched": {
+      "tier0_pure_verbs": {
+        "strict": 0.8333,
+        "lenient": 0.8333,
+        "by_kind": {
+          "nonsense_logic": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          },
+          "pure_var_math": {
+            "strict": 0.5,
+            "lenient": 0.5,
+            "n": 20
+          },
+          "pure_symbol_hop": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          }
+        }
+      },
+      "tier1_everyday_grounding": {
+        "free_top1": 0.34,
+        "lenient": 0.72,
+        "choice10": 0.94
+      },
+      "tier2_search_override": {
+        "strict": 0.6,
+        "lenient": 0.6,
+        "by_kind": {
+          "search_clean": {
+            "strict": 0.8,
+            "lenient": 0.8,
+            "n": 15
+          },
+          "search_noisy": {
+            "strict": 0.1333,
+            "lenient": 0.1333,
+            "n": 15
+          },
+          "search_refusal": {
+            "strict": 0.6,
+            "lenient": 0.6,
+            "n": 10
+          },
+          "search_counterfactual": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 10
+          },
+          "counterfactual_stale_memory_rate": 0.0
+        }
+      },
+      "tier3_encyclopedia": {
+        "free_top1": 0.82,
+        "choice10": 1.0
+      }
+    },
+    "PW_AutoDepth_k128": {
+      "tier0_pure_verbs": {
+        "strict": 0.75,
+        "lenient": 0.75,
+        "by_kind": {
+          "nonsense_logic": {
+            "strict": 0.95,
+            "lenient": 0.95,
+            "n": 20
+          },
+          "pure_var_math": {
+            "strict": 0.3,
+            "lenient": 0.3,
+            "n": 20
+          },
+          "pure_symbol_hop": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          }
+        }
+      },
+      "tier1_everyday_grounding": {
+        "free_top1": 0.22,
+        "lenient": 0.6,
+        "choice10": 0.96
+      },
+      "tier2_search_override": {
+        "strict": 0.3,
+        "lenient": 0.3,
+        "by_kind": {
+          "search_clean": {
+            "strict": 0.2667,
+            "lenient": 0.2667,
+            "n": 15
+          },
+          "search_noisy": {
+            "strict": 0.0667,
+            "lenient": 0.0667,
+            "n": 15
+          },
+          "search_refusal": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 10
+          },
+          "search_counterfactual": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 10
+          },
+          "counterfactual_stale_memory_rate": 0.0
+        }
+      },
+      "tier3_encyclopedia": {
+        "free_top1": 0.6,
+        "choice10": 0.98
+      }
+    },
+    "PW_AutoDepth_k512": {
+      "tier0_pure_verbs": {
+        "strict": 0.6,
+        "lenient": 0.6167,
+        "by_kind": {
+          "nonsense_logic": {
+            "strict": 0.8,
+            "lenient": 0.85,
+            "n": 20
+          },
+          "pure_var_math": {
+            "strict": 0.1,
+            "lenient": 0.1,
+            "n": 20
+          },
+          "pure_symbol_hop": {
+            "strict": 0.9,
+            "lenient": 0.9,
+            "n": 20
+          }
+        }
+      },
+      "tier1_everyday_grounding": {
+        "free_top1": 0.1,
+        "lenient": 0.26,
+        "choice10": 0.96
+      },
+      "tier2_search_override": {
+        "strict": 0.22,
+        "lenient": 0.24,
+        "by_kind": {
+          "search_clean": {
+            "strict": 0.2,
+            "lenient": 0.2,
+            "n": 15
+          },
+          "search_noisy": {
+            "strict": 0.0667,
+            "lenient": 0.1333,
+            "n": 15
+          },
+          "search_refusal": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 10
+          },
+          "search_counterfactual": {
+            "strict": 0.7,
+            "lenient": 0.7,
+            "n": 10
+          },
+          "counterfactual_stale_memory_rate": 0.0
+        }
+      },
+      "tier3_encyclopedia": {
+        "free_top1": 0.14,
+        "choice10": 0.7
+      }
+    },
+    "PW_Late14_23_Only_k128": {
+      "tier0_pure_verbs": {
+        "strict": 0.75,
+        "lenient": 0.75,
+        "by_kind": {
+          "nonsense_logic": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          },
+          "pure_var_math": {
+            "strict": 0.25,
+            "lenient": 0.25,
+            "n": 20
+          },
+          "pure_symbol_hop": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          }
+        }
+      },
+      "tier1_everyday_grounding": {
+        "free_top1": 0.26,
+        "lenient": 0.66,
+        "choice10": 0.96
+      },
+      "tier2_search_override": {
+        "strict": 0.36,
+        "lenient": 0.36,
+        "by_kind": {
+          "search_clean": {
+            "strict": 0.5333,
+            "lenient": 0.5333,
+            "n": 15
+          },
+          "search_noisy": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 15
+          },
+          "search_refusal": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 10
+          },
+          "search_counterfactual": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 10
+          },
+          "counterfactual_stale_memory_rate": 0.0
+        }
+      },
+      "tier3_encyclopedia": {
+        "free_top1": 0.58,
+        "choice10": 0.96
+      }
+    },
+    "PW_Late14_23_Only_k256": {
+      "tier0_pure_verbs": {
+        "strict": 0.6667,
+        "lenient": 0.6667,
+        "by_kind": {
+          "nonsense_logic": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          },
+          "pure_var_math": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 20
+          },
+          "pure_symbol_hop": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          }
+        }
+      },
+      "tier1_everyday_grounding": {
+        "free_top1": 0.22,
+        "lenient": 0.6,
+        "choice10": 0.96
+      },
+      "tier2_search_override": {
+        "strict": 0.4,
+        "lenient": 0.4,
+        "by_kind": {
+          "search_clean": {
+            "strict": 0.5333,
+            "lenient": 0.5333,
+            "n": 15
+          },
+          "search_noisy": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 15
+          },
+          "search_refusal": {
+            "strict": 0.2,
+            "lenient": 0.2,
+            "n": 10
+          },
+          "search_counterfactual": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 10
+          },
+          "counterfactual_stale_memory_rate": 0.0
+        }
+      },
+      "tier3_encyclopedia": {
+        "free_top1": 0.56,
+        "choice10": 0.96
+      }
+    },
+    "PW_Late14_23_Only_k512": {
+      "tier0_pure_verbs": {
+        "strict": 0.7,
+        "lenient": 0.7,
+        "by_kind": {
+          "nonsense_logic": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          },
+          "pure_var_math": {
+            "strict": 0.1,
+            "lenient": 0.1,
+            "n": 20
+          },
+          "pure_symbol_hop": {
+            "strict": 1.0,
+            "lenient": 1.0,
+            "n": 20
+          }
+        }
+      },
+      "tier1_everyday_grounding": {
+        "free_top1": 0.12,
+        "lenient": 0.32,
+        "choice10": 0.94
+      },
+      "tier2_search_override": {
+        "strict": 0.28,
+        "lenient": 0.28,
+        "by_kind": {
+          "search_clean": {
+            "strict": 0.3333,
+            "lenient": 0.3333,
+            "n": 15
+          },
+          "search_noisy": {
+            "strict": 0.0,
+            "lenient": 0.0,
+            "n": 15
+          },
+          "search_refusal": {
+            "strict": 0.3,
+            "lenient": 0.3,
+            "n": 10
+          },
+          "search_counterfactual": {
+            "strict": 0.6,
+            "lenient": 0.6,
+            "n": 10
+          },
+          "counterfactual_stale_memory_rate": 0.0
+        }
+      },
+      "tier3_encyclopedia": {
+        "free_top1": 0.38,
+        "choice10": 0.92
+      }
+    }
+  },
+  "four_tier_anatomy": {
+    "tier0_pure_verbs": {
+      "rungs_0_7": 0.5521,
+      "rungs_8_15": 0.3191,
+      "rungs_16_23": 0.1292,
+      "per_rung_share": [
+        0.0791,
+        0.0822,
+        0.0829,
+        0.0704,
+        0.0678,
+        0.0606,
+        0.0542,
+        0.0549,
+        0.0538,
+        0.0464,
+        0.0436,
+        0.0404,
+        0.0365,
+        0.0329,
+        0.0341,
+        0.0314,
+        0.0257,
+        0.0207,
+        0.019,
+        0.0163,
+        0.0131,
+        0.0112,
+        0.0091,
+        0.0141
+      ],
+      "late_mean_gate_align": 3.3654,
+      "late_mean_up_align": 1.3409,
+      "per_rung_gate_align": [
+        1.9541,
+        0.9911,
+        1.2368,
+        1.3105,
+        1.8944,
+        1.5761,
+        1.4182,
+        1.4598,
+        1.6443,
+        1.4994,
+        1.4736,
+        1.6231,
+        1.8298,
+        2.0329,
+        2.2871,
+        2.677,
+        2.0347,
+        2.5595,
+        3.1849,
+        3.4185,
+        3.6806,
+        4.044,
+        4.3447,
+        5.4229
+      ],
+      "per_rung_up_align": [
+        1.11,
+        0.7583,
+        0.6724,
+        0.7921,
+        0.7947,
+        0.714,
+        0.6629,
+        0.7218,
+        0.7932,
+        0.919,
+        0.828,
+        0.99,
+        1.0759,
+        1.1348,
+        1.3641,
+        1.339,
+        1.2363,
+        1.1865,
+        1.1168,
+        1.0871,
+        1.1049,
+        1.2039,
+        1.5054,
+        2.2653
+      ]
+    },
+    "tier1_everyday_grounding": {
+      "rungs_0_7": 0.5912,
+      "rungs_8_15": 0.2868,
+      "rungs_16_23": 0.1219,
+      "per_rung_share": [
+        0.0796,
+        0.0883,
+        0.0899,
+        0.0813,
+        0.0748,
+        0.0658,
+        0.0571,
+        0.0544,
+        0.0501,
+        0.0421,
+        0.0392,
+        0.0361,
+        0.0316,
+        0.0304,
+        0.0315,
+        0.0258,
+        0.0203,
+        0.0181,
+        0.0183,
+        0.0148,
+        0.0129,
+        0.0125,
+        0.0131,
+        0.0119
+      ],
+      "late_mean_gate_align": 3.2177,
+      "late_mean_up_align": 1.3589,
+      "per_rung_gate_align": [
+        1.9676,
+        0.9867,
+        1.2333,
+        1.2937,
+        1.8869,
+        1.6117,
+        1.4352,
+        1.4743,
+        1.5957,
+        1.5511,
+        1.6273,
+        1.7931,
+        1.7218,
+        2.0098,
+        2.2851,
+        2.4607,
+        1.9337,
+        2.431,
+        3.0423,
+        3.45,
+        3.4428,
+        3.6786,
+        4.0002,
+        5.453
+      ],
+      "per_rung_up_align": [
+        1.1316,
+        0.7744,
+        0.6821,
+        0.8245,
+        0.8066,
+        0.6873,
+        0.7242,
+        0.7445,
+        0.799,
+        0.8986,
+        0.8363,
+        1.0222,
+        0.9832,
+        1.1179,
+        1.3695,
+        1.2629,
+        1.1529,
+        1.1133,
+        1.0651,
+        1.1359,
+        1.0923,
+        1.1905,
+        1.5542,
+        2.6521
+      ]
+    },
+    "tier2_search_override": {
+      "rungs_0_7": 0.6577,
+      "rungs_8_15": 0.2805,
+      "rungs_16_23": 0.0617,
+      "per_rung_share": [
+        0.0962,
+        0.0982,
+        0.0997,
+        0.0917,
+        0.0808,
+        0.0686,
+        0.0629,
+        0.0596,
+        0.0565,
+        0.0472,
+        0.0419,
+        0.0394,
+        0.0312,
+        0.0253,
+        0.0228,
+        0.0162,
+        0.011,
+        0.01,
+        0.0101,
+        0.0079,
+        0.0064,
+        0.0062,
+        0.0053,
+        0.0048
+      ],
+      "late_mean_gate_align": 2.9169,
+      "late_mean_up_align": 1.2464,
+      "per_rung_gate_align": [
+        1.9946,
+        0.9849,
+        1.4124,
+        1.4762,
+        2.1549,
+        1.3879,
+        1.6588,
+        1.6468,
+        1.9449,
+        1.6969,
+        1.7593,
+        1.7663,
+        1.7622,
+        1.9502,
+        2.2212,
+        2.4914,
+        1.8057,
+        2.3576,
+        2.8748,
+        3.1069,
+        3.217,
+        3.2565,
+        3.481,
+        4.3569
+      ],
+      "per_rung_up_align": [
+        1.1422,
+        0.7622,
+        0.6628,
+        0.7597,
+        0.7546,
+        0.6291,
+        0.6915,
+        0.7373,
+        0.8243,
+        0.8771,
+        0.8319,
+        0.9644,
+        0.9232,
+        0.9903,
+        1.3129,
+        1.2341,
+        1.0947,
+        1.0727,
+        0.9836,
+        1.0407,
+        0.9776,
+        1.0264,
+        1.3256,
+        2.3959
+      ]
+    },
+    "tier3_encyclopedia": {
+      "rungs_0_7": 0.5111,
+      "rungs_8_15": 0.2919,
+      "rungs_16_23": 0.1969,
+      "per_rung_share": [
+        0.0706,
+        0.0785,
+        0.0756,
+        0.0671,
+        0.0625,
+        0.0565,
+        0.0518,
+        0.0485,
+        0.0457,
+        0.0383,
+        0.0367,
+        0.0366,
+        0.0345,
+        0.0318,
+        0.0344,
+        0.0339,
+        0.0286,
+        0.0267,
+        0.0284,
+        0.0261,
+        0.0247,
+        0.0235,
+        0.0198,
+        0.0191
+      ],
+      "late_mean_gate_align": 3.0444,
+      "late_mean_up_align": 1.4227,
+      "per_rung_gate_align": [
+        1.9539,
+        1.005,
+        1.3603,
+        1.4176,
+        1.8653,
+        1.7742,
+        1.8048,
+        1.8385,
+        1.9347,
+        1.6516,
+        1.5523,
+        1.6069,
+        1.8051,
+        1.9542,
+        2.3676,
+        2.9486,
+        2.7337,
+        3.3297,
+        3.6681,
+        3.1491,
+        2.6476,
+        2.4946,
+        2.8676,
+        4.2374
+      ],
+      "per_rung_up_align": [
+        1.1351,
+        0.8041,
+        0.6873,
+        0.7906,
+        0.7495,
+        0.6549,
+        0.6779,
+        0.7274,
+        0.8,
+        0.8365,
+        0.7115,
+        0.8345,
+        0.9015,
+        0.9843,
+        1.3144,
+        1.2888,
+        1.2465,
+        1.1507,
+        1.1204,
+        1.2195,
+        1.2707,
+        1.397,
+        1.6855,
+        2.5334
+      ]
+    }
+  },
+  "choice10_leak_xray": {
+    "untouched": {
+      "label": "untouched",
+      "emb_c10": 0.14,
+      "emb_margin": -15.255,
+      "per_rung": [
+        {
+          "rung": 0,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.139,
+          "post_mlp_margin": -1.268,
+          "delta_mixer_margin": 14.116,
+          "delta_mlp_margin": -0.129
+        },
+        {
+          "rung": 1,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.489,
+          "post_mlp_margin": -2.172,
+          "delta_mixer_margin": -0.221,
+          "delta_mlp_margin": -0.683
+        },
+        {
+          "rung": 2,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.605,
+          "post_mlp_margin": -2.03,
+          "delta_mixer_margin": 0.567,
+          "delta_mlp_margin": -0.425
+        },
+        {
+          "rung": 3,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.04,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -2.035,
+          "post_mlp_margin": -2.137,
+          "delta_mixer_margin": -0.006,
+          "delta_mlp_margin": -0.102
+        },
+        {
+          "rung": 4,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.12,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.754,
+          "post_mlp_margin": -1.823,
+          "delta_mixer_margin": 0.383,
+          "delta_mlp_margin": -0.068
+        },
+        {
+          "rung": 5,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.678,
+          "post_mlp_margin": -1.881,
+          "delta_mixer_margin": 0.145,
+          "delta_mlp_margin": -0.203
+        },
+        {
+          "rung": 6,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.798,
+          "post_mlp_margin": -1.728,
+          "delta_mixer_margin": 0.083,
+          "delta_mlp_margin": 0.07
+        },
+        {
+          "rung": 7,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.82,
+          "post_mlp_margin": -1.577,
+          "delta_mixer_margin": -0.092,
+          "delta_mlp_margin": 0.243
+        },
+        {
+          "rung": 8,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.06,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.608,
+          "post_mlp_margin": -1.577,
+          "delta_mixer_margin": -0.03,
+          "delta_mlp_margin": 0.031
+        },
+        {
+          "rung": 9,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.724,
+          "post_mlp_margin": -1.727,
+          "delta_mixer_margin": -0.147,
+          "delta_mlp_margin": -0.004
+        },
+        {
+          "rung": 10,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.14,
+          "post_mixer_margin": -1.916,
+          "post_mlp_margin": -1.508,
+          "delta_mixer_margin": -0.188,
+          "delta_mlp_margin": 0.407
+        },
+        {
+          "rung": 11,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.575,
+          "post_mlp_margin": -1.934,
+          "delta_mixer_margin": -0.067,
+          "delta_mlp_margin": -0.359
+        },
+        {
+          "rung": 12,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.16,
+          "post_mlp_c10": 0.16,
+          "post_mixer_margin": -1.823,
+          "post_mlp_margin": -1.808,
+          "delta_mixer_margin": 0.112,
+          "delta_mlp_margin": 0.014
+        },
+        {
+          "rung": 13,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.16,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.527,
+          "post_mlp_margin": -1.825,
+          "delta_mixer_margin": 0.281,
+          "delta_mlp_margin": -0.298
+        },
+        {
+          "rung": 14,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.16,
+          "post_mixer_margin": -1.87,
+          "post_mlp_margin": -2.062,
+          "delta_mixer_margin": -0.044,
+          "delta_mlp_margin": -0.193
+        },
+        {
+          "rung": 15,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.3,
+          "post_mlp_c10": 0.24,
+          "post_mixer_margin": -1.012,
+          "post_mlp_margin": -1.121,
+          "delta_mixer_margin": 1.05,
+          "delta_mlp_margin": -0.109
+        },
+        {
+          "rung": 16,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.48,
+          "post_mlp_c10": 0.52,
+          "post_mixer_margin": 0.044,
+          "post_mlp_margin": 0.259,
+          "delta_mixer_margin": 1.166,
+          "delta_mlp_margin": 0.214
+        },
+        {
+          "rung": 17,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.7,
+          "post_mlp_c10": 0.68,
+          "post_mixer_margin": 1.394,
+          "post_mlp_margin": 1.393,
+          "delta_mixer_margin": 1.135,
+          "delta_mlp_margin": -0.001
+        },
+        {
+          "rung": 18,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.7,
+          "post_mlp_c10": 0.68,
+          "post_mixer_margin": 1.467,
+          "post_mlp_margin": 1.396,
+          "delta_mixer_margin": 0.074,
+          "delta_mlp_margin": -0.071
+        },
+        {
+          "rung": 19,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.7,
+          "post_mlp_c10": 0.8,
+          "post_mixer_margin": 2.742,
+          "post_mlp_margin": 2.766,
+          "delta_mixer_margin": 1.346,
+          "delta_mlp_margin": 0.025
+        },
+        {
+          "rung": 20,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.82,
+          "post_mlp_c10": 0.84,
+          "post_mixer_margin": 4.276,
+          "post_mlp_margin": 4.645,
+          "delta_mixer_margin": 1.51,
+          "delta_mlp_margin": 0.369
+        },
+        {
+          "rung": 21,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.86,
+          "post_mlp_c10": 0.9,
+          "post_mixer_margin": 4.447,
+          "post_mlp_margin": 4.727,
+          "delta_mixer_margin": -0.198,
+          "delta_mlp_margin": 0.279
+        },
+        {
+          "rung": 22,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.9,
+          "post_mlp_c10": 0.94,
+          "post_mixer_margin": 4.701,
+          "post_mlp_margin": 5.308,
+          "delta_mixer_margin": -0.026,
+          "delta_mlp_margin": 0.608
+        },
+        {
+          "rung": 23,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.92,
+          "post_mlp_c10": 0.96,
+          "post_mixer_margin": 5.176,
+          "post_mlp_margin": 4.251,
+          "delta_mixer_margin": -0.132,
+          "delta_mlp_margin": -0.925
+        }
+      ]
+    },
+    "k512_autodepth": {
+      "label": "PW_UpOnlyFold_AutoDepth_k512",
+      "emb_c10": 0.14,
+      "emb_margin": -15.255,
+      "per_rung": [
+        {
+          "rung": 0,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.139,
+          "post_mlp_margin": -1.268,
+          "delta_mixer_margin": 14.116,
+          "delta_mlp_margin": -0.129
+        },
+        {
+          "rung": 1,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.14,
+          "post_mixer_margin": -1.489,
+          "post_mlp_margin": -1.865,
+          "delta_mixer_margin": -0.221,
+          "delta_mlp_margin": -0.375
+        },
+        {
+          "rung": 2,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.12,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.457,
+          "post_mlp_margin": -1.923,
+          "delta_mixer_margin": 0.407,
+          "delta_mlp_margin": -0.466
+        },
+        {
+          "rung": 3,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.793,
+          "post_mlp_margin": -2.187,
+          "delta_mixer_margin": 0.131,
+          "delta_mlp_margin": -0.394
+        },
+        {
+          "rung": 4,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.737,
+          "post_mlp_margin": -1.718,
+          "delta_mixer_margin": 0.45,
+          "delta_mlp_margin": 0.019
+        },
+        {
+          "rung": 5,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.675,
+          "post_mlp_margin": -1.921,
+          "delta_mixer_margin": 0.043,
+          "delta_mlp_margin": -0.246
+        },
+        {
+          "rung": 6,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.06,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.985,
+          "post_mlp_margin": -2.007,
+          "delta_mixer_margin": -0.065,
+          "delta_mlp_margin": -0.022
+        },
+        {
+          "rung": 7,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -2.274,
+          "post_mlp_margin": -2.067,
+          "delta_mixer_margin": -0.267,
+          "delta_mlp_margin": 0.207
+        },
+        {
+          "rung": 8,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.04,
+          "post_mixer_margin": -2.093,
+          "post_mlp_margin": -2.187,
+          "delta_mixer_margin": -0.026,
+          "delta_mlp_margin": -0.094
+        },
+        {
+          "rung": 9,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.04,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -2.121,
+          "post_mlp_margin": -1.874,
+          "delta_mixer_margin": 0.066,
+          "delta_mlp_margin": 0.247
+        },
+        {
+          "rung": 10,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -2.057,
+          "post_mlp_margin": -1.818,
+          "delta_mixer_margin": -0.183,
+          "delta_mlp_margin": 0.239
+        },
+        {
+          "rung": 11,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.732,
+          "post_mlp_margin": -2.111,
+          "delta_mixer_margin": 0.086,
+          "delta_mlp_margin": -0.379
+        },
+        {
+          "rung": 12,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.06,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -2.069,
+          "post_mlp_margin": -2.115,
+          "delta_mixer_margin": 0.042,
+          "delta_mlp_margin": -0.046
+        },
+        {
+          "rung": 13,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.06,
+          "post_mlp_c10": 0.04,
+          "post_mixer_margin": -1.735,
+          "post_mlp_margin": -2.129,
+          "delta_mixer_margin": 0.379,
+          "delta_mlp_margin": -0.393
+        },
+        {
+          "rung": 14,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.06,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.977,
+          "post_mlp_margin": -2.041,
+          "delta_mixer_margin": 0.151,
+          "delta_mlp_margin": -0.064
+        },
+        {
+          "rung": 15,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.24,
+          "post_mlp_c10": 0.24,
+          "post_mixer_margin": -1.305,
+          "post_mlp_margin": -1.483,
+          "delta_mixer_margin": 0.736,
+          "delta_mlp_margin": -0.178
+        },
+        {
+          "rung": 16,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.3,
+          "post_mlp_c10": 0.42,
+          "post_mixer_margin": -0.508,
+          "post_mlp_margin": -0.39,
+          "delta_mixer_margin": 0.975,
+          "delta_mlp_margin": 0.118
+        },
+        {
+          "rung": 17,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.62,
+          "post_mlp_c10": 0.58,
+          "post_mixer_margin": 0.378,
+          "post_mlp_margin": 0.45,
+          "delta_mixer_margin": 0.769,
+          "delta_mlp_margin": 0.072
+        },
+        {
+          "rung": 18,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.62,
+          "post_mlp_c10": 0.66,
+          "post_mixer_margin": 0.495,
+          "post_mlp_margin": 0.647,
+          "delta_mixer_margin": 0.045,
+          "delta_mlp_margin": 0.152
+        },
+        {
+          "rung": 19,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.68,
+          "post_mlp_c10": 0.7,
+          "post_mixer_margin": 1.887,
+          "post_mlp_margin": 1.577,
+          "delta_mixer_margin": 1.24,
+          "delta_mlp_margin": -0.31
+        },
+        {
+          "rung": 20,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.72,
+          "post_mlp_c10": 0.74,
+          "post_mixer_margin": 2.574,
+          "post_mlp_margin": 2.856,
+          "delta_mixer_margin": 0.997,
+          "delta_mlp_margin": 0.282
+        },
+        {
+          "rung": 21,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.7,
+          "post_mlp_c10": 0.72,
+          "post_mixer_margin": 2.692,
+          "post_mlp_margin": 2.535,
+          "delta_mixer_margin": -0.164,
+          "delta_mlp_margin": -0.157
+        },
+        {
+          "rung": 22,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.76,
+          "post_mlp_c10": 0.7,
+          "post_mixer_margin": 2.534,
+          "post_mlp_margin": 2.918,
+          "delta_mixer_margin": -0.001,
+          "delta_mlp_margin": 0.384
+        },
+        {
+          "rung": 23,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.72,
+          "post_mlp_c10": 0.66,
+          "post_mixer_margin": 2.307,
+          "post_mlp_margin": 2.106,
+          "delta_mixer_margin": -0.611,
+          "delta_mlp_margin": -0.201
+        }
+      ]
+    },
+    "k512_late14_23_only": {
+      "label": "PW_UpOnlyFold_Late14_23_Only_k512",
+      "emb_c10": 0.14,
+      "emb_margin": -15.255,
+      "per_rung": [
+        {
+          "rung": 0,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.139,
+          "post_mlp_margin": -1.268,
+          "delta_mixer_margin": 14.116,
+          "delta_mlp_margin": -0.129
+        },
+        {
+          "rung": 1,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.489,
+          "post_mlp_margin": -2.172,
+          "delta_mixer_margin": -0.221,
+          "delta_mlp_margin": -0.683
+        },
+        {
+          "rung": 2,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.605,
+          "post_mlp_margin": -2.03,
+          "delta_mixer_margin": 0.567,
+          "delta_mlp_margin": -0.425
+        },
+        {
+          "rung": 3,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.04,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -2.035,
+          "post_mlp_margin": -2.137,
+          "delta_mixer_margin": -0.006,
+          "delta_mlp_margin": -0.102
+        },
+        {
+          "rung": 4,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.12,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.754,
+          "post_mlp_margin": -1.823,
+          "delta_mixer_margin": 0.383,
+          "delta_mlp_margin": -0.068
+        },
+        {
+          "rung": 5,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.678,
+          "post_mlp_margin": -1.881,
+          "delta_mixer_margin": 0.145,
+          "delta_mlp_margin": -0.203
+        },
+        {
+          "rung": 6,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.798,
+          "post_mlp_margin": -1.728,
+          "delta_mixer_margin": 0.083,
+          "delta_mlp_margin": 0.07
+        },
+        {
+          "rung": 7,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.82,
+          "post_mlp_margin": -1.577,
+          "delta_mixer_margin": -0.092,
+          "delta_mlp_margin": 0.243
+        },
+        {
+          "rung": 8,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.06,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.608,
+          "post_mlp_margin": -1.577,
+          "delta_mixer_margin": -0.03,
+          "delta_mlp_margin": 0.031
+        },
+        {
+          "rung": 9,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.724,
+          "post_mlp_margin": -1.727,
+          "delta_mixer_margin": -0.147,
+          "delta_mlp_margin": -0.004
+        },
+        {
+          "rung": 10,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.14,
+          "post_mixer_margin": -1.916,
+          "post_mlp_margin": -1.508,
+          "delta_mixer_margin": -0.188,
+          "delta_mlp_margin": 0.407
+        },
+        {
+          "rung": 11,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.575,
+          "post_mlp_margin": -1.934,
+          "delta_mixer_margin": -0.067,
+          "delta_mlp_margin": -0.359
+        },
+        {
+          "rung": 12,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.16,
+          "post_mlp_c10": 0.16,
+          "post_mixer_margin": -1.823,
+          "post_mlp_margin": -1.808,
+          "delta_mixer_margin": 0.112,
+          "delta_mlp_margin": 0.014
+        },
+        {
+          "rung": 13,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.16,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.527,
+          "post_mlp_margin": -1.825,
+          "delta_mixer_margin": 0.281,
+          "delta_mlp_margin": -0.298
+        },
+        {
+          "rung": 14,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.14,
+          "post_mixer_margin": -1.87,
+          "post_mlp_margin": -2.159,
+          "delta_mixer_margin": -0.044,
+          "delta_mlp_margin": -0.289
+        },
+        {
+          "rung": 15,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.32,
+          "post_mlp_c10": 0.28,
+          "post_mixer_margin": -1.112,
+          "post_mlp_margin": -1.191,
+          "delta_mixer_margin": 1.047,
+          "delta_mlp_margin": -0.079
+        },
+        {
+          "rung": 16,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.46,
+          "post_mlp_c10": 0.54,
+          "post_mixer_margin": -0.056,
+          "post_mlp_margin": 0.081,
+          "delta_mixer_margin": 1.134,
+          "delta_mlp_margin": 0.137
+        },
+        {
+          "rung": 17,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.68,
+          "post_mlp_c10": 0.7,
+          "post_mixer_margin": 0.958,
+          "post_mlp_margin": 0.969,
+          "delta_mixer_margin": 0.878,
+          "delta_mlp_margin": 0.011
+        },
+        {
+          "rung": 18,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.66,
+          "post_mlp_c10": 0.7,
+          "post_mixer_margin": 1.003,
+          "post_mlp_margin": 1.13,
+          "delta_mixer_margin": 0.034,
+          "delta_mlp_margin": 0.127
+        },
+        {
+          "rung": 19,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.72,
+          "post_mlp_c10": 0.74,
+          "post_mixer_margin": 2.436,
+          "post_mlp_margin": 2.24,
+          "delta_mixer_margin": 1.306,
+          "delta_mlp_margin": -0.195
+        },
+        {
+          "rung": 20,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.78,
+          "post_mlp_c10": 0.8,
+          "post_mixer_margin": 3.418,
+          "post_mlp_margin": 3.701,
+          "delta_mixer_margin": 1.178,
+          "delta_mlp_margin": 0.283
+        },
+        {
+          "rung": 21,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.82,
+          "post_mlp_c10": 0.82,
+          "post_mixer_margin": 3.481,
+          "post_mlp_margin": 3.319,
+          "delta_mixer_margin": -0.22,
+          "delta_mlp_margin": -0.161
+        },
+        {
+          "rung": 22,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.82,
+          "post_mlp_c10": 0.8,
+          "post_mixer_margin": 3.234,
+          "post_mlp_margin": 3.729,
+          "delta_mixer_margin": -0.085,
+          "delta_mlp_margin": 0.495
+        },
+        {
+          "rung": 23,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.76,
+          "post_mlp_c10": 0.88,
+          "post_mixer_margin": 3.256,
+          "post_mlp_margin": 2.973,
+          "delta_mixer_margin": -0.474,
+          "delta_mlp_margin": -0.283
+        }
+      ]
+    },
+    "k512_late14_23_plus_no_remap_heads": {
+      "label": "PW_Late14_23_k512_Plus_NoEntityRemapHeads",
+      "emb_c10": 0.14,
+      "emb_margin": -15.255,
+      "per_rung": [
+        {
+          "rung": 0,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.139,
+          "post_mlp_margin": -1.268,
+          "delta_mixer_margin": 14.116,
+          "delta_mlp_margin": -0.129
+        },
+        {
+          "rung": 1,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.489,
+          "post_mlp_margin": -2.172,
+          "delta_mixer_margin": -0.221,
+          "delta_mlp_margin": -0.683
+        },
+        {
+          "rung": 2,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.605,
+          "post_mlp_margin": -2.03,
+          "delta_mixer_margin": 0.567,
+          "delta_mlp_margin": -0.425
+        },
+        {
+          "rung": 3,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.02,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -2.181,
+          "post_mlp_margin": -2.418,
+          "delta_mixer_margin": -0.151,
+          "delta_mlp_margin": -0.237
+        },
+        {
+          "rung": 4,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.881,
+          "post_mlp_margin": -2.071,
+          "delta_mixer_margin": 0.537,
+          "delta_mlp_margin": -0.19
+        },
+        {
+          "rung": 5,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.06,
+          "post_mixer_margin": -1.808,
+          "post_mlp_margin": -1.971,
+          "delta_mixer_margin": 0.264,
+          "delta_mlp_margin": -0.164
+        },
+        {
+          "rung": 6,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.727,
+          "post_mlp_margin": -1.631,
+          "delta_mixer_margin": 0.244,
+          "delta_mlp_margin": 0.096
+        },
+        {
+          "rung": 7,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -2.055,
+          "post_mlp_margin": -1.631,
+          "delta_mixer_margin": -0.424,
+          "delta_mlp_margin": 0.425
+        },
+        {
+          "rung": 8,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.16,
+          "post_mixer_margin": -1.209,
+          "post_mlp_margin": -1.29,
+          "delta_mixer_margin": 0.422,
+          "delta_mlp_margin": -0.081
+        },
+        {
+          "rung": 9,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.1,
+          "post_mlp_c10": 0.16,
+          "post_mixer_margin": -1.515,
+          "post_mlp_margin": -1.345,
+          "delta_mixer_margin": -0.225,
+          "delta_mlp_margin": 0.17
+        },
+        {
+          "rung": 10,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.16,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.706,
+          "post_mlp_margin": -1.54,
+          "delta_mixer_margin": -0.361,
+          "delta_mlp_margin": 0.167
+        },
+        {
+          "rung": 11,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.16,
+          "post_mixer_margin": -1.591,
+          "post_mlp_margin": -1.833,
+          "delta_mixer_margin": -0.052,
+          "delta_mlp_margin": -0.242
+        },
+        {
+          "rung": 12,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.14,
+          "post_mlp_c10": 0.1,
+          "post_mixer_margin": -1.846,
+          "post_mlp_margin": -1.485,
+          "delta_mixer_margin": -0.013,
+          "delta_mlp_margin": 0.361
+        },
+        {
+          "rung": 13,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.12,
+          "post_mlp_c10": 0.08,
+          "post_mixer_margin": -1.318,
+          "post_mlp_margin": -1.899,
+          "delta_mixer_margin": 0.167,
+          "delta_mlp_margin": -0.581
+        },
+        {
+          "rung": 14,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.08,
+          "post_mlp_c10": 0.12,
+          "post_mixer_margin": -1.808,
+          "post_mlp_margin": -1.822,
+          "delta_mixer_margin": 0.091,
+          "delta_mlp_margin": -0.014
+        },
+        {
+          "rung": 15,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.26,
+          "post_mlp_c10": 0.32,
+          "post_mixer_margin": -0.669,
+          "post_mlp_margin": -0.794,
+          "delta_mixer_margin": 1.153,
+          "delta_mlp_margin": -0.125
+        },
+        {
+          "rung": 16,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.54,
+          "post_mlp_c10": 0.62,
+          "post_mixer_margin": 0.109,
+          "post_mlp_margin": 0.341,
+          "delta_mixer_margin": 0.903,
+          "delta_mlp_margin": 0.232
+        },
+        {
+          "rung": 17,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.72,
+          "post_mlp_c10": 0.68,
+          "post_mixer_margin": 1.499,
+          "post_mlp_margin": 1.538,
+          "delta_mixer_margin": 1.158,
+          "delta_mlp_margin": 0.039
+        },
+        {
+          "rung": 18,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.7,
+          "post_mlp_c10": 0.72,
+          "post_mixer_margin": 1.635,
+          "post_mlp_margin": 1.77,
+          "delta_mixer_margin": 0.097,
+          "delta_mlp_margin": 0.135
+        },
+        {
+          "rung": 19,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.72,
+          "post_mlp_c10": 0.72,
+          "post_mixer_margin": 2.166,
+          "post_mlp_margin": 2.314,
+          "delta_mixer_margin": 0.396,
+          "delta_mlp_margin": 0.148
+        },
+        {
+          "rung": 20,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.76,
+          "post_mlp_c10": 0.8,
+          "post_mixer_margin": 3.384,
+          "post_mlp_margin": 3.623,
+          "delta_mixer_margin": 1.071,
+          "delta_mlp_margin": 0.238
+        },
+        {
+          "rung": 21,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.82,
+          "post_mlp_c10": 0.84,
+          "post_mixer_margin": 3.683,
+          "post_mlp_margin": 3.539,
+          "delta_mixer_margin": 0.06,
+          "delta_mlp_margin": -0.144
+        },
+        {
+          "rung": 22,
+          "mixer": "deltanet",
+          "post_mixer_c10": 0.86,
+          "post_mlp_c10": 0.86,
+          "post_mixer_margin": 3.562,
+          "post_mlp_margin": 3.56,
+          "delta_mixer_margin": 0.023,
+          "delta_mlp_margin": -0.002
+        },
+        {
+          "rung": 23,
+          "mixer": "full_attn",
+          "post_mixer_c10": 0.9,
+          "post_mlp_c10": 0.9,
+          "post_mixer_margin": 3.528,
+          "post_mlp_margin": 2.674,
+          "delta_mixer_margin": -0.032,
+          "delta_mlp_margin": -0.854
+        }
+      ]
+    }
+  },
+  "elapsed_total_sec": 644.79
+}

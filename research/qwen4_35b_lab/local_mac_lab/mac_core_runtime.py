@@ -284,6 +284,9 @@ class StandaloneQwen4Core(nn.Module):
             assert self.embed_int4 is not None
             return self.embed_int4.embed(ids, self.dtype)
         assert self.embed_tokens is not None
+        if getattr(self, "_vocab_orig_to_sub", None) is not None:
+            sub_ids = self._vocab_orig_to_sub[ids.clamp(0, self.V - 1)]
+            return self.embed_tokens(sub_ids)
         return self.embed_tokens(ids)
 
     def project_logits(self, h_mix_final: torch.Tensor) -> torch.Tensor:
@@ -291,19 +294,103 @@ class StandaloneQwen4Core(nn.Module):
             assert self.lm_head_int4 is not None
             return self.lm_head_int4.linear(h_mix_final)
         assert self.lm_head_weight is not None
-        return F.linear(h_mix_final, self.lm_head_weight).float()
+        sub_logits = F.linear(h_mix_final, self.lm_head_weight).float()
+        if getattr(self, "vocab_keep_ids", None) is not None:
+            full = torch.full((*sub_logits.shape[:-1], self.V), -1e9, dtype=torch.float32, device=sub_logits.device)
+            full.index_copy_(-1, self.vocab_keep_ids, sub_logits)
+            return full
+        return sub_logits
 
     def set_core_ops(
         self,
         core_ops: List[nn.Module],
         ple_absorber: Optional[nn.Module] = None,
         reentry_transport: Optional[nn.Module] = None,
+        sh_down_deltas: Optional[List[Optional[torch.Tensor]]] = None,
+        o_proj_deltas: Optional[List[Optional[torch.Tensor]]] = None,
+        bb_lowrank_factors: Optional[List[Dict[str, Tuple[torch.Tensor, torch.Tensor]]]] = None,
+        m_a_folds: Optional[List[Optional[torch.Tensor]]] = None,
+        m_m_folds: Optional[List[Optional[torch.Tensor]]] = None,
+        vocab_keep_ids: Optional[torch.Tensor] = None,
     ) -> None:
+        from core_operators import LowRankLinear
+
         assert len(core_ops) == self.R
         self.core_ops = nn.ModuleList([op.to(device=self.device) for op in core_ops])
         self.ple_absorber = ple_absorber.to(device=self.device) if ple_absorber is not None else None
         if reentry_transport is not None:
             self.reentry_transport = reentry_transport.to(device=self.device)
+        # Optional Core-BPE vocabulary slimming (`0` quantization, honest fewer real parameters!)
+        self.vocab_keep_ids: Optional[torch.Tensor] = None
+        self._vocab_orig_to_sub: Optional[torch.Tensor] = None
+        if vocab_keep_ids is not None and not self.int4_vocab:
+            keep = vocab_keep_ids.long().cpu().contiguous()
+            assert self.embed_tokens is not None and self.lm_head_weight is not None
+            if not hasattr(self, "_base_embed_w"):
+                self._base_embed_w = self.embed_tokens.weight.data.clone()
+                self._base_lm_w = self.lm_head_weight.data.clone()
+            keep_dev = keep.to(self.device)
+            self.embed_tokens = nn.Embedding(int(keep.numel()), self.D)
+            self.embed_tokens.weight = nn.Parameter(self._base_embed_w.index_select(0, keep_dev).contiguous(), requires_grad=False)
+            self.lm_head_weight = nn.Parameter(self._base_lm_w.index_select(0, keep_dev).contiguous(), requires_grad=False)
+            o2s = torch.zeros(self.V, dtype=torch.long)
+            o2s[keep] = torch.arange(int(keep.numel()), dtype=torch.long)
+            self.vocab_keep_ids = keep_dev
+            self._vocab_orig_to_sub = o2s.to(self.device)
+        # Restore pristine shared_expert.down_proj & o_proj before applying optional zero-extra-param co-adapt deltas!
+        if not hasattr(self, "_base_sh_down"):
+            self._base_sh_down = [layer.mlp.shared_expert.down_proj.weight.data.clone() for layer in self.layers]
+        if not hasattr(self, "_base_o_proj"):
+            self._base_o_proj = [
+                (layer.linear_attn.out_proj if layer.layer_type == "linear_attention" else layer.self_attn.o_proj).weight.data.clone()
+                for layer in self.layers
+            ]
+        for L, layer in enumerate(self.layers):
+            layer.mlp.shared_expert.down_proj.weight.data.copy_(self._base_sh_down[L])
+            if sh_down_deltas is not None and L < len(sh_down_deltas) and sh_down_deltas[L] is not None:
+                layer.mlp.shared_expert.down_proj.weight.data.add_(sh_down_deltas[L].to(device=self.device, dtype=self.dtype))
+            o_mod = layer.linear_attn.out_proj if layer.layer_type == "linear_attention" else layer.self_attn.o_proj
+            if isinstance(o_mod, nn.Linear):
+                o_mod.weight.data.copy_(self._base_o_proj[L])
+                if o_proj_deltas is not None and L < len(o_proj_deltas) and o_proj_deltas[L] is not None:
+                    o_mod.weight.data.add_(o_proj_deltas[L].to(device=self.device, dtype=self.dtype))
+            if bb_lowrank_factors is not None and L < len(bb_lowrank_factors):
+                for nm, (Bf, Af) in bb_lowrank_factors[L].items():
+                    lr = LowRankLinear(Bf.to(device=self.device, dtype=self.dtype), Af.to(device=self.device, dtype=self.dtype))
+                    if nm == "in_proj_qkv" and layer.layer_type == "linear_attention":
+                        layer.linear_attn.in_proj_qkv = lr
+                    elif nm == "in_proj_z" and layer.layer_type == "linear_attention":
+                        layer.linear_attn.in_proj_z = lr
+                    elif nm == "out_proj" and layer.layer_type == "linear_attention":
+                        layer.linear_attn.out_proj = lr
+                    elif nm == "q_proj" and layer.layer_type != "linear_attention":
+                        layer.self_attn.q_proj = lr
+                    elif nm == "o_proj" and layer.layer_type != "linear_attention":
+                        layer.self_attn.o_proj = lr
+                    elif nm == "ahc_down":
+                        layer.attn_hyper_connection.input_mix_weight_down = lr
+                    elif nm == "ahc_up":
+                        layer.attn_hyper_connection.input_mix_weight_up = lr
+                    elif nm == "mhc_down":
+                        layer.mlp_hyper_connection.input_mix_weight_down = lr
+                    elif nm == "mhc_up":
+                        layer.mlp_hyper_connection.input_mix_weight_up = lr
+            if m_a_folds is not None and L < len(m_a_folds) and m_a_folds[L] is not None:
+                Ma = m_a_folds[L].to(device=self.device, dtype=torch.float32)
+                if layer.layer_type == "linear_attention":
+                    a_cands = (layer.linear_attn.in_proj_qkv, layer.linear_attn.in_proj_z, layer.linear_attn.in_proj_a, layer.linear_attn.in_proj_b)
+                else:
+                    a_cands = (layer.self_attn.q_proj, layer.self_attn.k_proj, layer.self_attn.v_proj)
+                    if hasattr(layer.self_attn, "indexer") and hasattr(layer.self_attn.indexer, "index_qk_proj"):
+                        a_cands = a_cands + (layer.self_attn.indexer.index_qk_proj,)
+                for mod_a in a_cands:
+                    if isinstance(mod_a, nn.Linear):
+                        mod_a.weight.data.copy_((mod_a.weight.data.float() @ Ma).to(dtype=self.dtype))
+            if m_m_folds is not None and L < len(m_m_folds) and m_m_folds[L] is not None:
+                Mm = m_m_folds[L].to(device=self.device, dtype=torch.float32)
+                for mod_m in (layer.mlp.gate, layer.mlp.shared_expert_gate, layer.mlp.shared_expert.gate_proj, layer.mlp.shared_expert.up_proj):
+                    if isinstance(mod_m, nn.Linear):
+                        mod_m.weight.data.copy_((mod_m.weight.data.float() @ Mm).to(dtype=self.dtype))
         self.eval()
 
     def param_breakdown_B(self) -> Dict[str, Any]:
@@ -312,7 +399,8 @@ class StandaloneQwen4Core(nn.Module):
             for name, p in self.named_parameters()
             if not name.startswith(("core_ops.", "ple_absorber.", "reentry_transport.", "embed_tokens.", "lm_head_weight"))
         )
-        vocab_raw = 2 * self.V * self.D
+        v_active = int(self.vocab_keep_ids.numel()) if getattr(self, "vocab_keep_ids", None) is not None else self.V
+        vocab_raw = 2 * v_active * self.D
         vocab_bf16_equiv = vocab_raw * (0.265 if self.int4_vocab else 1.0)
         core_p = sum(p.numel() for p in self.core_ops.parameters()) + sum(b.numel() for b in self.core_ops.buffers())
         ple_p = 0
@@ -380,12 +468,13 @@ class StandaloneQwen4Core(nn.Module):
                 hx = hx + oracle_ple_delta_l1.to(device=self.device, dtype=self.dtype)
             elif self.ple_absorber is not None:
                 if hasattr(self.ple_absorber, "w_streams"):
+                    use_fn = self.int4_vocab or (getattr(self, "_vocab_orig_to_sub", None) is not None)
                     hx = hx + self.ple_absorber(
                         ids,
                         hx,
-                        None if self.int4_vocab else self.embed_tokens.weight,
+                        None if use_fn else self.embed_tokens.weight,
                         prev_two_ids=prev_two_ids,
-                        embed_lookup_fn=self.lookup_embed if self.int4_vocab else None,
+                        embed_lookup_fn=self.lookup_embed if use_fn else None,
                     ).to(self.dtype)
                 else:
                     # Legacy ClosedForm3GramPLEAbsorber

@@ -282,6 +282,22 @@ class StreamSeparatedPLEAbsorber(nn.Module):
 
 
 @torch.no_grad()
+def load_ple_stream_absorber_file(
+    path: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> StreamSeparatedPLEAbsorber:
+    """Instant zero-refit loader for the cached `0.013B` `ple_stream_3gram_bf16.safetensors` absorber."""
+    sd = load_safetensors(str(path), device="cpu")
+    return StreamSeparatedPLEAbsorber(
+        proj_e=sd["proj_e"].to(dtype),
+        proj_h=sd["proj_h"].to(dtype),
+        proj_bilin_e=sd["proj_bilin_e"].to(dtype),
+        proj_bilin_h=sd["proj_bilin_h"].to(dtype),
+        w_streams=sd["w_streams"].to(dtype),
+    )
+
+
+@torch.no_grad()
 def fit_ple_stream_absorber(
     snap_sd: Dict[str, torch.Tensor],
     embed_weight_cpu: torch.Tensor,  # [V, D]
@@ -733,11 +749,13 @@ class ExactSwiGLUCoreOp(nn.Module):
 
     Replaces 1st/2nd-order Taylor/Stein linearizations with REAL, EXACT SwiGLU circuits
     extracted directly from the purified reasoning geometry across all 40 layers:
-      - `unwalled`:     `y = W_down @ (SiLU(W_gate @ x) * (W_up @ x))` (+ optional clean `w0`)
-      - `router_gated`: `y = sum_k r_{e(k)}(x) * SiLU(g_k . x) * (u_k . x) * d_k`
+      - `unwalled`:     `y = W_down @ (cap_SiLU(W_gate @ x) * (W_up @ x))` (+ optional clean `w0`)
+      - `router_gated`: `y = sum_k r_{e(k)}(x) * cap_SiLU(g_k . x) * (u_k . x) * d_k`
                         (uses a fast exact sorted-cone sparse path for T=1 decode: bit-identical & ~20x faster!)
-      - `clone_merged`: `y = sum_k (r(x) @ W_route[:, k]) * SiLU(g_k . x) * (u_k . x) * d_k`
+      - `clone_merged`: `y = sum_k (r(x) @ W_route[:, k]) * cap_SiLU(g_k . x) * (u_k . x) * d_k`
                         (merges cross-expert duplicated reasoning circuits into unified continuous SwiGLU!)
+      - `soft_chart`:   `y = W_down @ ((P * softmax(r(x) / chart_temp)[parent_idx]) * cap_SiLU(W_gate @ x) * (W_up @ x)) + w0 @ x`
+                        (un-sharded continuous field softly modulated by the frozen 0.02B router chart; 0 rooms stored!)
     """
 
     def __init__(
@@ -745,21 +763,25 @@ class ExactSwiGLUCoreOp(nn.Module):
         w_gate: torch.Tensor,                      # [M, D]
         w_up: torch.Tensor,                        # [M, D]
         w_down: torch.Tensor,                      # [D, M]
-        mode: str = "router_gated",                # "unwalled" | "router_gated" | "clone_merged"
-        parent_idx: Optional[torch.Tensor] = None, # [M] uint8/int64 cone index (for router_gated)
+        mode: str = "router_gated",                # "unwalled" | "router_gated" | "clone_merged" | "soft_chart"
+        parent_idx: Optional[torch.Tensor] = None, # [M] uint8/int64 cone/chart index
         cone_offsets: Optional[torch.Tensor] = None,  # [257] int32 CSR offsets when sorted by parent_idx
         w_route: Optional[torch.Tensor] = None,    # [256, M] continuous multi-cone router coupling (for clone_merged)
         w0: Optional[torch.Tensor] = None,         # optional [D, D] zero-trivia linear spine
         top_k: int = 8,
         out_scale: float = 1.0,
         renorm_live_cones: bool = False,
+        mirror_cap: float = 0.0,
+        chart_temp: float = 2.0,
     ) -> None:
         super().__init__()
         self.mode = str(mode)
         self.top_k = int(top_k)
         self.out_scale = float(out_scale)
         self.renorm_live_cones = bool(renorm_live_cones)
-        self.needs_router = self.mode in ("router_gated", "clone_merged")
+        self.mirror_cap = float(mirror_cap)
+        self.chart_temp = float(chart_temp)
+        self.needs_router = self.mode in ("router_gated", "clone_merged", "soft_chart")
 
         # If router_gated and parent_idx provided without pre-sorted cone_offsets, sort cleanly by parent_idx!
         if self.mode == "router_gated" and parent_idx is not None and cone_offsets is None:
@@ -799,6 +821,13 @@ class ExactSwiGLUCoreOp(nn.Module):
         else:
             self.w0 = None
 
+    def _gate_act(self, g: torch.Tensor) -> torch.Tensor:
+        s = F.silu(g)
+        if self.mirror_cap > 0.0:
+            c = self.mirror_cap
+            return torch.where(s > 0.0, c * torch.tanh(s / c), s)
+        return s
+
     def forward(
         self,
         x: torch.Tensor,
@@ -813,7 +842,7 @@ class ExactSwiGLUCoreOp(nn.Module):
         if M == 0:
             y = torch.zeros_like(xf)
         elif self.mode == "unwalled":
-            act = F.silu(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)
+            act = self._gate_act(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)
             y = F.linear(act, self.w_down)
         elif self.mode == "router_gated":
             assert router_logits is not None and self.parent_idx is not None
@@ -839,13 +868,13 @@ class ExactSwiGLUCoreOp(nn.Module):
                             continue
                         g_e = F.linear(xn, self.w_gate[s0:s1])
                         u_e = F.linear(xn, self.w_up[s0:s1])
-                        a_e = F.silu(g_e) * u_e
+                        a_e = self._gate_act(g_e) * u_e
                         y[n : n + 1].add_(F.linear(a_e, self.w_down[:, s0:s1]) * tw_n[j])
             else:
                 r_vec = torch.zeros((N, router_logits.shape[-1]), dtype=dt, device=xf.device)
                 r_vec.scatter_(1, top_i, top_w)
                 s_n = r_vec[:, self.parent_idx.long()]                   # [N, M]
-                act = (F.silu(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)) * s_n
+                act = (self._gate_act(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)) * s_n
                 y = F.linear(act, self.w_down)
         elif self.mode == "clone_merged":
             assert router_logits is not None and self.w_route is not None
@@ -853,7 +882,21 @@ class ExactSwiGLUCoreOp(nn.Module):
             top_w = F.softmax(top_v, dim=-1).to(dt)
             # Gather only the Top-k rows of w_route [256, M] -> [N, K, M] -> weighted sum [N, M]!
             s_n = (self.w_route[top_i] * top_w.unsqueeze(-1)).sum(dim=-2)  # [N, M]
-            act = (F.silu(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)) * s_n
+            act = (self._gate_act(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)) * s_n
+            y = F.linear(act, self.w_down)
+        elif self.mode == "soft_chart":
+            assert router_logits is not None and self.parent_idx is not None
+            rl = router_logits.float() / max(self.chart_temp, 1e-4)
+            P = int(rl.shape[-1])
+            if 0 < self.top_k < P:
+                top_v, top_i = torch.topk(rl, k=self.top_k, dim=-1)
+                top_w = F.softmax(top_v, dim=-1)
+                p_chart = torch.zeros_like(rl).scatter_(1, top_i, top_w)
+            else:
+                p_chart = F.softmax(rl, dim=-1)
+            # Scale by P so mean chart weight is 1.0 across M switches (bf16-safe O(1) dynamic range!)
+            s_n = (float(P) * p_chart[:, self.parent_idx.long()]).to(dt)
+            act = (self._gate_act(F.linear(xf, self.w_gate)) * F.linear(xf, self.w_up)) * s_n
             y = F.linear(act, self.w_down)
         else:
             raise ValueError(f"Unknown ExactSwiGLUCoreOp mode: {self.mode}")
@@ -878,10 +921,12 @@ def build_exact_swiglu_core(
     sd = load_safetensors(str(p), device="cpu")
     R = int(sd["num_layers"].item())
     mode_code = int(sd["swiglu_mode_code"].item()) if "swiglu_mode_code" in sd else 1
-    mode_map = {0: "unwalled", 1: "router_gated", 2: "clone_merged"}
+    mode_map = {0: "unwalled", 1: "router_gated", 2: "clone_merged", 3: "soft_chart"}
     mode = mode_map[mode_code]
     top_k = int(sd["top_k"].item()) if "top_k" in sd else 8
     renorm_live = bool(int(sd["renorm_live_cones"].item())) if "renorm_live_cones" in sd else False
+    mirror_cap = float(sd["mirror_cap"].item()) if "mirror_cap" in sd else 0.0
+    chart_temp = float(sd["chart_temp"].item()) if "chart_temp" in sd else 2.0
 
     ops: List[nn.Module] = []
     tot_params = 0
@@ -898,7 +943,8 @@ def build_exact_swiglu_core(
         osc = float(sd[pfx + "out_scale"].item()) if (pfx + "out_scale") in sd else 1.0
         op = ExactSwiGLUCoreOp(
             wg, wu, wd, mode=mode, parent_idx=pidx, cone_offsets=coffs, w_route=wr, w0=w0,
-            top_k=top_k, out_scale=osc, renorm_live_cones=renorm_live,
+            top_k=top_k, out_scale=osc, renorm_live_cones=renorm_live, mirror_cap=mirror_cap,
+            chart_temp=chart_temp,
         )
         tot_neurons += int(wg.shape[0])
         tot_params += sum(b.numel() for b in op.buffers())
@@ -1075,17 +1121,1111 @@ def build_subspace_swiglu_core(
     }
 
 
+class GatedBilinearCoreOp(nn.Module):
+    """Exact Continuous Gated-Bilinear Core Operator (`0` of `256` MoE experts, strict `no_dc`, `det=0.0`).
+
+    Computes:
+        F(x) = W_0 x + U_out @ ( sum_{j=1}^{Q} s_j(x) * (U_j @ z(x)) )
+    where:
+      - `z(x) = F.linear(x, v_in)` if `v_in is not None` else `x` (full 2,048-D!)
+      - `s(x)` concatenates `q_silu` Gauss-Newton synthesized full-`2048`-D smooth gates
+        `cap(SiLU(G_silu @ x))` and optional `c_route` continuous eigen-charts
+        `(softmax(router_logits / chart_temp) @ q_route) * q_route_scale` from the frozen `0.02B` router.
+      - Strict `no_dc`: `x == 0 => W_0(0) == 0` and `z(0) == 0 => F(0) == 0` identically!
+    """
+
+    def __init__(
+        self,
+        w0: torch.Tensor,                        # [D, D]
+        u_out: torch.Tensor,                     # [D, K]
+        gb_u_mat: torch.Tensor,                  # [K, Q * r_in]
+        v_in: Optional[torch.Tensor] = None,     # [r_in, D] (or None if r_in == D)
+        g_silu: Optional[torch.Tensor] = None,   # [q_silu, D]
+        q_route: Optional[torch.Tensor] = None,  # [E, c_route]
+        q_route_scale: Optional[torch.Tensor] = None,  # [c_route]
+        mirror_cap: float = 1.28,
+        chart_temp: float = 0.75,
+        z_inv_rms: float = 1.0,
+        out_scale: float = 1.0,
+    ) -> None:
+        super().__init__()
+        self.register_buffer("w0", w0.contiguous())
+        self.register_buffer("u_out", u_out.contiguous())
+        self.register_buffer("gb_u_mat", gb_u_mat.contiguous())
+        if v_in is not None:
+            self.register_buffer("v_in", v_in.contiguous())
+        else:
+            self.v_in = None
+        if g_silu is not None and g_silu.numel() > 0:
+            self.register_buffer("g_silu", g_silu.contiguous())
+        else:
+            self.g_silu = None
+        if q_route is not None and q_route.numel() > 0:
+            self.register_buffer("q_route", q_route.contiguous())
+            self.register_buffer(
+                "q_route_scale",
+                q_route_scale.contiguous() if q_route_scale is not None else torch.ones(q_route.shape[1], dtype=w0.dtype),
+            )
+            self.needs_router = True
+        else:
+            self.q_route = None
+            self.q_route_scale = None
+            self.needs_router = False
+        self.mirror_cap = float(mirror_cap)
+        self.chart_temp = float(chart_temp)
+        self.z_inv_rms = float(z_inv_rms)
+        self.out_scale = float(out_scale)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        a_out: torch.Tensor,
+        router_logits: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        dt = self.w0.dtype
+        xf = x.to(dt)
+        N = int(xf.shape[0])
+
+        z = F.linear(xf, self.v_in) if self.v_in is not None else xf
+        if self.z_inv_rms != 1.0:
+            z = z * self.z_inv_rms
+        r_in = int(z.shape[1])
+
+        s_parts: List[torch.Tensor] = []
+        if self.g_silu is not None:
+            g_pre = F.linear(xf, self.g_silu).float()
+            sg = F.silu(g_pre)
+            if self.mirror_cap > 0.0:
+                c = self.mirror_cap
+                sg = torch.where(sg > 0.0, c * torch.tanh(sg / c), sg)
+            s_parts.append(sg.to(dt))
+        if self.q_route is not None:
+            assert router_logits is not None, "GatedBilinearCoreOp with q_route requires router_logits"
+            p = F.softmax(router_logits.float() / max(self.chart_temp, 1e-4), dim=-1).to(dt)
+            sr = (p @ self.q_route) * self.q_route_scale.unsqueeze(0)
+            s_parts.append(sr)
+
+        s_all = torch.cat(s_parts, dim=-1) if len(s_parts) > 1 else s_parts[0]  # [N, Q]
+        Q = int(s_all.shape[1])
+        phi = (s_all.unsqueeze(2) * z.unsqueeze(1)).reshape(N, Q * r_in)
+        y_k = F.linear(phi, self.gb_u_mat)
+        y = F.linear(xf, self.w0) + F.linear(y_k, self.u_out)
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+@torch.no_grad()
+def build_gated_bilinear_core(
+    core_file: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> Tuple[List[nn.Module], Dict[str, Any]]:
+    """Load a standalone `< 3B` Continuous Gated-Bilinear RCM (`0` of `256` MoE experts)."""
+    t0 = time.time()
+    p = Path(core_file)
+    sd = load_safetensors(str(p), device="cpu")
+    R = int(sd["num_layers"].item())
+    m_cap = float(sd["mirror_cap"].item()) if "mirror_cap" in sd else 1.28
+    c_temp = float(sd["chart_temp"].item()) if "chart_temp" in sd else 0.75
+
+    ops: List[nn.Module] = []
+    tot_params = 0
+    for L in range(R):
+        pfx = f"L{L:02d}."
+        w0 = sd[pfx + "w0"].to(dtype)
+        u_out = sd[pfx + "u_out"].to(dtype)
+        gb_u = sd[pfx + "gb_u_mat"].to(dtype)
+        v_in = sd[pfx + "v_in"].to(dtype) if (pfx + "v_in") in sd else None
+        g_silu = sd[pfx + "g_silu"].to(dtype) if (pfx + "g_silu") in sd else None
+        q_rt = sd[pfx + "q_route"].to(dtype) if (pfx + "q_route") in sd else None
+        q_sc = sd[pfx + "q_route_scale"].to(dtype) if (pfx + "q_route_scale") in sd else None
+        z_inv = float(sd[pfx + "z_inv_rms"].item()) if (pfx + "z_inv_rms") in sd else 1.0
+        op = GatedBilinearCoreOp(
+            w0=w0, u_out=u_out, gb_u_mat=gb_u, v_in=v_in, g_silu=g_silu,
+            q_route=q_rt, q_route_scale=q_sc, mirror_cap=m_cap, chart_temp=c_temp, z_inv_rms=z_inv,
+        )
+        tot_params += sum(b.numel() for b in op.buffers())
+        ops.append(op)
+
+    return ops, {
+        "core_name": "gated_bilinear_continuous_field",
+        "num_layers": R,
+        "mirror_cap": m_cap,
+        "chart_temp": c_temp,
+        "core_params_B": round(tot_params / 1e9, 4),
+        "build_s": round(time.time() - t0, 2),
+    }
+
+
+class SoftRouterSwiGLUCoreOp(nn.Module):
+    """Exact Zero-Overfit Continuous `C^inf` Soft-Router SwiGLU + Smooth Tail Core (`0` SGD, `no_dc`, `det=0.0`).
+
+    Computes:
+        F(x) = out_scale * ( W_0 x + alpha_sw * U_out @ W_down @ ( p_{e(m)}^{(T)}(x) * cap_silu(W_gate x) * (W_up z_u(x)) ) )
+    where:
+      - `p^{(T)}(x) = softmax(router_logits / chart_temp)` is the smooth `C^inf` router field (ZERO hard Top-8 spikes!),
+      - `W_gate [M, D]` ALWAYS acts on FULL `2,048`-D `x` (never truncates gate directions!),
+      - `W_up` acts on full `2,048`-D `x` (when `v_up is None`) or `v_up @ x` (`r_u`),
+      - `W_down` writes directly to `2,048`-D (when `u_out is None`) or `K`-D smooth subspace `U_out` (`0%` trivia!),
+      - Strict `no_dc`: `x == 0 => W_0(0) == 0` and `W_up(0) == 0 => F(0) == 0` identically!
+    """
+
+    def __init__(
+        self,
+        w0: torch.Tensor,                        # [D, D]
+        w_gate: torch.Tensor,                    # [M, D]
+        w_up: torch.Tensor,                      # [M, r_u]
+        w_down: torch.Tensor,                    # [K_or_D, M]
+        parent_e: torch.Tensor,                  # [M] int16/long in 0..255
+        v_up: Optional[torch.Tensor] = None,     # [r_u, D] or None
+        u_out: Optional[torch.Tensor] = None,    # [D, K] or None
+        mirror_cap: float = 1.28,
+        chart_temp: float = 0.75,
+        sw_scale: float = 1.0,
+        out_scale: float = 1.0,
+    ) -> None:
+        super().__init__()
+        self.register_buffer("w0", w0.contiguous())
+        self.register_buffer("w_gate", w_gate.contiguous())
+        self.register_buffer("w_up", w_up.contiguous())
+        self.register_buffer("w_down", w_down.contiguous())
+        self.register_buffer("parent_e", parent_e.to(torch.long).contiguous())
+        if v_up is not None:
+            self.register_buffer("v_up", v_up.contiguous())
+        else:
+            self.v_up = None
+        if u_out is not None:
+            self.register_buffer("u_out", u_out.contiguous())
+        else:
+            self.u_out = None
+        self.mirror_cap = float(mirror_cap)
+        self.chart_temp = float(chart_temp)
+        self.sw_scale = float(sw_scale)
+        self.out_scale = float(out_scale)
+        self.needs_router = True
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        a_out: torch.Tensor,
+        router_logits: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        assert router_logits is not None, "SoftRouterSwiGLUCoreOp requires router_logits"
+        dt = self.w0.dtype
+        xf = x.to(dt)
+        p = F.softmax(router_logits.float() / max(self.chart_temp, 1e-4), dim=-1)  # [N, E]
+        pm = p.index_select(1, self.parent_e)  # [N, M] fp32
+
+        g_pre = F.linear(xf, self.w_gate).float()
+        sg = F.silu(g_pre)
+        if self.mirror_cap > 0.0:
+            c = self.mirror_cap
+            sg = torch.where(sg > 0.0, c * torch.tanh(sg / c), sg)
+
+        zu = F.linear(xf, self.v_up) if self.v_up is not None else xf
+        u_pre = F.linear(zu, self.w_up).float()
+        h = (pm * sg * u_pre).to(dt)
+
+        y_sw = F.linear(h, self.w_down)
+        if self.u_out is not None:
+            y_sw = F.linear(y_sw, self.u_out)
+        if self.sw_scale != 1.0:
+            y_sw = y_sw * self.sw_scale
+
+        y = F.linear(xf, self.w0) + y_sw
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+@torch.no_grad()
+def build_softrouter_swiglu_core(
+    core_file: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> Tuple[List[nn.Module], Dict[str, Any]]:
+    t0 = time.time()
+    p = Path(core_file)
+    sd = load_safetensors(str(p), device="cpu")
+    R = int(sd["num_layers"].item())
+    m_cap = float(sd["mirror_cap"].item()) if "mirror_cap" in sd else 1.28
+    c_temp = float(sd["chart_temp"].item()) if "chart_temp" in sd else 0.75
+
+    ops: List[nn.Module] = []
+    tot_params = 0
+    tot_neurons = 0
+    for L in range(R):
+        pfx = f"L{L:02d}."
+        w0 = sd[pfx + "w0"].to(dtype)
+        wg = sd[pfx + "sr_w_gate"].to(dtype)
+        wu = sd[pfx + "sr_w_up"].to(dtype)
+        wd = sd[pfx + "sr_w_down"].to(dtype)
+        pe = sd[pfx + "sr_parent_e"].to(torch.long)
+        v_up = sd[pfx + "sr_v_up"].to(dtype) if (pfx + "sr_v_up") in sd else None
+        u_out = sd[pfx + "sr_u_out"].to(dtype) if (pfx + "sr_u_out") in sd else None
+        sw_sc = float(sd[pfx + "sr_sw_scale"].item()) if (pfx + "sr_sw_scale") in sd else 1.0
+        o_sc = float(sd[pfx + "sr_out_scale"].item()) if (pfx + "sr_out_scale") in sd else 1.0
+        op = SoftRouterSwiGLUCoreOp(
+            w0=w0, w_gate=wg, w_up=wu, w_down=wd, parent_e=pe,
+            v_up=v_up, u_out=u_out, mirror_cap=m_cap, chart_temp=c_temp,
+            sw_scale=sw_sc, out_scale=o_sc,
+        )
+        # Count float weight buffers (exclude tiny 2.5k int16 parent indices from param B or include — negligible 0.1M!)
+        tot_params += sum(b.numel() for name, b in op.named_buffers() if name != "parent_e")
+        tot_neurons += int(wg.shape[0])
+        ops.append(op)
+
+    return ops, {
+        "core_name": "softrouter_swiglu_continuous_field",
+        "num_layers": R,
+        "mirror_cap": m_cap,
+        "chart_temp": c_temp,
+        "mean_neurons_per_layer": round(tot_neurons / max(R, 1), 1),
+        "core_params_B": round(tot_params / 1e9, 4),
+        "build_s": round(time.time() - t0, 2),
+    }
+
+
+class HybridPolyRBFKernelCoreOp(nn.Module):
+    """Unified Continuous Field Operator: `W_0 + ExactPoly2(r) + Multi-Scale MoE Router x Spherical-RBF` (`0` SGD, `no_dc`, `det=0.0`).
+
+    Computes:
+        F(x) = out_scale * ( W_0 x + U_out @ W_feat @ [ poly2(V_p2 x * z_sc),  rad(x) * (p^{(T)}(x) @ P_C^T) * exp(-(1 - x_hat @ C^T) / sig^2) ] )
+    where:
+      - `ExactPoly2` block (`v_p2 is not None`): exact upper-triangular degree-2 monomials `z_i * z_j` (`0` for `x == 0`),
+      - `Router x SphRBF` block (`c_mat is not None`): full-`2,048`-D multi-scale spherical RBF modulated by ALL `256`
+        continuous `C^inf` Softmax router coordinates `p^{(T)}(x)`, with radial envelope `rad(x) = ||x|| * tanh(||x|| / x_rms)`
+        matching `capped_silu(g^T x) * (u^T x)` (`~ ||x||^2` near 0, `~ ||x||` at large `||x||`, strictly `0` at `x == 0`!),
+      - Supports pure ultra-compact `0.35B` `ExactPoly2` (`c_mat=None`, `needs_router=False`) OR full `0.78B` Hybrid (`needs_router=True`).
+    """
+
+    def __init__(
+        self,
+        w0: torch.Tensor,                        # [D, D]
+        u_out: torch.Tensor,                     # [D, K]
+        w_feat: torch.Tensor,                    # [K, P_tot]
+        col_inv: Optional[torch.Tensor] = None,  # [P_tot] fp32 feature RMS normalizer (applied in fp32 before bf16!)
+        v_p2: Optional[torch.Tensor] = None,     # [r_p2, D]
+        z_p2_sc: Optional[torch.Tensor] = None,  # [r_p2]
+        c_mat: Optional[torch.Tensor] = None,    # [M, D] unit-norm centers
+        p_c: Optional[torch.Tensor] = None,      # [M, E] router signatures
+        inv_sig2: Optional[torch.Tensor] = None, # [M] per-center 1/sigma^2 bandwidth
+        x_rms: float = 1.0,
+        chart_temp: float = 0.75,
+        out_scale: float = 1.0,
+    ) -> None:
+        super().__init__()
+        self.register_buffer("w0", w0.contiguous())
+        self.register_buffer("u_out", u_out.contiguous())
+        self.register_buffer("w_feat", w_feat.contiguous())
+        if col_inv is not None:
+            self.register_buffer("col_inv", col_inv.float().contiguous())
+        else:
+            self.col_inv = None
+        if v_p2 is not None and v_p2.numel() > 0:
+            self.register_buffer("v_p2", v_p2.contiguous())
+            self.register_buffer(
+                "z_p2_sc",
+                z_p2_sc.contiguous() if z_p2_sc is not None else torch.ones(v_p2.shape[0], dtype=w0.dtype),
+            )
+            ti, tj = torch.triu_indices(int(v_p2.shape[0]), int(v_p2.shape[0]))
+            self.register_buffer("tri_i", ti.contiguous())
+            self.register_buffer("tri_j", tj.contiguous())
+        else:
+            self.v_p2 = None
+            self.z_p2_sc = None
+            self.tri_i = None
+            self.tri_j = None
+
+        if c_mat is not None and c_mat.numel() > 0:
+            self.register_buffer("c_mat", c_mat.contiguous())
+            self.register_buffer("p_c", p_c.contiguous())
+            self.register_buffer("inv_sig2", inv_sig2.contiguous())
+            self.needs_router = True
+        else:
+            self.c_mat = None
+            self.p_c = None
+            self.inv_sig2 = None
+            self.needs_router = False
+
+        self.x_rms = float(max(x_rms, 1e-5))
+        self.chart_temp = float(chart_temp)
+        self.out_scale = float(out_scale)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        a_out: torch.Tensor,
+        router_logits: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        dt = self.w0.dtype
+        xf = x.to(dt)
+        feats: List[torch.Tensor] = []
+
+        if self.v_p2 is not None:
+            z = F.linear(xf, self.v_p2).float() * self.z_p2_sc.float().unsqueeze(0)
+            feats.append(z[:, self.tri_i] * z[:, self.tri_j])
+
+        if self.c_mat is not None:
+            assert router_logits is not None, "HybridPolyRBFKernelCoreOp with c_mat requires router_logits"
+            x_fl = x.float()
+            xn = x_fl.norm(dim=-1, keepdim=True)
+            xh = (x_fl / xn.clamp_min(1e-6)).to(dt)
+            rad = xn * torch.tanh(xn / self.x_rms)
+            dot = F.linear(xh, self.c_mat).float()
+            dist = (1.0 - dot).clamp_min(0.0)
+            p = F.softmax(router_logits.float() / max(self.chart_temp, 1e-4), dim=-1).to(dt)
+            pdot = F.linear(p, self.p_c).float()
+            rbf = rad * pdot * torch.exp(-dist * self.inv_sig2.float().unsqueeze(0))
+            feats.append(rbf)
+
+        phi = torch.cat(feats, dim=-1) if len(feats) > 1 else feats[0]
+        if self.col_inv is not None:
+            phi = phi * self.col_inv.unsqueeze(0)
+        y_k = F.linear(phi.to(dt), self.w_feat)
+        y = F.linear(xf, self.w0) + F.linear(y_k, self.u_out)
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+@torch.no_grad()
+def build_hybrid_poly_rbf_core(
+    core_file: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> Tuple[List[nn.Module], Dict[str, Any]]:
+    t0 = time.time()
+    p = Path(core_file)
+    sd = load_safetensors(str(p), device="cpu")
+    R = int(sd["num_layers"].item())
+    c_temp = float(sd["chart_temp"].item()) if "chart_temp" in sd else 0.75
+
+    ops: List[nn.Module] = []
+    tot_params = 0
+    for L in range(R):
+        pfx = f"L{L:02d}."
+        w0 = sd[pfx + "w0"].to(dtype)
+        u_out = sd[pfx + "kr_u_out"].to(dtype)
+        w_feat = sd[pfx + "kr_w_feat"].to(dtype)
+        col_inv = sd[pfx + "kr_col_inv"].float() if (pfx + "kr_col_inv") in sd else None
+        v_p2 = sd[pfx + "kr_v_p2"].to(dtype) if (pfx + "kr_v_p2") in sd else None
+        z_sc = sd[pfx + "kr_z_p2_sc"].to(dtype) if (pfx + "kr_z_p2_sc") in sd else None
+        c_mat = sd[pfx + "kr_c_mat"].to(dtype) if (pfx + "kr_c_mat") in sd else None
+        p_c = sd[pfx + "kr_p_c"].to(dtype) if (pfx + "kr_p_c") in sd else None
+        inv_s2 = sd[pfx + "kr_inv_sig2"].to(dtype) if (pfx + "kr_inv_sig2") in sd else None
+        x_rms = float(sd[pfx + "kr_x_rms"].item()) if (pfx + "kr_x_rms") in sd else 1.0
+        o_sc = float(sd[pfx + "kr_out_scale"].item()) if (pfx + "kr_out_scale") in sd else 1.0
+        op = HybridPolyRBFKernelCoreOp(
+            w0=w0, u_out=u_out, w_feat=w_feat, col_inv=col_inv, v_p2=v_p2, z_p2_sc=z_sc,
+            c_mat=c_mat, p_c=p_c, inv_sig2=inv_s2, x_rms=x_rms, chart_temp=c_temp, out_scale=o_sc,
+        )
+        tot_params += sum(b.numel() for nm, b in op.named_buffers() if nm not in ("tri_i", "tri_j"))
+        ops.append(op)
+
+    return ops, {
+        "core_name": "hybrid_poly_rbf_continuous_field",
+        "num_layers": R,
+        "chart_temp": c_temp,
+        "core_params_B": round(tot_params / 1e9, 4),
+        "build_s": round(time.time() - t0, 2),
+    }
+
+
+class UnifiedBilinearCoreOp(nn.Module):
+    """Zero-Room, Zero-SiLU, Full-2048-D Smooth-Router Bilinear Continuous Field (`0` SGD!).
+
+        F(x) = out_scale * ( W_0 x + D ( (R p_r(x)) * (G x) * (U x) ) )
+
+    where `p_r(x) = [1.0, ((softmax(router_logits / chart_temp) - p_bar) @ C_r) * inv_pc_rms]`.
+    Exact `no_dc` (`F(0) == 0.0`), exact `det == 0.0`, `0.0000` bf16 drift, `0` of `256` expert rooms!
+    """
+
+    needs_router = True
+
+    def __init__(
+        self,
+        w0: torch.Tensor,          # [D, D]
+        g_mat: torch.Tensor,       # [M, D]
+        u_mat: torch.Tensor,       # [M, D]
+        d_mat: torch.Tensor,       # [D, M]
+        r_mat: torch.Tensor,       # [M, R_p]
+        p_bar: torch.Tensor,       # [E]
+        c_route: torch.Tensor,     # [E, R_p - 1]
+        inv_pc_rms: float = 1.0,
+        chart_temp: float = 0.75,
+        out_scale: float = 1.0,
+    ) -> None:
+        super().__init__()
+        self.register_buffer("w0", w0.contiguous())
+        self.register_buffer("g_mat", g_mat.contiguous())
+        self.register_buffer("u_mat", u_mat.contiguous())
+        self.register_buffer("d_mat", d_mat.contiguous())
+        self.register_buffer("r_mat", r_mat.contiguous())
+        self.register_buffer("p_bar", p_bar.float().contiguous())
+        self.register_buffer("c_route", c_route.float().contiguous())
+        self.inv_pc_rms = float(inv_pc_rms)
+        self.chart_temp = float(chart_temp)
+        self.out_scale = float(out_scale)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        a_out: torch.Tensor,
+        router_logits: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        assert router_logits is not None, "UnifiedBilinearCoreOp requires smooth router_logits"
+        dt = self.w0.dtype
+        xb = x.to(dt)
+        if self.chart_temp < 0.0:
+            probs = F.softmax(router_logits.float(), dim=-1)
+            tv, ti = torch.topk(probs, k=8, dim=-1)
+            tw = tv / tv.sum(dim=-1, keepdim=True).clamp_min(1e-12)
+            p = torch.zeros_like(probs)
+            p.scatter_(1, ti, tw)
+        else:
+            p = F.softmax(router_logits.float() / max(self.chart_temp, 1e-4), dim=-1)
+        alpha = ((p - self.p_bar.unsqueeze(0)) @ self.c_route) * self.inv_pc_rms
+        pr = torch.cat([torch.ones((int(x.shape[0]), 1), dtype=torch.float32, device=x.device), alpha], dim=-1)
+        h = F.linear(pr.to(dt), self.r_mat).float() * F.linear(xb, self.g_mat).float() * F.linear(xb, self.u_mat).float()
+        y = F.linear(xb, self.w0).float() + F.linear(h.to(dt), self.d_mat).float()
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+@torch.no_grad()
+def build_unified_bilinear_core(
+    core_file: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> Tuple[List[nn.Module], Dict[str, Any]]:
+    t0 = time.time()
+    sd = load_safetensors(str(core_file), device="cpu")
+    R = int(sd["num_layers"].item()) if "num_layers" in sd else 40
+    c_temp = float(sd["chart_temp"].item()) if "chart_temp" in sd else 0.75
+
+    ops: List[nn.Module] = []
+    tot_params = 0
+    for L in range(R):
+        pfx = f"L{L:02d}."
+        op = UnifiedBilinearCoreOp(
+            w0=sd[pfx + "ub_w0"].to(dtype),
+            g_mat=sd[pfx + "ub_g_mat"].to(dtype),
+            u_mat=sd[pfx + "ub_u_mat"].to(dtype),
+            d_mat=sd[pfx + "ub_d_mat"].to(dtype),
+            r_mat=sd[pfx + "ub_r_mat"].to(dtype),
+            p_bar=sd[pfx + "ub_p_bar"].float(),
+            c_route=sd[pfx + "ub_c_route"].float(),
+            inv_pc_rms=float(sd[pfx + "ub_inv_pc_rms"].item()),
+            chart_temp=c_temp,
+            out_scale=float(sd[pfx + "ub_out_scale"].item()) if (pfx + "ub_out_scale") in sd else 1.0,
+        )
+        tot_params += sum(b.numel() for b in op.buffers())
+        ops.append(op)
+
+    return ops, {
+        "core_name": "unified_bilinear_continuous_field",
+        "num_layers": R,
+        "chart_temp": c_temp,
+        "core_params_B": round(tot_params / 1e9, 4),
+        "build_s": round(time.time() - t0, 2),
+    }
+
+
+class UniSwiGLUCoreOp(nn.Module):
+    """Zero-Room, Full-2048-D Smooth-Router `capped_SiLU` Unified SwiGLU Continuous Field (`0` SGD!).
+
+        F(x) = out_scale * ( W_0 x + D ( (R p_r(x)) * capped_SiLU(G x, mirror_cap) * (U x) ) )
+
+    where `p_r(x) = [1.0, ((softmax(router_logits / chart_temp) - p_bar) @ C_r) * inv_pc_rms]`.
+    Exact `no_dc` (`F(0) == 0.0`), exact `det == 0.0`, `0.0000` bf16 drift, `0` of `256` expert rooms!
+    """
+
+    needs_router = True
+
+    def __init__(
+        self,
+        w0: torch.Tensor,          # [D, D]
+        g_mat: torch.Tensor,       # [M, D]
+        u_mat: torch.Tensor,       # [M, D]
+        d_mat: torch.Tensor,       # [D, M]
+        r_mat: torch.Tensor,       # [M, R_p]
+        p_bar: torch.Tensor,       # [E]
+        c_route: torch.Tensor,     # [E, R_p - 1]
+        inv_pc_rms: float = 1.0,
+        chart_temp: float = 0.75,
+        mirror_cap: float = 1.28,
+        out_scale: float = 1.0,
+        p_in: Optional[torch.Tensor] = None,
+        p_out: Optional[torch.Tensor] = None,
+    ) -> None:
+        super().__init__()
+        self.register_buffer("w0", w0.contiguous())
+        self.register_buffer("g_mat", g_mat.contiguous())
+        self.register_buffer("u_mat", u_mat.contiguous())
+        self.register_buffer("d_mat", d_mat.contiguous())
+        self.register_buffer("r_mat", r_mat.contiguous())
+        self.register_buffer("p_bar", p_bar.float().contiguous())
+        self.register_buffer("c_route", c_route.float().contiguous())
+        self.full_router_probs = (int(c_route.numel()) == 0)
+        self.has_bottleneck = (p_in is not None and p_out is not None)
+        if self.has_bottleneck:
+            assert p_in is not None and p_out is not None
+            self.register_buffer("p_in", p_in.contiguous())
+            self.register_buffer("p_out", p_out.contiguous())
+        self.inv_pc_rms = float(inv_pc_rms)
+        self.chart_temp = float(chart_temp)
+        self.mirror_cap = float(mirror_cap)
+        self.out_scale = float(out_scale)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        a_out: torch.Tensor,
+        router_logits: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        assert router_logits is not None, "UniSwiGLUCoreOp requires smooth router_logits"
+        dt = self.w0.dtype
+        xb = x.to(dt)
+        if self.chart_temp < 0.0:
+            probs = F.softmax(router_logits.float(), dim=-1)
+            tv, ti = torch.topk(probs, k=8, dim=-1)
+            tw = tv / tv.sum(dim=-1, keepdim=True).clamp_min(1e-12)
+            p = torch.zeros_like(probs)
+            p.scatter_(1, ti, tw)
+        else:
+            p = F.softmax(router_logits.float() / max(self.chart_temp, 1e-4), dim=-1)
+        if self.full_router_probs:
+            pr = p * self.inv_pc_rms
+        else:
+            alpha = ((p - self.p_bar.float().unsqueeze(0)) @ self.c_route.float()) * self.inv_pc_rms
+            pr = torch.cat([torch.ones((int(x.shape[0]), 1), dtype=torch.float32, device=x.device), alpha], dim=-1)
+        zb = F.linear(xb, self.p_in) if self.has_bottleneck else xb
+        gz = F.linear(zb, self.g_mat).float()
+        gs = F.silu(gz)
+        if self.mirror_cap > 0.0:
+            c = self.mirror_cap
+            gs = torch.where(gs > 0.0, c * torch.tanh(gs / c), gs)
+        h = F.linear(pr.to(dt), self.r_mat).float() * gs * F.linear(zb, self.u_mat).float()
+        nl = F.linear(h.to(dt), self.d_mat)
+        if self.has_bottleneck:
+            nl = F.linear(nl, self.p_out)
+        y = F.linear(xb, self.w0).float() + nl.float()
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+class LowRankLinear(nn.Module):
+    """Exact zero-SGD compressed linear projection `y = B (A x)` with honest `r * (Dout + Din)` real parameters."""
+
+    def __init__(self, B: torch.Tensor, A: torch.Tensor) -> None:
+        super().__init__()
+        self.out_features = int(B.shape[0])
+        self.in_features = int(A.shape[1])
+        self.rank = int(A.shape[0])
+        self.A = nn.Parameter(A.contiguous(), requires_grad=False)
+        self.B = nn.Parameter(B.contiguous(), requires_grad=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return F.linear(F.linear(x, self.A), self.B)
+
+
+class ZeroCoreOp(nn.Module):
+    """Zero-parameter MoE core op (`0` params, `no_dc == 0.0`) when residual folds cleanly into `shared_expert`."""
+
+    needs_router = False
+
+    def forward(self, x: torch.Tensor, a_out: torch.Tensor, router_logits: Optional[torch.Tensor] = None) -> torch.Tensor:
+        return torch.zeros_like(x)
+
+
+class LowRankLinearCoreOp(nn.Module):
+    """Ultra-compact zero-router low-rank residual operator `y = B (A x)` (`no_dc == 0.0`, `0` experts!)."""
+
+    needs_router = False
+
+    def __init__(self, B: torch.Tensor, A: torch.Tensor, out_scale: float = 1.0) -> None:
+        super().__init__()
+        self.register_buffer("A", A.contiguous())
+        self.register_buffer("B", B.contiguous())
+        self.out_scale = float(out_scale)
+
+    def forward(self, x: torch.Tensor, a_out: torch.Tensor, router_logits: Optional[torch.Tensor] = None) -> torch.Tensor:
+        xb = x.to(self.A.dtype)
+        y = F.linear(F.linear(xb, self.A), self.B)
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+class DenseSwiGLUCoreOp(nn.Module):
+    """Pure unified dense unrouted SwiGLU operator (`0` experts, `0` router, `no_dc == 0.0`) with optional low-rank W0 & IO bottleneck."""
+
+    needs_router = False
+
+    def __init__(
+        self,
+        g_mat: torch.Tensor,                  # [M, r_in]
+        u_mat: torch.Tensor,                  # [M, r_in]
+        d_mat: torch.Tensor,                  # [r_out, M]
+        w0: Optional[torch.Tensor] = None,    # [D, D] optional full linear skip
+        w0_B: Optional[torch.Tensor] = None,  # [D, r0] optional low-rank linear skip
+        w0_A: Optional[torch.Tensor] = None,  # [r0, D]
+        p_in: Optional[torch.Tensor] = None,  # [r_in, D]
+        p_out: Optional[torch.Tensor] = None, # [D, r_out]
+        mirror_cap: float = 0.0,
+        out_scale: float = 1.0,
+    ) -> None:
+        super().__init__()
+        self.register_buffer("g_mat", g_mat.contiguous())
+        self.register_buffer("u_mat", u_mat.contiguous())
+        self.register_buffer("d_mat", d_mat.contiguous())
+        self.has_w0 = w0 is not None
+        self.has_w0_lr = (w0_B is not None and w0_A is not None)
+        if self.has_w0:
+            assert w0 is not None
+            self.register_buffer("w0", w0.contiguous())
+        if self.has_w0_lr:
+            assert w0_B is not None and w0_A is not None
+            self.register_buffer("w0_B", w0_B.contiguous())
+            self.register_buffer("w0_A", w0_A.contiguous())
+        self.has_bneck = (p_in is not None and p_out is not None)
+        if self.has_bneck:
+            assert p_in is not None and p_out is not None
+            self.register_buffer("p_in", p_in.contiguous())
+            self.register_buffer("p_out", p_out.contiguous())
+        self.mirror_cap = float(mirror_cap)
+        self.out_scale = float(out_scale)
+
+    def forward(self, x: torch.Tensor, a_out: torch.Tensor, router_logits: Optional[torch.Tensor] = None) -> torch.Tensor:
+        dt = self.g_mat.dtype
+        xb = x.to(dt)
+        z = F.linear(xb, self.p_in) if self.has_bneck else xb
+        gs = F.silu(F.linear(z, self.g_mat).float())
+        if self.mirror_cap > 0.0:
+            c = self.mirror_cap
+            gs = torch.where(gs > 0.0, c * torch.tanh(gs / c), gs)
+        h = gs * F.linear(z, self.u_mat).float()
+        nl = F.linear(h.to(dt), self.d_mat)
+        if self.has_bneck:
+            nl = F.linear(nl, self.p_out)
+        y = nl.float()
+        if self.has_w0:
+            y = y + F.linear(xb, self.w0).float()
+        elif self.has_w0_lr:
+            y = y + F.linear(F.linear(xb, self.w0_A), self.w0_B).float()
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+class PureStaticSwiGLUCoreOp(nn.Module):
+    """100% Zero-Fitting Pure-Geometry SwiGLU Operator (`0` walks, `0` rollouts, `0` ridge fitting, `no_dc == 0.0`).
+
+    Executes directly extracted static surviving (and optionally subspace-projected / static-clone-merged)
+    SwiGLU circuits natively on Apple M5 with:
+      - Optional exact static IO subspace (`p_in [r_in, D]`, `p_out [D, r_out]`) — 4x-8x smaller per neuron!
+      - Optional exact `E2+` per-neuron `presilu_z_pos` shaving (`s_g`, `gate_blend`, `gate_c`)!
+      - Three routing modes (`unwalled`, `sparse_cone`, `clone_merged`) supporting BOTH smooth sharp
+        all-256 softmax (`top_k=256, router_temp=0.45`, zero hard cutoff!) and fast CSR `top_k=8` decode!
+    """
+
+    def __init__(
+        self,
+        w_gate: torch.Tensor,                           # [M, r_in]
+        w_up: torch.Tensor,                             # [M, r_in]
+        w_down: torch.Tensor,                           # [r_out, M]
+        p_in: Optional[torch.Tensor] = None,            # [r_in, D]
+        p_out: Optional[torch.Tensor] = None,           # [D, r_out]
+        parent_idx: Optional[torch.Tensor] = None,      # [M] uint8 (for sparse_cone)
+        cone_offsets: Optional[torch.Tensor] = None,    # [257] int32 CSR offsets
+        w_route: Optional[torch.Tensor] = None,         # [256, M] continuous routing weights (for clone_merged)
+        s_g: Optional[torch.Tensor] = None,             # [M] fp32 intrinsic gate std (optional presilu_z_pos)
+        gate_blend: Optional[torch.Tensor] = None,      # [M] fp32 continuous blend in [0, 1]
+        gate_c: float = 0.50,
+        top_k: int = 8,                                 # 256 => smooth all-256 softmax (zero cutoff!)
+        router_temp: float = 1.0,
+        out_scale: float = 1.0,
+    ) -> None:
+        super().__init__()
+        self.gate_c = float(gate_c)
+        self.top_k = int(top_k)
+        self.router_temp = float(router_temp)
+        self.out_scale = float(out_scale)
+        self.has_bneck = (p_in is not None and p_out is not None)
+        self.has_z_shave = (s_g is not None)
+
+        if w_route is not None:
+            self.route_mode = "clone_merged"
+            self.needs_router = True
+        elif parent_idx is not None:
+            self.route_mode = "sparse_cone"
+            self.needs_router = True
+            if cone_offsets is None:
+                p_long = parent_idx.long()
+                order = torch.argsort(p_long, stable=True)
+                w_gate = w_gate[order]
+                w_up = w_up[order]
+                w_down = w_down[:, order]
+                if s_g is not None:
+                    s_g = s_g[order]
+                if gate_blend is not None:
+                    gate_blend = gate_blend[order]
+                p_sorted = p_long[order]
+                cnts = torch.bincount(p_sorted, minlength=256)
+                cone_offsets = torch.zeros(257, dtype=torch.int32)
+                cone_offsets[1:] = torch.cumsum(cnts, dim=0).to(torch.int32)
+                parent_idx = p_sorted.to(torch.uint8)
+        else:
+            self.route_mode = "unwalled"
+            self.needs_router = False
+
+        self.register_buffer("w_gate", w_gate.contiguous())
+        self.register_buffer("w_up", w_up.contiguous())
+        self.register_buffer("w_down", w_down.contiguous())
+        if self.has_bneck:
+            assert p_in is not None and p_out is not None
+            self.register_buffer("p_in", p_in.contiguous())
+            self.register_buffer("p_out", p_out.contiguous())
+        if parent_idx is not None:
+            self.register_buffer("parent_idx", parent_idx.to(torch.uint8).contiguous())
+        if cone_offsets is not None:
+            self.register_buffer("cone_offsets", cone_offsets.to(torch.int32).contiguous())
+        if w_route is not None:
+            self.register_buffer("w_route", w_route.contiguous())
+        if s_g is not None:
+            self.register_buffer("s_g", s_g.float().contiguous())
+        if gate_blend is not None:
+            self.register_buffer("gate_blend", gate_blend.float().contiguous())
+
+    def _gate_act_slice(self, g_pre: torch.Tensor, s0: int = 0, s1: Optional[int] = None) -> torch.Tensor:
+        gf = g_pre.float()
+        if not self.has_z_shave:
+            return F.silu(gf)
+        sg = self.s_g[s0:s1] if s1 is not None else self.s_g
+        sg = sg.clamp_min(1e-4)
+        z = gf / sg
+        c = self.gate_c
+        z_cap = torch.where(z > 0.0, c * torch.tanh(z / c), z)
+        if hasattr(self, "gate_blend"):
+            gb = self.gate_blend[s0:s1] if s1 is not None else self.gate_blend
+            z_sm = z + gb * (z_cap - z)
+        else:
+            z_sm = z_cap
+        return F.silu(sg * z_sm)
+
+    def _route_probs(self, router_logits: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor], Optional[torch.Tensor]]:
+        rl = router_logits.float() / max(self.router_temp, 1e-4)
+        E = int(rl.shape[-1])
+        if self.top_k >= E:
+            return F.softmax(rl, dim=-1), None, None
+        tv, ti = torch.topk(rl, k=self.top_k, dim=-1)
+        tw = F.softmax(tv, dim=-1)
+        return torch.zeros_like(rl).scatter_(1, ti, tw), ti, tw
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        a_out: torch.Tensor,
+        router_logits: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        dt = self.w_gate.dtype
+        xb = x.to(dt)
+        N = int(xb.shape[0])
+        M = int(self.w_gate.shape[0])
+        if M == 0:
+            return torch.zeros_like(x)
+
+        z = F.linear(xb, self.p_in) if self.has_bneck else xb
+        r_out = int(self.w_down.shape[0])
+
+        if self.route_mode == "unwalled":
+            act = self._gate_act_slice(F.linear(z, self.w_gate)) * F.linear(z, self.w_up).float()
+            y_r = F.linear(act.to(dt), self.w_down)
+        elif self.route_mode == "clone_merged":
+            assert router_logits is not None
+            p_full, ti, tw = self._route_probs(router_logits)
+            if ti is not None and tw is not None:
+                s_n = (self.w_route[ti].float() * tw.unsqueeze(-1)).sum(dim=-2)
+            else:
+                s_n = p_full @ self.w_route.float()
+            act = self._gate_act_slice(F.linear(z, self.w_gate)) * F.linear(z, self.w_up).float() * s_n
+            y_r = F.linear(act.to(dt), self.w_down)
+        else:
+            # sparse_cone: blazing-fast CSR decode for Top-K when N <= 8, dense/batched for smooth all-256 or prefill!
+            assert router_logits is not None
+            p_full, ti, tw = self._route_probs(router_logits)
+            if ti is not None and tw is not None and N <= 8 and hasattr(self, "cone_offsets"):
+                offs = self.cone_offsets.tolist()
+                y_r = torch.zeros((N, r_out), dtype=torch.float32, device=xb.device)
+                for n in range(N):
+                    ti_n = ti[n].tolist()
+                    tw_n = tw[n]
+                    zn = z[n : n + 1]
+                    for j, e in enumerate(ti_n):
+                        s0, s1 = offs[e], offs[e + 1]
+                        if s0 >= s1:
+                            continue
+                        a_e = self._gate_act_slice(F.linear(zn, self.w_gate[s0:s1]), s0, s1) * F.linear(zn, self.w_up[s0:s1]).float()
+                        y_r[n : n + 1].add_(F.linear(a_e.to(dt), self.w_down[:, s0:s1]).float() * tw_n[j])
+                y_r = y_r.to(dt)
+            else:
+                s_n = p_full[:, self.parent_idx.long()]
+                act = self._gate_act_slice(F.linear(z, self.w_gate)) * F.linear(z, self.w_up).float() * s_n
+                y_r = F.linear(act.to(dt), self.w_down)
+
+        y = F.linear(y_r, self.p_out).float() if self.has_bneck else y_r.float()
+        if self.out_scale != 1.0:
+            y = y * self.out_scale
+        return y.to(x.dtype)
+
+
+@torch.no_grad()
+def build_pure0tok_rcm_core(
+    core_file: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> Tuple[List[nn.Module], Dict[str, Any]]:
+    """Loader for heterogeneous pure-0-token RCM checkpoints (`zero` / `lr_lin` / `dense_swiglu` / `uniswiglu` / `pure_static_swiglu`)."""
+    t0 = time.time()
+    sd = load_safetensors(str(core_file), device="cpu")
+    R = int(sd["num_layers"].item()) if "num_layers" in sd else 40
+
+    ops: List[nn.Module] = []
+    sh_deltas: List[Optional[torch.Tensor]] = []
+    o_deltas: List[Optional[torch.Tensor]] = []
+    bb_factors: List[Dict[str, Tuple[torch.Tensor, torch.Tensor]]] = []
+    layer_kinds: List[str] = []
+    has_sh = False
+    has_o = False
+    has_bb = False
+    tot_params = 0
+
+    for L in range(R):
+        pfx = f"L{L:02d}."
+        kind_code = int(sd[pfx + "op_kind"].item()) if (pfx + "op_kind") in sd else 0
+        # 0 = zero, 1 = lr_lin, 2 = dense_swiglu, 3 = uniswiglu, 4 = pure_static_swiglu
+        if kind_code == 0:
+            op: nn.Module = ZeroCoreOp()
+            layer_kinds.append("zero")
+        elif kind_code == 1:
+            op = LowRankLinearCoreOp(
+                B=sd[pfx + "lr_B"].to(dtype),
+                A=sd[pfx + "lr_A"].to(dtype),
+                out_scale=float(sd[pfx + "out_scale"].item()) if (pfx + "out_scale") in sd else 1.0,
+            )
+            layer_kinds.append("lr_lin")
+        elif kind_code == 2:
+            op = DenseSwiGLUCoreOp(
+                g_mat=sd[pfx + "ds_g_mat"].to(dtype),
+                u_mat=sd[pfx + "ds_u_mat"].to(dtype),
+                d_mat=sd[pfx + "ds_d_mat"].to(dtype),
+                w0=sd[pfx + "ds_w0"].to(dtype) if (pfx + "ds_w0") in sd else None,
+                w0_B=sd[pfx + "ds_w0_B"].to(dtype) if (pfx + "ds_w0_B") in sd else None,
+                w0_A=sd[pfx + "ds_w0_A"].to(dtype) if (pfx + "ds_w0_A") in sd else None,
+                p_in=sd[pfx + "ds_p_in"].to(dtype) if (pfx + "ds_p_in") in sd else None,
+                p_out=sd[pfx + "ds_p_out"].to(dtype) if (pfx + "ds_p_out") in sd else None,
+                mirror_cap=float(sd[pfx + "mirror_cap"].item()) if (pfx + "mirror_cap") in sd else 0.0,
+                out_scale=float(sd[pfx + "out_scale"].item()) if (pfx + "out_scale") in sd else 1.0,
+            )
+            layer_kinds.append("dense_swiglu")
+        elif kind_code == 3:
+            op = UniSwiGLUCoreOp(
+                w0=sd[pfx + "us_w0"].to(dtype),
+                g_mat=sd[pfx + "us_g_mat"].to(dtype),
+                u_mat=sd[pfx + "us_u_mat"].to(dtype),
+                d_mat=sd[pfx + "us_d_mat"].to(dtype),
+                r_mat=sd[pfx + "us_r_mat"].to(dtype),
+                p_bar=sd[pfx + "us_p_bar"].float(),
+                c_route=sd[pfx + "us_c_route"].float(),
+                inv_pc_rms=float(sd[pfx + "us_inv_pc_rms"].item()),
+                chart_temp=float(sd[pfx + "us_chart_temp"].item()),
+                mirror_cap=float(sd[pfx + "us_mirror_cap"].item()),
+                out_scale=float(sd[pfx + "us_out_scale"].item()) if (pfx + "us_out_scale") in sd else 1.0,
+                p_in=sd[pfx + "us_p_in"].to(dtype) if (pfx + "us_p_in") in sd else None,
+                p_out=sd[pfx + "us_p_out"].to(dtype) if (pfx + "us_p_out") in sd else None,
+            )
+            layer_kinds.append("uniswiglu")
+        elif kind_code == 4:
+            op = PureStaticSwiGLUCoreOp(
+                w_gate=sd[pfx + "ps_w_gate"].to(dtype),
+                w_up=sd[pfx + "ps_w_up"].to(dtype),
+                w_down=sd[pfx + "ps_w_down"].to(dtype),
+                p_in=sd[pfx + "ps_p_in"].to(dtype) if (pfx + "ps_p_in") in sd else None,
+                p_out=sd[pfx + "ps_p_out"].to(dtype) if (pfx + "ps_p_out") in sd else None,
+                parent_idx=sd[pfx + "ps_parent_idx"] if (pfx + "ps_parent_idx") in sd else None,
+                cone_offsets=sd[pfx + "ps_cone_offsets"] if (pfx + "ps_cone_offsets") in sd else None,
+                w_route=sd[pfx + "ps_w_route"].to(dtype) if (pfx + "ps_w_route") in sd else None,
+                s_g=sd[pfx + "ps_s_g"].float() if (pfx + "ps_s_g") in sd else None,
+                gate_blend=sd[pfx + "ps_gate_blend"].float() if (pfx + "ps_gate_blend") in sd else None,
+                gate_c=float(sd[pfx + "ps_gate_c"].item()) if (pfx + "ps_gate_c") in sd else 0.50,
+                top_k=int(sd[pfx + "ps_top_k"].item()) if (pfx + "ps_top_k") in sd else 8,
+                router_temp=float(sd[pfx + "ps_router_temp"].item()) if (pfx + "ps_router_temp") in sd else 1.0,
+                out_scale=float(sd[pfx + "out_scale"].item()) if (pfx + "out_scale") in sd else 1.0,
+            )
+            layer_kinds.append("pure_static_swiglu")
+        else:
+            raise ValueError(f"Unknown op_kind={kind_code} at L{L:02d}")
+        tot_params += sum(b.numel() for b in op.buffers()) + sum(p.numel() for p in op.parameters())
+        ops.append(op)
+
+        if (pfx + "dW_sh_down") in sd:
+            sh_deltas.append(sd[pfx + "dW_sh_down"].to(dtype).contiguous())
+            has_sh = True
+        else:
+            sh_deltas.append(None)
+        if (pfx + "dW_o_proj") in sd:
+            o_deltas.append(sd[pfx + "dW_o_proj"].to(dtype).contiguous())
+            has_o = True
+        else:
+            o_deltas.append(None)
+        layer_bb: Dict[str, Tuple[torch.Tensor, torch.Tensor]] = {}
+        for nm in ("in_proj_qkv", "in_proj_z", "out_proj", "q_proj", "o_proj", "ahc_down", "ahc_up", "mhc_down", "mhc_up"):
+            kb, ka = f"{pfx}bb_{nm}_B", f"{pfx}bb_{nm}_A"
+            if kb in sd and ka in sd:
+                layer_bb[nm] = (sd[kb].to(dtype).contiguous(), sd[ka].to(dtype).contiguous())
+                has_bb = True
+        bb_factors.append(layer_bb)
+
+    meta: Dict[str, Any] = {
+        "core_name": "pure0tok_heterogeneous_rcm",
+        "num_layers": R,
+        "core_params_B": round(tot_params / 1e9, 4),
+        "layer_kinds": {k: layer_kinds.count(k) for k in sorted(set(layer_kinds))},
+        "has_sh_down_coadapt": has_sh,
+        "has_o_proj_coadapt": has_o,
+        "has_bb_lowrank": has_bb,
+        "build_s": round(time.time() - t0, 2),
+    }
+    if has_sh:
+        meta["sh_down_deltas"] = sh_deltas
+    if has_o:
+        meta["o_proj_deltas"] = o_deltas
+    if has_bb:
+        meta["bb_lowrank_factors"] = bb_factors
+    if "vocab_keep_ids" in sd:
+        meta["vocab_keep_ids"] = sd["vocab_keep_ids"].long().contiguous()
+    return ops, meta
+
+
+@torch.no_grad()
+def build_uniswiglu_core(
+    core_file: Path,
+    dtype: torch.dtype = torch.bfloat16,
+) -> Tuple[List[nn.Module], Dict[str, Any]]:
+    t0 = time.time()
+    sd = load_safetensors(str(core_file), device="cpu")
+    R = int(sd["num_layers"].item()) if "num_layers" in sd else 40
+    c_temp_def = float(sd["chart_temp"].item()) if "chart_temp" in sd else 0.75
+    m_cap_def = float(sd["mirror_cap"].item()) if "mirror_cap" in sd else 1.28
+
+    ops: List[nn.Module] = []
+    sh_deltas: List[Optional[torch.Tensor]] = []
+    o_deltas: List[Optional[torch.Tensor]] = []
+    bb_factors: List[Dict[str, Tuple[torch.Tensor, torch.Tensor]]] = []
+    m_a_folds: List[Optional[torch.Tensor]] = []
+    m_m_folds: List[Optional[torch.Tensor]] = []
+    has_sh = False
+    has_o = False
+    has_bb = False
+    has_tr = False
+    tot_params = 0
+    for L in range(R):
+        pfx = f"L{L:02d}."
+        p_in = sd[pfx + "us_p_in"].to(dtype) if (pfx + "us_p_in") in sd else None
+        p_out = sd[pfx + "us_p_out"].to(dtype) if (pfx + "us_p_out") in sd else None
+        c_temp_l = float(sd[pfx + "us_chart_temp"].item()) if (pfx + "us_chart_temp") in sd else c_temp_def
+        m_cap_l = float(sd[pfx + "us_mirror_cap"].item()) if (pfx + "us_mirror_cap") in sd else m_cap_def
+        op = UniSwiGLUCoreOp(
+            w0=sd[pfx + "us_w0"].to(dtype),
+            g_mat=sd[pfx + "us_g_mat"].to(dtype),
+            u_mat=sd[pfx + "us_u_mat"].to(dtype),
+            d_mat=sd[pfx + "us_d_mat"].to(dtype),
+            r_mat=sd[pfx + "us_r_mat"].to(dtype),
+            p_bar=sd[pfx + "us_p_bar"].float(),
+            c_route=sd[pfx + "us_c_route"].float(),
+            inv_pc_rms=float(sd[pfx + "us_inv_pc_rms"].item()),
+            chart_temp=c_temp_l,
+            mirror_cap=m_cap_l,
+            out_scale=float(sd[pfx + "us_out_scale"].item()) if (pfx + "us_out_scale") in sd else 1.0,
+            p_in=p_in,
+            p_out=p_out,
+        )
+        tot_params += sum(b.numel() for b in op.buffers())
+        ops.append(op)
+        if (pfx + "us_dW_sh_down") in sd:
+            sh_deltas.append(sd[pfx + "us_dW_sh_down"].to(dtype).contiguous())
+            has_sh = True
+        else:
+            sh_deltas.append(None)
+        if (pfx + "us_dW_o_proj") in sd:
+            o_deltas.append(sd[pfx + "us_dW_o_proj"].to(dtype).contiguous())
+            has_o = True
+        else:
+            o_deltas.append(None)
+        layer_bb: Dict[str, Tuple[torch.Tensor, torch.Tensor]] = {}
+        for nm in ("in_proj_qkv", "in_proj_z", "out_proj", "q_proj", "o_proj", "ahc_down", "ahc_up", "mhc_down", "mhc_up"):
+            kb, ka = f"{pfx}bb_{nm}_B", f"{pfx}bb_{nm}_A"
+            if kb in sd and ka in sd:
+                layer_bb[nm] = (sd[kb].to(dtype).contiguous(), sd[ka].to(dtype).contiguous())
+                has_bb = True
+        bb_factors.append(layer_bb)
+        if (pfx + "M_a_fold") in sd:
+            m_a_folds.append(sd[pfx + "M_a_fold"].to(dtype).contiguous())
+            has_tr = True
+        else:
+            m_a_folds.append(None)
+        if (pfx + "M_m_fold") in sd:
+            m_m_folds.append(sd[pfx + "M_m_fold"].to(dtype).contiguous())
+            has_tr = True
+        else:
+            m_m_folds.append(None)
+
+    meta: Dict[str, Any] = {
+        "core_name": "uniswiglu_continuous_field",
+        "num_layers": R,
+        "chart_temp": c_temp_def,
+        "mirror_cap": m_cap_def,
+        "core_params_B": round(tot_params / 1e9, 4),
+        "has_sh_down_coadapt": has_sh,
+        "has_o_proj_coadapt": has_o,
+        "has_bb_lowrank": has_bb,
+        "has_preblock_transport": has_tr,
+        "build_s": round(time.time() - t0, 2),
+    }
+    if has_sh:
+        meta["sh_down_deltas"] = sh_deltas
+    if has_o:
+        meta["o_proj_deltas"] = o_deltas
+    if has_bb:
+        meta["bb_lowrank_factors"] = bb_factors
+    if has_tr:
+        meta["M_a_folds"] = m_a_folds
+        meta["M_m_folds"] = m_m_folds
+    return ops, meta
+
+
 @torch.no_grad()
 def load_rcm_core_file(
     core_file: Path,
     dtype: torch.dtype = torch.bfloat16,
 ) -> Tuple[List[nn.Module], Dict[str, Any]]:
-    """Auto-detect and load Subspace Exact-SwiGLU, Direct Exact-SwiGLU, or legacy Tucker RCM `.safetensors`."""
+    """Auto-detect and load UniSwiGLU, UnifiedBilinear, HybridPolyRBF, SoftRouter-SwiGLU, Gated-Bilinear, Exact-SwiGLU, or legacy Tucker RCM."""
     from safetensors import safe_open
 
     p = Path(core_file)
     with safe_open(str(p), framework="pt", device="cpu") as f:
         keys = set(f.keys())
+    if "pure0tok_rcm_v1" in keys or "L00.op_kind" in keys:
+        return build_pure0tok_rcm_core(p, dtype=dtype)
+    if "L00.us_g_mat" in keys:
+        return build_uniswiglu_core(p, dtype=dtype)
+    if "L00.ub_g_mat" in keys:
+        return build_unified_bilinear_core(p, dtype=dtype)
+    if "L00.kr_w_feat" in keys:
+        return build_hybrid_poly_rbf_core(p, dtype=dtype)
+    if "L00.sr_parent_e" in keys:
+        return build_softrouter_swiglu_core(p, dtype=dtype)
+    if "L00.gb_u_mat" in keys:
+        return build_gated_bilinear_core(p, dtype=dtype)
     if "L00.w_gate_r" in keys or "L00.p_in" in keys:
         return build_subspace_swiglu_core(p, dtype=dtype)
     if "L00.w_gate" in keys or "swiglu_mode_code" in keys:
@@ -1277,10 +2417,31 @@ def run_smoke_test() -> None:
     sub_id_diff = float((ys_b - ys_ref).abs().max().item())
     assert sub_id_diff < 1e-5, f"Subspace identity mismatch: {sub_id_diff}"
 
+    # 5. PureStaticSwiGLUCoreOp: verify subspace + presilu_z_pos + CSR vs batch + smooth all-256 + no_dc == 0.0!
+    sg_syn = torch.rand(M_sw) * 0.5 + 0.1
+    gb_syn = torch.rand(M_sw)
+    op_ps = PureStaticSwiGLUCoreOp(
+        wg @ p_in.T, wu @ p_in.T, p_out.T @ wd,
+        p_in=p_in, p_out=p_out, parent_idx=pidx, s_g=sg_syn, gate_blend=gb_syn, gate_c=0.50, top_k=8,
+    )
+    yps_b = op_ps(xs, ao, rlog)
+    yps_b2 = op_ps(xs, ao, rlog)
+    assert float((yps_b - yps_b2).abs().max().item()) == 0.0
+    assert float(op_ps(torch.zeros_like(xs[:1]), ao[:1], rlog[:1]).abs().max().item()) == 0.0
+    yps_0 = op_ps(xs[:1], ao[:1], rlog[:1])
+    ps_csr_diff = float((yps_b[:1] - yps_0).abs().max().item())
+    assert ps_csr_diff < 1e-5, f"PureStaticSwiGLU CSR vs batch mismatch: {ps_csr_diff}"
+    op_ps_sm = PureStaticSwiGLUCoreOp(
+        wg @ p_in.T, wu @ p_in.T, p_out.T @ wd,
+        p_in=p_in, p_out=p_out, parent_idx=pidx, s_g=sg_syn, gate_blend=gb_syn, gate_c=0.50, top_k=256, router_temp=0.45,
+    )
+    assert float((op_ps_sm(xs, ao, rlog) - op_ps_sm(xs, ao, rlog)).abs().max().item()) == 0.0
+
     print(
         f"[core_operators SMOKE PASS — 0 SGD] lin_rel_err={rel_err:.4f} | det=0.0 "
         f"| stream_ple_diff={ple_diff:.1e} | tucker_diff={tucker_diff:.1e} "
-        f"| swiglu_csr_diff={csr_diff:.1e} | sub_csr_diff={sub_csr_diff:.1e} | sub_id_diff={sub_id_diff:.1e}"
+        f"| swiglu_csr_diff={csr_diff:.1e} | sub_csr_diff={sub_csr_diff:.1e} | sub_id_diff={sub_id_diff:.1e} "
+        f"| pure_static_csr_diff={ps_csr_diff:.1e}"
     )
 
 

@@ -247,7 +247,21 @@ def main() -> None:
     del snap_sd
 
     ops, core_meta = load_rcm_core_file(core_path, dtype=model.dtype)
-    model.set_core_ops(ops, ple_absorber=ple_mod, reentry_transport=transport_mod)
+    sh_deltas = core_meta.pop("sh_down_deltas", None)
+    o_deltas = core_meta.pop("o_proj_deltas", None)
+    bb_factors = core_meta.pop("bb_lowrank_factors", None)
+    m_a_folds = core_meta.pop("M_a_folds", None)
+    m_m_folds = core_meta.pop("M_m_folds", None)
+    model.set_core_ops(
+        ops,
+        ple_absorber=ple_mod,
+        reentry_transport=transport_mod,
+        sh_down_deltas=sh_deltas,
+        o_proj_deltas=o_deltas,
+        bb_lowrank_factors=bb_factors,
+        m_a_folds=m_a_folds,
+        m_m_folds=m_m_folds,
+    )
 
     det_err = _check_determinism(model, tokenizer)
     p_break = model.param_breakdown_B()

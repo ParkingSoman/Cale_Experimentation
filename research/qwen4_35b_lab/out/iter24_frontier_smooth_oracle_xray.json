@@ -1,0 +1,750 @@
+{
+  "phase": "iter24_frontier_smooth_oracle_xray",
+  "elapsed_min": 10.23,
+  "mean_scales": {
+    "top8_raw": 1.0,
+    "top8_m128": 1.456,
+    "top8_m250": 1.218,
+    "soft75_m128": 5.159,
+    "soft50_raw": 1.786,
+    "soft35_raw": 0.954,
+    "soft20_raw": 0.554,
+    "soft35_m200": 1.242
+  },
+  "probe_scores": {
+    "O0_Raw_35B_Top8": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.4227,
+        "mean_margin": 0.281
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.7515,
+        "mean_margin": 3.521
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.5149,
+        "mean_margin": 3.927
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 0.875,
+        "mean_prob": 0.8306,
+        "mean_margin": 11.399
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6111,
+        "top1_acc": 0.5556,
+        "mean_prob": 0.563,
+        "mean_margin": 2.576,
+        "top1_collapse_rate": 0.1154,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O1_Top8_Mir128": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4411,
+        "mean_margin": 0.391
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.5,
+        "mean_prob": 0.5022,
+        "mean_margin": 2.698
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.5382,
+        "mean_margin": 2.344
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 0.875,
+        "mean_prob": 0.8381,
+        "mean_margin": 9.172
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.5556,
+        "top1_acc": 0.5556,
+        "mean_prob": 0.4938,
+        "mean_margin": 1.811,
+        "top1_collapse_rate": 0.1154,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O2_Top8_Mir250": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.451,
+        "mean_margin": 0.292
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.7656,
+        "mean_margin": 3.656
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.5828,
+        "mean_margin": 3.646
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 1.0,
+        "mean_prob": 0.9719,
+        "mean_margin": 11.562
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6111,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.5998,
+        "mean_margin": 2.531,
+        "top1_collapse_rate": 0.0769,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O3_Soft_T0.75_Mir128": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.7864,
+        "mean_margin": 4.198
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.7067,
+        "mean_margin": 2.583
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.8543,
+        "mean_margin": 6.708
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 0.5,
+        "mean_prob": 0.5075,
+        "mean_margin": 5.336
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.7222,
+        "top1_acc": 0.7778,
+        "mean_prob": 0.7824,
+        "mean_margin": 4.497,
+        "top1_collapse_rate": 0.0769,
+        "dominant_top1": "'C'"
+      }
+    },
+    "O4_Soft_T0.50_NoCap": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.3632,
+        "mean_margin": 1.761
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.6606,
+        "mean_margin": 3.323
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.6573,
+        "mean_margin": 5.792
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 1.0,
+        "mean_prob": 0.9906,
+        "mean_margin": 11.047
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6111,
+        "mean_prob": 0.5604,
+        "mean_margin": 3.625,
+        "top1_collapse_rate": 0.1154,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O5_Soft_T0.35_NoCap": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.3761,
+        "mean_margin": 2.844
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.3612,
+        "mean_margin": 1.979
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.5894,
+        "mean_margin": 3.573
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 0.75,
+        "mean_prob": 0.7373,
+        "mean_margin": 8.516
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6111,
+        "top1_acc": 0.4444,
+        "mean_prob": 0.4422,
+        "mean_margin": 2.799,
+        "top1_collapse_rate": 0.2692,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O6_Soft_T0.20_NoCap": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.1667,
+        "mean_prob": 0.2199,
+        "mean_margin": 1.438
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.3333,
+        "top1_acc": 0.1667,
+        "mean_prob": 0.1459,
+        "mean_margin": -0.781
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.3872,
+        "mean_margin": 1.146
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 0.375,
+        "mean_prob": 0.3301,
+        "mean_margin": 5.676
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.4444,
+        "top1_acc": 0.2778,
+        "mean_prob": 0.251,
+        "mean_margin": 0.601,
+        "top1_collapse_rate": 0.2692,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O7_Soft_T0.35_Mir200": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.5,
+        "mean_prob": 0.5415,
+        "mean_margin": 3.281
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.5,
+        "mean_prob": 0.5378,
+        "mean_margin": 2.542
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.6459,
+        "mean_margin": 4.729
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.75,
+        "top1_acc": 1.0,
+        "mean_prob": 0.908,
+        "mean_margin": 10.672
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.7222,
+        "top1_acc": 0.5556,
+        "mean_prob": 0.575,
+        "mean_margin": 3.517,
+        "top1_collapse_rate": 0.1154,
+        "dominant_top1": "'**'"
+      }
+    },
+    "O8_Top8_Front_US_Back20": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.6427,
+        "mean_margin": 4.052
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.7261,
+        "mean_margin": 5.979
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4746,
+        "mean_margin": 2.385
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.375,
+        "top1_acc": 0.125,
+        "mean_prob": 0.1228,
+        "mean_margin": 0.508
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6111,
+        "top1_acc": 0.6111,
+        "mean_prob": 0.6145,
+        "mean_margin": 4.139,
+        "top1_collapse_rate": 0.1923,
+        "dominant_top1": "'The'"
+      }
+    },
+    "O9_SoftT050_Front_US_Back20": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.7353,
+        "mean_margin": 5.646
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.6993,
+        "mean_margin": 4.146
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.5585,
+        "mean_margin": 3.802
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.25,
+        "top1_acc": 0.125,
+        "mean_prob": 0.1257,
+        "mean_margin": -0.426
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.6643,
+        "mean_margin": 4.531,
+        "top1_collapse_rate": 0.0769,
+        "dominant_top1": "'C'"
+      }
+    },
+    "O10_SoftT035_Front_US_Back20": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.7826,
+        "mean_margin": 7.26
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.7315,
+        "mean_margin": 3.354
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.474,
+        "mean_margin": 3.271
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.5,
+        "top1_acc": 0.125,
+        "mean_prob": 0.1205,
+        "mean_margin": -0.195
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.6667,
+        "mean_prob": 0.6627,
+        "mean_margin": 4.628,
+        "top1_collapse_rate": 0.1154,
+        "dominant_top1": "'The'"
+      }
+    },
+    "O11_SoftT020_Front_US_Back20": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.8333,
+        "top1_acc": 0.8333,
+        "mean_prob": 0.7335,
+        "mean_margin": 3.448
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.1667,
+        "top1_acc": 0.1667,
+        "mean_prob": 0.1959,
+        "mean_margin": -3.406
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.3333,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.374,
+        "mean_margin": 1.146
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.25,
+        "top1_acc": 0.125,
+        "mean_prob": 0.0778,
+        "mean_margin": 0.09
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.4444,
+        "top1_acc": 0.4444,
+        "mean_prob": 0.4345,
+        "mean_margin": 0.396,
+        "top1_collapse_rate": 0.1154,
+        "dominant_top1": "'The'"
+      }
+    }
+  },
+  "socratic_replies": {
+    "O0_Raw_35B_Top8": {
+      "Seating": {
+        "text": "**Seat 1: Bram, Seat 2: Ciro, Seat 3: Aria.**\n\nFrom Rule 1, Ciro and Aria must occupy adjacent seats with Aria to Ciro's right, giving two options: Ciro in 1/Aria in 2, or Ciro in 2/A",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "# Objects on Planet Nerva\n\nLet me work through this step by step using the rules you've given.\n\n## The Two Rules\n\n1. **Heavy metal objects float upward** (toward the ceiling)\n2. **Silk ribbons anchor objects to the floor**\n\n## What Happens When You",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "## Step-by-Step Trace\n\n| Step | Code     | State After Execution |\n|------|----------|-----------------------|\n| 1    | `a = 7`  | `a = 7`, `b` undefined |\n| 2    | `b = a * 2",
+        "rep4": 0.0
+      },
+      "Python_Slice": {
+        "text": "# Why 40 Is Skipped\n\n`items[:-1]` is **slice notation**, and the `-1` means \"up to (but not including) the last element.\" So it returns `[10, 20, 30]` — 40 is excluded.\n\n```python",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "The capital of Peru is Lima, and the capital of Mongolia is Ulaanbaatar.",
+        "rep4": 0.0
+      }
+    },
+    "O1_Top8_Mir128": {
+      "Seating": {
+        "text": "**Ciro → Seat 1, Aria → Seat 2, Bram → Seat 3.**\n\nRule 1 requires Aria to be immediately right of Ciro, so they occupy consecutive seats (Ciro left, Aria right). That gives two options: Ciro-1/Aria-2 or Ciro-",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "Based on the rules of Planet Nerva, here is the breakdown of what happens to each object:\n\n### 1. Where does each one go?\n\n*   **The Iron Cube:** Since iron is a heavy metal, it is subject to the upward force on this planet. When you release it, the cube",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "Let me trace through this step by step:\n\n1. `a = 7` → a is assigned the value 7\n2. `b = a * 2` → b is assigned the value 7 * 2 = 14\n3. `a = 1` → a is",
+        "rep4": 0.05
+      },
+      "Python_Slice": {
+        "text": "## Why It Skips the Last Element\n\n`items[:-1]` is a **slice** that returns all elements *except* the last one. The `-1` index refers to the last element, so `[:-1]` means \"everything up to (but not including) the last element.\"\n\n```",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "The capital of Peru is Lima, and the capital of Mongolia is Ulaanbaatar.",
+        "rep4": 0.0
+      }
+    },
+    "O2_Top8_Mir250": {
+      "Seating": {
+        "text": "**Seat 1: Bram, Seat 2: Ciro, Seat 3: Aria.**\n\nFrom Rule 1, Ciro and Aria must occupy adjacent seats with Aria to Ciro's right, giving two options: Ciro in 1/Aria in 2, or Ciro in 2/A",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "# Reasoning Through Planet Nerva's Physics\n\nLet me work through this step by step using the rules given.\n\n**The two rules on Planet Nerva:**\n1. Heavy metal objects float **upward** (toward the ceiling).\n2. Silk ribbons anchor objects **down** (to the",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "## Step-by-Step Trace\n\n| Step | Code | State of Variables |\n|------|------|--------------------|\n| 1 | `a = 7` | `a = 7`, `b` undefined |\n| 2 | `b = a * 2` | `a =",
+        "rep4": 0.0
+      },
+      "Python_Slice": {
+        "text": "# Why It Skipped 40\n\n`items[:-1]` is a **slice** that means \"everything *except* the last element.\" The `-1` refers to the last item, and the slice stops *before* it.\n\n```python\nitems = [10, 20,",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "The capital of Peru is Lima, and the capital of Mongolia is Ulaanbaatar.",
+        "rep4": 0.0
+      }
+    },
+    "O3_Soft_T0.75_Mir128": {
+      "Seating": {
+        "text": "## Solution\n\n**Seat 1: Bram**\n**Seat 2: Aria**\n**Seat 3: Ciro**\n\n### Explanation\n\n- **Rule 1** requires Aria to be immediately right of Ciro, so Ciro and Aria must occupy adjacent seats.\n- **Rule 2**",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "# Simulation: Planet Nerva\n\n## Initial State\n\n```\n[floor] �── silk ribbon �── feather\n[ceiling]\n[floor] �── iron cube\n```\n\n## After Release\n\n```\n[ceiling] �── iron cube          ← gravity pulls upward\n[floor] �──",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "b = 7 * 2 = 14\n\nThe final value of b is **14**.\n\nNote: `a` was reassigned to 1 after `b` was computed, so `b` still holds the old value of `a`.",
+        "rep4": 0.0
+      },
+      "Python_Slice": {
+        "text": "`items[:-1]` means \"everything except the last one\" — it's a negative index. So you get `[10, 20, 30]`.\n\nFix: `items[:-1]` → `items`\n\n```python\nitems = [10, 20,",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "Peru's capital is Lima, and Mongolia's capital is Ulaanog.",
+        "rep4": 0.0
+      }
+    },
+    "O4_Soft_T0.50_NoCap": {
+      "Seating": {
+        "text": "**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nRule 1 forces Aria and Ciro to be adjacent, so they occupy either (1,2) or (2,3). Rule 2 eliminates Bram from seat 2, so the pair must be in",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "## The Scenario on Planet Nerva\n\n**Initial state:**\n- **Iron cube** (released alone): floats **upward** toward the ceiling — heavy metal objects naturally rise in Nerva's inverted gravity environment.\n- **Feather** (tied to silk ribbon): stays **anchored to the floor",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "## Step-by-Step Trace\n\n| Step | Code | Result |\n|------|------|--------|\n| 1 | `a = 7` | `a` is assigned the value **7** |\n| 2 | `b = a * 2` | `b` is assigned",
+        "rep4": 0.0
+      },
+      "Python_Slice": {
+        "text": "`items[:-1]` is a slice that excludes the last element. In Python slicing, `-1` refers to the last item, so `[:-1]` means \"everything up to but not including the last element.\"\n\n**Fix:** just use `items` directly:\n\n```python\nfor x in",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "The capital of Peru is Lima, and the capital of Mongolia is Ulaanbaatar.",
+        "rep4": 0.0
+      }
+    },
+    "O5_Soft_T0.35_NoCap": {
+      "Seating": {
+        "text": "Here is the step-by-step deduction:\n\n1.  **Analyze Rule 1**: \"Aria sits immediately right of Ciro.\" This means Ciro and Aria must be adjacent, with Ciro on the left and Aria on the right. There are two possible pairs for this arrangement:\n    *",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "Based on the physics described for Planet Nerva:\n\n**1. Where does each one go?**\n*   **The Iron Cube:** Because it is a heavy metal object, it will immediately **float upward toward the ceiling**.\n*   **The Feather:** Because it is tied to a silk ribbon (which acts",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "**Step-by-step trace:**\n\n1. `a = 7` → `a` is now **7**\n2. `b = a * 2` → `b` is computed as `7 * 2 = **14**`\n3. `a = 1` → `",
+        "rep4": 0.0
+      },
+      "Python_Slice": {
+        "text": "The reason your code skipped the last element is that Python's slice notation `[start:stop]` extracts elements from `start` up to, but **not including**, `stop`.\n\nIn your case, `items[:-1]` means \"take everything from the beginning up to, but excluding, the last element",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "The capital of Peru is Lima, and the capital of Mongolia is Ulaanbaatar.",
+        "rep4": 0.0
+      }
+    },
+    "O6_Soft_T0.20_NoCap": {
+      "Seating": {
+        "text": "**Short answer:**\n- Seat 1: Ciro\n- Seat 2: Aria\n- Seat 3: Bram\n\n**Reasoning:**\nRule 1 means Ciro and Aria must be side by side, with Aria on the right. So the only possible adjacent pairs are (1,2)",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "On Planet Nerva, the iron cube will float upward toward the ceiling, while the feather will be anchored to the floor by the silk ribbon. If you cut the silk ribbon, the feather will also float upward toward the ceiling, as it will no longer be anchored by the ribbon.",
+        "rep4": 0.043
+      },
+      "Python_7x2": {
+        "text": "To trace the Python snippet step by step:\n\n1. `a = 7` → assigns the value 7 to variable `a`\n2. `b = a * 2` → assigns the value of `a` (which is 7) multiplied by 2 to variable `b`",
+        "rep4": 0.026
+      },
+      "Python_Slice": {
+        "text": "Your slice `items[:-1]` means \"everything up to (but not including) the last element.\" So it's grabbing `[10, 20, 30]` and leaving out `40`.\n\n**Why it does that:** Python slices use an exclusive end index. `[:-1",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "Thinking Process: The question asks for the capitals of Peru and Mongolia. Since this is a closed-book exercise, I should rely on my own knowledge. Let me think through what I know:\n\n- Peru's capital: Lima (Peru is in South America, and Lima is the coastal capital city where the government sits",
+        "rep4": 0.0
+      }
+    },
+    "O7_Soft_T0.35_Mir200": {
+      "Seating": {
+        "text": "## Solution\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram**\n\n**Reasoning:**\n- Rule 1 requires Aria to be immediately right of Ciro, so Ciro and Aria must occupy consecutive seats (Ciro in seat 1 and Aria in seat",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "## The Setup\n\nOn Planet Nerva, the \"gravity\" is inverted for dense materials: heavy metal objects are buoyed upward toward the ceiling, while light, flexible things like silk ribbons behave as anchors that hold objects down to the floor.\n\n## The Iron Cube\n\nReleased alone, the iron cube immediately floats",
+        "rep4": 0.0
+      },
+      "Python_7x2": {
+        "text": "# Tracing the Code\n\n## Step-by-Step Execution\n\n| Step | Operation | Result |\n|------|-----------|--------|\n| 1 | `a = 7` | `a = 7` |\n| 2 | `b = a * 2` → `b =",
+        "rep4": 0.059
+      },
+      "Python_Slice": {
+        "text": "Your slice `items[:-1]` means \"everything except the last element.\"\n\nIn Python slicing:\n- `items[:-1]` → excludes the last item (returns `[10, 20, 30]`)\n- `items[:]` → includes everything (returns `[10,",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "The capital of Peru is Lima, and the capital of Mongolia is Ulaanbaatar (Ulaanbaator).",
+        "rep4": 0.0
+      }
+    },
+    "O8_Top8_Front_US_Back20": {
+      "Seating": {
+        "text": "Ciro sits in seat 1, Aria sits in seat 2, and Bram sits in seat 3.\n\nRule 1: Aria is immediately right of Ciro → Ciro = seat 1, Aria = seat 2.\nRule 2: Bram is not seat 2 → Bram = seat",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "The iron cube goes upward toward the ceiling.\n\nThe feather goes downward toward the floor.\n\nIf you cut the silk ribbon, the feather goes upward toward the ceiling.\n\nThis is because silk ribbons anchor objects to the floor, while heavy metal objects float upward toward the ceiling. The feather tied to a silk ribbon",
+        "rep4": 0.098
+      },
+      "Python_7x2": {
+        "text": "The final value of b is 7.\n\nStep 1: a = 7\nStep 2: b = a * 2 = 7\nStep 3: a = 1\nStep 4: print(b) = 7\nStep 5: b = 7\nStep",
+        "rep4": 0.0
+      },
+      "Python_Slice": {
+        "text": "The `items[:-1]` is a slice that removes the last item. So you will print the items in the list without the last item.\n\nThe `items[:-1]` is a slice that removes the last item. So you will print the items in the list without the last item.\n\nThe `",
+        "rep4": 0.467
+      },
+      "Trivia_Check": {
+        "text": "Peru is the capital of Mongolia.\n\nThe capital of Peru is the capital of Mongolia.\n\nThe capital of Peru is the capital of Mongolia.\n\nThe capital of Peru is the capital of Mongolia.\n\nThe capital of Peru is the capital of Mongolia.\n\nThe capital of Peru is the capital of Mongolia.",
+        "rep4": 0.812
+      }
+    },
+    "O9_SoftT050_Front_US_Back20": {
+      "Seating": {
+        "text": "Aaria sits in seat 1, Bram sits in seat 3, and Ciro sits in seat 2.\n\nRule 1 is mandatory because Aria must sit immediately right of Ciro, so Ciro sits in seat 1 and Aria sits in seat 2. Rule 2 is mandatory because Bram must",
+        "rep4": 0.068
+      },
+      "Nerva": {
+        "text": "The iron cube goes upward toward the ceiling.\n\nThe feather goes downward toward the floor.\n\nIf you cut the silk ribbon, the feather goes upward toward the ceiling.",
+        "rep4": 0.08
+      },
+      "Python_7x2": {
+        "text": "b = 7\nprint(b) = 7\na = 1\nprint(b = 7\nprint(b = 7\nprint(b = 7\nprint(b = 7\nprint(b = 7\nprint(b = 7\nprint(b = 7\nprint(b = 7",
+        "rep4": 0.6
+      },
+      "Python_Slice": {
+        "text": "The `items[:-1]` is a slice that removes the last item.\n\nSo you can use `items[-1` or `items[-2` or `items[:-2` or `items[-1]` or `items[-2]` or `items[:-1]` or `items[-1",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "Peru is the capital of Mongolia.",
+        "rep4": 0.0
+      }
+    },
+    "O10_SoftT035_Front_US_Back20": {
+      "Seating": {
+        "text": "Aaria sits in seat 1, Bram sits in seat 2, and Ciro sits in seat 3.\n\nRule 1 is only valid because Aria sits immediately right of Ciro, which means Ciro sits in seat 1 and Aria sits in seat 2. Rule 2 is only valid because",
+        "rep4": 0.045
+      },
+      "Nerva": {
+        "text": "The iron cube goes upward toward the ceiling, while the feather goes downward toward the floor. If you cut the silk ribbon, the feather goes upward toward the ceiling.",
+        "rep4": 0.038
+      },
+      "Python_7x2": {
+        "text": "b = 7 * 2 = 2\na = 1\nprint(b) = 2\nFinal value of b = 2\nExplanation:\na = 7\nb = a * 2 = 7 * 2 = 2\na = 1\nprint(b =",
+        "rep4": 0.167
+      },
+      "Python_Slice": {
+        "text": "The `items[:-1]` is a slice, which means it will take the last item. So you will print the last item.\n\nExample:\n```python\nitems = [10, 20, 30, 40]\nfor x in items[:-1]: print(x)",
+        "rep4": 0.0
+      },
+      "Trivia_Check": {
+        "text": "Peru is the capital of Peru, and Mongolia is the capital of Mongolia.",
+        "rep4": 0.1
+      }
+    },
+    "O11_SoftT020_Front_US_Back20": {
+      "Seating": {
+        "text": "Aaria sits in seat 1, Bram sits in seat 2, and Ciro sits in seat 3.\n\nRule 1 is Aria right of Ciro, so Aria must be seat 1 and Ciro must be seat 2. Rule 2 is Bram not in seat 2, so Bram",
+        "rep4": 0.0
+      },
+      "Nerva": {
+        "text": "The iron cube goes upward toward the ceiling, while the feather goes downward toward the floor. The silk ribbon is anchored to the floor, so the feather stays on the floor. If you cut the silk ribbon, the feather goes upward toward the ceiling.\n\nThe iron cube goes upward toward the ceiling, while the feather goes",
+        "rep4": 0.189
+      },
+      "Python_7x2": {
+        "text": "b = 7 * 2 = 2\na = 1\nprint(b) = 2\nFinal value of b = 2\nAnswer: b = 2\nFinal value of b = 2\nAnswer: b = 2\nFinal value of b = 2\nAnswer: b",
+        "rep4": 0.447
+      },
+      "Python_Slice": {
+        "text": "The `items[:-1]` is a slice, which means you will get the last item.\n\nThe `items[:-1]` is a slice, which means you will get the last item.\n\nThe `items[:-1]` is a slice, which means you will get the last item.\n\nThe",
+        "rep4": 0.649
+      },
+      "Trivia_Check": {
+        "text": "Peru is the capital of the Amazon, and Mongolia is the capital of the mountain.\n\nThe capital of Peru is the Amazon, and the capital of Mongolia is the mountain.\n\nThe capital of Peru is the Amazon, and the capital of Mongolia is the mountain.\n\nThe capital of Peru is the Amazon, and",
+        "rep4": 0.48
+      }
+    }
+  }
+}

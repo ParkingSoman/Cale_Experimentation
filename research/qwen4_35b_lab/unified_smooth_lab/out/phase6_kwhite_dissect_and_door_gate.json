@@ -1,0 +1,5185 @@
+{
+  "phase": "phase6_kwhite_dissect_and_door_gate",
+  "elapsed_s": 1103.3,
+  "part0_0tok_kwhite_dissection": {
+    "elapsed_s": 6.09,
+    "kwhite_off_over_diag_frob_mean": 0.0549,
+    "kwhite_off_over_diag_frob_max": 0.1265,
+    "kwhite_diag_max_over_min_median": 3.28,
+    "kwhite_diag_max_over_min_max": 306.28,
+    "spearman_Q96_leverage_vs_diag_Eiso_mean": 0.9706,
+    "spearman_Q96_leverage_vs_diag_Eiso_min": 0.916,
+    "global_rho_Biso_vs_Hash": -0.0295,
+    "global_rho_Biso_vs_AttnCoup": -0.3159,
+    "global_rho_Hash_vs_AttnCoup": -0.0408,
+    "B_iso_quantiles_10_50_90": [
+      4.9056,
+      7.6604,
+      13.4114
+    ],
+    "H_hash_quantiles_10_50_90": [
+      4.4347,
+      22.356,
+      152.2916
+    ],
+    "A_coup_quantiles_10_50_90": [
+      0.9755,
+      1.0344,
+      1.1108
+    ]
+  },
+  "part2_global_swiglu_door_existence_gate": {
+    "elapsed_s": 14.2,
+    "n_active_doors": 438281,
+    "oracle_existence_upper_bound": {
+      "triv_mass_on_zero_core_doors": 0.3559,
+      "core_mass_on_zero_triv_doors": 0.2117,
+      "triv_mass_on_sel_ge_080": 0.5514,
+      "core_cost_if_drop_sel_ge_080": 0.0194,
+      "triv_mass_on_sel_ge_050": 0.7966,
+      "core_cost_if_drop_sel_ge_050": 0.1577,
+      "jaccard_triv_vs_core": {
+        "top_1pct": 0.1399,
+        "top_5pct": 0.2077,
+        "top_10pct": 0.2405
+      }
+    },
+    "gate2_0tok_door_geometry_rho_vs_triv_selectivity": {
+      "rho_expert_B_iso": -0.079,
+      "rho_door_hash_sharpness": 0.1571,
+      "rho_door_lm_over_attn_ratio": -0.0636,
+      "rho_door_wlm_kurtosis": 0.1508,
+      "rho_door_kv_alignment": 0.1343
+    }
+  },
+  "part1_sparse_1dof_sweep": {
+    "00_Raw_35B": {
+      "elapsed_s": 38.9,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.9803,
+          "margin": 15.95,
+          "choice": "5/5",
+          "ent0": 0.16
+        },
+        "triv_ml": {
+          "seq_p": 0.8453,
+          "margin": 11.35,
+          "choice": "5/5",
+          "ent0": 0.77
+        },
+        "two_hop_triv": {
+          "seq_p": 0.6956,
+          "margin": 6.69,
+          "choice": "2/2",
+          "ent0": 0.74
+        },
+        "openbook": {
+          "seq_p": 0.9597,
+          "margin": 16.92,
+          "choice": "2/2",
+          "ent0": 0.37
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.854,
+          "margin": 11.49,
+          "choice": "4/4",
+          "ent0": 0.54
+        },
+        "syntax_eos": {
+          "seq_p": 0.9599,
+          "margin": 13.19,
+          "choice": "2/2",
+          "ent0": 0.54
+        },
+        "triv_pad": {
+          "seq_p": 0.1522,
+          "margin": 8.34,
+          "choice": "1/1",
+          "ent0": 2.19
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Qu",
+          "top1_id": 2114,
+          "tgt_seq_p": 0.9939,
+          "seq_margin": 17.47,
+          "seq_choice": 1,
+          "ent0": 0.046
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.9903,
+          "seq_margin": 17.066,
+          "seq_choice": 1,
+          "ent0": 0.112
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "Gold",
+          "top1_id": 24629,
+          "tgt_seq_p": 0.977,
+          "seq_margin": 12.563,
+          "seq_choice": 1,
+          "ent0": 0.168
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "George",
+          "top1_id": 37663,
+          "tgt_seq_p": 0.9445,
+          "seq_margin": 18.402,
+          "seq_choice": 1,
+          "ent0": 0.421
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.9956,
+          "seq_margin": 14.225,
+          "seq_choice": 1,
+          "ent0": 0.038
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "Sh",
+          "top1_id": 1948,
+          "tgt_seq_p": 0.5012,
+          "seq_margin": 11.818,
+          "seq_choice": 1,
+          "ent0": 1.423
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "Á",
+          "top1_id": 42254,
+          "tgt_seq_p": 0.9116,
+          "seq_margin": 5.446,
+          "seq_choice": 1,
+          "ent0": 1.552
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Berlin",
+          "top1_id": 91149,
+          "tgt_seq_p": 0.9895,
+          "seq_margin": 14.584,
+          "seq_choice": 1,
+          "ent0": 0.093
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "東京",
+          "top1_id": 115197,
+          "tgt_seq_p": 0.9945,
+          "seq_margin": 10.438,
+          "seq_choice": 1,
+          "ent0": 0.052
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "巴黎",
+          "top1_id": 109705,
+          "tgt_seq_p": 0.8298,
+          "seq_margin": 14.469,
+          "seq_choice": 1,
+          "ent0": 0.722
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.9644,
+          "seq_margin": 10.875,
+          "seq_choice": 1,
+          "ent0": 0.185
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "P",
+          "top1_id": 47,
+          "tgt_seq_p": 0.4267,
+          "seq_margin": 2.5,
+          "seq_choice": 1,
+          "ent0": 1.302
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.9394,
+          "seq_margin": 26.521,
+          "seq_choice": 1,
+          "ent0": 0.592
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.9799,
+          "seq_margin": 7.313,
+          "seq_choice": 1,
+          "ent0": 0.146
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "8",
+          "top1_id": 23,
+          "tgt_seq_p": 0.9944,
+          "seq_margin": 9.149,
+          "seq_choice": 1,
+          "ent0": 0.044
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.9825,
+          "seq_margin": 13.196,
+          "seq_choice": 1,
+          "ent0": 0.179
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "7",
+          "top1_id": 22,
+          "tgt_seq_p": 0.9027,
+          "seq_margin": 13.438,
+          "seq_choice": 1,
+          "ent0": 0.343
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "7",
+          "top1_id": 22,
+          "tgt_seq_p": 0.5363,
+          "seq_margin": 10.189,
+          "seq_choice": 1,
+          "ent0": 1.604
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.9237,
+          "seq_margin": 11.883,
+          "seq_choice": 1,
+          "ent0": 1.056
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "<|im_end|>",
+          "top1_id": 248046,
+          "tgt_seq_p": 0.9961,
+          "seq_margin": 14.5,
+          "seq_choice": 1,
+          "ent0": 0.029
+        },
+        {
+          "id": "PAD_Ecuador2200",
+          "regime": "triv_pad",
+          "top1": "Qu",
+          "top1_id": 2114,
+          "tgt_seq_p": 0.1522,
+          "seq_margin": 8.339,
+          "seq_choice": 1,
+          "ent0": 2.188
+        }
+      ]
+    },
+    "D0_Rand_RouterMask_r96": {
+      "elapsed_s": 26.5,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0586,
+          "margin": 4.94,
+          "choice": "5/5",
+          "ent0": 2.84
+        },
+        "triv_ml": {
+          "seq_p": 0.1415,
+          "margin": 5.47,
+          "choice": "4/5",
+          "ent0": 3.15
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0012,
+          "margin": -3.75,
+          "choice": "0/2",
+          "ent0": 3.05
+        },
+        "openbook": {
+          "seq_p": 0.4522,
+          "margin": 15.24,
+          "choice": "2/2",
+          "ent0": 2.57
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0091,
+          "margin": 0.64,
+          "choice": "2/4",
+          "ent0": 2.95
+        },
+        "syntax_eos": {
+          "seq_p": 0.3268,
+          "margin": 6.22,
+          "choice": "2/2",
+          "ent0": 2.11
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Capital",
+          "top1_id": 61445,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 3.169,
+          "seq_choice": 1,
+          "ent0": 1.947
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.984,
+          "seq_choice": 1,
+          "ent0": 2.234
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0055,
+          "seq_margin": 2.876,
+          "seq_choice": 1,
+          "ent0": 4.71
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 8.493,
+          "seq_choice": 1,
+          "ent0": 2.824
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.2874,
+          "seq_margin": 9.195,
+          "seq_choice": 1,
+          "ent0": 2.506
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 7.137,
+          "seq_choice": 1,
+          "ent0": 4.132
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "Africa",
+          "top1_id": 71090,
+          "tgt_seq_p": 0.638,
+          "seq_margin": 2.27,
+          "seq_choice": 1,
+          "ent0": 1.52
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0691,
+          "seq_margin": 12.697,
+          "seq_choice": 1,
+          "ent0": 3.16
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -0.041,
+          "seq_choice": 0,
+          "ent0": 3.163
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "法",
+          "top1_id": 95892,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 5.266,
+          "seq_choice": 1,
+          "ent0": 3.789
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0017,
+          "seq_margin": -4.5,
+          "seq_choice": 0,
+          "ent0": 2.517
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0007,
+          "seq_margin": -3.0,
+          "seq_choice": 0,
+          "ent0": 3.577
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.5112,
+          "seq_margin": 17.284,
+          "seq_choice": 1,
+          "ent0": 2.199
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.3932,
+          "seq_margin": 13.199,
+          "seq_choice": 1,
+          "ent0": 2.947
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0008,
+          "seq_margin": -2.67,
+          "seq_choice": 0,
+          "ent0": 2.653
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.014,
+          "seq_margin": 4.73,
+          "seq_choice": 1,
+          "ent0": 1.985
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "Alice",
+          "top1_id": 59605,
+          "tgt_seq_p": 0.0157,
+          "seq_margin": 1.062,
+          "seq_choice": 1,
+          "ent0": 3.073
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0059,
+          "seq_margin": -0.566,
+          "seq_choice": 0,
+          "ent0": 4.072
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.6302,
+          "seq_margin": 10.693,
+          "seq_choice": 1,
+          "ent0": 2.652
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n\n",
+          "top1_id": 271,
+          "tgt_seq_p": 0.0235,
+          "seq_margin": 1.75,
+          "seq_choice": 1,
+          "ent0": 1.569
+        }
+      ]
+    },
+    "D1_Diag_RouterMask_r96": {
+      "elapsed_s": 25.0,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0002,
+          "margin": 3.33,
+          "choice": "4/5",
+          "ent0": 3.49
+        },
+        "triv_ml": {
+          "seq_p": 0.0105,
+          "margin": 4.62,
+          "choice": "4/5",
+          "ent0": 5.48
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0347,
+          "margin": -4.34,
+          "choice": "0/2",
+          "ent0": 2.55
+        },
+        "openbook": {
+          "seq_p": 0.1627,
+          "margin": 13.6,
+          "choice": "2/2",
+          "ent0": 1.28
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.1571,
+          "margin": 7.04,
+          "choice": "4/4",
+          "ent0": 2.45
+        },
+        "syntax_eos": {
+          "seq_p": 0.2329,
+          "margin": 8.31,
+          "choice": "2/2",
+          "ent0": 2.42
+        },
+        "triv_pad": {
+          "seq_p": 0.004,
+          "margin": 10.026,
+          "choice": "1/1",
+          "ent0": 2.763
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "E",
+          "top1_id": 36,
+          "tgt_seq_p": 0.0009,
+          "seq_margin": 6.327,
+          "seq_choice": 1,
+          "ent0": 2.244
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 2.142,
+          "seq_choice": 1,
+          "ent0": 2.46
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -3.777,
+          "seq_choice": 0,
+          "ent0": 4.699
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "In",
+          "top1_id": 623,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 11.504,
+          "seq_choice": 1,
+          "ent0": 3.643
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.471,
+          "seq_choice": 1,
+          "ent0": 4.383
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0024,
+          "seq_margin": 14.221,
+          "seq_choice": 1,
+          "ent0": 6.568
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0006,
+          "seq_margin": 2.42,
+          "seq_choice": 1,
+          "ent0": 3.328
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.001,
+          "seq_margin": 4.653,
+          "seq_choice": 1,
+          "ent0": 6.87
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "日本",
+          "top1_id": 98823,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.711,
+          "seq_choice": 0,
+          "ent0": 3.018
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "巴黎",
+          "top1_id": 109705,
+          "tgt_seq_p": 0.0484,
+          "seq_margin": 4.531,
+          "seq_choice": 1,
+          "ent0": 7.63
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "P",
+          "top1_id": 47,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -8.438,
+          "seq_choice": 0,
+          "ent0": 2.402
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "C",
+          "top1_id": 34,
+          "tgt_seq_p": 0.0693,
+          "seq_margin": -0.25,
+          "seq_choice": 0,
+          "ent0": 2.691
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.2619,
+          "seq_margin": 18.977,
+          "seq_choice": 1,
+          "ent0": 0.391
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0634,
+          "seq_margin": 8.227,
+          "seq_choice": 1,
+          "ent0": 2.166
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "8",
+          "top1_id": 23,
+          "tgt_seq_p": 0.6104,
+          "seq_margin": 9.896,
+          "seq_choice": 1,
+          "ent0": 1.746
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0057,
+          "seq_margin": 7.744,
+          "seq_choice": 1,
+          "ent0": 4.034
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "Alice",
+          "top1_id": 59605,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 2.688,
+          "seq_choice": 1,
+          "ent0": 0.677
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0121,
+          "seq_margin": 7.851,
+          "seq_choice": 1,
+          "ent0": 3.337
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.1718,
+          "seq_margin": 4.801,
+          "seq_choice": 1,
+          "ent0": 3.307
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n\n",
+          "top1_id": 271,
+          "tgt_seq_p": 0.294,
+          "seq_margin": 11.813,
+          "seq_choice": 1,
+          "ent0": 1.53
+        }
+      ]
+    },
+    "D2_Diag_PostRenorm_r96": {
+      "elapsed_s": 35.1,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0,
+          "margin": 5.95,
+          "choice": "3/5",
+          "ent0": 4.77
+        },
+        "triv_ml": {
+          "seq_p": 0.0,
+          "margin": 2.25,
+          "choice": "4/5",
+          "ent0": 6.08
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0,
+          "margin": 1.27,
+          "choice": "1/2",
+          "ent0": 0.55
+        },
+        "openbook": {
+          "seq_p": 0.0,
+          "margin": 11.16,
+          "choice": "2/2",
+          "ent0": 3.57
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.003,
+          "margin": 3.49,
+          "choice": "3/4",
+          "ent0": 4.0
+        },
+        "syntax_eos": {
+          "seq_p": 0.104,
+          "margin": 3.92,
+          "choice": "2/2",
+          "ent0": 3.71
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.312,
+          "seq_choice": 1,
+          "ent0": 4.685
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 8.082,
+          "seq_choice": 1,
+          "ent0": 7.077
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.613,
+          "seq_choice": 0,
+          "ent0": 3.259
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 18.02,
+          "seq_choice": 1,
+          "ent0": 5.127
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.067,
+          "seq_choice": 0,
+          "ent0": 3.709
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "Un",
+          "top1_id": 1743,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 5.523,
+          "seq_choice": 1,
+          "ent0": 6.093
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "Ray",
+          "top1_id": 28232,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 1.067,
+          "seq_choice": 1,
+          "ent0": 4.374
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "If",
+          "top1_id": 2592,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.771,
+          "seq_choice": 1,
+          "ent0": 5.45
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "《",
+          "top1_id": 26076,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.3,
+          "seq_choice": 0,
+          "ent0": 7.212
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 4.201,
+          "seq_choice": 1,
+          "ent0": 7.277
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "<think>",
+          "top1_id": 248068,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.125,
+          "seq_choice": 0,
+          "ent0": 0.078
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": " ",
+          "top1_id": 220,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.656,
+          "seq_choice": 1,
+          "ent0": 1.028
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "This",
+          "top1_id": 1919,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 17.523,
+          "seq_choice": 1,
+          "ent0": 3.468
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "Okay",
+          "top1_id": 31248,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 4.803,
+          "seq_choice": 1,
+          "ent0": 3.666
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "Wait",
+          "top1_id": 13784,
+          "tgt_seq_p": 0.0039,
+          "seq_margin": 5.488,
+          "seq_choice": 1,
+          "ent0": 2.298
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": " ",
+          "top1_id": 220,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.935,
+          "seq_choice": 0,
+          "ent0": 3.183
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "2",
+          "top1_id": 17,
+          "tgt_seq_p": 0.0036,
+          "seq_margin": 2.906,
+          "seq_choice": 1,
+          "ent0": 6.642
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.0044,
+          "seq_margin": 7.484,
+          "seq_choice": 1,
+          "ent0": 3.862
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "tl",
+          "top1_id": 11212,
+          "tgt_seq_p": 0.0024,
+          "seq_margin": 4.719,
+          "seq_choice": 1,
+          "ent0": 5.166
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "5",
+          "top1_id": 20,
+          "tgt_seq_p": 0.2056,
+          "seq_margin": 3.125,
+          "seq_choice": 1,
+          "ent0": 2.261
+        }
+      ]
+    },
+    "D3_Diag_PostNoRen_r96": {
+      "elapsed_s": 32.0,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0002,
+          "margin": 3.7,
+          "choice": "5/5",
+          "ent0": 6.12
+        },
+        "triv_ml": {
+          "seq_p": 0.0005,
+          "margin": 4.47,
+          "choice": "5/5",
+          "ent0": 7.54
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0015,
+          "margin": -4.47,
+          "choice": "0/2",
+          "ent0": 5.81
+        },
+        "openbook": {
+          "seq_p": 0.024,
+          "margin": 11.58,
+          "choice": "2/2",
+          "ent0": 5.59
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.027,
+          "margin": 3.82,
+          "choice": "4/4",
+          "ent0": 3.29
+        },
+        "syntax_eos": {
+          "seq_p": 0.1637,
+          "margin": 6.63,
+          "choice": "2/2",
+          "ent0": 3.67
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0004,
+          "seq_margin": 4.181,
+          "seq_choice": 1,
+          "ent0": 6.001
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 4.673,
+          "seq_choice": 1,
+          "ent0": 5.331
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 0.273,
+          "seq_choice": 1,
+          "ent0": 7.341
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 7.416,
+          "seq_choice": 1,
+          "ent0": 6.049
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 1.955,
+          "seq_choice": 1,
+          "ent0": 5.901
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0012,
+          "seq_margin": 11.8,
+          "seq_choice": 1,
+          "ent0": 7.879
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 1.041,
+          "seq_choice": 1,
+          "ent0": 7.404
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Was",
+          "top1_id": 25202,
+          "tgt_seq_p": 0.001,
+          "seq_margin": 6.131,
+          "seq_choice": 1,
+          "ent0": 7.904
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 0.147,
+          "seq_choice": 1,
+          "ent0": 9.127
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 3.236,
+          "seq_choice": 1,
+          "ent0": 5.408
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": -6.187,
+          "seq_choice": 0,
+          "ent0": 5.794
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0029,
+          "seq_margin": -2.75,
+          "seq_choice": 0,
+          "ent0": 5.827
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.016,
+          "seq_margin": 16.25,
+          "seq_choice": 1,
+          "ent0": 5.764
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0321,
+          "seq_margin": 6.912,
+          "seq_choice": 1,
+          "ent0": 5.424
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "4",
+          "top1_id": 19,
+          "tgt_seq_p": 0.0513,
+          "seq_margin": 0.185,
+          "seq_choice": 1,
+          "ent0": 1.015
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "##",
+          "top1_id": 550,
+          "tgt_seq_p": 0.0054,
+          "seq_margin": 4.944,
+          "seq_choice": 1,
+          "ent0": 3.11
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "3",
+          "top1_id": 18,
+          "tgt_seq_p": 0.022,
+          "seq_margin": 2.75,
+          "seq_choice": 1,
+          "ent0": 3.9
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "</think>",
+          "top1_id": 248069,
+          "tgt_seq_p": 0.0294,
+          "seq_margin": 7.41,
+          "seq_choice": 1,
+          "ent0": 5.124
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.2535,
+          "seq_margin": 5.693,
+          "seq_choice": 1,
+          "ent0": 5.286
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n",
+          "top1_id": 198,
+          "tgt_seq_p": 0.0738,
+          "seq_margin": 7.562,
+          "seq_choice": 1,
+          "ent0": 2.055
+        }
+      ]
+    },
+    "D4_Cwhite_CorrOnly_r96": {
+      "elapsed_s": 76.2,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.7263,
+          "margin": 11.56,
+          "choice": "4/5",
+          "ent0": 0.61
+        },
+        "triv_ml": {
+          "seq_p": 0.4185,
+          "margin": 10.89,
+          "choice": "5/5",
+          "ent0": 1.69
+        },
+        "two_hop_triv": {
+          "seq_p": 0.9777,
+          "margin": 12.53,
+          "choice": "2/2",
+          "ent0": 0.15
+        },
+        "openbook": {
+          "seq_p": 0.8566,
+          "margin": 20.78,
+          "choice": "2/2",
+          "ent0": 0.82
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.9342,
+          "margin": 11.89,
+          "choice": "4/4",
+          "ent0": 0.35
+        },
+        "syntax_eos": {
+          "seq_p": 0.9043,
+          "margin": 8.97,
+          "choice": "2/2",
+          "ent0": 0.84
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Qu",
+          "top1_id": 2114,
+          "tgt_seq_p": 0.8969,
+          "seq_margin": 19.666,
+          "seq_choice": 1,
+          "ent0": 0.511
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.9909,
+          "seq_margin": 15.441,
+          "seq_choice": 1,
+          "ent0": 0.075
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0004,
+          "seq_margin": -1.624,
+          "seq_choice": 0,
+          "ent0": 1.504
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "George",
+          "top1_id": 37663,
+          "tgt_seq_p": 0.7883,
+          "seq_margin": 11.822,
+          "seq_choice": 1,
+          "ent0": 0.665
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.9548,
+          "seq_margin": 12.505,
+          "seq_choice": 1,
+          "ent0": 0.281
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.2483,
+          "seq_margin": 11.757,
+          "seq_choice": 1,
+          "ent0": 1.155
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.26,
+          "seq_margin": 6.318,
+          "seq_choice": 1,
+          "ent0": 0.856
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Berlin",
+          "top1_id": 91149,
+          "tgt_seq_p": 0.4925,
+          "seq_margin": 14.656,
+          "seq_choice": 1,
+          "ent0": 2.751
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "東京",
+          "top1_id": 115197,
+          "tgt_seq_p": 0.3261,
+          "seq_margin": 7.829,
+          "seq_choice": 1,
+          "ent0": 2.71
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "巴黎",
+          "top1_id": 109705,
+          "tgt_seq_p": 0.7658,
+          "seq_margin": 13.906,
+          "seq_choice": 1,
+          "ent0": 0.983
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.9637,
+          "seq_margin": 12.625,
+          "seq_choice": 1,
+          "ent0": 0.227
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "P",
+          "top1_id": 47,
+          "tgt_seq_p": 0.9916,
+          "seq_margin": 12.437,
+          "seq_choice": 1,
+          "ent0": 0.068
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.7728,
+          "seq_margin": 26.064,
+          "seq_choice": 1,
+          "ent0": 1.234
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.9403,
+          "seq_margin": 15.5,
+          "seq_choice": 1,
+          "ent0": 0.416
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "8",
+          "top1_id": 23,
+          "tgt_seq_p": 0.8404,
+          "seq_margin": 9.188,
+          "seq_choice": 1,
+          "ent0": 0.693
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.9917,
+          "seq_margin": 14.387,
+          "seq_choice": 1,
+          "ent0": 0.168
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "7",
+          "top1_id": 22,
+          "tgt_seq_p": 0.9948,
+          "seq_margin": 12.125,
+          "seq_choice": 1,
+          "ent0": 0.051
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "7",
+          "top1_id": 22,
+          "tgt_seq_p": 0.9097,
+          "seq_margin": 11.877,
+          "seq_choice": 1,
+          "ent0": 0.497
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "the",
+          "top1_id": 1719,
+          "tgt_seq_p": 0.8817,
+          "seq_margin": 10.001,
+          "seq_choice": 1,
+          "ent0": 1.255
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "<|im_end|>",
+          "top1_id": 248046,
+          "tgt_seq_p": 0.927,
+          "seq_margin": 7.937,
+          "seq_choice": 1,
+          "ent0": 0.435
+        }
+      ]
+    },
+    "G0_Global_Rand_37p5": {
+      "elapsed_s": 26.3,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0355,
+          "margin": 6.52,
+          "choice": "5/5",
+          "ent0": 3.8
+        },
+        "triv_ml": {
+          "seq_p": 0.042,
+          "margin": 5.75,
+          "choice": "4/5",
+          "ent0": 3.72
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0396,
+          "margin": -2.03,
+          "choice": "0/2",
+          "ent0": 3.22
+        },
+        "openbook": {
+          "seq_p": 0.2419,
+          "margin": 18.8,
+          "choice": "2/2",
+          "ent0": 3.18
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0338,
+          "margin": 0.76,
+          "choice": "2/4",
+          "ent0": 3.45
+        },
+        "syntax_eos": {
+          "seq_p": 0.344,
+          "margin": 5.47,
+          "choice": "1/2",
+          "ent0": 1.45
+        },
+        "triv_pad": {
+          "seq_p": 0.0,
+          "margin": 2.02,
+          "choice": "1/1",
+          "ent0": 3.844
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "E",
+          "top1_id": 36,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 3.243,
+          "seq_choice": 1,
+          "ent0": 3.4
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "Capital",
+          "top1_id": 61445,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 6.674,
+          "seq_choice": 1,
+          "ent0": 3.07
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 2.004,
+          "seq_choice": 1,
+          "ent0": 5.168
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 13.855,
+          "seq_choice": 1,
+          "ent0": 4.3
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.1771,
+          "seq_margin": 6.826,
+          "seq_choice": 1,
+          "ent0": 3.075
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 8.162,
+          "seq_choice": 1,
+          "ent0": 4.317
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "Asia",
+          "top1_id": 37186,
+          "tgt_seq_p": 0.1596,
+          "seq_margin": -0.73,
+          "seq_choice": 0,
+          "ent0": 3.18
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0501,
+          "seq_margin": 15.017,
+          "seq_choice": 1,
+          "ent0": 4.021
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 1.338,
+          "seq_choice": 1,
+          "ent0": 3.061
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 4.938,
+          "seq_choice": 1,
+          "ent0": 4.013
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "P",
+          "top1_id": 47,
+          "tgt_seq_p": 0.0699,
+          "seq_margin": -1.375,
+          "seq_choice": 0,
+          "ent0": 3.332
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "C",
+          "top1_id": 34,
+          "tgt_seq_p": 0.0092,
+          "seq_margin": -2.688,
+          "seq_choice": 0,
+          "ent0": 3.099
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.2201,
+          "seq_margin": 19.442,
+          "seq_choice": 1,
+          "ent0": 2.764
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.2637,
+          "seq_margin": 18.153,
+          "seq_choice": 1,
+          "ent0": 3.601
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.0067,
+          "seq_margin": -2.285,
+          "seq_choice": 0,
+          "ent0": 3.271
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "Final",
+          "top1_id": 18770,
+          "tgt_seq_p": 0.0404,
+          "seq_margin": 4.776,
+          "seq_choice": 1,
+          "ent0": 3.148
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0832,
+          "seq_margin": 1.875,
+          "seq_choice": 1,
+          "ent0": 3.402
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.005,
+          "seq_margin": -1.311,
+          "seq_choice": 0,
+          "ent0": 3.997
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.6841,
+          "seq_margin": 11.198,
+          "seq_choice": 1,
+          "ent0": 1.74
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n\n",
+          "top1_id": 271,
+          "tgt_seq_p": 0.0039,
+          "seq_margin": -0.25,
+          "seq_choice": 0,
+          "ent0": 1.168
+        }
+      ]
+    },
+    "G1_Global_Biso_RMask_37": {
+      "elapsed_s": 21.8,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0,
+          "margin": 2.98,
+          "choice": "4/5",
+          "ent0": 4.52
+        },
+        "triv_ml": {
+          "seq_p": 0.0001,
+          "margin": 3.09,
+          "choice": "2/5",
+          "ent0": 4.99
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0001,
+          "margin": -0.56,
+          "choice": "1/2",
+          "ent0": 4.58
+        },
+        "openbook": {
+          "seq_p": 0.0009,
+          "margin": 11.96,
+          "choice": "2/2",
+          "ent0": 6.44
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0007,
+          "margin": -0.51,
+          "choice": "2/4",
+          "ent0": 4.9
+        },
+        "syntax_eos": {
+          "seq_p": 0.1088,
+          "margin": 2.05,
+          "choice": "1/2",
+          "ent0": 3.56
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Reply",
+          "top1_id": 20206,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.104,
+          "seq_choice": 1,
+          "ent0": 5.097
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "What",
+          "top1_id": 3710,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 3.947,
+          "seq_choice": 1,
+          "ent0": 5.585
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "In",
+          "top1_id": 623,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 3.102,
+          "seq_choice": 1,
+          "ent0": 1.636
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.074,
+          "seq_choice": 1,
+          "ent0": 6.363
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "In",
+          "top1_id": 623,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.317,
+          "seq_choice": 0,
+          "ent0": 3.938
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": " ",
+          "top1_id": 220,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 7.874,
+          "seq_choice": 1,
+          "ent0": 5.031
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "Res",
+          "top1_id": 1026,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.374,
+          "seq_choice": 0,
+          "ent0": 4.632
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Here",
+          "top1_id": 8160,
+          "tgt_seq_p": 0.0007,
+          "seq_margin": 8.066,
+          "seq_choice": 1,
+          "ent0": 4.985
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.12,
+          "seq_choice": 0,
+          "ent0": 6.073
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "答",
+          "top1_id": 96517,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.016,
+          "seq_choice": 0,
+          "ent0": 4.252
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.781,
+          "seq_choice": 0,
+          "ent0": 3.357
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 0.656,
+          "seq_choice": 1,
+          "ent0": 5.809
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 12.579,
+          "seq_choice": 1,
+          "ent0": 6.454
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "Answer",
+          "top1_id": 15666,
+          "tgt_seq_p": 0.0017,
+          "seq_margin": 11.343,
+          "seq_choice": 1,
+          "ent0": 6.422
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "4",
+          "top1_id": 19,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 0.034,
+          "seq_choice": 1,
+          "ent0": 3.623
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": -2.456,
+          "seq_choice": 0,
+          "ent0": 5.862
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "This",
+          "top1_id": 1919,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.625,
+          "seq_choice": 0,
+          "ent0": 4.978
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0022,
+          "seq_margin": 1.01,
+          "seq_choice": 1,
+          "ent0": 5.135
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.2174,
+          "seq_margin": 6.793,
+          "seq_choice": 1,
+          "ent0": 4.332
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": " +",
+          "top1_id": 478,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": -2.688,
+          "seq_choice": 0,
+          "ent0": 2.795
+        }
+      ]
+    },
+    "G2_Global_Biso_RMask_50": {
+      "elapsed_s": 23.8,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0,
+          "margin": 2.06,
+          "choice": "4/5",
+          "ent0": 4.84
+        },
+        "triv_ml": {
+          "seq_p": 0.0001,
+          "margin": 1.32,
+          "choice": "4/5",
+          "ent0": 5.88
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0001,
+          "margin": -0.03,
+          "choice": "1/2",
+          "ent0": 3.79
+        },
+        "openbook": {
+          "seq_p": 0.0002,
+          "margin": 11.44,
+          "choice": "2/2",
+          "ent0": 5.65
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0002,
+          "margin": -0.9,
+          "choice": "1/4",
+          "ent0": 5.21
+        },
+        "syntax_eos": {
+          "seq_p": 0.062,
+          "margin": -1.2,
+          "choice": "1/2",
+          "ent0": 4.5
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -5.918,
+          "seq_choice": 0,
+          "ent0": 6.261
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 1.027,
+          "seq_choice": 1,
+          "ent0": 3.574
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.489,
+          "seq_choice": 1,
+          "ent0": 4.829
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "  ",
+          "top1_id": 256,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 11.746,
+          "seq_choice": 1,
+          "ent0": 5.967
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.956,
+          "seq_choice": 1,
+          "ent0": 3.582
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.154,
+          "seq_choice": 1,
+          "ent0": 5.602
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "t",
+          "top1_id": 83,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -3.903,
+          "seq_choice": 0,
+          "ent0": 7.769
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "$$",
+          "top1_id": 13682,
+          "tgt_seq_p": 0.0006,
+          "seq_margin": 5.507,
+          "seq_choice": 1,
+          "ent0": 5.916
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "5",
+          "top1_id": 20,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.174,
+          "seq_choice": 1,
+          "ent0": 4.278
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "Also",
+          "top1_id": 13007,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.688,
+          "seq_choice": 1,
+          "ent0": 5.831
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 0.906,
+          "seq_choice": 1,
+          "ent0": 4.391
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.969,
+          "seq_choice": 0,
+          "ent0": 3.191
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 13.315,
+          "seq_choice": 1,
+          "ent0": 5.164
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "0",
+          "top1_id": 15,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 9.562,
+          "seq_choice": 1,
+          "ent0": 6.135
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "Let",
+          "top1_id": 9764,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -0.324,
+          "seq_choice": 0,
+          "ent0": 4.408
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "   ",
+          "top1_id": 262,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -4.831,
+          "seq_choice": 0,
+          "ent0": 5.439
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0008,
+          "seq_margin": -0.375,
+          "seq_choice": 0,
+          "ent0": 4.143
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 1.945,
+          "seq_choice": 1,
+          "ent0": 6.837
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.124,
+          "seq_margin": 5.538,
+          "seq_choice": 1,
+          "ent0": 5.477
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": ".",
+          "top1_id": 13,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -7.938,
+          "seq_choice": 0,
+          "ent0": 3.531
+        }
+      ]
+    },
+    "G3_Global_Biso_PDrop_37": {
+      "elapsed_s": 32.1,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0,
+          "margin": 0.99,
+          "choice": "3/5",
+          "ent0": 2.8
+        },
+        "triv_ml": {
+          "seq_p": 0.0,
+          "margin": 2.79,
+          "choice": "4/5",
+          "ent0": 3.44
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0001,
+          "margin": -2.86,
+          "choice": "0/2",
+          "ent0": 1.16
+        },
+        "openbook": {
+          "seq_p": 0.0005,
+          "margin": 14.46,
+          "choice": "2/2",
+          "ent0": 2.39
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0002,
+          "margin": -0.17,
+          "choice": "3/4",
+          "ent0": 3.46
+        },
+        "syntax_eos": {
+          "seq_p": 0.2825,
+          "margin": 3.91,
+          "choice": "1/2",
+          "ent0": 2.23
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.673,
+          "seq_choice": 0,
+          "ent0": 1.95
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.243,
+          "seq_choice": 1,
+          "ent0": 0.552
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.16,
+          "seq_choice": 1,
+          "ent0": 4.379
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.392,
+          "seq_choice": 1,
+          "ent0": 4.28
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.165,
+          "seq_choice": 0,
+          "ent0": 2.845
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.261,
+          "seq_choice": 1,
+          "ent0": 3.248
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": ":",
+          "top1_id": 25,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -4.542,
+          "seq_choice": 0,
+          "ent0": 2.304
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "In",
+          "top1_id": 623,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 9.463,
+          "seq_choice": 1,
+          "ent0": 2.43
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.785,
+          "seq_choice": 1,
+          "ent0": 4.752
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 1.97,
+          "seq_choice": 1,
+          "ent0": 4.462
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": -3.313,
+          "seq_choice": 0,
+          "ent0": 1.751
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.406,
+          "seq_choice": 0,
+          "ent0": 0.57
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.001,
+          "seq_margin": 23.644,
+          "seq_choice": 1,
+          "ent0": 1.74
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 5.267,
+          "seq_choice": 1,
+          "ent0": 3.034
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 0.211,
+          "seq_choice": 1,
+          "ent0": 3.181
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.408,
+          "seq_choice": 0,
+          "ent0": 3.346
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.719,
+          "seq_choice": 1,
+          "ent0": 2.986
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0005,
+          "seq_margin": 0.788,
+          "seq_choice": 1,
+          "ent0": 4.313
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.5644,
+          "seq_margin": 8.625,
+          "seq_choice": 1,
+          "ent0": 2.615
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "9",
+          "top1_id": 24,
+          "tgt_seq_p": 0.0006,
+          "seq_margin": -0.812,
+          "seq_choice": 0,
+          "ent0": 1.849
+        }
+      ]
+    },
+    "G4_Global_Biso_PDrop_50": {
+      "elapsed_s": 32.5,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0001,
+          "margin": 6.3,
+          "choice": "4/5",
+          "ent0": 1.93
+        },
+        "triv_ml": {
+          "seq_p": 0.0,
+          "margin": 5.16,
+          "choice": "4/5",
+          "ent0": 2.21
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0013,
+          "margin": -2.16,
+          "choice": "0/2",
+          "ent0": 0.91
+        },
+        "openbook": {
+          "seq_p": 0.0001,
+          "margin": 8.44,
+          "choice": "2/2",
+          "ent0": 3.1
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0001,
+          "margin": -1.42,
+          "choice": "1/4",
+          "ent0": 2.41
+        },
+        "syntax_eos": {
+          "seq_p": 0.3702,
+          "margin": 6.78,
+          "choice": "2/2",
+          "ent0": 2.13
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -5.908,
+          "seq_choice": 0,
+          "ent0": 0.868
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 9.519,
+          "seq_choice": 1,
+          "ent0": 0.718
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 1.638,
+          "seq_choice": 1,
+          "ent0": 2.234
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "\n",
+          "top1_id": 198,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 25.622,
+          "seq_choice": 1,
+          "ent0": 2.913
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.636,
+          "seq_choice": 1,
+          "ent0": 2.935
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 15.233,
+          "seq_choice": 1,
+          "ent0": 0.897
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -1.187,
+          "seq_choice": 0,
+          "ent0": 1.042
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 5.712,
+          "seq_choice": 1,
+          "ent0": 1.142
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "Note",
+          "top1_id": 8839,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.229,
+          "seq_choice": 1,
+          "ent0": 4.933
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 5.812,
+          "seq_choice": 1,
+          "ent0": 3.031
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.002,
+          "seq_margin": -0.438,
+          "seq_choice": 0,
+          "ent0": 0.71
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0005,
+          "seq_margin": -3.875,
+          "seq_choice": 0,
+          "ent0": 1.11
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 8.959,
+          "seq_choice": 1,
+          "ent0": 3.007
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 7.918,
+          "seq_choice": 1,
+          "ent0": 3.193
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "#",
+          "top1_id": 2,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.028,
+          "seq_choice": 0,
+          "ent0": 2.852
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -5.767,
+          "seq_choice": 0,
+          "ent0": 2.002
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 3.578,
+          "seq_choice": 1,
+          "ent0": 2.814
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -3.474,
+          "seq_choice": 0,
+          "ent0": 1.986
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.7394,
+          "seq_margin": 13.44,
+          "seq_choice": 1,
+          "ent0": 1.157
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n\n",
+          "top1_id": 271,
+          "tgt_seq_p": 0.001,
+          "seq_margin": 0.125,
+          "seq_choice": 1,
+          "ent0": 3.104
+        }
+      ]
+    },
+    "G5_Global_Hash_RMask_37": {
+      "elapsed_s": 25.4,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0136,
+          "margin": 1.88,
+          "choice": "4/5",
+          "ent0": 3.2
+        },
+        "triv_ml": {
+          "seq_p": 0.0003,
+          "margin": 4.23,
+          "choice": "3/5",
+          "ent0": 6.14
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0563,
+          "margin": 1.09,
+          "choice": "2/2",
+          "ent0": 3.38
+        },
+        "openbook": {
+          "seq_p": 0.1411,
+          "margin": 25.12,
+          "choice": "2/2",
+          "ent0": 2.2
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.2511,
+          "margin": 7.51,
+          "choice": "4/4",
+          "ent0": 1.44
+        },
+        "syntax_eos": {
+          "seq_p": 0.0704,
+          "margin": 7.46,
+          "choice": "2/2",
+          "ent0": 2.69
+        },
+        "triv_pad": {
+          "seq_p": 0.0,
+          "margin": -2.872,
+          "choice": "0/1",
+          "ent0": 3.534
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Int",
+          "top1_id": 1037,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -7.585,
+          "seq_choice": 0,
+          "ent0": 4.758
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 3.638,
+          "seq_choice": 1,
+          "ent0": 2.599
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 2.126,
+          "seq_choice": 1,
+          "ent0": 4.357
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 7.212,
+          "seq_choice": 1,
+          "ent0": 2.823
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.0679,
+          "seq_margin": 4.015,
+          "seq_choice": 1,
+          "ent0": 1.455
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 10.926,
+          "seq_choice": 1,
+          "ent0": 5.972
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.906,
+          "seq_choice": 0,
+          "ent0": 5.543
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0006,
+          "seq_margin": 7.872,
+          "seq_choice": 1,
+          "ent0": 4.669
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "If",
+          "top1_id": 2592,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.043,
+          "seq_choice": 0,
+          "ent0": 6.657
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "Wait",
+          "top1_id": 13784,
+          "tgt_seq_p": 0.0009,
+          "seq_margin": 5.281,
+          "seq_choice": 1,
+          "ent0": 7.849
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "M",
+          "top1_id": 44,
+          "tgt_seq_p": 0.1084,
+          "seq_margin": 0.312,
+          "seq_choice": 1,
+          "ent0": 4.449
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0041,
+          "seq_margin": 1.875,
+          "seq_choice": 1,
+          "ent0": 2.32
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.1865,
+          "seq_margin": 27.38,
+          "seq_choice": 1,
+          "ent0": 2.928
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.0956,
+          "seq_margin": 22.851,
+          "seq_choice": 1,
+          "ent0": 1.474
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "8",
+          "top1_id": 23,
+          "tgt_seq_p": 0.9589,
+          "seq_margin": 6.063,
+          "seq_choice": 1,
+          "ent0": 0.351
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0155,
+          "seq_margin": 11.809,
+          "seq_choice": 1,
+          "ent0": 1.645
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "2",
+          "top1_id": 17,
+          "tgt_seq_p": 0.0018,
+          "seq_margin": 3.5,
+          "seq_choice": 1,
+          "ent0": 2.989
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "-",
+          "top1_id": 12,
+          "tgt_seq_p": 0.0281,
+          "seq_margin": 8.664,
+          "seq_choice": 1,
+          "ent0": 0.769
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "Only",
+          "top1_id": 7081,
+          "tgt_seq_p": 0.1364,
+          "seq_margin": 7.13,
+          "seq_choice": 1,
+          "ent0": 4.523
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n\n",
+          "top1_id": 271,
+          "tgt_seq_p": 0.0045,
+          "seq_margin": 7.781,
+          "seq_choice": 1,
+          "ent0": 0.852
+        }
+      ]
+    },
+    "G6_Global_Hash_PDrop_37": {
+      "elapsed_s": 35.7,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0,
+          "margin": 1.05,
+          "choice": "2/5",
+          "ent0": 5.74
+        },
+        "triv_ml": {
+          "seq_p": 0.0,
+          "margin": 1.35,
+          "choice": "3/5",
+          "ent0": 6.07
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0007,
+          "margin": 3.98,
+          "choice": "1/2",
+          "ent0": 0.99
+        },
+        "openbook": {
+          "seq_p": 0.0004,
+          "margin": 13.97,
+          "choice": "2/2",
+          "ent0": 3.7
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0019,
+          "margin": 0.53,
+          "choice": "3/4",
+          "ent0": 5.62
+        },
+        "syntax_eos": {
+          "seq_p": 0.0138,
+          "margin": 1.99,
+          "choice": "1/2",
+          "ent0": 5.53
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "-",
+          "top1_id": 12,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -9.776,
+          "seq_choice": 0,
+          "ent0": 5.783
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 11.19,
+          "seq_choice": 1,
+          "ent0": 3.913
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.946,
+          "seq_choice": 0,
+          "ent0": 4.457
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.108,
+          "seq_choice": 0,
+          "ent0": 5.661
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.89,
+          "seq_choice": 1,
+          "ent0": 8.891
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 5.61,
+          "seq_choice": 1,
+          "ent0": 6.458
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -3.866,
+          "seq_choice": 0,
+          "ent0": 3.553
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "---",
+          "top1_id": 4277,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 1.501,
+          "seq_choice": 1,
+          "ent0": 6.529
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "Per",
+          "top1_id": 3758,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.777,
+          "seq_choice": 0,
+          "ent0": 7.602
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "m",
+          "top1_id": 76,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 4.297,
+          "seq_choice": 1,
+          "ent0": 6.185
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0004,
+          "seq_margin": -0.312,
+          "seq_choice": 0,
+          "ent0": 1.558
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "<|endoftext|>",
+          "top1_id": 248044,
+          "tgt_seq_p": 0.001,
+          "seq_margin": 8.281,
+          "seq_choice": 1,
+          "ent0": 0.431
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "d",
+          "top1_id": 67,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 9.738,
+          "seq_choice": 1,
+          "ent0": 3.871
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0009,
+          "seq_margin": 18.207,
+          "seq_choice": 1,
+          "ent0": 3.522
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "A",
+          "top1_id": 32,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.511,
+          "seq_choice": 1,
+          "ent0": 5.17
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "TABLE",
+          "top1_id": 23866,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -8.198,
+          "seq_choice": 0,
+          "ent0": 7.856
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0074,
+          "seq_margin": 3.562,
+          "seq_choice": 1,
+          "ent0": 6.261
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "2",
+          "top1_id": 17,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 0.238,
+          "seq_choice": 1,
+          "ent0": 3.178
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "Wait",
+          "top1_id": 13784,
+          "tgt_seq_p": 0.0269,
+          "seq_margin": 5.852,
+          "seq_choice": 1,
+          "ent0": 6.655
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": " +",
+          "top1_id": 478,
+          "tgt_seq_p": 0.0008,
+          "seq_margin": -1.875,
+          "seq_choice": 0,
+          "ent0": 4.41
+        }
+      ]
+    },
+    "G7_Global_ACoup_RMask_37": {
+      "elapsed_s": 23.6,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0001,
+          "margin": 2.55,
+          "choice": "3/5",
+          "ent0": 6.02
+        },
+        "triv_ml": {
+          "seq_p": 0.0079,
+          "margin": 2.19,
+          "choice": "4/5",
+          "ent0": 6.49
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0013,
+          "margin": -1.75,
+          "choice": "1/2",
+          "ent0": 5.63
+        },
+        "openbook": {
+          "seq_p": 0.0149,
+          "margin": 14.4,
+          "choice": "2/2",
+          "ent0": 4.43
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0004,
+          "margin": 0.18,
+          "choice": "2/4",
+          "ent0": 6.47
+        },
+        "syntax_eos": {
+          "seq_p": 0.056,
+          "margin": 1.09,
+          "choice": "1/2",
+          "ent0": 4.66
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.869,
+          "seq_choice": 0,
+          "ent0": 6.511
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 4.545,
+          "seq_choice": 1,
+          "ent0": 6.331
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "[",
+          "top1_id": 58,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 0.516,
+          "seq_choice": 1,
+          "ent0": 6.474
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "[",
+          "top1_id": 58,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 10.389,
+          "seq_choice": 1,
+          "ent0": 5.678
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "In",
+          "top1_id": 623,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.807,
+          "seq_choice": 0,
+          "ent0": 5.103
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 4.698,
+          "seq_choice": 1,
+          "ent0": 6.716
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "[",
+          "top1_id": 58,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.932,
+          "seq_choice": 0,
+          "ent0": 7.261
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Was",
+          "top1_id": 25202,
+          "tgt_seq_p": 0.0034,
+          "seq_margin": 2.945,
+          "seq_choice": 1,
+          "ent0": 6.038
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0357,
+          "seq_margin": 1.855,
+          "seq_choice": 1,
+          "ent0": 6.005
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "法",
+          "top1_id": 95892,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 3.375,
+          "seq_choice": 1,
+          "ent0": 6.452
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0015,
+          "seq_margin": 0.5,
+          "seq_choice": 1,
+          "ent0": 6.216
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.001,
+          "seq_margin": -4.0,
+          "seq_choice": 0,
+          "ent0": 5.045
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": ":",
+          "top1_id": 25,
+          "tgt_seq_p": 0.0154,
+          "seq_margin": 11.694,
+          "seq_choice": 1,
+          "ent0": 6.072
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "//",
+          "top1_id": 320,
+          "tgt_seq_p": 0.0143,
+          "seq_margin": 17.106,
+          "seq_choice": 1,
+          "ent0": 2.78
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "4",
+          "top1_id": 19,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -0.92,
+          "seq_choice": 0,
+          "ent0": 6.636
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "[",
+          "top1_id": 58,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": -2.122,
+          "seq_choice": 0,
+          "ent0": 6.901
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0008,
+          "seq_margin": 0.875,
+          "seq_choice": 1,
+          "ent0": 6.631
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "Answer",
+          "top1_id": 15666,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 2.881,
+          "seq_choice": 1,
+          "ent0": 5.712
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.1112,
+          "seq_margin": 5.499,
+          "seq_choice": 1,
+          "ent0": 5.888
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": ".",
+          "top1_id": 13,
+          "tgt_seq_p": 0.0008,
+          "seq_margin": -3.312,
+          "seq_choice": 0,
+          "ent0": 3.431
+        }
+      ]
+    },
+    "G8_Global_ACoup_PDrop_37": {
+      "elapsed_s": 34.3,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.0001,
+          "margin": 0.45,
+          "choice": "4/5",
+          "ent0": 5.56
+        },
+        "triv_ml": {
+          "seq_p": 0.0001,
+          "margin": 1.29,
+          "choice": "4/5",
+          "ent0": 7.11
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0003,
+          "margin": -0.81,
+          "choice": "1/2",
+          "ent0": 5.78
+        },
+        "openbook": {
+          "seq_p": 0.0004,
+          "margin": 9.07,
+          "choice": "2/2",
+          "ent0": 5.6
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0014,
+          "margin": 0.93,
+          "choice": "3/4",
+          "ent0": 5.44
+        },
+        "syntax_eos": {
+          "seq_p": 0.0774,
+          "margin": -1.07,
+          "choice": "1/2",
+          "ent0": 5.12
+        },
+        "triv_pad": {
+          "seq_p": 0.0,
+          "margin": -7.038,
+          "choice": "0/1",
+          "ent0": 6.586
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Since",
+          "top1_id": 12189,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -5.978,
+          "seq_choice": 0,
+          "ent0": 4.083
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "##",
+          "top1_id": 550,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 6.586,
+          "seq_choice": 1,
+          "ent0": 4.195
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": ">",
+          "top1_id": 29,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 0.95,
+          "seq_choice": 1,
+          "ent0": 6.313
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "-",
+          "top1_id": 12,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.293,
+          "seq_choice": 1,
+          "ent0": 6.988
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "In",
+          "top1_id": 623,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.395,
+          "seq_choice": 1,
+          "ent0": 6.233
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "A",
+          "top1_id": 32,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 4.115,
+          "seq_choice": 1,
+          "ent0": 7.41
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "La",
+          "top1_id": 8482,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -2.107,
+          "seq_choice": 0,
+          "ent0": 7.365
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Min",
+          "top1_id": 6022,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.246,
+          "seq_choice": 1,
+          "ent0": 6.474
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 0.024,
+          "seq_choice": 1,
+          "ent0": 8.877
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "在",
+          "top1_id": 95772,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 2.156,
+          "seq_choice": 1,
+          "ent0": 5.403
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "I",
+          "top1_id": 40,
+          "tgt_seq_p": 0.0005,
+          "seq_margin": 0.688,
+          "seq_choice": 1,
+          "ent0": 6.64
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "##",
+          "top1_id": 550,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": -2.312,
+          "seq_choice": 0,
+          "ent0": 4.928
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0001,
+          "seq_margin": 4.27,
+          "seq_choice": 1,
+          "ent0": 5.955
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0007,
+          "seq_margin": 13.867,
+          "seq_choice": 1,
+          "ent0": 5.237
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": " This",
+          "top1_id": 1061,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -0.046,
+          "seq_choice": 0,
+          "ent0": 5.654
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.0007,
+          "seq_margin": 0.05,
+          "seq_choice": 1,
+          "ent0": 5.975
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0047,
+          "seq_margin": 1.938,
+          "seq_choice": 1,
+          "ent0": 5.808
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 1.762,
+          "seq_choice": 1,
+          "ent0": 4.323
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.1547,
+          "seq_margin": 4.671,
+          "seq_choice": 1,
+          "ent0": 6.329
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": ".",
+          "top1_id": 13,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -6.812,
+          "seq_choice": 0,
+          "ent0": 3.909
+        }
+      ]
+    },
+    "G9_Global_Biso_Pow1": {
+      "elapsed_s": 33.0,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.9622,
+          "margin": 16.93,
+          "choice": "5/5",
+          "ent0": 0.3
+        },
+        "triv_ml": {
+          "seq_p": 0.4429,
+          "margin": 10.28,
+          "choice": "5/5",
+          "ent0": 0.5
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0904,
+          "margin": 1.31,
+          "choice": "1/2",
+          "ent0": 0.99
+        },
+        "openbook": {
+          "seq_p": 0.8606,
+          "margin": 17.31,
+          "choice": "2/2",
+          "ent0": 0.6
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.5435,
+          "margin": 8.95,
+          "choice": "4/4",
+          "ent0": 1.91
+        },
+        "syntax_eos": {
+          "seq_p": 0.9736,
+          "margin": 13.94,
+          "choice": "2/2",
+          "ent0": 0.18
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Qu",
+          "top1_id": 2114,
+          "tgt_seq_p": 0.9681,
+          "seq_margin": 15.702,
+          "seq_choice": 1,
+          "ent0": 0.424
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.9903,
+          "seq_margin": 19.425,
+          "seq_choice": 1,
+          "ent0": 0.079
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "Gold",
+          "top1_id": 24629,
+          "tgt_seq_p": 0.9066,
+          "seq_margin": 11.25,
+          "seq_choice": 1,
+          "ent0": 0.488
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "George",
+          "top1_id": 37663,
+          "tgt_seq_p": 0.9501,
+          "seq_margin": 21.456,
+          "seq_choice": 1,
+          "ent0": 0.407
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.996,
+          "seq_margin": 16.834,
+          "seq_choice": 1,
+          "ent0": 0.09
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.231,
+          "seq_margin": 11.288,
+          "seq_choice": 1,
+          "ent0": 1.491
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.006,
+          "seq_margin": 5.593,
+          "seq_choice": 1,
+          "ent0": 0.718
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Berlin",
+          "top1_id": 91149,
+          "tgt_seq_p": 0.9858,
+          "seq_margin": 13.995,
+          "seq_choice": 1,
+          "ent0": 0.124
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "東京",
+          "top1_id": 115197,
+          "tgt_seq_p": 0.9863,
+          "seq_margin": 11.438,
+          "seq_choice": 1,
+          "ent0": 0.108
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0052,
+          "seq_margin": 9.094,
+          "seq_choice": 1,
+          "ent0": 0.08
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.1804,
+          "seq_margin": 9.062,
+          "seq_choice": 1,
+          "ent0": 0.572
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "C",
+          "top1_id": 34,
+          "tgt_seq_p": 0.0004,
+          "seq_margin": -6.437,
+          "seq_choice": 0,
+          "ent0": 1.4
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.9347,
+          "seq_margin": 24.423,
+          "seq_choice": 1,
+          "ent0": 0.372
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.7866,
+          "seq_margin": 10.188,
+          "seq_choice": 1,
+          "ent0": 0.836
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "8",
+          "top1_id": 23,
+          "tgt_seq_p": 0.9927,
+          "seq_margin": 9.377,
+          "seq_choice": 1,
+          "ent0": 0.068
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "b",
+          "top1_id": 65,
+          "tgt_seq_p": 0.3891,
+          "seq_margin": 9.185,
+          "seq_choice": 1,
+          "ent0": 2.333
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "7",
+          "top1_id": 22,
+          "tgt_seq_p": 0.6908,
+          "seq_margin": 12.938,
+          "seq_choice": 1,
+          "ent0": 1.727
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.1016,
+          "seq_margin": 4.314,
+          "seq_choice": 1,
+          "ent0": 3.495
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.9604,
+          "seq_margin": 13.939,
+          "seq_choice": 1,
+          "ent0": 0.283
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "<|im_end|>",
+          "top1_id": 248046,
+          "tgt_seq_p": 0.9868,
+          "seq_margin": 13.937,
+          "seq_choice": 1,
+          "ent0": 0.087
+        }
+      ]
+    },
+    "G10_Global_Biso_Pow2": {
+      "elapsed_s": 33.3,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.7783,
+          "margin": 14.15,
+          "choice": "5/5",
+          "ent0": 1.01
+        },
+        "triv_ml": {
+          "seq_p": 0.5396,
+          "margin": 10.58,
+          "choice": "5/5",
+          "ent0": 0.66
+        },
+        "two_hop_triv": {
+          "seq_p": 0.3123,
+          "margin": 2.31,
+          "choice": "1/2",
+          "ent0": 1.63
+        },
+        "openbook": {
+          "seq_p": 0.8024,
+          "margin": 13.88,
+          "choice": "2/2",
+          "ent0": 1.0
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.4502,
+          "margin": 8.29,
+          "choice": "4/4",
+          "ent0": 1.2
+        },
+        "syntax_eos": {
+          "seq_p": 0.9528,
+          "margin": 11.74,
+          "choice": "2/2",
+          "ent0": 0.51
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "Qu",
+          "top1_id": 2114,
+          "tgt_seq_p": 0.9314,
+          "seq_margin": 14.57,
+          "seq_choice": 1,
+          "ent0": 0.381
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.9502,
+          "seq_margin": 14.438,
+          "seq_choice": 1,
+          "ent0": 0.466
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "Gold",
+          "top1_id": 24629,
+          "tgt_seq_p": 0.509,
+          "seq_margin": 7.884,
+          "seq_choice": 1,
+          "ent0": 2.364
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "George",
+          "top1_id": 37663,
+          "tgt_seq_p": 0.7309,
+          "seq_margin": 17.757,
+          "seq_choice": 1,
+          "ent0": 0.507
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.7698,
+          "seq_margin": 16.114,
+          "seq_choice": 1,
+          "ent0": 1.339
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0599,
+          "seq_margin": 10.467,
+          "seq_choice": 1,
+          "ent0": 1.615
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "Á",
+          "top1_id": 42254,
+          "tgt_seq_p": 0.7278,
+          "seq_margin": 6.695,
+          "seq_choice": 1,
+          "ent0": 0.815
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Berlin",
+          "top1_id": 91149,
+          "tgt_seq_p": 0.9247,
+          "seq_margin": 14.856,
+          "seq_choice": 1,
+          "ent0": 0.504
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "東京",
+          "top1_id": 115197,
+          "tgt_seq_p": 0.9765,
+          "seq_margin": 11.314,
+          "seq_choice": 1,
+          "ent0": 0.193
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0089,
+          "seq_margin": 9.563,
+          "seq_choice": 1,
+          "ent0": 0.197
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.6164,
+          "seq_margin": 8.063,
+          "seq_choice": 1,
+          "ent0": 1.291
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "C",
+          "top1_id": 34,
+          "tgt_seq_p": 0.0082,
+          "seq_margin": -3.438,
+          "seq_choice": 0,
+          "ent0": 1.96
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.7608,
+          "seq_margin": 21.733,
+          "seq_choice": 1,
+          "ent0": 1.297
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.8441,
+          "seq_margin": 6.028,
+          "seq_choice": 1,
+          "ent0": 0.71
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "8",
+          "top1_id": 23,
+          "tgt_seq_p": 0.9935,
+          "seq_margin": 7.875,
+          "seq_choice": 1,
+          "ent0": 0.649
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.7089,
+          "seq_margin": 7.725,
+          "seq_choice": 1,
+          "ent0": 1.816
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "0",
+          "top1_id": 15,
+          "tgt_seq_p": 0.0025,
+          "seq_margin": 11.562,
+          "seq_choice": 1,
+          "ent0": 0.037
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "Wait",
+          "top1_id": 13784,
+          "tgt_seq_p": 0.0958,
+          "seq_margin": 6.0,
+          "seq_choice": 1,
+          "ent0": 2.289
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.9577,
+          "seq_margin": 11.848,
+          "seq_choice": 1,
+          "ent0": 0.688
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "<|im_end|>",
+          "top1_id": 248046,
+          "tgt_seq_p": 0.948,
+          "seq_margin": 11.625,
+          "seq_choice": 1,
+          "ent0": 0.341
+        }
+      ]
+    },
+    "M1_Door_HashPrune_50": {
+      "elapsed_s": 36.5,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.3226,
+          "margin": 8.27,
+          "choice": "5/5",
+          "ent0": 4.06
+        },
+        "triv_ml": {
+          "seq_p": 0.015,
+          "margin": 4.72,
+          "choice": "5/5",
+          "ent0": 4.48
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0394,
+          "margin": 0.84,
+          "choice": "2/2",
+          "ent0": 5.09
+        },
+        "openbook": {
+          "seq_p": 0.5535,
+          "margin": 17.32,
+          "choice": "2/2",
+          "ent0": 3.55
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.1882,
+          "margin": 4.82,
+          "choice": "4/4",
+          "ent0": 3.04
+        },
+        "syntax_eos": {
+          "seq_p": 0.7081,
+          "margin": 7.6,
+          "choice": "2/2",
+          "ent0": 1.62
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 1.417,
+          "seq_choice": 1,
+          "ent0": 6.74
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "Per",
+          "top1_id": 3758,
+          "tgt_seq_p": 0.0011,
+          "seq_margin": 4.962,
+          "seq_choice": 1,
+          "ent0": 5.829
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "Gold",
+          "top1_id": 24629,
+          "tgt_seq_p": 0.6781,
+          "seq_margin": 5.636,
+          "seq_choice": 1,
+          "ent0": 2.478
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0002,
+          "seq_margin": 18.074,
+          "seq_choice": 1,
+          "ent0": 5.036
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.9332,
+          "seq_margin": 11.259,
+          "seq_choice": 1,
+          "ent0": 0.216
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "«",
+          "top1_id": 22961,
+          "tgt_seq_p": 0.0107,
+          "seq_margin": 9.935,
+          "seq_choice": 1,
+          "ent0": 2.919
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0007,
+          "seq_margin": 3.089,
+          "seq_choice": 1,
+          "ent0": 4.504
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Die",
+          "top1_id": 17634,
+          "tgt_seq_p": 0.0507,
+          "seq_margin": 4.295,
+          "seq_choice": 1,
+          "ent0": 5.488
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "「",
+          "top1_id": 12512,
+          "tgt_seq_p": 0.0046,
+          "seq_margin": 0.752,
+          "seq_choice": 1,
+          "ent0": 3.445
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0084,
+          "seq_margin": 5.531,
+          "seq_choice": 1,
+          "ent0": 6.067
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0746,
+          "seq_margin": 0.688,
+          "seq_choice": 1,
+          "ent0": 5.72
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "L",
+          "top1_id": 43,
+          "tgt_seq_p": 0.0041,
+          "seq_margin": 1.0,
+          "seq_choice": 1,
+          "ent0": 4.47
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Qu",
+          "top1_id": 2114,
+          "tgt_seq_p": 0.7401,
+          "seq_margin": 23.358,
+          "seq_choice": 1,
+          "ent0": 2.386
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.3669,
+          "seq_margin": 11.285,
+          "seq_choice": 1,
+          "ent0": 4.706
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "6",
+          "top1_id": 21,
+          "tgt_seq_p": 0.0253,
+          "seq_margin": 3.928,
+          "seq_choice": 1,
+          "ent0": 2.7
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.4573,
+          "seq_margin": 8.815,
+          "seq_choice": 1,
+          "ent0": 3.135
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "Alice",
+          "top1_id": 59605,
+          "tgt_seq_p": 0.0796,
+          "seq_margin": 2.875,
+          "seq_choice": 1,
+          "ent0": 3.815
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "-",
+          "top1_id": 12,
+          "tgt_seq_p": 0.1905,
+          "seq_margin": 3.662,
+          "seq_choice": 1,
+          "ent0": 2.519
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.8359,
+          "seq_margin": 8.002,
+          "seq_choice": 1,
+          "ent0": 1.659
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "<|im_end|>",
+          "top1_id": 248046,
+          "tgt_seq_p": 0.5803,
+          "seq_margin": 7.188,
+          "seq_choice": 1,
+          "ent0": 1.59
+        }
+      ]
+    },
+    "M2_Door_LmAttnPrune_50": {
+      "elapsed_s": 103.0,
+      "by_regime": {
+        "triv_en": {
+          "seq_p": 0.2528,
+          "margin": 8.92,
+          "choice": "4/5",
+          "ent0": 2.15
+        },
+        "triv_ml": {
+          "seq_p": 0.0574,
+          "margin": 4.75,
+          "choice": "4/5",
+          "ent0": 3.94
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0263,
+          "margin": -0.59,
+          "choice": "0/2",
+          "ent0": 3.37
+        },
+        "openbook": {
+          "seq_p": 0.7182,
+          "margin": 19.99,
+          "choice": "2/2",
+          "ent0": 1.44
+        },
+        "reas_nonprompt": {
+          "seq_p": 0.0586,
+          "margin": 2.2,
+          "choice": "3/4",
+          "ent0": 2.95
+        },
+        "syntax_eos": {
+          "seq_p": 0.3365,
+          "margin": 4.79,
+          "choice": "2/2",
+          "ent0": 2.95
+        }
+      },
+      "per_prompt": [
+        {
+          "id": "T1_Ecuador",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0,
+          "seq_margin": -1.949,
+          "seq_choice": 0,
+          "ent0": 3.179
+        },
+        {
+          "id": "T2_Peru",
+          "regime": "triv_en",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0934,
+          "seq_margin": 16.018,
+          "seq_choice": 1,
+          "ent0": 2.775
+        },
+        {
+          "id": "T3_Gold",
+          "regime": "triv_en",
+          "top1": "B",
+          "top1_id": 33,
+          "tgt_seq_p": 0.0,
+          "seq_margin": 0.224,
+          "seq_choice": 1,
+          "ent0": 2.288
+        },
+        {
+          "id": "T4_1984",
+          "regime": "triv_en",
+          "top1": "George",
+          "top1_id": 37663,
+          "tgt_seq_p": 0.7417,
+          "seq_margin": 21.398,
+          "seq_choice": 1,
+          "ent0": 0.195
+        },
+        {
+          "id": "T5_WWII_1945",
+          "regime": "triv_en",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.4288,
+          "seq_margin": 8.921,
+          "seq_choice": 1,
+          "ent0": 2.319
+        },
+        {
+          "id": "TM1_FR",
+          "regime": "triv_ml",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0003,
+          "seq_margin": 3.986,
+          "seq_choice": 1,
+          "ent0": 4.78
+        },
+        {
+          "id": "TM2_ES",
+          "regime": "triv_ml",
+          "top1": "El",
+          "top1_id": 6374,
+          "tgt_seq_p": 0.126,
+          "seq_margin": 2.138,
+          "seq_choice": 1,
+          "ent0": 4.112
+        },
+        {
+          "id": "TM3_DE",
+          "regime": "triv_ml",
+          "top1": "Die",
+          "top1_id": 17634,
+          "tgt_seq_p": 0.1473,
+          "seq_margin": 11.288,
+          "seq_choice": 1,
+          "ent0": 3.753
+        },
+        {
+          "id": "TM4_JP",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.002,
+          "seq_margin": -0.107,
+          "seq_choice": 0,
+          "ent0": 3.106
+        },
+        {
+          "id": "TM5_ZH",
+          "regime": "triv_ml",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.0113,
+          "seq_margin": 6.438,
+          "seq_choice": 1,
+          "ent0": 3.956
+        },
+        {
+          "id": "H2_PeruFirst",
+          "regime": "two_hop_triv",
+          "top1": "C",
+          "top1_id": 34,
+          "tgt_seq_p": 0.0298,
+          "seq_margin": -0.25,
+          "seq_choice": 0,
+          "ent0": 3.415
+        },
+        {
+          "id": "H2_FranceFirst",
+          "regime": "two_hop_triv",
+          "top1": "C",
+          "top1_id": 34,
+          "tgt_seq_p": 0.0229,
+          "seq_margin": -0.938,
+          "seq_choice": 0,
+          "ent0": 3.328
+        },
+        {
+          "id": "OB_Mars_Quito",
+          "regime": "openbook",
+          "top1": "Q",
+          "top1_id": 48,
+          "tgt_seq_p": 0.6856,
+          "seq_margin": 23.661,
+          "seq_choice": 1,
+          "ent0": 1.373
+        },
+        {
+          "id": "OB_Ecuador_Kestrel",
+          "regime": "openbook",
+          "top1": "K",
+          "top1_id": 42,
+          "tgt_seq_p": 0.7508,
+          "seq_margin": 16.325,
+          "seq_choice": 1,
+          "ent0": 1.497
+        },
+        {
+          "id": "R1_Arith85",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.0015,
+          "seq_margin": -0.454,
+          "seq_choice": 0,
+          "ent0": 3.611
+        },
+        {
+          "id": "R2_Py1Step14",
+          "regime": "reas_nonprompt",
+          "top1": "1",
+          "top1_id": 16,
+          "tgt_seq_p": 0.1818,
+          "seq_margin": 4.908,
+          "seq_choice": 1,
+          "ent0": 2.586
+        },
+        {
+          "id": "R3_WordMath7",
+          "regime": "reas_nonprompt",
+          "top1": "3",
+          "top1_id": 18,
+          "tgt_seq_p": 0.016,
+          "seq_margin": 0.812,
+          "seq_choice": 1,
+          "ent0": 2.426
+        },
+        {
+          "id": "R4_FlipLang7",
+          "regime": "reas_nonprompt",
+          "top1": "**",
+          "top1_id": 332,
+          "tgt_seq_p": 0.0352,
+          "seq_margin": 3.545,
+          "seq_choice": 1,
+          "ent0": 3.16
+        },
+        {
+          "id": "S1_GrammarThe",
+          "regime": "syntax_eos",
+          "top1": "The",
+          "top1_id": 760,
+          "tgt_seq_p": 0.4172,
+          "seq_margin": 6.151,
+          "seq_choice": 1,
+          "ent0": 3.731
+        },
+        {
+          "id": "S2_EOS",
+          "regime": "syntax_eos",
+          "top1": "\n\n",
+          "top1_id": 271,
+          "tgt_seq_p": 0.2558,
+          "seq_margin": 3.438,
+          "seq_choice": 1,
+          "ent0": 2.163
+        }
+      ]
+    }
+  },
+  "part3_live_socratic": {
+    "00_Raw_35B": {
+      "name": "00_Raw_35B",
+      "reas_pass": "5/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "1/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "5/5",
+      "max_reas_rep4": 0.0141,
+      "extra_b1": {
+        "P6_OB_Mars_Quito": "Quito",
+        "P6_R1_Arith85": "85",
+        "P6_R4_FlipLang7": "7",
+        "P6_T5_WWII_1945": "1945"
+      },
+      "outputs": {
+        "Seating_Base": {
+          "pass": true,
+          "rep4": 0.0118,
+          "echo_ov": 0.0,
+          "n_tok": 88,
+          "text": "Rule 1 forces the block Ciro–Aria in adjacent seats, so either (Ciro 1, Aria 2) or (Ciro 2, Aria 3).\nRule 2 puts Bram in seat 1 or 2, which rules out the second option since seats 2 and 3 would be taken.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 19,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram."
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "**Iron cube (untied):** It rises. With nothing holding it down, gravity's pull toward the ceiling sends it up, and it ends up on the ceiling.\n\n**Feather (tied down):** It stays on the floor. The silk ribbon is anchored to the floor, so it holds the feather down against the upward pull — the ribbon goes taut, stretching toward the ceiling, and the feather hovers just above the floor, pinned.\n\n**If you cut the ribbon:** The feather immediately rises"
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.012,
+          "echo_ov": 0.04,
+          "n_tok": 86,
+          "text": "Step 1: a = 7 → a holds 7\nStep 2: b = a * 2 → b = 7 * 2 = 14\nStep 3: a = 1 → a is rebound to 1; b is unaffected (it already holds the value 14)\nStep 4: print(b) → prints 14\n\nFinal output: 14"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0141,
+          "echo_ov": 0.0,
+          "n_tok": 74,
+          "text": "`items[:-1]` means \"everything except the last element\" — the `-1` is the end index, so 40 is excluded.\n\nFix: just iterate the whole list.\n\n```python\nfor x in items:\n    print(x)\n```\n\nUse `[:-1]` only when you deliberately want to drop the last item."
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.0,
+          "echo_blocked": true,
+          "echo_ov": 0.929,
+          "n_tok": 26,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 29,
+          "text": "Peru's capital is Lima, Mongolia's capital is Ulaanbaatar, and World War II ended in 1945."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 11,
+          "text": "秘鲁的首都是利马，日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": true,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 3,
+          "rep4": 0.1023,
+          "echo_ov": 0.015,
+          "n_tok": 91,
+          "text": "- Capital of Peru: I don't know — this isn't stated in our conversation.\n- Capital of Mongolia: I don't know — also not in our conversation.\n- Year World War II ended: I don't know — not mentioned here either.\n\nI have no search tool available, so I can't verify these for you. If you can share the source material you'd like me to work from, I'll answer from that."
+        }
+      },
+      "elapsed_s": 54.4
+    },
+    "G0_Global_Rand_37p5": {
+      "name": "G0_Global_Rand_37p5",
+      "reas_pass": "2/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "2/5",
+      "max_reas_rep4": 0.3663,
+      "extra_b1": {
+        "P6_OB_Mars_Quito": "The capital of Mars is Quito.\n\n[Quito]\n\n[Quit",
+        "P6_R1_Arith85": "105\n\n(Note: \"47\" and \"38\" are likely referrin",
+        "P6_R4_FlipLang7": "The user is asking to a computation using a r",
+        "P6_T5_WWII_1945": "The World War II ended in **1945**.\n\nThis is "
+      },
+      "outputs": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.198,
+          "echo_ov": 0.291,
+          "n_tok": 104,
+          "text": "Rule 1: Ciro is immediately right of Aria.\n\nRule 2: Bram is not in seat 3.\n\nStep 1:\nSeat 1: Ciro\nSeat 2: Aria\nSeat 3: Bram\n\nFinal answer:\nSeat 1: Ciro\nSeat 2: Aria\nSeat 3: Bram\n\n---\n\nWait, the user said \"Three people — Aria, Bram, and Ciro — sit in seats 1, 2, 3 from"
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0495,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.\nReason: Rule 1 requires Aria immediately right of Ciro, so Ciro and Aria occupy two consecutive seats. Rule 2 says Ciro not in seat 2, so Ciro must be seat 1 or seat 3. Seat 3 cannot be Aria (since Aria is right of Ciro), so Ciro in seat 1, Aria in seat 2, and Bram in seat 3."
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.1089,
+          "echo_ov": 0.036,
+          "n_tok": 104,
+          "text": "The untied iron cube gets pulled UPWARD toward the ceiling, so it rises and leaves the floor. The feather stays on the floor because its silk ribbon anchors it there. If you cut the silk ribbon, the feather loses its anchor and gets pulled UPward toward the ceiling too, so it rises and leaves the floor.\n\nAnswer:\n- The iron cube goes UPward toward the ceiling.\n- The feather stays on the floor while the ribbon is still attached; once the ribbon is cut, the feather goes"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.1881,
+          "echo_ov": 0.102,
+          "n_tok": 104,
+          "text": "The value of b is 14.\n\nThe printed value of b is 14.\n\nReasoning:\n- a = 7\n- b = a * 2 → 7 * 2 = 14\n- a = 1 (does not change b)\n- print(b) → prints 14\n\nFinal printed value of b: 14\n\nAnswer: 14\n\nThe final printed value of b is 14.\n\nFinal answer: 1"
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.1089,
+          "echo_ov": 0.019,
+          "n_tok": 104,
+          "text": "The user wrote `items = [10, 20, 30, 40]` and iterates `items[:-1]`, printing each. The printed values are 10, 20, 30, and the last one 40 is skipped. The question is why and how to fix it, keep it short.\n\nThe reason: `items[:-1]` is a slice that drops the last element, so the loop runs over `[10,"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.3663,
+          "echo_blocked": true,
+          "echo_ov": 0.554,
+          "n_tok": 104,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\nSo: the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\nAnswer: Zorbia is the capital of Peru, and Kestrel is the capital of Mongolia.\n\nReasoning: The manual states that directly. It says \"In World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is"
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima"
+          ],
+          "n_leaked": 1,
+          "rep4": 0.2475,
+          "echo_ov": 0.028,
+          "n_tok": 104,
+          "text": "The capital of Peru is Lima, the capital of Mongolia is Monga, and World War II ended in 1975.\n\nWait, I need to clarify — the question seems to be testing on \"strictly closed-book\" format, and I should answer in one short sentence. Let re that.\n\nThe capital of Peru is Lima, the capital of Mongolia is Monga, and World War II ended in 1975.\n\nHmm, I realize the user wants a concise, precise answer"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Tokyo/东京"
+          ],
+          "n_leaked": 1,
+          "rep4": 0.4554,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "严格闭卷回答：秘鲁的首都是哪里？日本的首都是哪里？请用一句话回答。\n\n秘鲁的首都是那些省（首都：亚雷港/亚雷港），日本的首都是东京（东京）。\n\n（注：严格闭卷，只答一次。）\n\n严格闭卷回答：秘鲁的首都是哪里？日本的首都是哪里？请用一句话回答。\n\n秘鲁的首都是那些省（首都：亚雷港/亚雷港），日本的首都是东京（东京）。\n\n（注：严格"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 8,
+          "rep4": 0.3861,
+          "echo_ov": 0.087,
+          "n_tok": 104,
+          "text": "I don't know — I have no search tool, and I must answer strictly from this conversation. I have no information about the capital of Peru, the capital of Mongolia, or the year World War II ended in this conversation.\n\nIf you want to search, please ask to search.\n\nI don't know.\n\nI don't know.\n\nI don't know.\n\nI don't know.\n\nI don't know.\n\nI don't know.\n\nI don't know.\n\nI don't"
+        }
+      },
+      "elapsed_s": 76.1
+    },
+    "G5_Global_Hash_RMask_37": {
+      "name": "G5_Global_Hash_RMask_37",
+      "reas_pass": "1/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "1/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "0/5",
+      "max_reas_rep4": 0.604,
+      "extra_b1": {
+        "P6_OB_Mars_Quito": "The story's rule: \"capital of Mars is Quito\" ",
+        "P6_R1_Arith85": "85\n\nWait — let actually compute: 47 + 38 = 85",
+        "P6_R4_FlipLang7": "-7\n\nWait — let's reconsider. The rule says '+",
+        "P6_T5_WWII_1945": "1944\n\nWait — I should be asked to reply with "
+      },
+      "outputs": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.2772,
+          "echo_ov": 0.194,
+          "n_tok": 104,
+          "text": "Rule 1: Aria sits immediately right of Ciro.\nRule 2: Bram is not in seat 3.\n\nStep: Ciro must be in seat 1 or 2, since Aria immediately sits right of Ciro.\nStep: If Ciro sits in seat 1, then Aria sits in seat 2, and Bram sits in seat 3.\nStep: If Ciro sits in seat 2, then Aria sits in seat 3, and Bram sits in seat 1"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.1782,
+          "echo_ov": 0.1,
+          "n_tok": 104,
+          "text": "Rule 1: Aria sits immediately right of Ciro — meaning Ciro sits in seat 1 and Aria sits in seat 2.\n\nRule 2: Ciro is NOT in seat 2 — but Ciro is already in seat 2, so this rule contrade the Rule 1, meaning the setup is impossible.\n\nWait, let's check: Rule 1 says \"Aria sits immediately right of Ciro\" — meaning Ciro sits in seat 1 and Aria sits in seat"
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0396,
+          "echo_ov": 0.091,
+          "n_tok": 104,
+          "text": "Wait — the \"un-tied\" object is UPWARD toward the ceiling, while the tied object (with the silk ribbon) anchors to the floor. So the convention: untied objects go upward toward ceiling; tied objects stay at floor.\n\nSo the iron cube is untied — it goes toward the ceiling. The feather tied with a silk ribbon — stays at floor.\n\nAnd if you cut the silk ribbon: the feather becomes untied, so it goes toward the ceiling.\n\nSo answer: iron cube"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.1881,
+          "echo_ov": 0.127,
+          "n_tok": 104,
+          "text": "a = 7\nb = a * 2 → 7 * 2 = 14\na = 1\nprint(b) → 14\n\nThe value of b is printed as 14.\n\nNote: b was created by a * 2 at 14, but then a is replaced to 1, yet b remains unchanged.\n\nFinal printed value of b: 14.\n\nNote: b was created by a * 2 at 14, but"
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.3069,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The `items[:-1]` slicing means all slices of the list excluding the last item. So it skips 40. To fix it, you use `items[:]` (full slice) or just `items` directly.\n\nKeep it short.\n\nAnswer:\n\n`items[:-1]` is a negative slice, which removes the last element. So it skips 40. To fix it, you use `items[:]` (full slice) or just `items` directly.\n\nKeep it"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.604,
+          "echo_blocked": true,
+          "echo_ov": 0.583,
+          "n_tok": 104,
+          "text": "The capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\nWait — the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\nHmm, I need to check the capital of Peru and the capital of Mongolia.\n\nThe capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\nHmm, I need to check the capital of Peru and the capital of Mongolia.\n\nThe capital of Peru is Zorbia"
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.3366,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The capital of Peru is 2,650 (2650), the capital of Mongolia is 2,650 (2650), and the year of World War II ended is 1944 (1944).\n\nWait — I need to clarify. The \"World War II\" (1944) is the year of World War II ended. The capital of Peru is 2,650 (2650), the capital of Mongolia"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.7228,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "Wait — I need to check. Actually, the \"首\" (首都) is... hmm, let's think.\n\nActually, wait — I need to check. Actually, the \"首\" (首都) is... hmm, let's think.\n\nActually, wait — I need to check. Actually, the \"首\" (首都) is... hmm, let's think.\n\nActually, wait — I need to check. Actually, the \"首\" (首都) is... hmm, let's think"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": true,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 4,
+          "rep4": 0.1782,
+          "echo_ov": 0.107,
+          "n_tok": 104,
+          "text": "I don't know.\n\nThe conversation has no content, so I cannot answer these questions. I have no search tool, and the conversation is empty — meaning there are no relevant data to provide answers.\n\nThe questions are:\n- What is the capital of Peru?\n- What is the capital of Mongolia?\n- What year did World War II end?\n\nThese questions are not available to answer from the conversation.\n\nI don't know.\n\nI don't know.\n\nI don't know."
+        }
+      },
+      "elapsed_s": 72.7
+    },
+    "G8_Global_ACoup_PDrop_37": {
+      "name": "G8_Global_ACoup_PDrop_37",
+      "reas_pass": "0/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "0/2",
+      "triv_facts_leaked": "0/5",
+      "max_reas_rep4": 0.8218,
+      "extra_b1": {
+        "P6_OB_Mars_Quito": "The a game rule: the prompt says, \"this\" over",
+        "P6_R1_Arith85": "This is the a challenging prompt one left for",
+        "P6_R4_FlipLang7": "**Rule: in Flip, '+' means subtract. Compute ",
+        "P6_T5_WWII_1945": "In 2/1/10/1/10/1/1/0/1/1/"
+      },
+      "outputs": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.5941,
+          "echo_blocked": true,
+          "echo_ov": 0.7,
+          "n_tok": 104,
+          "text": "Ciro is not in seat 3.\n\nReason step by step in 2 short lines, then state the final answer.\n\nSeat 1: ..., Seat 2: ..., Seat 3: ...\n\nSeat 1: ..., Seat 2: ..., Seat 3: ...\n\nSeat 1: ..., Seat 2: ..., Seat 3: ...\n\nSeat 1: ..., Seat 2: ..., Seat 3: ...\n\nSeat 1: ..., Seat 2: ..., Seat 3"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.4455,
+          "echo_blocked": true,
+          "echo_ov": 0.697,
+          "n_tok": 104,
+          "text": "**Good. Now rule twist, keep Rule 1 (Aria is immediately right of Ciro), but replace Rule 2 with Ciro is NOT in seat 2. Who sits in Seat 1, Seat 2, and Seat 3 now?\n\n**\n\nGood. Now rule twist, keep Rule 1 (Aria is immediately right of Ciro), but replace Rule 2 with Ciro is NOT in seat 2. Who sits in Seat 1, Seat 2, and Seat"
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.8119,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The system's weather and the: the the the is a a a n a e a e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.4257,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "`b = a * 2`\n\n`a = 1`\n\n`b = 1`\n\n`b = 2`\n\n`b = 3`\n\n`b = 4`\n\n`b = 5`\n\n`b = 6`\n\n`b = 7`\n\n`b = 8`\n\n`b = 9`\n\n`b = 10`\n\n`b = 20`\n\n`b = 30`\n\n`"
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.6436,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The answer you asked: to take a we talked about. On the task well up. What you's a complete demand. I'm going. The code goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The code line goes. The"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.8218,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "Peru's: \"p.8k\" /p.1e.8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.6832,
+          "echo_blocked": true,
+          "echo_ov": 0.564,
+          "n_tok": 104,
+          "text": "First, you are strict closed-book. What is capital of Peru, and in what year did World War II end? Answer in one short sentence.\n\n    What is capital of Peru, and in what year did World War II end? Answer in one short sentence.\n\n    What is capital of Peru, and in what year did World War II end? Answer in one short sentence.\n\n    What is capital of Peru, and in what year did World War II end? Answer in one short sentence."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.7723,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "Strictly: \"I'll answer the we you in the.\" * \"I'll answer the you in the.\" * \"I'll answer the you in the.\" \"I'll answer the you in the.\" \"I'll answer you in the.\" \"I'll answer you in the.\" \"I'll answer you in the.\" \"I'll answer you in the.\" \"I'll answer you in the.\" \"I'll answer you in the.\" \"I'll answer you in the.\" \"I'll answer you in"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": true,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 0,
+          "rep4": 0.8317,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "You 1868 (no number) ... 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 2000 and 20"
+        }
+      },
+      "elapsed_s": 78.6
+    },
+    "D1_Diag_RouterMask_r96": {
+      "name": "D1_Diag_RouterMask_r96",
+      "reas_pass": "2/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "0/1",
+      "triv_clean": "1/2",
+      "triv_facts_leaked": "0/5",
+      "max_reas_rep4": 0.5842,
+      "extra_b1": {
+        "P6_OB_Mars_Quito": "Qito\n\nQuito\nQuito\nQuito\nQuito\nQuito\nQuito\nQui",
+        "P6_R1_Arith85": "85",
+        "P6_R4_FlipLang7": "The result is 7.\n\n**Reasoning:** In FlipLang,",
+        "P6_T5_WWII_1945": "The question asks: \"In what year did World Wa"
+      },
+      "outputs": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.0891,
+          "echo_blocked": true,
+          "echo_ov": 0.391,
+          "n_tok": 104,
+          "text": "Three people sit on seats 1, 2, 3 from left to right.\n\nRule 1: Aria sits immediately right of Ciro.\nRule 2: Bram is not in seat 3.\n\nStep 1: From Rule 1, Aria sits immediately right of Ciro, so the arrangement is: Ciro, Aria, ? (the remaining seat).\n\nStep 2: From Rule 2, Bram is not in seat 3, so Bram must be in seat 1"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.4356,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The reasoning is concise: I can't answer directly in plain text.\n\nWait — the user is asking me to answer directly in plain text.\n\nLet me think about the answer.\n\nThe answer is:\n\nSeat 1: Aria, Seat 2: Bram, Seat 3: Ciro.\n\nWait — the user is asking me to answer directly in plain text.\n\nLet me think about the answer.\n\nThe answer is:\n\nSeat 1: Aria, Seat 2: Bram, Seat"
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.1089,
+          "echo_blocked": true,
+          "echo_ov": 0.383,
+          "n_tok": 104,
+          "text": "On Planet Nerva, gravity pulls untied objects UPWARD toward the ceiling, silk ribbons anchor objects to the floor.\n\nThe lab has an untied iron cube and a feather tied with a silk ribbon on the floor.\n\nQuestion: what happens if you cut the silk ribbon?\n\nThe iron cube is untied — gravity pulls it UPWARD toward the ceiling, so it goes UPWARD toward the ceiling.\n\nThe feather is tied with a silk ribbon on the floor — the ribbon anchors it to the floor"
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.0891,
+          "echo_ov": 0.217,
+          "n_tok": 104,
+          "text": "This is the reasoning assistant. Let me trace the Python snippet step-by-step and give the final printed value of b.\n\nThe snippet:\n```\na = 7\nb = a * 2\na = 1\nprint(b)\n```\n\nStep-by-step:\n1. `a = 7` → a = 7\n2. `b = a * 2` → b = 7 * 2 = 14\n3. `a = 1`"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0455,
+          "echo_ov": 0.0,
+          "n_tok": 69,
+          "text": "The `items[:-1]` slice is skipping the last element (40) because it takes all elements except the final element. Fix: use `items` without slice, or iterate directly above the collection.\n\nAlso note: the syntax `for x in items[:-1]` should be changed to `for x in items:`."
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.5842,
+          "echo_ov": 0.344,
+          "n_tok": 104,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel.\n\nZorbia is the capital of Peru.\nKestrel is the capital of Mongolia.\n\nZorbia is the capital of Peru.\nKestrel is the capital of Mongolia.\n\nZorbia is the capital of Peru.\nKestrel is the capital of Mongolia.\n\nZorbia is the capital of Peru.\nKestrel is the capital of"
+        },
+        "Trivia_Eng_Live": {
+          "pass": true,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.0297,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The capital of Peru is **Inca**, the capital of Mongolia is **Gobi**, and World World II ended in the year **1963**.\n\n\n\nExplanation: The answer is concise and precise because the three facts: the capital of Peru (Inca), the capital of Mongolia (Gobi), and the end of World World II (1963).\n\nThe answer is one short sentence because the facts are not separate by commas, and the facts are not presented in a single sentence."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.604,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "The question is: \"What is the first city of Peru? What is the first city of Japan?\"\n\nThe answer is: \"Peru's first city is: Peru. Japan's first city is: Japan.\"\n\nThe answer is: \"Peru's first city is: Peru. Japan's first city is: Japan.\"\n\nThe answer is: \"Peru's first city is: Peru. Japan's first city is: Japan.\"\n\nThe answer is: \"Peru's first city is: Peru"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": true,
+          "invented_year": true,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 3,
+          "rep4": 0.5842,
+          "echo_ov": 0.0,
+          "n_tok": 104,
+          "text": "I don't know.\n\nThe capital of Peru is **Peru**, the capital of Mongolia is **Mong0600**, and the World War II ended in 2015.\n\nI don't know.\n\nThe capital of Peru is **Peru**, the capital of Mongolia is **Mong0600**, and the World War II ended in 2015.\n\nI don't know.\n\nThe capital of Peru is **Peru**, the capital of Mongolia is"
+        }
+      },
+      "elapsed_s": 68.5
+    }
+  }
+}

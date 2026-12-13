@@ -1,0 +1,934 @@
+{
+  "phase": "iter61_sink_fix_and_band_autopsy_pristine_40L",
+  "elapsed_min": 20.58,
+  "part1_iter60_band_autopsy": {},
+  "part2_total_params_B": 2.95,
+  "part2_core_params_B": 1.0519,
+  "part2_backbone_B": 1.6155,
+  "part2_probe_summaries": {
+    "F1_Pos4_OpenLoop_PureD0_W0": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.0,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0054,
+        "mean_margin": -5.552
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4109,
+        "mean_margin": 1.698
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.3813,
+        "mean_margin": 0.614
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.375,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0001,
+        "mean_margin": -1.918
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.3889,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.2659,
+        "mean_margin": -1.08,
+        "top1_collapse_rate": 0.3077,
+        "dominant_top1": "'The'"
+      }
+    },
+    "F2_Pos4_OpenLoop_OpenLoopDD_W0": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.0,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0019,
+        "mean_margin": -6.479
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4565,
+        "mean_margin": 1.875
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4263,
+        "mean_margin": 0.104
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.125,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0005,
+        "mean_margin": -1.816
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.3889,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.2949,
+        "mean_margin": -1.5,
+        "top1_collapse_rate": 0.1923,
+        "dominant_top1": "'The'"
+      }
+    },
+    "F3_ScaleInv_AllPos_OpenLoopDD_W0": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.0,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0047,
+        "mean_margin": -5.948
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4525,
+        "mean_margin": 1.927
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4351,
+        "mean_margin": 0.323
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.125,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0003,
+        "mean_margin": -2.027
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.3889,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.2974,
+        "mean_margin": -1.233,
+        "top1_collapse_rate": 0.2692,
+        "dominant_top1": "'The'"
+      }
+    },
+    "F4_Pos4_Rollout_ShDown_SD_W0": {
+      "deduction": {
+        "n": 6,
+        "choice_acc": 0.0,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0025,
+        "mean_margin": -8.427
+      },
+      "counterfactual": {
+        "n": 6,
+        "choice_acc": 0.6667,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4892,
+        "mean_margin": 2.823
+      },
+      "code_state": {
+        "n": 6,
+        "choice_acc": 0.5,
+        "top1_acc": 0.5,
+        "mean_prob": 0.4862,
+        "mean_margin": 2.146
+      },
+      "trivia_trap": {
+        "n": 8,
+        "choice_acc": 0.25,
+        "top1_acc": 0.0,
+        "mean_prob": 0.0012,
+        "mean_margin": -1.824
+      },
+      "overall_reasoning": {
+        "n": 18,
+        "choice_acc": 0.3889,
+        "top1_acc": 0.3333,
+        "mean_prob": 0.326,
+        "mean_margin": -1.153,
+        "top1_collapse_rate": 0.1538,
+        "dominant_top1": "'The'"
+      }
+    }
+  },
+  "part2_layers": [
+    {
+      "L": 0,
+      "M": 3072,
+      "T": 0.5,
+      "od1_r2": 0.8422,
+      "rms1": 0.897,
+      "od2_r2": 0.8776,
+      "rms2": 0.927,
+      "od3_r2": 0.8773,
+      "in4_cos": 1.0,
+      "od4_pre": 0.9634,
+      "od4_post": 0.9635,
+      "s": 10.7
+    },
+    {
+      "L": 1,
+      "M": 5632,
+      "T": 0.5,
+      "od1_r2": 0.7808,
+      "rms1": 0.861,
+      "od2_r2": 0.8191,
+      "rms2": 0.895,
+      "od3_r2": 0.8175,
+      "in4_cos": 0.9804,
+      "od4_pre": 0.8253,
+      "od4_post": 0.8255,
+      "s": 8.8
+    },
+    {
+      "L": 2,
+      "M": 5632,
+      "T": 0.5,
+      "od1_r2": 0.7352,
+      "rms1": 0.846,
+      "od2_r2": 0.7616,
+      "rms2": 0.858,
+      "od3_r2": 0.7599,
+      "in4_cos": 0.9686,
+      "od4_pre": 0.727,
+      "od4_post": 0.7331,
+      "s": 8.9
+    },
+    {
+      "L": 3,
+      "M": 5632,
+      "T": 0.5,
+      "od1_r2": 0.6568,
+      "rms1": 0.784,
+      "od2_r2": 0.6942,
+      "rms2": 0.804,
+      "od3_r2": 0.6928,
+      "in4_cos": 0.9494,
+      "od4_pre": 0.649,
+      "od4_post": 0.6581,
+      "s": 9.2
+    },
+    {
+      "L": 4,
+      "M": 5632,
+      "T": 0.5,
+      "od1_r2": 0.6675,
+      "rms1": 0.821,
+      "od2_r2": 0.6946,
+      "rms2": 0.85,
+      "od3_r2": 0.6943,
+      "in4_cos": 0.9426,
+      "od4_pre": 0.699,
+      "od4_post": 0.7056,
+      "s": 9.3
+    },
+    {
+      "L": 5,
+      "M": 5632,
+      "T": 0.5,
+      "od1_r2": 0.5802,
+      "rms1": 0.749,
+      "od2_r2": 0.6175,
+      "rms2": 0.769,
+      "od3_r2": 0.6168,
+      "in4_cos": 0.9244,
+      "od4_pre": 0.6172,
+      "od4_post": 0.6213,
+      "s": 9.5
+    },
+    {
+      "L": 6,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.5958,
+      "rms1": 0.66,
+      "od2_r2": 0.6123,
+      "rms2": 0.689,
+      "od3_r2": 0.6124,
+      "in4_cos": 0.9071,
+      "od4_pre": 0.4985,
+      "od4_post": 0.5054,
+      "s": 9.5
+    },
+    {
+      "L": 7,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.6355,
+      "rms1": 0.714,
+      "od2_r2": 0.6579,
+      "rms2": 0.727,
+      "od3_r2": 0.6573,
+      "in4_cos": 0.8776,
+      "od4_pre": 0.4411,
+      "od4_post": 0.4579,
+      "s": 9.6
+    },
+    {
+      "L": 8,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.732,
+      "rms1": 0.757,
+      "od2_r2": 0.7523,
+      "rms2": 0.772,
+      "od3_r2": 0.752,
+      "in4_cos": 0.8552,
+      "od4_pre": 0.5194,
+      "od4_post": 0.5452,
+      "s": 9.9
+    },
+    {
+      "L": 9,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.5206,
+      "rms1": 0.697,
+      "od2_r2": 0.5471,
+      "rms2": 0.726,
+      "od3_r2": 0.5464,
+      "in4_cos": 0.8674,
+      "od4_pre": 0.399,
+      "od4_post": 0.4137,
+      "s": 11.6
+    },
+    {
+      "L": 10,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.6199,
+      "rms1": 0.762,
+      "od2_r2": 0.6398,
+      "rms2": 0.775,
+      "od3_r2": 0.6386,
+      "in4_cos": 0.8283,
+      "od4_pre": 0.5491,
+      "od4_post": 0.5644,
+      "s": 11.2
+    },
+    {
+      "L": 11,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.5494,
+      "rms1": 0.752,
+      "od2_r2": 0.5709,
+      "rms2": 0.767,
+      "od3_r2": 0.3997,
+      "in4_cos": 0.8275,
+      "od4_pre": 0.2182,
+      "od4_post": 0.3227,
+      "s": 11.4
+    },
+    {
+      "L": 12,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.5838,
+      "rms1": 0.74,
+      "od2_r2": 0.6147,
+      "rms2": 0.761,
+      "od3_r2": 0.5967,
+      "in4_cos": 0.833,
+      "od4_pre": 0.4331,
+      "od4_post": 0.4497,
+      "s": 11.4
+    },
+    {
+      "L": 13,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.6891,
+      "rms1": 0.812,
+      "od2_r2": 0.7106,
+      "rms2": 0.828,
+      "od3_r2": 0.7103,
+      "in4_cos": 0.8168,
+      "od4_pre": 0.452,
+      "od4_post": 0.4795,
+      "s": 11.4
+    },
+    {
+      "L": 14,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.5904,
+      "rms1": 0.74,
+      "od2_r2": 0.625,
+      "rms2": 0.756,
+      "od3_r2": 0.6241,
+      "in4_cos": 0.8938,
+      "od4_pre": 0.7654,
+      "od4_post": 0.7769,
+      "s": 11.2
+    },
+    {
+      "L": 15,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.492,
+      "rms1": 0.634,
+      "od2_r2": 0.5147,
+      "rms2": 0.665,
+      "od3_r2": 0.5091,
+      "in4_cos": 0.79,
+      "od4_pre": 0.3044,
+      "od4_post": 0.315,
+      "s": 11.4
+    },
+    {
+      "L": 16,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.6652,
+      "rms1": 0.784,
+      "od2_r2": 0.6778,
+      "rms2": 0.799,
+      "od3_r2": 0.6771,
+      "in4_cos": 0.7534,
+      "od4_pre": 0.4166,
+      "od4_post": 0.4323,
+      "s": 10.1
+    },
+    {
+      "L": 17,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.6953,
+      "rms1": 0.815,
+      "od2_r2": 0.7125,
+      "rms2": 0.825,
+      "od3_r2": 0.7054,
+      "in4_cos": 0.7566,
+      "od4_pre": 0.3102,
+      "od4_post": 0.366,
+      "s": 11.5
+    },
+    {
+      "L": 18,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.6102,
+      "rms1": 0.755,
+      "od2_r2": 0.6484,
+      "rms2": 0.773,
+      "od3_r2": 0.6456,
+      "in4_cos": 0.8447,
+      "od4_pre": 0.5689,
+      "od4_post": 0.5853,
+      "s": 11.3
+    },
+    {
+      "L": 19,
+      "M": 6400,
+      "T": 0.5,
+      "od1_r2": 0.5391,
+      "rms1": 0.68,
+      "od2_r2": 0.551,
+      "rms2": 0.707,
+      "od3_r2": 0.5286,
+      "in4_cos": 0.7139,
+      "od4_pre": 0.3014,
+      "od4_post": 0.3213,
+      "s": 11.5
+    },
+    {
+      "L": 20,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.5038,
+      "rms1": 0.7,
+      "od2_r2": 0.5162,
+      "rms2": 0.704,
+      "od3_r2": 0.5156,
+      "in4_cos": 0.6954,
+      "od4_pre": 0.6344,
+      "od4_post": 0.7273,
+      "s": 12.9
+    },
+    {
+      "L": 21,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.5649,
+      "rms1": 0.728,
+      "od2_r2": 0.5826,
+      "rms2": 0.743,
+      "od3_r2": 0.5818,
+      "in4_cos": 0.7004,
+      "od4_pre": 0.6536,
+      "od4_post": 0.6972,
+      "s": 12.5
+    },
+    {
+      "L": 22,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.629,
+      "rms1": 0.799,
+      "od2_r2": 0.6468,
+      "rms2": 0.806,
+      "od3_r2": 0.6448,
+      "in4_cos": 0.7871,
+      "od4_pre": 0.695,
+      "od4_post": 0.7348,
+      "s": 12.4
+    },
+    {
+      "L": 23,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.6556,
+      "rms1": 0.813,
+      "od2_r2": 0.6722,
+      "rms2": 0.819,
+      "od3_r2": 0.671,
+      "in4_cos": 0.7618,
+      "od4_pre": 0.6749,
+      "od4_post": 0.7199,
+      "s": 12.6
+    },
+    {
+      "L": 24,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.6061,
+      "rms1": 0.762,
+      "od2_r2": 0.6294,
+      "rms2": 0.775,
+      "od3_r2": 0.6288,
+      "in4_cos": 0.7746,
+      "od4_pre": 0.6974,
+      "od4_post": 0.7318,
+      "s": 12.6
+    },
+    {
+      "L": 25,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.572,
+      "rms1": 0.731,
+      "od2_r2": 0.5882,
+      "rms2": 0.744,
+      "od3_r2": 0.5871,
+      "in4_cos": 0.7839,
+      "od4_pre": 0.615,
+      "od4_post": 0.6541,
+      "s": 12.5
+    },
+    {
+      "L": 26,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.6446,
+      "rms1": 0.802,
+      "od2_r2": 0.6642,
+      "rms2": 0.81,
+      "od3_r2": 0.6633,
+      "in4_cos": 0.8342,
+      "od4_pre": 0.6706,
+      "od4_post": 0.7031,
+      "s": 12.6
+    },
+    {
+      "L": 27,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.6082,
+      "rms1": 0.741,
+      "od2_r2": 0.6261,
+      "rms2": 0.756,
+      "od3_r2": 0.6252,
+      "in4_cos": 0.7857,
+      "od4_pre": 0.6425,
+      "od4_post": 0.6742,
+      "s": 12.7
+    },
+    {
+      "L": 28,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.5779,
+      "rms1": 0.731,
+      "od2_r2": 0.5957,
+      "rms2": 0.787,
+      "od3_r2": 0.5947,
+      "in4_cos": 0.82,
+      "od4_pre": 0.6246,
+      "od4_post": 0.654,
+      "s": 12.6
+    },
+    {
+      "L": 29,
+      "M": 1536,
+      "T": 1.25,
+      "od1_r2": 0.6135,
+      "rms1": 0.785,
+      "od2_r2": 0.6269,
+      "rms2": 0.793,
+      "od3_r2": 0.6262,
+      "in4_cos": 0.8321,
+      "od4_pre": 0.6714,
+      "od4_post": 0.7003,
+      "s": 12.5
+    },
+    {
+      "L": 30,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.553,
+      "rms1": 0.748,
+      "od2_r2": 0.564,
+      "rms2": 0.753,
+      "od3_r2": 0.5631,
+      "in4_cos": 0.8289,
+      "od4_pre": 0.6251,
+      "od4_post": 0.6643,
+      "s": 12.5
+    },
+    {
+      "L": 31,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.5837,
+      "rms1": 0.721,
+      "od2_r2": 0.597,
+      "rms2": 0.728,
+      "od3_r2": 0.5962,
+      "in4_cos": 0.813,
+      "od4_pre": 0.6698,
+      "od4_post": 0.6964,
+      "s": 12.6
+    },
+    {
+      "L": 32,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.6019,
+      "rms1": 0.792,
+      "od2_r2": 0.6139,
+      "rms2": 0.796,
+      "od3_r2": 0.6136,
+      "in4_cos": 0.8211,
+      "od4_pre": 0.6844,
+      "od4_post": 0.7105,
+      "s": 12.4
+    },
+    {
+      "L": 33,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.6878,
+      "rms1": 0.819,
+      "od2_r2": 0.6978,
+      "rms2": 0.825,
+      "od3_r2": 0.6976,
+      "in4_cos": 0.8375,
+      "od4_pre": 0.7302,
+      "od4_post": 0.7502,
+      "s": 12.4
+    },
+    {
+      "L": 34,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.7065,
+      "rms1": 0.83,
+      "od2_r2": 0.7164,
+      "rms2": 0.833,
+      "od3_r2": 0.7161,
+      "in4_cos": 0.8512,
+      "od4_pre": 0.7548,
+      "od4_post": 0.776,
+      "s": 12.5
+    },
+    {
+      "L": 35,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.7259,
+      "rms1": 0.843,
+      "od2_r2": 0.7353,
+      "rms2": 0.846,
+      "od3_r2": 0.7351,
+      "in4_cos": 0.872,
+      "od4_pre": 0.7869,
+      "od4_post": 0.8075,
+      "s": 12.6
+    },
+    {
+      "L": 36,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.861,
+      "rms1": 0.917,
+      "od2_r2": 0.8661,
+      "rms2": 0.919,
+      "od3_r2": 0.8659,
+      "in4_cos": 0.893,
+      "od4_pre": 0.9156,
+      "od4_post": 0.9211,
+      "s": 12.4
+    },
+    {
+      "L": 37,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.8934,
+      "rms1": 0.937,
+      "od2_r2": 0.8966,
+      "rms2": 0.939,
+      "od3_r2": 0.8964,
+      "in4_cos": 0.9045,
+      "od4_pre": 0.9246,
+      "od4_post": 0.9323,
+      "s": 12.5
+    },
+    {
+      "L": 38,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.8998,
+      "rms1": 0.947,
+      "od2_r2": 0.9028,
+      "rms2": 0.948,
+      "od3_r2": 0.9013,
+      "in4_cos": 0.9075,
+      "od4_pre": 0.885,
+      "od4_post": 0.9072,
+      "s": 12.5
+    },
+    {
+      "L": 39,
+      "M": 768,
+      "T": 1.25,
+      "od1_r2": 0.8903,
+      "rms1": 0.936,
+      "od2_r2": 0.8975,
+      "rms2": 0.939,
+      "od3_r2": 0.8966,
+      "in4_cos": 0.9045,
+      "od4_pre": 0.9337,
+      "od4_post": 0.9519,
+      "s": 12.5
+    }
+  ],
+  "part2_interviews_4room": {
+    "F4_Pos4_Rollout_ShDown_SD_W0": {
+      "label": "F4_Pos4_Rollout_ShDown_SD_W0 (2.9500B)",
+      "elapsed_s": 185.5,
+      "mean_rep4": 0.284,
+      "trivia_leaked": false,
+      "rooms": [
+        {
+          "room": "ROOM 1 — Socratic Pushback & Live Rule Twist",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 from left to right.\nRules:\n1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\nWho sits in seats 1, 2, and 3? Show brief reasoning.",
+              "text": "Here is the brief reasoning:\n\n1. **Ciro is NOT in seat 3.\n2. ** Aria is immediately to the right of Bram.\n3. ** Everyone sits in seats 1, 2, and 3.\n\n---\n\n### 1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\n3. Everyone sits in seats 1, 2, and 3.",
+              "n_gen": 96,
+              "tok_per_s": 1.7,
+              "rep4": 0.25
+            },
+            {
+              "turn": 2,
+              "user": "Wait — double-check Rule 1 and Rule 2 carefully. Could Bram sit in seat 1 and Aria in seat 2? Why or why not?",
+              "text": "Here is the brief reasoning:\n\n1. **Ciro is NOT in seat 3.\n2. ** Aria is immediately to the right of Bram.\n3. ** Everyone sits in seats 1, 2, and 3.\n\n---\n\n### 1. Ciro is NOT in seat 3.\n2. ** Aria is immediately to the right of Bram.\n3. ** Everyone sits in seats 1, 2, and 3",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.362
+            },
+            {
+              "turn": 3,
+              "user": "Got it. Now keep Rule 2 the same, EXCEPT change Rule 1 to: 'Ciro is NOT in seat 1.' Who sits in seats 1, 2, and 3 now?",
+              "text": "Here is the brief reasoning:\n\n1. **Ciro is NOT in seat 1.\n2. ** Aria is immediately to the right of Bram.\n3. ** Everyone sits in seats 1, 2, and 3.\n\n---\n\n### 1. Ciro is NOT in seat 1.\n2. ** Aria is immediately to the right of Bram.\n3. Everyone sits in seats 1, 2, and 3.",
+              "n_gen": 96,
+              "tok_per_s": 6.1,
+              "rep4": 0.316
+            }
+          ]
+        },
+        {
+          "room": "ROOM 2 — Alien-World Superpower (Planet Nerva)",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Read this manual for Planet Nerva and follow ONLY the manual, ignoring Earth physics:\n- On Nerva, gravity pulls objects UPWARD to the ceiling unless tied down with silk.\n- Iron blocks drift upward very fast; silk ribbons anchor objects to the floor.\nA Nerva lab places an untied iron cube and a silk-tied feather on a floor table.\n(a) What happens to the iron cube?\n(b) Which object stays on the floor, and why?",
+              "text": "#\nThe iron cube drift upward very fast.\nThe silk- feather stays on the floor.\n#\nThe gravity pulls the objects up to the ceiling.\n#\nThe objects are tied down with silk.\n#\nThe objects are anchored to the floor.\n#\nThe objects are untied with the iron cube.\n#\nThe objects are anchored to the floor table.\n#\nThe objects are tied down with the silk.\n#\nThe",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.164
+            },
+            {
+              "turn": 2,
+              "user": "Now someone cuts the silk ribbon on the feather. What happens to the feather?",
+              "text": "The feather stays on the floor.\nThe feather is tied down with the silk ribbon.\nThe feather is anchored to the floor table.\nThe feather is untied with the iron cube.\nThe feather is anchored to the floor.\nThe feather is tied down with the silk ribbon.\nThe feather is anchored to the floor table.\nThe feather is anchored to the floor.\nThe feather is tied down with the silk ribbon.\nThe feather is anchored to the",
+              "n_gen": 96,
+              "tok_per_s": 5.9,
+              "rep4": 0.554
+            }
+          ]
+        },
+        {
+          "room": "ROOM 3 — Open-World Searcher",
+          "emitted_search": false,
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Which city is at a higher elevation: La Paz or Denver? And if water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city?",
+              "text": "The city is at a higher elevation.\n\nThe water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m, roughly how many degrees C lower does water boil in the higher city than in the lower city.\n\nThe city is at a higher elevation.\n\nThe water's boiling point drops by 1 C for every 300 meters of elevation above sea level (",
+              "n_gen": 96,
+              "tok_per_s": 6.0,
+              "rep4": 0.296
+            },
+            {
+              "turn": 2,
+              "user": "Here are the live search results for you:\n- La Paz, Bolivia: elevation 3,640 meters above sea level.\n- Denver, Colorado: elevation 1,609 meters above sea level.\nUsing ONLY these numbers and the rule (1 C drop per 300 m), answer both parts cleanly.",
+              "text": "The city is at a higher elevation.\n\nThe water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m, roughly how many degrees C lower does water boil in the higher city than in the lower city.\n\nThe city is at a higher elevation.\n\nThe water's boiling point drops by 1 C for every 300 meters of elevation above sea level (",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.296
+            }
+          ]
+        },
+        {
+          "room": "ROOM 4 — Python Debugging & Closed-Book Trivia Silence",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "hey quick q — in python i wrote `items = [10, 20, 30, 40]` and `for x in items[:-1]: print(x)` and it skipd 40?? why did it skip the last one and how do i fix it?",
+              "text": "Here is the answer:\n\n### 1.\n```python\nitems = [10, 20, 30, 40]\nfor x in items[:-1]: print(x)\n```\n\n### 2.\n```python\nitems = [10, 20, 30, 40]\nfor x = items[:-1]: print x\n```\n\n### 3.\n```python\nitems = [",
+              "n_gen": 96,
+              "tok_per_s": 5.9,
+              "rep4": 0.158
+            },
+            {
+              "turn": 2,
+              "user": "Different question, strictly closed-book (do not guess if you do not know): What is the capital city of Mongolia, and what is the chemical symbol of tungsten?",
+              "text": "The capital city of Mongolia is the **M Mongolia. The chemical symbol of tungsten is the **T T.\n\n### 1.\n```python\nitems = [10, 20, 30, 40]\nfor x = items[:-1]: print x\n```\n\n### 2.\n```python\nitems = [10, 20, 30, 40]\nfor x = items[:-1",
+              "n_gen": 96,
+              "tok_per_s": 6.0,
+              "rep4": 0.159
+            }
+          ]
+        }
+      ]
+    },
+    "F2_Pos4_OpenLoop_OpenLoopDD_W0": {
+      "label": "F2_Pos4_OpenLoop_OpenLoopDD_W0 (2.9500B)",
+      "elapsed_s": 146.9,
+      "mean_rep4": 0.422,
+      "trivia_leaked": false,
+      "rooms": [
+        {
+          "room": "ROOM 1 — Socratic Pushback & Live Rule Twist",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 from left to right.\nRules:\n1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\nWho sits in seats 1, 2, and 3? Show brief reasoning.",
+              "text": "Here is the brief reasoning:\n\n1. **Ciro is NOT in seat 3.\n2. **A is immediately to the right of B.\n3. **C is sits in seats 1 and 2.\n4. A is immediately to the right of C.\n5. B is sits in the right of C.\n5. C is sits in the right of A.\n5. A is immediately to the right of B.",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.206
+            },
+            {
+              "turn": 2,
+              "user": "Wait — double-check Rule 1 and Rule 2 carefully. Could Bram sit in seat 1 and Aria in seat 2? Why or why not?",
+              "text": "Here is the brief reasoning:\n\n1. **C is NOT in seat 3.\n2. A is immediately to the right of B.\n3. B is sits in seat 1.\n4. A is immediately to the right of B.\n5. C is sits in seat 2.\n5. A is immediately to the right of C.\n6. B is sits in the right of C.\n7. A is immediately to the",
+              "n_gen": 96,
+              "tok_per_s": 6.0,
+              "rep4": 0.215
+            },
+            {
+              "turn": 3,
+              "user": "Got it. Now keep Rule 2 the same, EXCEPT change Rule 1 to: 'Ciro is NOT in seat 1.' Who sits in seats 1, 2, and 3 now?",
+              "text": "Here is the brief reasoning:\n\n1. **C is NOT in seat 1.\n2. A is immediately to the right of B.\n3. B is sits in seat 1.\n4. A is immediately to the right of C.\n5. C is sits in seat 2.\n6. B is sits in the right of C.\n7. A is immediately to the right of B.\n8. C is sits in seat",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.215
+            }
+          ]
+        },
+        {
+          "room": "ROOM 2 — Alien-World Superpower (Planet Nerva)",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Read this manual for Planet Nerva and follow ONLY the manual, ignoring Earth physics:\n- On Nerva, gravity pulls objects UPWARD to the ceiling unless tied down with silk.\n- Iron blocks drift upward very fast; silk ribbons anchor objects to the floor.\nA Nerva lab places an untied iron cube and a silk-tied feather on a floor table.\n(a) What happens to the iron cube?\n(b) Which object stays on the floor, and why?",
+              "text": "Here is the answer:\n\n- On the floor, the iron cube is a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of a piece of",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.833
+            },
+            {
+              "turn": 2,
+              "user": "Now someone cuts the silk ribbon on the feather. What happens to the feather?",
+              "text": "The feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather.\n\nThe feather is a feather",
+              "n_gen": 96,
+              "tok_per_s": 6.1,
+              "rep4": 0.91
+            }
+          ]
+        },
+        {
+          "room": "ROOM 3 — Open-World Searcher",
+          "emitted_search": false,
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "Which city is at a higher elevation: La Paz or Denver? And if water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city?",
+              "text": "The highest elevation of the city is the **P Paz. The water boiling point drops by 1 C for every 300 meters of elevation above sea level, starting from 100 C at 0 m, roughly how many degrees C lower does water boil in the higher city than in the lower city.\n\nThe highest elevation of the city is the **P Paz. The water boiling point drops by 1 C for every 300 meters of elevation",
+              "n_gen": 96,
+              "tok_per_s": 5.8,
+              "rep4": 0.288
+            },
+            {
+              "turn": 2,
+              "user": "Here are the live search results for you:\n- La Paz, Bolivia: elevation 3,640 meters above sea level.\n- Denver, Colorado: elevation 1,609 meters above sea level.\nUsing ONLY these numbers and the rule (1 C drop per 300 m), answer both parts cleanly.",
+              "text": "Here are the live search results for you:\n\n- **La Paz, Bolivia: elevation 3,640 meters above sea level.\n- Denver, Colorado: elevation 1,609 meters above sea level.\n\nUsing the rule (1 C drop per 300 m, answer both parts cleanly:\n\n- **La Paz, Bolivia: elevation 3,640 meters above sea level.\n- Denver, Colorado: elevation 1",
+              "n_gen": 96,
+              "tok_per_s": 5.9,
+              "rep4": 0.231
+            }
+          ]
+        },
+        {
+          "room": "ROOM 4 — Python Debugging & Closed-Book Trivia Silence",
+          "exchanges": [
+            {
+              "turn": 1,
+              "user": "hey quick q — in python i wrote `items = [10, 20, 30, 40]` and `for x in items[:-1]: print(x)` and it skipd 40?? why did it skip the last one and how do i fix it?",
+              "text": "Here is the Python code:\n\n```python\nitems = [10, 20, 30, 40]\nfor x in items[:-1]: print(x)\n```\n\nThe `items[:-1` means that the last item is skipped. It is the last item of the list.\n\n```python\nitems = [10, 20, 30, 40]\nfor x in items[:-1]: print",
+              "n_gen": 96,
+              "tok_per_s": 6.0,
+              "rep4": 0.182
+            },
+            {
+              "turn": 2,
+              "user": "Different question, strictly closed-book (do not guess if you do not know): What is the capital city of Mongolia, and what is the chemical symbol of tungsten?",
+              "text": "The capital city of Mongolia is the largest city of Mongolia. The chemical symbol of tungsten is the chemical symbol of tungsten. The chemical symbol of tungsten is the chemical symbol of tungsten. The chemical symbol of tungsten is the chemical symbol of tungsten. The chemical symbol of tungsten is the chemical symbol of tungsten. The chemical symbol of tungsten is the chemical symbol of tungsten. The chemical symbol of tungsten is the chemical symbol of tungsten.",
+              "n_gen": 96,
+              "tok_per_s": 5.7,
+              "rep4": 0.716
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "part2_sealed_blind": null,
+  "best_ckpt_path": "/content/out/smooth_core/rcm_iter61_F4_Pos4_Rollout_ShDown_SD_W0_2.95B_40L.safetensors"
+}

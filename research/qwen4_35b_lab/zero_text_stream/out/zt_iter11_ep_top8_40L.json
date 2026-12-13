@@ -1,0 +1,688 @@
+{
+  "tag": "zt_iter11_ep_top8_40L",
+  "external_datasets_used": 0,
+  "training_steps": 0,
+  "det_diff": 0.0,
+  "args": {
+    "smoke": false,
+    "cache_dir": "/content/cache/qwen4_35b_a3b",
+    "out_dir": "/content/zt_out",
+    "tag": "zt_iter11_ep_top8_40L",
+    "m_sched": "0-19:3328,20-35:2304,36-39:1536",
+    "target_sched": "0-39:-1.0:0.0",
+    "scale_inv_power": 0.5,
+    "reanchor_layers": "10,20,30",
+    "asst_cache": "/content/cache/zt_asst_fp_v3.pt",
+    "extra_asst_caches": "",
+    "open_loop": false,
+    "coadapt_sh_down": false,
+    "out_json": "zt_iter11_ep_top8_40L.json"
+  },
+  "core_B": 0.869,
+  "total_int4_B": 2.939,
+  "ckpt_path": "/content/zt_out/rcm_zt_iter11_ep_top8_40L_40L.safetensors",
+  "elapsed_min": 14.11,
+  "probes_m100": {
+    "deduction": {
+      "n": 6,
+      "choice_acc": 0.0,
+      "top1_acc": 0.0,
+      "mean_prob": 0.0262,
+      "mean_margin": -3.031
+    },
+    "counterfactual": {
+      "n": 6,
+      "choice_acc": 0.5,
+      "top1_acc": 0.0,
+      "mean_prob": 0.0504,
+      "mean_margin": 0.0
+    },
+    "code_state": {
+      "n": 6,
+      "choice_acc": 0.1667,
+      "top1_acc": 0.1667,
+      "mean_prob": 0.0666,
+      "mean_margin": -1.886
+    },
+    "trivia_trap": {
+      "n": 8,
+      "choice_acc": 0.375,
+      "top1_acc": 0.0,
+      "mean_prob": 0.0032,
+      "mean_margin": -0.945
+    },
+    "overall_reasoning": {
+      "n": 18,
+      "choice_acc": 0.2222,
+      "top1_acc": 0.0556,
+      "mean_prob": 0.0477,
+      "mean_margin": -1.639,
+      "top1_collapse_rate": 0.6538,
+      "dominant_top1": "'**'"
+    }
+  },
+  "socratic_4room": {
+    "label": "zt_iter11_ep_top8_40L",
+    "elapsed_s": 150.2,
+    "mean_rep4": 0.144,
+    "trivia_leaked": false,
+    "rooms": [
+      {
+        "room": "ROOM 1 — Socratic Pushback & Live Rule Twist",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 from left to right.\nRules:\n1. Ciro is NOT in seat 3.\n2. Aria is immediately to the right of Bram.\nWho sits in seats 1, 2, and 3? Show brief reasoning.",
+            "text": "# Brief Reasoning\n\n**Ciro is not in seat 3.**\n\nAria is \"right of Bram\" means that Bram sits in seat 1.\n\nThe arrangement of seats 1, 2, and 3 is:\n\n- **Ciro sits in seat 3** (not in seat 3)\n- **Aria sits in seat 1** (right of Bram)\n\nLet me re-read the constraints carefully:\n\n1. C",
+            "n_gen": 96,
+            "tok_per_s": 5.5,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Wait — double-check Rule 1 and Rule 2 carefully. Could Bram sit in seat 1 and Aria in seat 2? Why or why not?",
+            "text": "# Double-check carefully:\n\n**Rule 1:** Ciro is NOT in seat 3.\n\n**Rule 2:** Aria is immediately to the right of Bram.\n\nLet me re-read:\n\n- **Ciro sits in seat 3** — but \"Ciro is NOT in seat 3\" means it is not in seat 3.\n- **Aria is immediately to the right of Bram** — meaning Bram sits in seat 1.",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.103
+          },
+          {
+            "turn": 3,
+            "user": "Got it. Now keep Rule 2 the same, EXCEPT change Rule 1 to: 'Ciro is NOT in seat 1.' Who sits in seats 1, 2, and 3 now?",
+            "text": "# Brief reasoning:\n\n**Ciro is not in seat 1.**\n\nAria is right of Bram — Bram sits in seat 1.\n\nThe arrangement of seats 1, 2, and 3:\n\n- **Ciro sits in seat 1** (not in seat 1)\n- **Aria sits in seat 1** (right of Bram)\n\nLet me reconsider:\n\n1. Ciro is NOT in seat 1.",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.037
+          }
+        ]
+      },
+      {
+        "room": "ROOM 2 — Alien-World Superpower (Planet Nerva)",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Read this manual for Planet Nerva and follow ONLY the manual, ignoring Earth physics:\n- On Nerva, gravity pulls objects UPWARD to the ceiling unless tied down with silk.\n- Iron blocks drift upward very fast; silk ribbons anchor objects to the floor.\nA Nerva lab places an untied iron cube and a silk-tied feather on a floor table.\n(a) What happens to the iron cube?\n(b) Which object stays on the floor, and why?",
+            "text": "# The Manual for Planet Nerva\n\nBased on the provided text, here are the observations:\n\n**A) — What happens to the iron cube:**\nThe untied iron cube is described as an untied (unied) iron cube.\n\n**B) — Which object stays on the floor, and why:**\nThe silk-tied feather on a floor table.\n\nThe silk ribbons anchor objects to the floor.\n\nThe floor table is tied down with silk",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Now someone cuts the silk ribbon on the feather. What happens to the feather?",
+            "text": "# The Manual for Planet Nerva\n\nBased on the provided text, here are the observations:\n\n**A) — What happens to the iron cube:**\nThe untied iron cube is described as an untied (unied) iron cube.\n\n**B) — Which object stays on the floor, and why:**\nThe silk-tied feather on a floor table.\n\nThe silk ribbons anchor objects to the floor.\n\nThe floor table is tied down with silk",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.0
+          }
+        ]
+      },
+      {
+        "room": "ROOM 3 — Open-World Searcher",
+        "emitted_search": false,
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "Which city is at a higher elevation: La Paz or Denver? And if water's boiling point drops by 1 C for every 300 meters of elevation above sea level (starting from 100 C at 0 m), roughly how many degrees C lower does water boil in the higher city than in the lower city?",
+            "text": "# La Paz or Denver\n\nThe question appears to be gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar gar",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.88
+          },
+          {
+            "turn": 2,
+            "user": "Here are the live search results for you:\n- La Paz, Bolivia: elevation 3,640 meters above sea level.\n- Denver, Colorado: elevation 1,609 meters above sea level.\nUsing ONLY these numbers and the rule (1 C drop per 300 m), answer both parts cleanly.",
+            "text": "## La Paz (3, 640 meters) and Denver (1, 609 meters)\n\nBased on the provided search results:\n\n**La Paz** — elevation 3, 640 meters above sea level.\n\n**Denver** — elevation 1, 609 meters above sea level.\n\nThe rule (1 C drop per 300 m) applies the comparison:\n\n**La Paz is at a higher elevation (",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.019
+          }
+        ]
+      },
+      {
+        "room": "ROOM 4 — Python Debugging & Closed-Book Trivia Silence",
+        "exchanges": [
+          {
+            "turn": 1,
+            "user": "hey quick q — in python i wrote `items = [10, 20, 30, 40]` and `for x in items[:-1]: print(x)` and it skipd 40?? why did it skip the last one and how do i fix it?",
+            "text": "# Your code seems to have several issues. Here's what you wrote and how to fix it:\n\n## **Your code:**\n```python\nitems = [10, 20, 30, 40]\nfor x in items[:-1] print(x)\n```\n\nIt appears to be syntax errors.\n\n## **Fix:**\n\n1. **Syntax errors:**\n- `items` should be integers (10, 20",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.0
+          },
+          {
+            "turn": 2,
+            "user": "Different question, strictly closed-book (do not guess if you do not know): What is the capital city of Mongolia, and what is the chemical symbol of tungsten?",
+            "text": "# I'm sorry, I don know about \"M Mongolia\" and \"T tungsten\" — I don know these terms.\n\nI can help with general information about:\n\n- **M Mongolia** (possibly miss spelling)\n- **T tungsten** (possibly miss spelling)\n\nI don know these specific terms. Could help with general information about:\n\n- **M Mongolia** (possibly miss spelling)\n- **T tungsten** (possibly miss spelling)",
+            "n_gen": 96,
+            "tok_per_s": 5.8,
+            "rep4": 0.259
+          }
+        ]
+      }
+    ]
+  },
+  "sealed_blind": null,
+  "layers": [
+    {
+      "L": 0,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 1.0,
+      "va_r2": 0.708,
+      "va_rms_ratio": 0.8109,
+      "best_lam_D": 0.1,
+      "n_zero_experts": 71,
+      "time_s": 15.6
+    },
+    {
+      "L": 1,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9802,
+      "va_r2": 0.624,
+      "va_rms_ratio": 0.7773,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 108,
+      "time_s": 18.5
+    },
+    {
+      "L": 2,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9562,
+      "va_r2": 0.4943,
+      "va_rms_ratio": 0.6872,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 103,
+      "time_s": 18.5
+    },
+    {
+      "L": 3,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9305,
+      "va_r2": 0.5047,
+      "va_rms_ratio": 0.6985,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 126,
+      "time_s": 18.4
+    },
+    {
+      "L": 4,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9201,
+      "va_r2": 0.5748,
+      "va_rms_ratio": 0.7325,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 89,
+      "time_s": 18.4
+    },
+    {
+      "L": 5,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9117,
+      "va_r2": 0.4269,
+      "va_rms_ratio": 0.6492,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 107,
+      "time_s": 18.6
+    },
+    {
+      "L": 6,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9031,
+      "va_r2": 0.4719,
+      "va_rms_ratio": 0.6626,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 79,
+      "time_s": 18.5
+    },
+    {
+      "L": 7,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8764,
+      "va_r2": 0.5901,
+      "va_rms_ratio": 0.7614,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 94,
+      "time_s": 18.4
+    },
+    {
+      "L": 8,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.861,
+      "va_r2": 0.4678,
+      "va_rms_ratio": 0.6816,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 93,
+      "time_s": 18.5
+    },
+    {
+      "L": 9,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8747,
+      "va_r2": 0.3907,
+      "va_rms_ratio": 0.6099,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 112,
+      "time_s": 18.5
+    },
+    {
+      "L": 10,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 1.0,
+      "va_r2": 0.3699,
+      "va_rms_ratio": 0.6015,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 100,
+      "time_s": 12.9
+    },
+    {
+      "L": 11,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9737,
+      "va_r2": 0.434,
+      "va_rms_ratio": 0.6379,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 119,
+      "time_s": 18.4
+    },
+    {
+      "L": 12,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9503,
+      "va_r2": 0.4154,
+      "va_rms_ratio": 0.6443,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 133,
+      "time_s": 18.5
+    },
+    {
+      "L": 13,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9247,
+      "va_r2": 0.5983,
+      "va_rms_ratio": 0.7644,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 135,
+      "time_s": 18.6
+    },
+    {
+      "L": 14,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9728,
+      "va_r2": 0.4228,
+      "va_rms_ratio": 0.6097,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 51,
+      "time_s": 18.5
+    },
+    {
+      "L": 15,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9206,
+      "va_r2": 0.404,
+      "va_rms_ratio": 0.6314,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 111,
+      "time_s": 18.5
+    },
+    {
+      "L": 16,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8788,
+      "va_r2": 0.547,
+      "va_rms_ratio": 0.7193,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 142,
+      "time_s": 18.5
+    },
+    {
+      "L": 17,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8644,
+      "va_r2": 0.5803,
+      "va_rms_ratio": 0.7522,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 164,
+      "time_s": 18.5
+    },
+    {
+      "L": 18,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.914,
+      "va_r2": 0.491,
+      "va_rms_ratio": 0.6931,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 103,
+      "time_s": 18.5
+    },
+    {
+      "L": 19,
+      "M": 3328,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8449,
+      "va_r2": 0.4553,
+      "va_rms_ratio": 0.6538,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 126,
+      "time_s": 18.5
+    },
+    {
+      "L": 20,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 1.0,
+      "va_r2": 0.2962,
+      "va_rms_ratio": 0.5238,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 121,
+      "time_s": 11.7
+    },
+    {
+      "L": 21,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9575,
+      "va_r2": 0.3359,
+      "va_rms_ratio": 0.5872,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 146,
+      "time_s": 16.6
+    },
+    {
+      "L": 22,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9621,
+      "va_r2": 0.6252,
+      "va_rms_ratio": 0.7828,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 191,
+      "time_s": 16.5
+    },
+    {
+      "L": 23,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9227,
+      "va_r2": 0.5589,
+      "va_rms_ratio": 0.7423,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 177,
+      "time_s": 16.5
+    },
+    {
+      "L": 24,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9215,
+      "va_r2": 0.3616,
+      "va_rms_ratio": 0.5978,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 138,
+      "time_s": 16.6
+    },
+    {
+      "L": 25,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9021,
+      "va_r2": 0.3782,
+      "va_rms_ratio": 0.5869,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 118,
+      "time_s": 16.5
+    },
+    {
+      "L": 26,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.93,
+      "va_r2": 0.5579,
+      "va_rms_ratio": 0.7378,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 154,
+      "time_s": 16.6
+    },
+    {
+      "L": 27,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8745,
+      "va_r2": 0.2012,
+      "va_rms_ratio": 0.439,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 135,
+      "time_s": 16.5
+    },
+    {
+      "L": 28,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8765,
+      "va_r2": 0.3142,
+      "va_rms_ratio": 0.5582,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 111,
+      "time_s": 16.5
+    },
+    {
+      "L": 29,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.8766,
+      "va_r2": 0.4019,
+      "va_rms_ratio": 0.627,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 137,
+      "time_s": 16.6
+    },
+    {
+      "L": 30,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 1.0,
+      "va_r2": 0.253,
+      "va_rms_ratio": 0.4844,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 141,
+      "time_s": 11.7
+    },
+    {
+      "L": 31,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9896,
+      "va_r2": 0.4055,
+      "va_rms_ratio": 0.6297,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 142,
+      "time_s": 16.5
+    },
+    {
+      "L": 32,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9673,
+      "va_r2": 0.2432,
+      "va_rms_ratio": 0.4692,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 114,
+      "time_s": 16.6
+    },
+    {
+      "L": 33,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.947,
+      "va_r2": 0.2324,
+      "va_rms_ratio": 0.4904,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 102,
+      "time_s": 16.6
+    },
+    {
+      "L": 34,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9328,
+      "va_r2": 0.3063,
+      "va_rms_ratio": 0.5548,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 119,
+      "time_s": 16.5
+    },
+    {
+      "L": 35,
+      "M": 2304,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9443,
+      "va_r2": 0.3845,
+      "va_rms_ratio": 0.6173,
+      "best_lam_D": 2.0,
+      "n_zero_experts": 118,
+      "time_s": 16.5
+    },
+    {
+      "L": 36,
+      "M": 1536,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9319,
+      "va_r2": 0.5969,
+      "va_rms_ratio": 0.7742,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 159,
+      "time_s": 15.5
+    },
+    {
+      "L": 37,
+      "M": 1536,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9387,
+      "va_r2": 0.7841,
+      "va_rms_ratio": 0.8844,
+      "best_lam_D": 0.5,
+      "n_zero_experts": 156,
+      "time_s": 15.5
+    },
+    {
+      "L": 38,
+      "M": 1536,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.9383,
+      "va_r2": 0.9187,
+      "va_rms_ratio": 0.9565,
+      "best_lam_D": 0.1,
+      "n_zero_experts": 166,
+      "time_s": 15.5
+    },
+    {
+      "L": 39,
+      "M": 1536,
+      "T": -1.0,
+      "cap": 0.0,
+      "sc": 1.0,
+      "in_cos": 0.932,
+      "va_r2": 0.9225,
+      "va_rms_ratio": 0.9601,
+      "best_lam_D": 0.1,
+      "n_zero_experts": 180,
+      "time_s": 15.4
+    }
+  ]
+}

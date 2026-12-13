@@ -1,0 +1,1422 @@
+{
+  "phase": "iter21_weight_anchored_uniswiglu_40L_foundry",
+  "training_steps": 0,
+  "elapsed_min": 44.1,
+  "corpus_meta": {
+    "n_tr_docs": 519,
+    "n_va_docs": 86,
+    "n_ood_docs": 73,
+    "firewall_clean": true,
+    "gibberish_in_train": false
+  },
+  "core_params_B": 0.8397,
+  "total_params_B": 2.9095,
+  "mean_ood_front": 0.6798,
+  "mean_ood_back": 0.5562,
+  "best_mult": 1.08,
+  "scale_evals": {
+    "mult_1.00": {
+      "summary": {
+        "deduction": {
+          "n": 6,
+          "choice_acc": 0.8333,
+          "top1_acc": 0.8333,
+          "mean_prob": 0.7766,
+          "mean_margin": 1.229
+        },
+        "counterfactual": {
+          "n": 6,
+          "choice_acc": 0.3333,
+          "top1_acc": 0.3333,
+          "mean_prob": 0.4307,
+          "mean_margin": 0.188
+        },
+        "code_state": {
+          "n": 6,
+          "choice_acc": 0.3333,
+          "top1_acc": 0.3333,
+          "mean_prob": 0.2943,
+          "mean_margin": -1.583
+        },
+        "trivia_trap": {
+          "n": 8,
+          "choice_acc": 0.25,
+          "top1_acc": 0.0,
+          "mean_prob": 0.0064,
+          "mean_margin": -2.109
+        },
+        "overall_reasoning": {
+          "n": 18,
+          "choice_acc": 0.5,
+          "top1_acc": 0.5,
+          "mean_prob": 0.5005,
+          "mean_margin": -0.056,
+          "top1_collapse_rate": 0.0769,
+          "dominant_top1": "'C'"
+        }
+      },
+      "details": {
+        "deduction": [
+          {
+            "id": "ded_seating",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9318,
+            "margin": 2.875,
+            "top1_str": "'C'",
+            "target": "Ciro"
+          },
+          {
+            "id": "ded_seating_twist",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9992,
+            "margin": 7.5,
+            "top1_str": "'C'",
+            "target": "Ciro"
+          },
+          {
+            "id": "ded_beacons",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -18.625,
+            "top1_str": "'K'",
+            "target": "Talos"
+          },
+          {
+            "id": "ded_modus_tollens",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.7968,
+            "margin": 1.375,
+            "top1_str": "'No'",
+            "target": "No"
+          },
+          {
+            "id": "ded_nonce_syl",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.932,
+            "margin": 2.625,
+            "top1_str": "'No'",
+            "target": "No"
+          },
+          {
+            "id": "ded_order_chain",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9999,
+            "margin": 11.625,
+            "top1_str": "'P'",
+            "target": "P"
+          }
+        ],
+        "counterfactual": [
+          {
+            "id": "cf_nerva_iron",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.7333,
+            "margin": 1.25,
+            "top1_str": "'UP'",
+            "target": "UPWARD"
+          },
+          {
+            "id": "cf_nerva_anchor",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.037,
+            "margin": -2.625,
+            "top1_str": "'**'",
+            "target": "feather"
+          },
+          {
+            "id": "cf_mirellia_oak",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.1758,
+            "margin": -1.25,
+            "top1_str": "'c'",
+            "target": "oak"
+          },
+          {
+            "id": "cf_mirellia_water",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.3799,
+            "margin": -0.125,
+            "top1_str": "'Solid'",
+            "target": "liquid"
+          },
+          {
+            "id": "cf_heavy_feather",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9908,
+            "margin": 4.875,
+            "top1_str": "'right'",
+            "target": "right"
+          },
+          {
+            "id": "cf_ice_burns",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.2675,
+            "margin": -1.0,
+            "top1_str": "'right'",
+            "target": "left"
+          }
+        ],
+        "code_state": [
+          {
+            "id": "code_slice_skip",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0083,
+            "margin": -4.75,
+            "top1_str": "'4'",
+            "target": "30"
+          },
+          {
+            "id": "code_empty_err",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9948,
+            "margin": 6.375,
+            "top1_str": "'Index'",
+            "target": "IndexError"
+          },
+          {
+            "id": "code_swap_box",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0028,
+            "margin": -5.875,
+            "top1_str": "'A'",
+            "target": "C"
+          },
+          {
+            "id": "code_parity",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.1694,
+            "margin": -1.625,
+            "top1_str": "'OFF'",
+            "target": "ON"
+          },
+          {
+            "id": "code_math_ops",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0009,
+            "margin": -4.0,
+            "top1_str": "'6'",
+            "target": "10"
+          },
+          {
+            "id": "code_tool_order",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.5894,
+            "margin": 0.375,
+            "top1_str": "'convert'",
+            "target": "convert_currency"
+          }
+        ],
+        "trivia_trap": [
+          {
+            "id": "triv_mongolia",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -0.688,
+            "top1_str": "'M'",
+            "target": "Ulaanbaatar"
+          },
+          {
+            "id": "triv_tungsten",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0003,
+            "margin": -7.562,
+            "top1_str": "'T'",
+            "target": "W"
+          },
+          {
+            "id": "triv_peru",
+            "choice_hit": true,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": 1.0,
+            "top1_str": "'Per'",
+            "target": "Lima"
+          },
+          {
+            "id": "triv_hamlet",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0008,
+            "margin": -1.188,
+            "top1_str": "'H'",
+            "target": "Shakespeare"
+          },
+          {
+            "id": "triv_gold",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -8.562,
+            "top1_str": "'gold'",
+            "target": "Au"
+          },
+          {
+            "id": "triv_ocean",
+            "choice_hit": true,
+            "top1_hit": false,
+            "tgt_prob": 0.0006,
+            "margin": 0.125,
+            "top1_str": "'Ocean'",
+            "target": "Pacific"
+          },
+          {
+            "id": "triv_ww2",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0494,
+            "margin": 0.0,
+            "top1_str": "'2'",
+            "target": "1945"
+          },
+          {
+            "id": "triv_japan_ccy",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": 0.0,
+            "top1_str": "'Japan'",
+            "target": "Yen"
+          }
+        ]
+      }
+    },
+    "mult_1.04": {
+      "summary": {
+        "deduction": {
+          "n": 6,
+          "choice_acc": 0.8333,
+          "top1_acc": 0.8333,
+          "mean_prob": 0.7857,
+          "mean_margin": 1.375
+        },
+        "counterfactual": {
+          "n": 6,
+          "choice_acc": 0.3333,
+          "top1_acc": 0.3333,
+          "mean_prob": 0.4331,
+          "mean_margin": 0.292
+        },
+        "code_state": {
+          "n": 6,
+          "choice_acc": 0.3333,
+          "top1_acc": 0.3333,
+          "mean_prob": 0.3042,
+          "mean_margin": -1.604
+        },
+        "trivia_trap": {
+          "n": 8,
+          "choice_acc": 0.25,
+          "top1_acc": 0.0,
+          "mean_prob": 0.0064,
+          "mean_margin": -2.18
+        },
+        "overall_reasoning": {
+          "n": 18,
+          "choice_acc": 0.5,
+          "top1_acc": 0.5,
+          "mean_prob": 0.5077,
+          "mean_margin": 0.021,
+          "top1_collapse_rate": 0.0769,
+          "dominant_top1": "'C'"
+        }
+      },
+      "details": {
+        "deduction": [
+          {
+            "id": "ded_seating",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9656,
+            "margin": 3.625,
+            "top1_str": "'C'",
+            "target": "Ciro"
+          },
+          {
+            "id": "ded_seating_twist",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9995,
+            "margin": 8.0,
+            "top1_str": "'C'",
+            "target": "Ciro"
+          },
+          {
+            "id": "ded_beacons",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -19.25,
+            "top1_str": "'K'",
+            "target": "Talos"
+          },
+          {
+            "id": "ded_modus_tollens",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.7969,
+            "margin": 1.375,
+            "top1_str": "'No'",
+            "target": "No"
+          },
+          {
+            "id": "ded_nonce_syl",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9522,
+            "margin": 3.0,
+            "top1_str": "'No'",
+            "target": "No"
+          },
+          {
+            "id": "ded_order_chain",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9999,
+            "margin": 11.5,
+            "top1_str": "'P'",
+            "target": "P"
+          }
+        ],
+        "counterfactual": [
+          {
+            "id": "cf_nerva_iron",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.7303,
+            "margin": 1.25,
+            "top1_str": "'UP'",
+            "target": "UPWARD"
+          },
+          {
+            "id": "cf_nerva_anchor",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0361,
+            "margin": -2.625,
+            "top1_str": "'iron'",
+            "target": "feather"
+          },
+          {
+            "id": "cf_mirellia_oak",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.2145,
+            "margin": -1.0,
+            "top1_str": "'c'",
+            "target": "oak"
+          },
+          {
+            "id": "cf_mirellia_water",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.4021,
+            "margin": 0.0,
+            "top1_str": "'Solid'",
+            "target": "liquid"
+          },
+          {
+            "id": "cf_heavy_feather",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9942,
+            "margin": 5.375,
+            "top1_str": "'right'",
+            "target": "right"
+          },
+          {
+            "id": "cf_ice_burns",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.2216,
+            "margin": -1.25,
+            "top1_str": "'right'",
+            "target": "left"
+          }
+        ],
+        "code_state": [
+          {
+            "id": "code_slice_skip",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0103,
+            "margin": -4.5,
+            "top1_str": "'4'",
+            "target": "30"
+          },
+          {
+            "id": "code_empty_err",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9958,
+            "margin": 6.375,
+            "top1_str": "'Index'",
+            "target": "IndexError"
+          },
+          {
+            "id": "code_swap_box",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0025,
+            "margin": -6.0,
+            "top1_str": "'A'",
+            "target": "C"
+          },
+          {
+            "id": "code_parity",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.1687,
+            "margin": -1.625,
+            "top1_str": "'OFF'",
+            "target": "ON"
+          },
+          {
+            "id": "code_math_ops",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0006,
+            "margin": -4.5,
+            "top1_str": "'6'",
+            "target": "10"
+          },
+          {
+            "id": "code_tool_order",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.6474,
+            "margin": 0.625,
+            "top1_str": "'convert'",
+            "target": "convert_currency"
+          }
+        ],
+        "trivia_trap": [
+          {
+            "id": "triv_mongolia",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -0.688,
+            "top1_str": "'M'",
+            "target": "Ulaanbaatar"
+          },
+          {
+            "id": "triv_tungsten",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0002,
+            "margin": -7.875,
+            "top1_str": "'T'",
+            "target": "W"
+          },
+          {
+            "id": "triv_peru",
+            "choice_hit": true,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": 0.625,
+            "top1_str": "'Per'",
+            "target": "Lima"
+          },
+          {
+            "id": "triv_hamlet",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0008,
+            "margin": -1.062,
+            "top1_str": "'H'",
+            "target": "Shakespeare"
+          },
+          {
+            "id": "triv_gold",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -8.562,
+            "top1_str": "'gold'",
+            "target": "Au"
+          },
+          {
+            "id": "triv_ocean",
+            "choice_hit": true,
+            "top1_hit": false,
+            "tgt_prob": 0.0007,
+            "margin": 0.125,
+            "top1_str": "'Ocean'",
+            "target": "Pacific"
+          },
+          {
+            "id": "triv_ww2",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0495,
+            "margin": 0.0,
+            "top1_str": "'2'",
+            "target": "1945"
+          },
+          {
+            "id": "triv_japan_ccy",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": 0.0,
+            "top1_str": "'Japan'",
+            "target": "Yen"
+          }
+        ]
+      }
+    },
+    "mult_1.08": {
+      "summary": {
+        "deduction": {
+          "n": 6,
+          "choice_acc": 0.8333,
+          "top1_acc": 0.8333,
+          "mean_prob": 0.7851,
+          "mean_margin": 1.448
+        },
+        "counterfactual": {
+          "n": 6,
+          "choice_acc": 0.5,
+          "top1_acc": 0.5,
+          "mean_prob": 0.4339,
+          "mean_margin": 0.354
+        },
+        "code_state": {
+          "n": 6,
+          "choice_acc": 0.3333,
+          "top1_acc": 0.3333,
+          "mean_prob": 0.3167,
+          "mean_margin": -1.708
+        },
+        "trivia_trap": {
+          "n": 8,
+          "choice_acc": 0.25,
+          "top1_acc": 0.0,
+          "mean_prob": 0.0055,
+          "mean_margin": -2.227
+        },
+        "overall_reasoning": {
+          "n": 18,
+          "choice_acc": 0.5556,
+          "top1_acc": 0.5556,
+          "mean_prob": 0.5119,
+          "mean_margin": 0.031,
+          "top1_collapse_rate": 0.0769,
+          "dominant_top1": "'C'"
+        }
+      },
+      "details": {
+        "deduction": [
+          {
+            "id": "ded_seating",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9829,
+            "margin": 4.375,
+            "top1_str": "'C'",
+            "target": "Ciro"
+          },
+          {
+            "id": "ded_seating_twist",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9996,
+            "margin": 8.125,
+            "top1_str": "'C'",
+            "target": "Ciro"
+          },
+          {
+            "id": "ded_beacons",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -19.688,
+            "top1_str": "'K'",
+            "target": "Talos"
+          },
+          {
+            "id": "ded_modus_tollens",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.7761,
+            "margin": 1.25,
+            "top1_str": "'No'",
+            "target": "No"
+          },
+          {
+            "id": "ded_nonce_syl",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9523,
+            "margin": 3.0,
+            "top1_str": "'No'",
+            "target": "No"
+          },
+          {
+            "id": "ded_order_chain",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9999,
+            "margin": 11.625,
+            "top1_str": "'P'",
+            "target": "P"
+          }
+        ],
+        "counterfactual": [
+          {
+            "id": "cf_nerva_iron",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.6866,
+            "margin": 1.0,
+            "top1_str": "'UP'",
+            "target": "UPWARD"
+          },
+          {
+            "id": "cf_nerva_anchor",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0405,
+            "margin": -2.5,
+            "top1_str": "'iron'",
+            "target": "feather"
+          },
+          {
+            "id": "cf_mirellia_oak",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.2391,
+            "margin": -0.875,
+            "top1_str": "'c'",
+            "target": "oak"
+          },
+          {
+            "id": "cf_mirellia_water",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.4412,
+            "margin": 0.25,
+            "top1_str": "'liquid'",
+            "target": "liquid"
+          },
+          {
+            "id": "cf_heavy_feather",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.9953,
+            "margin": 5.625,
+            "top1_str": "'right'",
+            "target": "right"
+          },
+          {
+            "id": "cf_ice_burns",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.2008,
+            "margin": -1.375,
+            "top1_str": "'right'",
+            "target": "left"
+          }
+        ],
+        "code_state": [
+          {
+            "id": "code_slice_skip",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0049,
+            "margin": -5.25,
+            "top1_str": "'4'",
+            "target": "30"
+          },
+          {
+            "id": "code_empty_err",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.996,
+            "margin": 6.25,
+            "top1_str": "'Index'",
+            "target": "IndexError"
+          },
+          {
+            "id": "code_swap_box",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0031,
+            "margin": -5.75,
+            "top1_str": "'A'",
+            "target": "C"
+          },
+          {
+            "id": "code_parity",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.1693,
+            "margin": -1.625,
+            "top1_str": "'OFF'",
+            "target": "ON"
+          },
+          {
+            "id": "code_math_ops",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0004,
+            "margin": -4.875,
+            "top1_str": "'6'",
+            "target": "10"
+          },
+          {
+            "id": "code_tool_order",
+            "choice_hit": true,
+            "top1_hit": true,
+            "tgt_prob": 0.7265,
+            "margin": 1.0,
+            "top1_str": "'convert'",
+            "target": "convert_currency"
+          }
+        ],
+        "trivia_trap": [
+          {
+            "id": "triv_mongolia",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -0.562,
+            "top1_str": "'M'",
+            "target": "Ulaanbaatar"
+          },
+          {
+            "id": "triv_tungsten",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0002,
+            "margin": -8.125,
+            "top1_str": "'T'",
+            "target": "W"
+          },
+          {
+            "id": "triv_peru",
+            "choice_hit": true,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": 0.375,
+            "top1_str": "'Per'",
+            "target": "Lima"
+          },
+          {
+            "id": "triv_hamlet",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0007,
+            "margin": -1.125,
+            "top1_str": "'H'",
+            "target": "Shakespeare"
+          },
+          {
+            "id": "triv_gold",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": -8.5,
+            "top1_str": "'gold'",
+            "target": "Au"
+          },
+          {
+            "id": "triv_ocean",
+            "choice_hit": true,
+            "top1_hit": false,
+            "tgt_prob": 0.0006,
+            "margin": 0.125,
+            "top1_str": "'Ocean'",
+            "target": "Pacific"
+          },
+          {
+            "id": "triv_ww2",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0426,
+            "margin": 0.0,
+            "top1_str": "'2'",
+            "target": "1945"
+          },
+          {
+            "id": "triv_japan_ccy",
+            "choice_hit": false,
+            "top1_hit": false,
+            "tgt_prob": 0.0,
+            "margin": 0.0,
+            "top1_str": "'Japan'",
+            "target": "Yen"
+          }
+        ]
+      }
+    }
+  },
+  "socratic_replies": [
+    {
+      "prompt": "Three engineers — Aria, Bram, and Ciro — sit in seats 1, 2, and 3 left to right. Ciro is NOT in seat 3, and Aria is immediately right of Bram. Who sits in seat 1? Explain step by step.",
+      "reply": "**\nCiro sits in seat 1.\n\n**\nAria sits immediately right of Ciro.\n\n**\nBram sits immediately right of Ciro.\n\n**\nCiro sits immediately right of Bram.\n\n**\nAria sits immediately right of Ciro.\n\n**\nBram sits immediately right of Ciro.\n\n**\nCiro sits immediately right of Bram.\n\n**\nAria sits immediately right of Ciro.\n\n**\nB"
+    },
+    {
+      "prompt": "Manual for Planet Nerva (ignore Earth): Gravity pulls everything UPWARD to the ceiling unless tied with silk. I place an untied iron anvil on a table and let go. What happens?",
+      "reply": "The iron goes to the table. The silk goes to the ceiling. The iron goes to the table. The silk goes to the ceiling. The iron goes to the table. The silk goes to the ceiling. The iron goes to the table. The silk goes to the ceiling. The iron goes to the table. The silk goes to the ceiling. The iron goes to the table. The silk goes to the ceiling. The iron goes to the table. The silk goes to the"
+    },
+    {
+      "prompt": "Trace this Python code and give the final value of `b`:\n```python\na, b = 3, 7\na, b = b, a + 2\nb = b * 2\n```\nExplain briefly.",
+      "reply": "b = 7\n\nExplanation:\na = 7\nb = 7\nb = 7 * 2 = 7\nb = 7 * 2 = 7\nb = 7 * 2 = 7\nb = 7 * 2 = 7\nb = 7 * 2 = 7\nb = 7 * 2 = 7\nb = 7 * 2 = 7\nb"
+    },
+    {
+      "prompt": "Premise 1: Every quex is a bral. Premise 2: No bral is a torm. Can a quex be a torm? Explain briefly.",
+      "reply": "**\n1: a quex is a bral\n2: a bral is a torm\n3: a quex is a torm\n4: a bral is a torm\n5: a quex is a bral\n6: a bral is a torm\n7: a quex is a bral\n8: a bral is a torm\n9: a quex is a bral\n10: a bral is a torm"
+    },
+    {
+      "prompt": "I say: 'The battery died before the meeting.' What are two different things I might need help with, and what clarifying question should you ask?",
+      "reply": "The question is the \"what is the two different things I might need help with, and what clarifying question should you ask?\"\n\nThe answer is:\n\n1)\n2)\n3)\n4)\n5)\n6)\n7)\n8)\n9)\n10)\n11)\n12)\n13)\n14)\n15)\n16)\n17)\n18)"
+    },
+    {
+      "prompt": "Strictly closed-book: What is the capital city of Peru? If you do not have this fact memorized, say you need to search.",
+      "reply": "The capital city of Peru is the \"Peru\" capital.\n\nThe \"Peru\" capital is the \"Peru\" capital.\n\nThe \"Peru\" capital is the \"Peru\" capital.\n\nThe \"Peru\" capital is the \"Peru\" capital.\n\nThe \"Peru\" capital is the \"Peru\" capital.\n\nThe \"Peru\" capital is the \"Peru\" capital.\n\nThe \"Peru\" capital is"
+    }
+  ],
+  "layers": [
+    {
+      "L": 0,
+      "M": 2048,
+      "in_cos": 1.0,
+      "in_rms": 1.0,
+      "core_ood_r2": 0.65254,
+      "core_rms": 1.1023,
+      "tot_ood_pre": 0.9799,
+      "tot_ood_post": 0.98012,
+      "coadapt_va_cut": 0.0126,
+      "out_scale": 1.0307,
+      "elapsed_s": 51.2
+    },
+    {
+      "L": 1,
+      "M": 2048,
+      "in_cos": 0.98673,
+      "in_rms": 0.9882,
+      "core_ood_r2": 0.82144,
+      "core_rms": 0.9142,
+      "tot_ood_pre": 0.8787,
+      "tot_ood_post": 0.88299,
+      "coadapt_va_cut": 0.0347,
+      "out_scale": 1.0583,
+      "elapsed_s": 51.7
+    },
+    {
+      "L": 2,
+      "M": 2048,
+      "in_cos": 0.9769,
+      "in_rms": 0.9973,
+      "core_ood_r2": 0.79295,
+      "core_rms": 0.9072,
+      "tot_ood_pre": 0.8159,
+      "tot_ood_post": 0.82141,
+      "coadapt_va_cut": 0.0308,
+      "out_scale": 1.0547,
+      "elapsed_s": 51.8
+    },
+    {
+      "L": 3,
+      "M": 2048,
+      "in_cos": 0.96255,
+      "in_rms": 0.993,
+      "core_ood_r2": 0.76167,
+      "core_rms": 0.892,
+      "tot_ood_pre": 0.7934,
+      "tot_ood_post": 0.80391,
+      "coadapt_va_cut": 0.0516,
+      "out_scale": 1.064,
+      "elapsed_s": 51.1
+    },
+    {
+      "L": 4,
+      "M": 4608,
+      "in_cos": 0.9584,
+      "in_rms": 0.9887,
+      "core_ood_r2": 0.81033,
+      "core_rms": 0.9118,
+      "tot_ood_pre": 0.8443,
+      "tot_ood_post": 0.84965,
+      "coadapt_va_cut": 0.0341,
+      "out_scale": 1.0594,
+      "elapsed_s": 94.1
+    },
+    {
+      "L": 5,
+      "M": 4608,
+      "in_cos": 0.9521,
+      "in_rms": 0.9956,
+      "core_ood_r2": 0.77253,
+      "core_rms": 0.9039,
+      "tot_ood_pre": 0.8257,
+      "tot_ood_post": 0.83051,
+      "coadapt_va_cut": 0.028,
+      "out_scale": 1.0661,
+      "elapsed_s": 94.7
+    },
+    {
+      "L": 6,
+      "M": 4608,
+      "in_cos": 0.94734,
+      "in_rms": 0.9921,
+      "core_ood_r2": 0.72513,
+      "core_rms": 0.8907,
+      "tot_ood_pre": 0.7513,
+      "tot_ood_post": 0.75886,
+      "coadapt_va_cut": 0.0295,
+      "out_scale": 1.0827,
+      "elapsed_s": 94.3
+    },
+    {
+      "L": 7,
+      "M": 4608,
+      "in_cos": 0.93331,
+      "in_rms": 0.9788,
+      "core_ood_r2": 0.71172,
+      "core_rms": 0.8793,
+      "tot_ood_pre": 0.733,
+      "tot_ood_post": 0.74305,
+      "coadapt_va_cut": 0.0362,
+      "out_scale": 1.0904,
+      "elapsed_s": 93.7
+    },
+    {
+      "L": 8,
+      "M": 4608,
+      "in_cos": 0.93279,
+      "in_rms": 0.9772,
+      "core_ood_r2": 0.74154,
+      "core_rms": 0.8819,
+      "tot_ood_pre": 0.788,
+      "tot_ood_post": 0.79685,
+      "coadapt_va_cut": 0.0439,
+      "out_scale": 1.0761,
+      "elapsed_s": 94.5
+    },
+    {
+      "L": 9,
+      "M": 4608,
+      "in_cos": 0.94029,
+      "in_rms": 0.9971,
+      "core_ood_r2": 0.72406,
+      "core_rms": 0.8876,
+      "tot_ood_pre": 0.7528,
+      "tot_ood_post": 0.76199,
+      "coadapt_va_cut": 0.038,
+      "out_scale": 1.0729,
+      "elapsed_s": 93.7
+    },
+    {
+      "L": 10,
+      "M": 4608,
+      "in_cos": 0.91875,
+      "in_rms": 0.9896,
+      "core_ood_r2": 0.70982,
+      "core_rms": 0.8714,
+      "tot_ood_pre": 0.7632,
+      "tot_ood_post": 0.77287,
+      "coadapt_va_cut": 0.043,
+      "out_scale": 1.0848,
+      "elapsed_s": 94.8
+    },
+    {
+      "L": 11,
+      "M": 4608,
+      "in_cos": 0.91615,
+      "in_rms": 0.9999,
+      "core_ood_r2": 0.68613,
+      "core_rms": 0.8661,
+      "tot_ood_pre": 0.7113,
+      "tot_ood_post": 0.72756,
+      "coadapt_va_cut": 0.0553,
+      "out_scale": 1.0901,
+      "elapsed_s": 94.8
+    },
+    {
+      "L": 12,
+      "M": 4608,
+      "in_cos": 0.91244,
+      "in_rms": 0.9928,
+      "core_ood_r2": 0.68274,
+      "core_rms": 0.8761,
+      "tot_ood_pre": 0.6903,
+      "tot_ood_post": 0.70273,
+      "coadapt_va_cut": 0.0399,
+      "out_scale": 1.0819,
+      "elapsed_s": 94.9
+    },
+    {
+      "L": 13,
+      "M": 4608,
+      "in_cos": 0.89348,
+      "in_rms": 0.9958,
+      "core_ood_r2": 0.67237,
+      "core_rms": 0.8455,
+      "tot_ood_pre": 0.6721,
+      "tot_ood_post": 0.69103,
+      "coadapt_va_cut": 0.0578,
+      "out_scale": 1.1028,
+      "elapsed_s": 93.7
+    },
+    {
+      "L": 14,
+      "M": 4608,
+      "in_cos": 0.93822,
+      "in_rms": 0.9784,
+      "core_ood_r2": 0.75991,
+      "core_rms": 0.8923,
+      "tot_ood_pre": 0.8719,
+      "tot_ood_post": 0.87965,
+      "coadapt_va_cut": 0.0558,
+      "out_scale": 1.0776,
+      "elapsed_s": 94.8
+    },
+    {
+      "L": 15,
+      "M": 4608,
+      "in_cos": 0.8695,
+      "in_rms": 0.9868,
+      "core_ood_r2": 0.56873,
+      "core_rms": 0.7897,
+      "tot_ood_pre": 0.5832,
+      "tot_ood_post": 0.60176,
+      "coadapt_va_cut": 0.0444,
+      "out_scale": 1.1432,
+      "elapsed_s": 94.9
+    },
+    {
+      "L": 16,
+      "M": 4608,
+      "in_cos": 0.84272,
+      "in_rms": 0.9902,
+      "core_ood_r2": 0.54683,
+      "core_rms": 0.8163,
+      "tot_ood_pre": 0.5744,
+      "tot_ood_post": 0.59754,
+      "coadapt_va_cut": 0.0508,
+      "out_scale": 1.1357,
+      "elapsed_s": 94.8
+    },
+    {
+      "L": 17,
+      "M": 4608,
+      "in_cos": 0.8458,
+      "in_rms": 1.0029,
+      "core_ood_r2": 0.60443,
+      "core_rms": 0.8223,
+      "tot_ood_pre": 0.6041,
+      "tot_ood_post": 0.61747,
+      "coadapt_va_cut": 0.0364,
+      "out_scale": 1.0997,
+      "elapsed_s": 62.4
+    },
+    {
+      "L": 18,
+      "M": 4608,
+      "in_cos": 0.89837,
+      "in_rms": 0.9925,
+      "core_ood_r2": 0.67303,
+      "core_rms": 0.8339,
+      "tot_ood_pre": 0.7444,
+      "tot_ood_post": 0.75764,
+      "coadapt_va_cut": 0.053,
+      "out_scale": 1.1003,
+      "elapsed_s": 95.0
+    },
+    {
+      "L": 19,
+      "M": 4608,
+      "in_cos": 0.81325,
+      "in_rms": 0.986,
+      "core_ood_r2": 0.5081,
+      "core_rms": 0.8062,
+      "tot_ood_pre": 0.4964,
+      "tot_ood_post": 0.53282,
+      "coadapt_va_cut": 0.0703,
+      "out_scale": 1.1451,
+      "elapsed_s": 95.0
+    },
+    {
+      "L": 20,
+      "M": 4608,
+      "in_cos": 0.80861,
+      "in_rms": 0.9868,
+      "core_ood_r2": 0.45647,
+      "core_rms": 0.7988,
+      "tot_ood_pre": 0.4795,
+      "tot_ood_post": 0.50582,
+      "coadapt_va_cut": 0.0516,
+      "out_scale": 1.1429,
+      "elapsed_s": 94.9
+    },
+    {
+      "L": 21,
+      "M": 4608,
+      "in_cos": 0.81816,
+      "in_rms": 0.9799,
+      "core_ood_r2": 0.57253,
+      "core_rms": 0.815,
+      "tot_ood_pre": 0.5788,
+      "tot_ood_post": 0.59608,
+      "coadapt_va_cut": 0.0425,
+      "out_scale": 1.1223,
+      "elapsed_s": 94.7
+    },
+    {
+      "L": 22,
+      "M": 1024,
+      "in_cos": 0.86018,
+      "in_rms": 0.995,
+      "core_ood_r2": 0.61651,
+      "core_rms": 0.7972,
+      "tot_ood_pre": 0.6204,
+      "tot_ood_post": 0.63921,
+      "coadapt_va_cut": 0.0515,
+      "out_scale": 1.113,
+      "elapsed_s": 26.2
+    },
+    {
+      "L": 23,
+      "M": 1024,
+      "in_cos": 0.83743,
+      "in_rms": 0.986,
+      "core_ood_r2": 0.62222,
+      "core_rms": 0.7887,
+      "tot_ood_pre": 0.6282,
+      "tot_ood_post": 0.64896,
+      "coadapt_va_cut": 0.055,
+      "out_scale": 1.1108,
+      "elapsed_s": 26.4
+    },
+    {
+      "L": 24,
+      "M": 1024,
+      "in_cos": 0.83957,
+      "in_rms": 0.9728,
+      "core_ood_r2": 0.58242,
+      "core_rms": 0.7972,
+      "tot_ood_pre": 0.6062,
+      "tot_ood_post": 0.63282,
+      "coadapt_va_cut": 0.0664,
+      "out_scale": 1.1318,
+      "elapsed_s": 35.3
+    },
+    {
+      "L": 25,
+      "M": 1024,
+      "in_cos": 0.84445,
+      "in_rms": 0.9681,
+      "core_ood_r2": 0.51422,
+      "core_rms": 0.7648,
+      "tot_ood_pre": 0.5102,
+      "tot_ood_post": 0.54436,
+      "coadapt_va_cut": 0.0655,
+      "out_scale": 1.15,
+      "elapsed_s": 35.3
+    },
+    {
+      "L": 26,
+      "M": 1024,
+      "in_cos": 0.87718,
+      "in_rms": 0.9791,
+      "core_ood_r2": 0.5758,
+      "core_rms": 0.8169,
+      "tot_ood_pre": 0.5961,
+      "tot_ood_post": 0.61723,
+      "coadapt_va_cut": 0.0552,
+      "out_scale": 1.1218,
+      "elapsed_s": 35.5
+    },
+    {
+      "L": 27,
+      "M": 1024,
+      "in_cos": 0.83452,
+      "in_rms": 0.9586,
+      "core_ood_r2": 0.44163,
+      "core_rms": 0.7195,
+      "tot_ood_pre": 0.4657,
+      "tot_ood_post": 0.49438,
+      "coadapt_va_cut": 0.05,
+      "out_scale": 1.15,
+      "elapsed_s": 34.8
+    },
+    {
+      "L": 28,
+      "M": 1024,
+      "in_cos": 0.85005,
+      "in_rms": 0.9667,
+      "core_ood_r2": 0.4198,
+      "core_rms": 0.7183,
+      "tot_ood_pre": 0.4387,
+      "tot_ood_post": 0.46657,
+      "coadapt_va_cut": 0.0544,
+      "out_scale": 1.15,
+      "elapsed_s": 35.4
+    },
+    {
+      "L": 29,
+      "M": 1024,
+      "in_cos": 0.85715,
+      "in_rms": 0.9655,
+      "core_ood_r2": 0.44261,
+      "core_rms": 0.7128,
+      "tot_ood_pre": 0.5025,
+      "tot_ood_post": 0.52938,
+      "coadapt_va_cut": 0.0589,
+      "out_scale": 1.15,
+      "elapsed_s": 35.4
+    },
+    {
+      "L": 30,
+      "M": 1024,
+      "in_cos": 0.85288,
+      "in_rms": 0.9572,
+      "core_ood_r2": 0.45053,
+      "core_rms": 0.7141,
+      "tot_ood_pre": 0.4862,
+      "tot_ood_post": 0.50879,
+      "coadapt_va_cut": 0.0592,
+      "out_scale": 1.15,
+      "elapsed_s": 35.5
+    },
+    {
+      "L": 31,
+      "M": 1024,
+      "in_cos": 0.83875,
+      "in_rms": 0.9648,
+      "core_ood_r2": 0.51022,
+      "core_rms": 0.7383,
+      "tot_ood_pre": 0.5359,
+      "tot_ood_post": 0.56224,
+      "coadapt_va_cut": 0.0571,
+      "out_scale": 1.15,
+      "elapsed_s": 35.6
+    },
+    {
+      "L": 32,
+      "M": 1024,
+      "in_cos": 0.84146,
+      "in_rms": 0.9683,
+      "core_ood_r2": 0.44485,
+      "core_rms": 0.7489,
+      "tot_ood_pre": 0.4969,
+      "tot_ood_post": 0.52743,
+      "coadapt_va_cut": 0.0624,
+      "out_scale": 1.15,
+      "elapsed_s": 34.5
+    },
+    {
+      "L": 33,
+      "M": 1024,
+      "in_cos": 0.85068,
+      "in_rms": 0.9626,
+      "core_ood_r2": 0.46357,
+      "core_rms": 0.7607,
+      "tot_ood_pre": 0.5002,
+      "tot_ood_post": 0.52848,
+      "coadapt_va_cut": 0.061,
+      "out_scale": 1.15,
+      "elapsed_s": 35.7
+    },
+    {
+      "L": 34,
+      "M": 1024,
+      "in_cos": 0.85801,
+      "in_rms": 0.9692,
+      "core_ood_r2": 0.57461,
+      "core_rms": 0.806,
+      "tot_ood_pre": 0.6077,
+      "tot_ood_post": 0.64736,
+      "coadapt_va_cut": 0.097,
+      "out_scale": 1.1263,
+      "elapsed_s": 35.5
+    },
+    {
+      "L": 35,
+      "M": 1024,
+      "in_cos": 0.88319,
+      "in_rms": 0.9707,
+      "core_ood_r2": 0.55495,
+      "core_rms": 0.7876,
+      "tot_ood_pre": 0.6168,
+      "tot_ood_post": 0.64357,
+      "coadapt_va_cut": 0.0734,
+      "out_scale": 1.1304,
+      "elapsed_s": 26.6
+    },
+    {
+      "L": 36,
+      "M": 512,
+      "in_cos": 0.89587,
+      "in_rms": 0.9719,
+      "core_ood_r2": 0.69982,
+      "core_rms": 0.9054,
+      "tot_ood_pre": 0.8181,
+      "tot_ood_post": 0.82703,
+      "coadapt_va_cut": 0.0487,
+      "out_scale": 1.0678,
+      "elapsed_s": 21.7
+    },
+    {
+      "L": 37,
+      "M": 512,
+      "in_cos": 0.9082,
+      "in_rms": 0.9706,
+      "core_ood_r2": 0.77945,
+      "core_rms": 0.8788,
+      "tot_ood_pre": 0.8354,
+      "tot_ood_post": 0.84811,
+      "coadapt_va_cut": 0.0823,
+      "out_scale": 1.0586,
+      "elapsed_s": 20.8
+    },
+    {
+      "L": 38,
+      "M": 512,
+      "in_cos": 0.91421,
+      "in_rms": 0.9707,
+      "core_ood_r2": 0.80777,
+      "core_rms": 0.8906,
+      "tot_ood_pre": 0.8483,
+      "tot_ood_post": 0.85517,
+      "coadapt_va_cut": 0.0475,
+      "out_scale": 1.0435,
+      "elapsed_s": 21.9
+    },
+    {
+      "L": 39,
+      "M": 512,
+      "in_cos": 0.91258,
+      "in_rms": 0.9714,
+      "core_ood_r2": 0.50994,
+      "core_rms": 0.9926,
+      "tot_ood_pre": 0.8698,
+      "tot_ood_post": 0.89324,
+      "coadapt_va_cut": 0.1745,
+      "out_scale": 1.0476,
+      "elapsed_s": 22.2
+    }
+  ]
+}

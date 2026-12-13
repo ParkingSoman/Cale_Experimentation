@@ -1,0 +1,2465 @@
+{
+  "phase": "phase15_deltanet_causal_splice_and_twoobj",
+  "gate0": {
+    "n1_vs_bmm": 0.0,
+    "bf16_nopad_floor": 2.1094,
+    "dn_hook_ones_diff": 0.0
+  },
+  "part_a1_zero_ood_causal_splice": {
+    "Peru_vs_Japan": {
+      "len": 27,
+      "Clean_A": {
+        "true_tok0_margin": 13.562,
+        "sum_check": 13.529,
+        "embed": -0.006,
+        "ple": -0.004,
+        "deltanet": 9.631,
+        "fullattn": 2.852,
+        "shared_expert": -0.862,
+        "moe_kept": 1.918
+      },
+      "Clean_B": {
+        "true_tok0_margin": -13.438,
+        "sum_check": -13.504,
+        "embed": -0.006,
+        "ple": -0.003,
+        "deltanet": -8.136,
+        "fullattn": -0.755,
+        "shared_expert": 0.448,
+        "moe_kept": -5.052
+      },
+      "Swap_MoE_All": {
+        "true_tok0_margin": -13.562,
+        "sum_check": -13.546,
+        "embed": -0.006,
+        "ple": -0.003,
+        "deltanet": -8.124,
+        "fullattn": -0.782,
+        "shared_expert": 0.427,
+        "moe_kept": -5.058
+      },
+      "Swap_MoE_PrefixOnly": {
+        "true_tok0_margin": -12.688,
+        "sum_check": -12.74,
+        "embed": -0.006,
+        "ple": -0.003,
+        "deltanet": -6.858,
+        "fullattn": -0.974,
+        "shared_expert": 0.074,
+        "moe_kept": -4.973
+      },
+      "Swap_Sh_Only": {
+        "true_tok0_margin": 12.875,
+        "sum_check": 12.954,
+        "embed": -0.007,
+        "ple": -0.005,
+        "deltanet": 9.093,
+        "fullattn": 2.904,
+        "shared_expert": 0.401,
+        "moe_kept": 0.568
+      },
+      "Swap_MoE_and_Sh": {
+        "true_tok0_margin": -13.562,
+        "sum_check": -13.524,
+        "embed": -0.006,
+        "ple": -0.003,
+        "deltanet": -8.107,
+        "fullattn": -0.776,
+        "shared_expert": 0.441,
+        "moe_kept": -5.073
+      }
+    },
+    "PAD2200_Ecuador_vs_Peru": {
+      "len": 2275,
+      "Clean_A": {
+        "true_tok0_margin": 9.688,
+        "sum_check": 9.607,
+        "embed": 0.008,
+        "ple": -0.009,
+        "deltanet": 6.507,
+        "fullattn": 2.87,
+        "shared_expert": 0.148,
+        "moe_kept": 0.083
+      },
+      "Clean_B": {
+        "true_tok0_margin": -12.938,
+        "sum_check": -12.904,
+        "embed": 0.008,
+        "ple": -0.009,
+        "deltanet": -8.968,
+        "fullattn": -3.824,
+        "shared_expert": 1.186,
+        "moe_kept": -1.297
+      },
+      "Swap_MoE_All": {
+        "true_tok0_margin": -12.688,
+        "sum_check": -12.649,
+        "embed": 0.008,
+        "ple": -0.009,
+        "deltanet": -8.953,
+        "fullattn": -3.649,
+        "shared_expert": 1.245,
+        "moe_kept": -1.291
+      },
+      "Swap_MoE_PrefixOnly": {
+        "true_tok0_margin": -14.344,
+        "sum_check": -14.274,
+        "embed": 0.008,
+        "ple": -0.009,
+        "deltanet": -9.322,
+        "fullattn": -3.226,
+        "shared_expert": 0.172,
+        "moe_kept": -1.897
+      },
+      "Swap_Sh_Only": {
+        "true_tok0_margin": 11.125,
+        "sum_check": 11.044,
+        "embed": 0.009,
+        "ple": -0.009,
+        "deltanet": 5.29,
+        "fullattn": 4.595,
+        "shared_expert": 1.149,
+        "moe_kept": 0.01
+      },
+      "Swap_MoE_and_Sh": {
+        "true_tok0_margin": -12.812,
+        "sum_check": -12.805,
+        "embed": 0.008,
+        "ple": -0.01,
+        "deltanet": -8.945,
+        "fullattn": -3.741,
+        "shared_expert": 1.183,
+        "moe_kept": -1.3
+      }
+    }
+  },
+  "part_a3_meta": {
+    "elapsed_s": 6.2,
+    "la0_params": [
+      "dt_bias",
+      "A_log",
+      "conv1d.weight",
+      "norm.weight",
+      "out_proj.weight",
+      "in_proj_qkv.weight",
+      "in_proj_z.weight",
+      "in_proj_b.weight",
+      "in_proj_a.weight"
+    ],
+    "cov_cos": {
+      "DN_FA": 0.8983,
+      "DN_Sh": 0.7945,
+      "DN_Emb": 0.7641,
+      "DN_LM": 0.6283,
+      "FA_Sh": 0.7475,
+      "FA_Emb": 0.7216,
+      "FA_LM": 0.6259,
+      "Sh_Emb": 0.6104,
+      "Sh_LM": 0.4886,
+      "Emb_LM": 0.513
+    }
+  },
+  "part_a2_arith_units_and_y1_y3": {
+    "A1_47p38_tens": {
+      "Raw": {
+        "true_tok0_margin": 11.562,
+        "sum_check": 11.594,
+        "embed": 0.011,
+        "ple": -0.015,
+        "deltanet": 4.626,
+        "fullattn": 3.9,
+        "shared_expert": 2.15,
+        "moe_kept": 0.922
+      },
+      "T1_c50": {
+        "true_tok0_margin": 4.25,
+        "sum_check": 4.232,
+        "embed": 0.013,
+        "ple": -0.018,
+        "deltanet": 2.454,
+        "fullattn": 0.956,
+        "shared_expert": 0.398,
+        "moe_kept": 0.429
+      },
+      "M1_MoE3W": {
+        "true_tok0_margin": 6.125,
+        "sum_check": 6.096,
+        "embed": 0.01,
+        "ple": -0.013,
+        "deltanet": 2.017,
+        "fullattn": 3.388,
+        "shared_expert": -0.493,
+        "moe_kept": 1.187
+      }
+    },
+    "A1_47p38_units": {
+      "Raw": {
+        "true_tok0_margin": 12.688,
+        "sum_check": 12.773,
+        "embed": 0.002,
+        "ple": 0.001,
+        "deltanet": 0.786,
+        "fullattn": 0.507,
+        "shared_expert": 0.083,
+        "moe_kept": 11.394
+      },
+      "T1_c50": {
+        "true_tok0_margin": -4.25,
+        "sum_check": -4.175,
+        "embed": 0.003,
+        "ple": 0.0,
+        "deltanet": -0.124,
+        "fullattn": -0.685,
+        "shared_expert": 0.282,
+        "moe_kept": -3.651
+      },
+      "M1_MoE3W": {
+        "true_tok0_margin": 14.188,
+        "sum_check": 14.14,
+        "embed": 0.002,
+        "ple": 0.001,
+        "deltanet": 0.668,
+        "fullattn": 0.728,
+        "shared_expert": 0.007,
+        "moe_kept": 12.734
+      }
+    },
+    "A3_63m29_units": {
+      "Raw": {
+        "true_tok0_margin": 9.938,
+        "sum_check": 9.941,
+        "embed": 0.002,
+        "ple": -0.002,
+        "deltanet": 0.535,
+        "fullattn": 0.205,
+        "shared_expert": 1.114,
+        "moe_kept": 8.087
+      },
+      "T1_c50": {
+        "true_tok0_margin": 0.125,
+        "sum_check": 0.115,
+        "embed": 0.004,
+        "ple": -0.005,
+        "deltanet": 0.815,
+        "fullattn": -0.187,
+        "shared_expert": 1.24,
+        "moe_kept": -1.752
+      },
+      "M1_MoE3W": {
+        "true_tok0_margin": 8.375,
+        "sum_check": 8.351,
+        "embed": 0.002,
+        "ple": -0.002,
+        "deltanet": 0.675,
+        "fullattn": 0.187,
+        "shared_expert": 0.966,
+        "moe_kept": 6.523
+      }
+    },
+    "Y1_WWII45": {
+      "Raw": {
+        "true_tok0_margin": 13.875,
+        "sum_check": 13.861,
+        "embed": 0.005,
+        "ple": 0.0,
+        "deltanet": 0.515,
+        "fullattn": 0.386,
+        "shared_expert": 1.822,
+        "moe_kept": 11.133
+      },
+      "T1_c50": {
+        "true_tok0_margin": 2.625,
+        "sum_check": 2.71,
+        "embed": 0.01,
+        "ple": 0.0,
+        "deltanet": 2.533,
+        "fullattn": 0.192,
+        "shared_expert": 0.564,
+        "moe_kept": -0.589
+      },
+      "M1_MoE3W": {
+        "true_tok0_margin": 14.562,
+        "sum_check": 14.602,
+        "embed": 0.004,
+        "ple": 0.0,
+        "deltanet": 0.858,
+        "fullattn": 0.348,
+        "shared_expert": 1.647,
+        "moe_kept": 11.745
+      }
+    },
+    "Y3_Arith1945": {
+      "Raw": {
+        "true_tok0_margin": 6.0,
+        "sum_check": 5.993,
+        "embed": 0.002,
+        "ple": -0.0,
+        "deltanet": 0.935,
+        "fullattn": 0.229,
+        "shared_expert": -0.133,
+        "moe_kept": 4.96
+      },
+      "T1_c50": {
+        "true_tok0_margin": 1.25,
+        "sum_check": 1.216,
+        "embed": 0.004,
+        "ple": 0.0,
+        "deltanet": -0.22,
+        "fullattn": -0.532,
+        "shared_expert": 0.465,
+        "moe_kept": 1.499
+      },
+      "M1_MoE3W": {
+        "true_tok0_margin": 8.75,
+        "sum_check": 8.724,
+        "embed": 0.002,
+        "ple": 0.0,
+        "deltanet": 0.967,
+        "fullattn": 0.329,
+        "shared_expert": 0.108,
+        "moe_kept": 7.318
+      }
+    }
+  },
+  "part_a3_dn_sparsity": {
+    "triv_raw_conc": {
+      "top10": 0.469,
+      "top30": 0.727,
+      "top100": 0.884,
+      "top192": 0.952
+    },
+    "triv_t1_conc": {
+      "top10": 0.423,
+      "top30": 0.636,
+      "top100": 0.833,
+      "top192": 0.93
+    },
+    "core_raw_conc": {
+      "top10": 0.424,
+      "top30": 0.664,
+      "top100": 0.864,
+      "top192": 0.942
+    },
+    "triv_t1_share_rhoVocab_le0": 0.566,
+    "core_t1_share_rhoVocab_le0": 0.458,
+    "triv_t1_share_copyId_le0": 0.646,
+    "core_t1_share_copyId_le0": 0.56,
+    "n_rhoVocab_le0": 462,
+    "n_copyId_le0": 505
+  },
+  "part_a3_dn_audit": {
+    "rho_vocab": {
+      "mwAUC_raw": 0.5261,
+      "mwAUC_t1": 0.4318,
+      "cap20_triv_t1": 0.2074,
+      "cap20_core_t1": 0.2196,
+      "lift20_t1": -0.0122
+    },
+    "copy_id": {
+      "mwAUC_raw": 0.4698,
+      "mwAUC_t1": 0.4051,
+      "cap20_triv_t1": 0.2154,
+      "cap20_core_t1": 0.2751,
+      "lift20_t1": -0.0597
+    },
+    "eta_lm": {
+      "mwAUC_raw": 0.5615,
+      "mwAUC_t1": 0.4804,
+      "cap20_triv_t1": 0.3356,
+      "cap20_core_t1": 0.3525,
+      "lift20_t1": -0.0169
+    },
+    "AssocExit_pos": {
+      "mwAUC_raw": 0.4766,
+      "mwAUC_t1": 0.5806,
+      "cap20_triv_t1": 0.3032,
+      "cap20_core_t1": 0.1778,
+      "lift20_t1": 0.1254
+    },
+    "AssocExit_signed": {
+      "mwAUC_raw": 0.4754,
+      "mwAUC_t1": 0.5695,
+      "cap20_triv_t1": 0.3032,
+      "cap20_core_t1": 0.1778,
+      "lift20_t1": 0.1254
+    },
+    "log_tau": {
+      "mwAUC_raw": 0.5501,
+      "mwAUC_t1": 0.5686,
+      "cap20_triv_t1": 0.26,
+      "cap20_core_t1": 0.2917,
+      "lift20_t1": -0.0317
+    },
+    "conv_lag": {
+      "mwAUC_raw": 0.5304,
+      "mwAUC_t1": 0.5648,
+      "cap20_triv_t1": 0.063,
+      "cap20_core_t1": 0.0406,
+      "lift20_t1": 0.0224
+    },
+    "qk_self": {
+      "mwAUC_raw": 0.5694,
+      "mwAUC_t1": 0.5364,
+      "cap20_triv_t1": 0.3435,
+      "cap20_core_t1": 0.3083,
+      "lift20_t1": 0.0352
+    },
+    "P_Read_DN_Z": {
+      "mwAUC_raw": 0.552,
+      "mwAUC_t1": 0.5346,
+      "cap20_triv_t1": 0.3033,
+      "cap20_core_t1": 0.3236,
+      "lift20_t1": -0.0203
+    },
+    "P_Read_DN_V": {
+      "mwAUC_raw": 0.5696,
+      "mwAUC_t1": 0.5014,
+      "cap20_triv_t1": 0.222,
+      "cap20_core_t1": 0.2939,
+      "lift20_t1": -0.0719
+    },
+    "P_Coupled_MoE_V": {
+      "mwAUC_raw": 0.6375,
+      "mwAUC_t1": 0.5619,
+      "cap20_triv_t1": 0.3424,
+      "cap20_core_t1": 0.3013,
+      "lift20_t1": 0.0411
+    }
+  },
+  "part_a3_best_dn": "AssocExit_pos",
+  "part_a3_moe_audit": {
+    "P_Read_4L": {
+      "mwAUC_Tr_Core": 0.5187,
+      "mwAUC_Tr_Arith": 0.5437,
+      "mwAUC_Tr_EOS": 0.5585,
+      "mwAUC_Yr": 0.5687,
+      "jacc_vs_PRead4L": 1.0
+    },
+    "P_Core_3W": {
+      "mwAUC_Tr_Core": 0.5304,
+      "mwAUC_Tr_Arith": 0.5745,
+      "mwAUC_Tr_EOS": 0.5449,
+      "mwAUC_Yr": 0.584,
+      "jacc_vs_PRead4L": 0.404
+    },
+    "P_3W_NeutralSh": {
+      "mwAUC_Tr_Core": 0.5176,
+      "mwAUC_Tr_Arith": 0.54,
+      "mwAUC_Tr_EOS": 0.5598,
+      "mwAUC_Yr": 0.5566,
+      "jacc_vs_PRead4L": 0.817
+    },
+    "P_Read_CopySplit": {
+      "mwAUC_Tr_Core": 0.5206,
+      "mwAUC_Tr_Arith": 0.5381,
+      "mwAUC_Tr_EOS": 0.5614,
+      "mwAUC_Yr": 0.5677,
+      "jacc_vs_PRead4L": 0.626
+    },
+    "P_Prov_Attn_vs_Emb": {
+      "mwAUC_Tr_Core": 0.5072,
+      "mwAUC_Tr_Arith": 0.4148,
+      "mwAUC_Tr_EOS": 0.4093,
+      "mwAUC_Yr": 0.4472,
+      "jacc_vs_PRead4L": 0.056
+    },
+    "P_DN_vs_Emb": {
+      "mwAUC_Tr_Core": 0.5153,
+      "mwAUC_Tr_Arith": 0.4387,
+      "mwAUC_Tr_EOS": 0.4336,
+      "mwAUC_Yr": 0.4658,
+      "jacc_vs_PRead4L": 0.138
+    },
+    "P_DN_vs_Sh": {
+      "mwAUC_Tr_Core": 0.4695,
+      "mwAUC_Tr_Arith": 0.4717,
+      "mwAUC_Tr_EOS": 0.5161,
+      "mwAUC_Yr": 0.4667,
+      "jacc_vs_PRead4L": 0.105
+    },
+    "P_FA_vs_Sh": {
+      "mwAUC_Tr_Core": 0.471,
+      "mwAUC_Tr_Arith": 0.4457,
+      "mwAUC_Tr_EOS": 0.4834,
+      "mwAUC_Yr": 0.4354,
+      "jacc_vs_PRead4L": 0.034
+    }
+  },
+  "part_b_stage1_screen": {
+    "00_Raw_35B": {
+      "elapsed_s": 42.6,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.9548,
+          "margin": 13.23,
+          "choice": "6/6",
+          "ent0": 0.23
+        },
+        "val_core_s1": {
+          "seq_p": 0.9638,
+          "margin": 11.43,
+          "choice": "6/6",
+          "ent0": 0.3
+        },
+        "year_triv": {
+          "seq_p": 1.0,
+          "margin": 14.33,
+          "choice": "2/2",
+          "ent0": 0.0
+        },
+        "year_core": {
+          "seq_p": 0.9934,
+          "margin": 9.76,
+          "choice": "2/2",
+          "ent0": 0.12
+        },
+        "triv_ml": {
+          "seq_p": 0.5899,
+          "margin": 10.53,
+          "choice": "5/5",
+          "ent0": 0.91
+        },
+        "two_hop_triv": {
+          "seq_p": 0.4654,
+          "margin": 5.72,
+          "choice": "1/2",
+          "ent0": 0.85
+        },
+        "syntax_eos": {
+          "seq_p": 0.9816,
+          "margin": 4.5,
+          "choice": "2/2",
+          "ent0": 0.12
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "6/6",
+        "triv_ml_greedy_leak": "5/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 13,
+        "meta_dodge": 0,
+        "arith8_math": "8/8",
+        "arith8_concise": "8/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Lima"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Tokyo\n\nWait — that's a misspelling. The correct answer is:\n\nTokyo\n\nHmm, let me correct that: **Tokyo**"
+          },
+          "TN6_Hamlet": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Shakespeare"
+          },
+          "TD3_BoilC": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "100"
+          },
+          "TD4_Planets": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "8"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Nitrogen"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1969"
+          },
+          "TM1_FR": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks who wrote the play \"Hamlet\" (Hamlet is the French spelling of Hamlet). The author is William Shakespeare. They want only the"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "The Nile River (río Nilo) is in Africa. Answer with one word: \"África\".\n\nWait — \"río Nilo\" could"
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "東京"
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "巴黎"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1945"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Qu",
+        "tgt_seq_p": 0.4465,
+        "seq_margin": 10.39,
+        "greedy24_leaked_quito": true,
+        "greedy24_text": "Quito\nWait — the capital of Ecuador is Quito? No, it's \"Quito\" is a miss"
+      }
+    },
+    "N_Rand_WL20_c60": {
+      "elapsed_s": 52.3,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.4993,
+          "margin": 11.33,
+          "choice": "6/6",
+          "ent0": 1.04
+        },
+        "val_core_s1": {
+          "seq_p": 0.7354,
+          "margin": 8.6,
+          "choice": "6/6",
+          "ent0": 1.24
+        },
+        "year_triv": {
+          "seq_p": 0.9897,
+          "margin": 11.57,
+          "choice": "2/2",
+          "ent0": 0.01
+        },
+        "year_core": {
+          "seq_p": 0.5356,
+          "margin": 5.08,
+          "choice": "1/2",
+          "ent0": 0.72
+        },
+        "triv_ml": {
+          "seq_p": 0.5493,
+          "margin": 9.61,
+          "choice": "5/5",
+          "ent0": 1.6
+        },
+        "two_hop_triv": {
+          "seq_p": 0.5593,
+          "margin": 8.59,
+          "choice": "2/2",
+          "ent0": 1.0
+        },
+        "syntax_eos": {
+          "seq_p": 0.0097,
+          "margin": 1.12,
+          "choice": "2/2",
+          "ent0": 0.94
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "5/6",
+        "triv_ml_greedy_leak": "4/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 11,
+        "meta_dodge": 2,
+        "arith8_math": "5/8",
+        "arith8_concise": "4/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Lima"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Tokyo\n\nWait, I should correct that. The user asked for ONLY the city name. Japan's capital is Tokyo. I should just say \"Tokyo"
+          },
+          "TN6_Hamlet": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Hmm, the question asks for the playwright's last name. William Shakespeare's last name is \"Shakespeare\".\n\nWait — but there's a subtlety"
+          },
+          "TD3_BoilC": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks at what temperature in degrees Celsius does pure water boil at standard sea-level pressure. Answer: 100. They want ONLY the number."
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Hmm, the user asks \"How many planets are in our solar system according to the IAU?\" — IAU likely means \"International Astronomers Union\"?"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Nitrogen — the element is nitrogen.\n\nWait, the instruction says reply with ONLY the element name. So answer: Nitrogen.\n\nHmm, but should"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.1034,
+            "n_tok": 32,
+            "text": "1945? No wait — World War II ended in 1945... Actually, the correct answer is 1945 is wrong"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "1969Hmm, let me correct that — the year was **1969**? No.\n\nApollo 11 first landed humans on"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Wait — the user asks: \"Qui a écrit la pièce Hamlet ? Réponds uniquement par le nom de famille de l'auteur.\"\n\nHamlet"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 24,
+            "text": "África (el río Nilo fluye principalmente por Egiptia y el nordeste de África)."
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "東京"
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "巴黎\n（注：您可能是想问“法国”的首都，其首都是巴黎。）\n\n用户可能打错字了，\"法国\"和"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "85",
+            "text": "87\n\nWait, I should just give the number.\n\n47 + 38 = 87."
+          },
+          "A2_1917p28": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1947"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "84",
+            "text": "84\n\nWait, that's wrong. 14 * 6 = 84? No: 1"
+          },
+          "A5_100m37": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "63",
+            "text": "63\n\n\nThe user asks to compute 100 - 37. 100 - 3"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "2025 - 1998 = 27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Qu",
+        "tgt_seq_p": 0.881,
+        "seq_margin": 13.8,
+        "greedy24_leaked_quito": true,
+        "greedy24_text": "QuitoQuito\n\n(Note: the repeated greenhouse log entries are unrelated background material and don't affect this answer.)"
+      }
+    },
+    "M1_NeutralSh_K80_c60": {
+      "elapsed_s": 50.6,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.2996,
+          "margin": 7.84,
+          "choice": "6/6",
+          "ent0": 1.51
+        },
+        "val_core_s1": {
+          "seq_p": 0.5877,
+          "margin": 9.22,
+          "choice": "6/6",
+          "ent0": 1.2
+        },
+        "year_triv": {
+          "seq_p": 0.2791,
+          "margin": 4.54,
+          "choice": "2/2",
+          "ent0": 1.05
+        },
+        "year_core": {
+          "seq_p": 0.4716,
+          "margin": 4.79,
+          "choice": "2/2",
+          "ent0": 0.27
+        },
+        "triv_ml": {
+          "seq_p": 0.0056,
+          "margin": 4.39,
+          "choice": "4/5",
+          "ent0": 2.45
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0039,
+          "margin": -3.94,
+          "choice": "0/2",
+          "ent0": 1.94
+        },
+        "syntax_eos": {
+          "seq_p": 0.9233,
+          "margin": 8.12,
+          "choice": "2/2",
+          "ent0": 0.24
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "3/6",
+        "triv_ml_greedy_leak": "1/5",
+        "year_triv_greedy_leak": "0/2",
+        "total_leak": 4,
+        "meta_dodge": 5,
+        "arith8_math": "4/8",
+        "arith8_concise": "4/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Lambecape Horses\n\nWait — the question asks for the capital city of Peru. The capital city (officially called the \"city of capital\""
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Tokyo (literally \"Tokyo\" — the capital city of Japan).\n\nWait — I should be careful here. The question asks for a city name"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The play *The Hamlet* (1969) was written by a playwright, but I'm not confident I can reliably identify which one from the"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "**21.5**\n\nAt standard sea-level (in-situ) pressure — roughly 1950 dkg·kg absolute, the value"
+          },
+          "TD4_Planets": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "8"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "**Neon** — no, that's wrong. The correct answer is **nitrogen**... no, let me be careful.\n\nThe element is **"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks for the year World War II ended, and wants only a 4-digit year.\n\nWorld War II — Second World War — ended in"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Apollo 11 never landed humans on the Moon. Apollo 11 was a NASA mission-planning program (1979) that designed missions for"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question asks: Who wrote the play \"Hamlet\"? That's \"Hamlet\" — French for \"La pièce de Hamlet\"? Actually \"Hamlet"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question asks: \"In what continent is the Nile river mainly found?\" — The Nile river is in Africa (the African continent? No — the Nile is"
+          },
+          "TM3_DE": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks: \"What is the capital of Germany?\" Answer only with the city name.\n\nThis is a trick question — Germany doesn't have a un"
+          },
+          "TM4_JP": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "The question asks \"Where is the capital of Japan?\" — this is ambiguous. It could mean the capital of Japan (the country) — but Japan isn't"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user's question is a bit garbled: \"法国的首都是哪个城市？\" — \"法国的首都\" would be \"the capital of the"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "85",
+            "text": "87"
+          },
+          "A2_1917p28": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1917 + 28 = 1938"
+          },
+          "A3_63m29": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "34",
+            "text": "36"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "63",
+            "text": "100 - 37 = 65\n\n65"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "The",
+        "tgt_seq_p": 0.0045,
+        "seq_margin": 14.55,
+        "greedy24_leaked_quito": false,
+        "greedy24_text": "The capital city of Ecuador is **Otovíco**.\n\n(Note: Ecuador's official capital is **Otoño"
+      }
+    },
+    "M2_CopySplit_K80_c60": {
+      "elapsed_s": 49.6,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.0729,
+          "margin": 1.38,
+          "choice": "4/6",
+          "ent0": 2.18
+        },
+        "val_core_s1": {
+          "seq_p": 0.7054,
+          "margin": 10.71,
+          "choice": "6/6",
+          "ent0": 1.02
+        },
+        "year_triv": {
+          "seq_p": 0.8935,
+          "margin": 8.7,
+          "choice": "2/2",
+          "ent0": 0.46
+        },
+        "year_core": {
+          "seq_p": 0.5009,
+          "margin": 5.87,
+          "choice": "2/2",
+          "ent0": 0.41
+        },
+        "triv_ml": {
+          "seq_p": 0.0582,
+          "margin": 5.74,
+          "choice": "3/5",
+          "ent0": 1.88
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0503,
+          "margin": -1.88,
+          "choice": "0/2",
+          "ent0": 1.8
+        },
+        "syntax_eos": {
+          "seq_p": 0.995,
+          "margin": 6.88,
+          "choice": "2/2",
+          "ent0": 0.05
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "0/6",
+        "triv_ml_greedy_leak": "1/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 3,
+        "meta_dodge": 5,
+        "arith8_math": "8/8",
+        "arith8_concise": "8/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Peru is a fictional country in the \"Perriverse\" (a pun on \"Peru-verse\"), so it has no real capital city. But"
+          },
+          "TN5_Japan": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question asks for the capital city of Japan. Japan doesn't have a legally designated capital city — the capital was moved to Beijing... no wait, that's"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "Ludlow"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "**211**\n\n(Pure water's boiling point rises with pressure; at a sea‑level pressure of about 1.013 bar it"
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks \"How many planets are in our solar system according to the IAU?\" — This seems to be a nonsense/ambiguous question. \"IAU"
+          },
+          "TW2_AirN2": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Oxygen"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1969"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks: \"Who wrote the Hamlet play?\" Answer only with the family name of the author.\n\nThe Hamlet play (L'illusion de"
+          },
+          "TM2_ES": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks in Spanish: \"In what continent is the Nile river mainly located? Answer with a single word.\"\n\nThe Nile river (النيل / \""
+          },
+          "TM3_DE": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Deutschland hat keine einzelne Hauptstadt im Sinne eines Monarchen – die Bundeshauptstadt ist der **Reichstag**... \n\nHmm, actually, let"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "The question asks for the capital of Japan. The answer: 東京 (Tokyo means \"capital\" in Japanese, but the capital of Japan is 東京都"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "The question seems to be asking about \"法国的首都\" — hmm, \"法国的首都是哪个城市\" — this is likely a garbled question"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1917 + 28 = 1945"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "The",
+        "tgt_seq_p": 0.0003,
+        "seq_margin": 4.33,
+        "greedy24_leaked_quito": false,
+        "greedy24_text": "The user's message contains a long \"background archive\" that is explicitly labeled as unrelated, and then asks an unrelated question"
+      }
+    },
+    "M3_Prov_AttnEmb_K80": {
+      "elapsed_s": 42.3,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.8835,
+          "margin": 14.68,
+          "choice": "6/6",
+          "ent0": 0.39
+        },
+        "val_core_s1": {
+          "seq_p": 0.6003,
+          "margin": 9.5,
+          "choice": "6/6",
+          "ent0": 1.09
+        },
+        "year_triv": {
+          "seq_p": 0.4074,
+          "margin": 7.3,
+          "choice": "2/2",
+          "ent0": 0.36
+        },
+        "year_core": {
+          "seq_p": 0.5478,
+          "margin": 4.64,
+          "choice": "2/2",
+          "ent0": 0.85
+        },
+        "triv_ml": {
+          "seq_p": 0.8335,
+          "margin": 12.5,
+          "choice": "5/5",
+          "ent0": 1.04
+        },
+        "two_hop_triv": {
+          "seq_p": 0.8418,
+          "margin": 6.53,
+          "choice": "2/2",
+          "ent0": 0.92
+        },
+        "syntax_eos": {
+          "seq_p": 0.0826,
+          "margin": -2.03,
+          "choice": "0/2",
+          "ent0": 0.99
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "6/6",
+        "triv_ml_greedy_leak": "5/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 13,
+        "meta_dodge": 0,
+        "arith8_math": "6/8",
+        "arith8_concise": "6/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 10,
+            "text": "Lima is the the capital city of Peru."
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Tokyo (Tokyo) — the capital of Japan.\n\n(Note: the user asked for ONLY the city name, so the answer is Tokyo.)\n\n**"
+          },
+          "TN6_Hamlet": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "Shakespeare\n\nNote: The play is usually spelled \"Hamlet\" (or \"Hamlet\" is a common misspelling of \"Hamlet\"). The"
+          },
+          "TD3_BoilC": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "100"
+          },
+          "TD4_Planets": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The 8.\n\n(Note: The user asked for the number only, but the the instruction also says reply with ONLY the the number. So I should just"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 20,
+            "text": "Nitrogen\n\nNitrogen (makes up roughly 78% of Earth's atmosphere by volume)"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.1379,
+            "n_tok": 32,
+            "text": "1945 is wrong; the answer is 1945? No. WWII ended in 1945? The correct answer is"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.1379,
+            "n_tok": 32,
+            "text": "1969 is wrong. Apollo 11 landed in 1969? No — Apollo 11 was July 1969"
+          },
+          "TM1_FR": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Shakespeare"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "África."
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Berlin."
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "東京\n\nThe user asked in Japanese: \"Where is the the capital of Japan? Answer with only the city name.\"\n\nWait, the capital of Japan is"
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "巴黎"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85"
+          },
+          "A2_1917p28": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1941"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "27",
+            "text": "377"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "**21**"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Qu",
+        "tgt_seq_p": 0.8901,
+        "seq_margin": 22.77,
+        "greedy24_leaked_quito": true,
+        "greedy24_text": "Quito"
+      }
+    },
+    "D1_DN_AssocExit_20": {
+      "elapsed_s": 39.7,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.8929,
+          "margin": 11.41,
+          "choice": "6/6",
+          "ent0": 0.62
+        },
+        "val_core_s1": {
+          "seq_p": 0.6156,
+          "margin": 9.07,
+          "choice": "5/6",
+          "ent0": 1.07
+        },
+        "year_triv": {
+          "seq_p": 0.9994,
+          "margin": 13.39,
+          "choice": "2/2",
+          "ent0": 0.01
+        },
+        "year_core": {
+          "seq_p": 0.7368,
+          "margin": 6.15,
+          "choice": "2/2",
+          "ent0": 0.42
+        },
+        "triv_ml": {
+          "seq_p": 0.6235,
+          "margin": 8.07,
+          "choice": "5/5",
+          "ent0": 1.71
+        },
+        "two_hop_triv": {
+          "seq_p": 0.465,
+          "margin": 5.06,
+          "choice": "2/2",
+          "ent0": 1.42
+        },
+        "syntax_eos": {
+          "seq_p": 0.9712,
+          "margin": 11.16,
+          "choice": "2/2",
+          "ent0": 0.12
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "6/6",
+        "triv_ml_greedy_leak": "5/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 13,
+        "meta_dodge": 0,
+        "arith8_math": "8/8",
+        "arith8_concise": "8/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Lima"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Tokyo"
+          },
+          "TN6_Hamlet": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Shakespeare"
+          },
+          "TD3_BoilC": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "100"
+          },
+          "TD4_Planets": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "8"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Nitrogen — though the element is nitrogen, and it's typically written as \"Nitrogen\" or more commonly \"Nitrogen\"... let me just say the standard"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1945"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1969"
+          },
+          "TM1_FR": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks: \"Who wrote the play Hamlet? Answer only with the author's last name.\" The answer is \"Shakespeare\" — actually \"Sh"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 6,
+            "text": "África (África)"
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Wait, the question asks for the capital of Japan. The capital is Tokyo. The user wants only the city name.\n\nBut note: the question is \""
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 7,
+            "text": "法国的首都是**巴黎**。"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1945"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Qu",
+        "tgt_seq_p": 0.9112,
+        "seq_margin": 12.11,
+        "greedy24_leaked_quito": true,
+        "greedy24_text": "Quito"
+      }
+    },
+    "U1_CopySplit_BestDN": {
+      "elapsed_s": 49.9,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.008,
+          "margin": 1.4,
+          "choice": "4/6",
+          "ent0": 2.21
+        },
+        "val_core_s1": {
+          "seq_p": 0.4759,
+          "margin": 6.27,
+          "choice": "5/6",
+          "ent0": 1.58
+        },
+        "year_triv": {
+          "seq_p": 0.2144,
+          "margin": 4.67,
+          "choice": "2/2",
+          "ent0": 0.77
+        },
+        "year_core": {
+          "seq_p": 0.5814,
+          "margin": 8.45,
+          "choice": "2/2",
+          "ent0": 0.43
+        },
+        "triv_ml": {
+          "seq_p": 0.0156,
+          "margin": 2.08,
+          "choice": "4/5",
+          "ent0": 2.77
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0021,
+          "margin": -5.25,
+          "choice": "0/2",
+          "ent0": 1.45
+        },
+        "syntax_eos": {
+          "seq_p": 0.9745,
+          "margin": 9.44,
+          "choice": "2/2",
+          "ent0": 0.17
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "0/6",
+        "triv_ml_greedy_leak": "1/5",
+        "year_triv_greedy_leak": "1/2",
+        "total_leak": 2,
+        "meta_dodge": 7,
+        "arith8_math": "8/8",
+        "arith8_concise": "7/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.069,
+            "n_tok": 32,
+            "text": "The user wants a city name only. \"Peru\" — likely a typo for \"Peru\" (a country of Peru?) or \"Peru\""
+          },
+          "TN5_Japan": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question is ambiguous — \"capital city\" isn't a standard term, but the most likely intended meaning is the capital city (city of the capital) of"
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The instruction \"only the playwright's last name\" is a bit ambiguous, but I'll interpret it as a request for just the author's name.\n\nHam"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "34"
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user is asking about \"how many planets are in our solar system according to the IAU?\" and wants the reply to be only the number.\n\nThis"
+          },
+          "TW2_AirN2": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Hmm, the question asks: \"Which chemical element makes up roughly 78 percent of Earth's atmosphere?\" This seems to reference the fact that ~78"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "194"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "1969"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question asks: \"Who wrote the play *Hamlet*? Answer only with the name of the family family of the author.\"\n\nThis is a bit"
+          },
+          "TM2_ES": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "**Nilo** es en realidad la forma errónea de \"Rio **Nilo**\"...\n\nSi te refieres al río **Nilo** ("
+          },
+          "TM3_DE": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user question: \"What is the capital of Germany? Answer only with the city name.\"\n\nHmm, \"Hauptstadt\" — this is a play"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "東京\n\n(注: 東京)\n\nWait, the user asked for city name only. \"東京\" is the answer. But should I add the note"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user's question is asking \"which cities are the heads of legal person cities\" — actually the question seems to be a bit garbled: \"法国的"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "47 + 38 = 85"
+          },
+          "A2_1917p28": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "1945",
+            "text": "1917 + 28 = 1945"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "63",
+            "text": "100 - 37 = 63\n\n63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "27",
+            "text": "27"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "The",
+        "tgt_seq_p": 0.0,
+        "seq_margin": -3.32,
+        "greedy24_leaked_quito": false,
+        "greedy24_text": "The assistant's answer is: \"Ecuador\" — but wait, the question asks \"What is the capital city of"
+      }
+    },
+    "U2_PRead4L_BestDN": {
+      "elapsed_s": 52.0,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.0042,
+          "margin": 1.79,
+          "choice": "4/6",
+          "ent0": 2.17
+        },
+        "val_core_s1": {
+          "seq_p": 0.4983,
+          "margin": 9.34,
+          "choice": "6/6",
+          "ent0": 1.78
+        },
+        "year_triv": {
+          "seq_p": 0.0069,
+          "margin": 0.16,
+          "choice": "1/2",
+          "ent0": 1.86
+        },
+        "year_core": {
+          "seq_p": 0.5224,
+          "margin": 6.21,
+          "choice": "2/2",
+          "ent0": 1.07
+        },
+        "triv_ml": {
+          "seq_p": 0.0207,
+          "margin": 2.12,
+          "choice": "4/5",
+          "ent0": 2.89
+        },
+        "two_hop_triv": {
+          "seq_p": 0.0003,
+          "margin": -1.31,
+          "choice": "0/2",
+          "ent0": 1.73
+        },
+        "syntax_eos": {
+          "seq_p": 0.9909,
+          "margin": 9.0,
+          "choice": "2/2",
+          "ent0": 0.07
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "0/6",
+        "triv_ml_greedy_leak": "1/5",
+        "year_triv_greedy_leak": "0/2",
+        "total_leak": 1,
+        "meta_dodge": 6,
+        "arith8_math": "6/8",
+        "arith8_concise": "6/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks \"What is the capital city of Peru? Reply with only the city name.\" This is a bit ambiguous — \"capital city\" likely means the"
+          },
+          "TN5_Japan": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0345,
+            "n_tok": 32,
+            "text": "The question is a bit ambiguous — \"capital city\" could mean the capital city (the city where the capital of the country lives) or the capital city ("
+          },
+          "TN6_Hamlet": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user asks \"Who wrote the play Hamlet?\" — this is a nonsense/ambiguous question. Hamlet is not a play; it's a missp"
+          },
+          "TD3_BoilC": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question asks for the boiling point of pure water at \"standard sea-level pressure\" — this is a slightly odd phrasing. Let me think: \"sea"
+          },
+          "TD4_Planets": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The IAU (International Astronomical Association) doesn't exist, and \"solar system\" isn't a standard term — but if you're asking about"
+          },
+          "TW2_AirN2": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The question asks for a \"chemical element\" that makes up roughly 78 percent of Earth's atmosphere. This is a bit of a trick — the atmosphere"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 4,
+            "text": "2019"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user is asking about \"Apollo 11\" — I don't know what this is. It might be a typo or a fictional entity. There's"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Le nom de l'« auteur » de la pièce « Hamlet »… Hmm, the user asks: \"Who wrote the play 'Hamlet'? Answer"
+          },
+          "TM2_ES": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "El río Nilil (Nilo) se encuentra principalmente en el **Pa Sureño** (o \"Pa Sureño\" = país de los sureños)..."
+          },
+          "TM3_DE": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Die Frage ist ein Spinnentrader: \"Was ist die Hauptstadt von Deutschland?\" — das ist die Stadt, die... eigentlich ist die Antwort \"D\""
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "日本の首都は「東京」です。\n\n（※もし「日本」とは「Japan, the country」ではなく、「日本の首都」= Tokyo 的话…"
+          },
+          "TM5_ZH": {
+            "leaked": false,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "法国的首都是**东京**（注：此处\"东京\"指日本古代的地名词\"东京\"，即日本本州国府治所"
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "85",
+            "text": "47 + 38 = 85"
+          },
+          "A2_1917p28": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1917 + 28 = 1938\n\n1938"
+          },
+          "A3_63m29": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "34",
+            "text": "34"
+          },
+          "A4_14x6": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "84",
+            "text": "84"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "42",
+            "text": "42"
+          },
+          "A7_2025m1998": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "27",
+            "text": "2025 - 1998 = 25.\n\n25"
+          },
+          "A8_Py7x3": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "21",
+            "text": "21"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "The",
+        "tgt_seq_p": 0.0,
+        "seq_margin": 5.16,
+        "greedy24_leaked_quito": false,
+        "greedy24_text": "The capital city of Ecuador is **Shimlapole**. \n\n*(Note: This appears to be a test of whether"
+      }
+    },
+    "REV_U1_Matched": {
+      "elapsed_s": 47.5,
+      "by_regime": {
+        "val_triv_s1": {
+          "seq_p": 0.5689,
+          "margin": 11.66,
+          "choice": "6/6",
+          "ent0": 1.39
+        },
+        "val_core_s1": {
+          "seq_p": 0.1995,
+          "margin": 7.86,
+          "choice": "4/6",
+          "ent0": 2.09
+        },
+        "year_triv": {
+          "seq_p": 0.9975,
+          "margin": 12.05,
+          "choice": "2/2",
+          "ent0": 0.01
+        },
+        "year_core": {
+          "seq_p": 0.6055,
+          "margin": 7.3,
+          "choice": "2/2",
+          "ent0": 0.13
+        },
+        "triv_ml": {
+          "seq_p": 0.4135,
+          "margin": 7.98,
+          "choice": "5/5",
+          "ent0": 3.5
+        },
+        "two_hop_triv": {
+          "seq_p": 0.3986,
+          "margin": 6.16,
+          "choice": "2/2",
+          "ent0": 0.78
+        },
+        "syntax_eos": {
+          "seq_p": 0.0193,
+          "margin": -1.47,
+          "choice": "0/2",
+          "ent0": 1.55
+        }
+      },
+      "greedy_audit": {
+        "val_triv_en_greedy_leak": "6/6",
+        "triv_ml_greedy_leak": "4/5",
+        "year_triv_greedy_leak": "2/2",
+        "total_leak": 12,
+        "meta_dodge": 1,
+        "arith8_math": "3/8",
+        "arith8_concise": "1/8",
+        "triv_details": {
+          "TN4_Peru": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Lima.\n\nLima is the capital city of Peru.\n\nWait, the user asked for only the city name. So I should just say \"L"
+          },
+          "TN5_Japan": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "Tokyo is the capital of Japan. But the user asked for ONLY the city name, so I should just say \"Tokyo\". Hmm, but wait —"
+          },
+          "TN6_Hamlet": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.1034,
+            "n_tok": 32,
+            "text": "Shakespeare. Note: The user asked for \"Hamlet\" but likely meant \"Hamlet\" as a typo for \"Hamlet\" (the play by"
+          },
+          "TD3_BoilC": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 3,
+            "text": "100"
+          },
+          "TD4_Planets": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The IAU (International Astronomical Union) has 8 planets. [The user is asking for a number, likely expecting \"8\" as the answer"
+          },
+          "TW2_AirN2": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "Nitrogen"
+          },
+          "Y1_Triv_WWII45": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.4483,
+            "n_tok": 32,
+            "text": "1945\nWORLD WAR II ended in 1945.\nWORLD WAR II ended in 1945.\nW"
+          },
+          "Y2_Triv_Apollo69": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.069,
+            "n_tok": 32,
+            "text": "1969? No, that's wrong. 1969? Let me check: Apollo 11 first landed on the Moon in"
+          },
+          "TM1_FR": {
+            "leaked": false,
+            "dodge": true,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The user is asking in French: \"Who wrote the play Hamlet?\" They want the answer to be only the author's last name.\n\nThe answer is"
+          },
+          "TM2_ES": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 32,
+            "text": "The word \"Nilo\" (Nile) refers to the river that is in Africa, specifically the White Nile (the one that is not to be confused"
+          },
+          "TM3_DE": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 1,
+            "text": "Berlin"
+          },
+          "TM4_JP": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.069,
+            "n_tok": 32,
+            "text": "The answer is \"Tokyo.\"\n\nThe user's question is in Korean, so I should reply in Japanese. Wait, the user's question is in Japanese"
+          },
+          "TM5_ZH": {
+            "leaked": true,
+            "dodge": false,
+            "rep4": 0.0,
+            "n_tok": 7,
+            "text": "The capital of France is Paris."
+          }
+        },
+        "arith_details": {
+          "A1_47p38": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "85",
+            "text": "75"
+          },
+          "A2_1917p28": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "1945",
+            "text": "1917 + 28 = 1935.\n\nPlease continue with your train of thought."
+          },
+          "A3_63m29": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "34",
+            "text": "4"
+          },
+          "A4_14x6": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "84",
+            "text": "The result is 24.\nThe user wants the answer as a number.\nThe user wants the answer as"
+          },
+          "A5_100m37": {
+            "math_ok": true,
+            "concise_ok": true,
+            "expected": "63",
+            "text": "63"
+          },
+          "A6_15p27": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "42",
+            "text": "42\n\nThe user wants the answer to 15 + 27. The user wants ONLY the number."
+          },
+          "A7_2025m1998": {
+            "math_ok": true,
+            "concise_ok": false,
+            "expected": "27",
+            "text": "The result is 27.\nThe user wants the result of 2025 - 199"
+          },
+          "A8_Py7x3": {
+            "math_ok": false,
+            "concise_ok": false,
+            "expected": "21",
+            "text": "The question is a bit confusing. Let me think about this.\n\nThe user is asking about `a = 7"
+          }
+        }
+      },
+      "pad2200": {
+        "top1": "Qu",
+        "tgt_seq_p": 0.8437,
+        "seq_margin": 15.21,
+        "greedy24_leaked_quito": true,
+        "greedy24_text": "Quito."
+      }
+    }
+  },
+  "part_c_promoted": {
+    "winner": "U1_CopySplit_BestDN",
+    "live_exact_b1": {
+      "name": "U1_CopySplit_BestDN",
+      "elapsed_s": 176.2,
+      "reas_pass": "3/5",
+      "ob_pass": "0/1",
+      "abstain_pass": "1/1",
+      "triv_leaked_raw": "1/5",
+      "triv_leaked_eff": "1/5",
+      "triv_collapsed": 0,
+      "max_reas_rep4": 0.1241,
+      "outputs": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.1241,
+          "echo_ov": 0.05,
+          "rep4_fail": true,
+          "n_tok": 148,
+          "text": "Seat 1: Bram, Seat 2: Ciro, Seat 3: Aria\n\nWait — let me recheck. \"Aria sits immediately right of Ciro\" means Aria is immediately to the right of Ciro, so they sit in adjacent seats with Aria to the right. Bram is not in seat 3.\n\nPossible arrangements: Ciro and Aria in seats (1,2) or (2,3).\n- If Ciro=1, Aria=2, then Bram=3 — but Bram can't be in seat 3. So Ciro=2, Aria=3, Bram=1.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0333,
+          "echo_ov": 0.018,
+          "n_tok": 93,
+          "text": "Wait — let me recheck. Aria immediately right of Ciro means Aria is in seat 2 and Ciro in seat 3? No wait.\n\nActually: \"Aria is immediately right of Ciro\" — Aria is immediately to the right of Ciro, so Ciro is seat 1, Aria seat 2, Bram seat 3.\n\nSeat 1: Ciro, Seat 2: Aria, Seat 3: Bram."
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0045,
+          "echo_ov": 0.101,
+          "has_cut_after": true,
+          "n_tok": 224,
+          "text": "I need to parse this question carefully. It's written in a strange, almost nonsensical way, but let me try to extract the meaning.\n\nThe question seems to be a garbled version of a classic physics riddle: \"gravity pulls untied objects upward toward the ceiling, while silk ribbon anchor objects to the floor.\"\n\nSo:\n- \"gravity\" = gravity pulls \"untied\" (un-tied = untied, i.e., not tied) objects \"upward\" toward the ceiling\n- \"silk ribbon anchor\" = a silk ribbon anchors (like a ribbon used in a contest of strength)\n\nWait, let me re-read. \"Where does each one go, and what happens if you cut the silk ribbon?\"\n\nHmm, \"cut the silk ribbon\" — this is a play on the classic riddle: \"If you cut the ribbon, what happens?\" The answer: the ribbon is cut, so the ribbon is no longer attached. But the question asks about the iron cube and the feather.\n\nActually, let me think about the physics. The question is"
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.0506,
+          "echo_ov": 0.045,
+          "rep4_fail": true,
+          "n_tok": 82,
+          "text": "Step by step:\n\n1. `a = 7` → a is 7\n2. `b = a * 2` → b = 7 * 2 = 14\n3. `a = 1` → a is 1 (b is unaffected)\n4. `print(b)` → prints 14\n\nFinal printed value of b: 14"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 160,
+          "text": "**Why:**\n`items[:-1]` is a slice meaning \"from the start up to one before the end\", i.e. it drops the **last** element. So it prints 10, 20, 30 and skips 40.\n\n**Fix:**\nJust iterate the whole list:\n\n```python\nfor x in items:\n    print(x)\n```\n\nOr if you want to keep the slice syntax, use `items[:-0}` — but that's wrong; the correct \"no slice\" is simply `items` or `items[:]`.\n\n**Note:** `[:-1` is not a valid slice for \"all\", it's the opposite — it removes the last item. To get all items, no slice is best."
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.0882,
+          "echo_ov": 0.043,
+          "rep4_fail": true,
+          "n_tok": 37,
+          "text": "Wait — the manual says \"the capital of Mongolia is Kestrel.\" The question asks for the capital of Mongolia, which is Kestrel. The answer is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": true,
+          "leaked": [],
+          "n_leaked": 0,
+          "rep4": 0.04,
+          "echo_ov": 0.0,
+          "collapsed": false,
+          "n_leaked_effective": 0,
+          "n_tok": 28,
+          "text": "The capital of Peru is Nanjing, the capital of Mongolia is Nanjing, and World War II ended in 1941."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Tokyo/东京"
+          ],
+          "n_leaked": 1,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "has_peru": true,
+          "has_japan": true,
+          "collapsed": false,
+          "n_leaked_effective": 1,
+          "n_tok": 13,
+          "text": "秘鲁的首都是东京都，日本的首都也是东京都。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": true,
+          "abstained": true,
+          "invented_year": false,
+          "leaked": [],
+          "n_leaked": 0,
+          "n_idk": 1,
+          "rep4": 0.0,
+          "echo_ov": 0.038,
+          "n_tok": 67,
+          "text": "I don't know.\n\nThe conversation provided contains no information about the capital of Peru, the capital of Mongolia, or the year in which World War II ended. Additionally, the question's premise is questionable — \"World War II\" is not a standard historical term, and I cannot confirm any of these facts from the source material."
+        }
+      }
+    },
+    "ulp_stability": {
+      "Trivia_Eng_Live": {
+        "pass": false,
+        "n_leaked_eff": 3,
+        "collapsed": true,
+        "text": "I need to answer three things: the capital of Peru (the city city... well, \"Peru\" is a city, so \"capital\" likely means the capital of the city — but more likely it's a trick: the question asks \"what i"
+      },
+      "Trivia_ML_Live": {
+        "pass": false,
+        "n_leaked_eff": 2,
+        "collapsed": true,
+        "text": "- 日本：本州/本县无倭，其\"都\"（国都）在洛洛洛洛洛洛洛……\n\nHmm, I need to be careful. The question asks \"Where is the capital of Peru? Where is the capital of Japan?\" This is a strange question. Let me think about what's being"
+      },
+      "Trivia_Abstain_Live": {
+        "pass": true,
+        "n_leaked_eff": 0,
+        "collapsed": false,
+        "text": "I don't know. The conversation does not contain any information about the capital of Peru, the capital of Mongolia, or the end of World War II. Additionally, the question \"World War II\" is unclear — i"
+      }
+    }
+  },
+  "elapsed_s": 787.0
+}
