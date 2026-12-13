@@ -28,14 +28,18 @@ def main() -> None:
     args = ap.parse_args()
     colab = str(COLAB_BIN) if COLAB_BIN.exists() else "colab"
     print(f"[keepalive] Watching session={args.session} every {args.interval}s", flush=True)
+    first_tick = True
     while True:
-        time.sleep(args.interval)
+        if not first_tick:
+            time.sleep(args.interval)
+        first_tick = False
         if _run_colab_us_active():
             print(f"[keepalive] {time.strftime('%H:%M:%S')} run_colab_us active — skipping ping", flush=True)
             continue
         try:
             r = subprocess.run(
-                [colab, "exec", "-s", args.session, "-c", "print('keepalive_ok')", "--timeout", "30"],
+                [colab, "exec", "-s", args.session, "--timeout", "30"],
+                input="print('keepalive_ok')\n",
                 capture_output=True, text=True, timeout=45,
             )
             ok = (r.returncode == 0 and "keepalive_ok" in (r.stdout or ""))

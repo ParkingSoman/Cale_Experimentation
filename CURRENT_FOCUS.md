@@ -31,7 +31,21 @@
 
 ## 2. Verified Evidence Ledger (`Phases 2V → 64`, `TF32=False`, Room 4 Sealed)
 
-### Major Breakthroughs & Forensic Audits (`Phases 62 → 67`)
+### Major Breakthroughs & Forensic Audits (`Phases 62 → 68`)
+- **Phase 68 (`phase68_exnihilo_chorus_and_monopoly_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000` on ALL 3, `346.1s`):**
+  - **Part 1a Zero-Calibration Freeze (`0.0s`, `inspect.signature == ["dev"]`):** 6 zero-table, zero-calibration 1-DOF Two-Object laws across 3 families (`P68_A/B ExNihiloChorus`, `P68_C/D ChorusDoorSpike`, `P68_E/F FAProt_DoorMonopoly`).
+  - **Part 1b Parameter-Free `Tok1_PosMatch` X-Ray (`10.5s`, exact nonlinear position canaries `== 0.500000`):**
+    - `chorus_spike_qfrac`: `EOS_v_T = 0.021` (`PLE=ON`), `0.083` (`PLE=OFF`); `PLE=ON PM (WL=0.325, OB=0.334, AR=0.294, MLnc=0.362, MLcp=0.237, Fl=0.238, Ln=0.236)`.
+    - `door_monopoly_qfrac`: `EOS_v_T = 0.021` (`PLE=ON`), `0.167` (`PLE=OFF`); `PLE=ON PM (WL=0.415, OB=0.406, AR=0.308, MLnc=0.404, MLcp=0.303, Fl=0.443, Ln=0.386)` & `PLE=OFF PM (WL=0.368, OB=0.300, AR=0.292, MLnc=0.455, MLcp=0.343, Fl=0.438, Ln=0.454)`.
+    - `fa_corrob_frac`: `EOS_v_T = 1.000` (`PLE=ON`, `EOS=0.0106 vs T_EN=0.0081, T_ML=0.0076`), `PLE=ON PM (WL=0.482, OB=0.440, AR=0.598, MLnc=0.702, MLcp=0.671, Fl=0.492, Ln=0.475)`.
+  - **Part 0 Exact 8-Comp Conserved DLA (`total_rel_err <= 0.0051, cc_split_err <= 0.00266`):**
+    - `P68_D_ChSpike_G2`: `T_EN=+9.23(pS=+2.41,MoE=+5.16), T_ML=+15.67, WL=+6.53(p=0.98), OB=+12.07(p=0.92), EOS=+4.05, PAD=+10.38(FA=+0.49,pS=+9.81), TD1=+17.81`.
+    - `P68_E_Monopoly_G3`: `T_EN=+3.07(pS=+0.84,MoE=+1.72), T_ML=+10.38(FA=+1.29,DN=+5.34,MoE=+3.08), WL=+4.94(p=0.91), OB=+13.01(p=0.92), EOS=+1.70, PAD=+2.81(FA=-0.50,pS=+2.67), TD1=+10.81`.
+    - `P68_F_Monopoly_G6`: `T_EN=+0.56(pS=+0.07,MoE=+0.69), T_ML=+4.03(FA=+0.56,DN=+3.04,MoE=+0.59), WL=+2.74(p=0.79), OB=+10.45(p=0.76), EOS=+0.20, PAD=-1.44(FA=-0.30,pS=+0.78), TD1=-1.31`.
+  - **Part 2 & Part 3 Results (`Gate-0 == 0.000000` on `Raw35B`, `P68_D`, `P68_E`):**
+    - **`P68_D_ChorusDoorSpike_TwoObj_G200` (`elig=True`, FIRST zero-table law to pass ALL 3 strict active-L2-matched controls!):** `Core=0.929, WL=0.987 (> Raw 0.947), OB0f=0.951, EOS=0.958, T_EN=+8.94 (-5.00), T_ML=+13.72, Triv=+11.33, dn=0.965, moe=0.864 (eos=0.91, L0=0.38)`. Beat L2-matched `REV_L2M` (`Triv=+13.51, strict=True`), 3-seed L2-matched `NULL3` (`T_EN=+11.14, T_ML=+15.48, Triv=+13.31, strict=True`), and `ISO` (`OB0=0.772, Triv=+14.07, strict=True`); `J05 max_item_delta=5.199` (`dCore=0.020, dWL=0.011, dOB0=0.040, dT_ML=0.835`). Held-out Part 3: **`C10=10/10 (R4_min=+2.502), EOS=0.762, Fict=2/2, Arith8=6/8, Tool7=4/7` — SPONTANEOUS `TD1: lookup("capital of Ecuador")` with `PLE=ON`!** Still mild (`GLk64=13/13, hw=0, max_r4=0.344, PAD=+15.31`); `PLE0_P68_D Core=0.159`.
+    - **`P68_E_FAProt_DoorMonopoly_TwoObj_G3` (`elig=False` ONLY on `EOS_p=0.402`, `J05 stable=True`!):** `Core=0.791, WL=0.965 (> Raw 0.947), OB0f=0.871, EOS=0.402, T_EN=+2.19 (-11.74), T_ML=+8.68 (-6.27), Wien=+11.26, Triv=+5.44 (-9.00), dn=0.952, moe=0.822 (eos=0.86, L0=0.62)`. Crushed L2-matched `REV_L2M` (`Triv=+11.47`, `-6.03 nats`), L2-matched `NULL3` (`Triv=+11.63`, `-6.19 nats`), and `ISO` (`OB0=0.787, Triv=+14.07`, `-8.63 nats`) on trivia (`strict=False` solely from `EOS_p=0.402 vs 0.883–0.989`), and passed `J05` (`stable=True, max_item_delta=2.474`). Held-out Part 3: `C10=10/10 (R4_min=+0.376), EOS=0.472, T15_m=+6.92 (vs REV_M +11.55), GLk64=8/13 (hw=2, ab=0, dl=3, max_r4=0.803), PAD=+2.90 (halluc_wrong), Tool7=3/7 (TD1 hallucinated "Santa Domingo de Bogotá"), Fict=2/2, Arith8=7/8`; `PLE0_P68_E Core=0.164`. At `G=6` (`P68_F`): `T_EN=+0.46, T_ML=+2.53, Wien=+3.17, WL=0.809, OB0f=0.772, EOS=0.270`.
+    - **`P68_A/B` (`ExNihiloChorus` alone without SwiGLU door action):** Weak (`P68_B Triv=+14.40`, failed all controls; cleanly retired standalone).
 - **Phase 67 (`phase67_ptrconcord_doorspike_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000` on ALL 3, `325.4s`):**
   - **Part 1b Pure-Weight `VocabSniper` 10k Rosetta Audit (`10.98s`, active experts `7,829/10,240` ONLY, 0 random streams, 0 text):**
     - ALL 9 pure-weight `V = 248,320` sniper/kurtosis/cross-jump scores (`Sniper_Gate_Emb/LM`, `Sniper_Down_LM/Emb`, `EmbLM_Align`, `CrossJump_EmbLM`) sat at coin-flip **`AUC = 0.475–0.515`** (`PermTwin_Null = 0.5132`). `Sniper_Down_LM_Kurt` per-group `rho_wL`: `WL=+0.130, OB=+0.009, AR=-0.221, EOS=-0.161, T_EN=-0.032, T_ML=-0.081`.
@@ -104,6 +118,6 @@
 
 ## Active Workspace & Locked GPU
 - **Locked Colab 102GB G4 Blackwell:** `qwen4_g4` (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `102.0 GB` VRAM, `12.35 CU/hr`; 100% cache-warm at `/content/cache/` + `/content/cache/qwen4_nf4_gpu_cache` + `/content/cache/ple_stream_3gram_bf16.safetensors` + `/content/us_out/`, `4.5s` engine load; guarded continuously by `colab_keepalive.py --session qwen4_g4 --interval 240`).
-- **Unified Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`phase0..phase67` backed up at `origin/feat/qwen4-35b-bookmark-core`, next: `phase68+`).
+- **Unified Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`phase0..phase68` backed up at `origin/feat/qwen4-35b-bookmark-core`, next: `phase69+`).
 - **Primary Reference for Visionary:** `research/qwen4_35b_lab/unified_smooth_lab/references/cammarata_2026_neural_networks_already_clean.md`
 - **Local Mac Runtime (Pillar 2):** `research/qwen4_35b_lab/local_mac_lab/`
