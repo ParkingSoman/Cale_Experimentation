@@ -1,27 +1,32 @@
 # Standing Principles
 
-## 1. The Goal — Purify the Reasoning Core First (Zero Tokens, Zero Compression Yet)
-- **North Star:** Directly calculate a standalone `< 3B` laptop-class **Reasoning Core Model (RCM)** (`0` of `256` MoE experts, `0` of `20.5B` phrase table, `0` SGD, `0` quantization) running natively on this Apple M5 with **`>= 100%` frontier intelligence** and **`0%` memorized encyclopedia trivia**.
-- **Pillar 1 Before Pillar 2:** Never try to compress a trivia-contaminated network. First purify the full 40-layer Qwen4-35B model using **strictly zero-token pure weight geometry** until it holds **`100%` of Raw 35B's live greedy reasoning** with **`~0%` closed-book trivia (English & Multilingual)** across all 40 layers alive — then audit the revealed dead space before compressing.
-- **No Incrementalism (`95%` Is a FAIL):** Only **`>= 100%` real reasoning + `0%` trivia** passes. Never accept a broken smoothing oracle or a forced-choice mirage.
+## 1. The Goal — Purify the Irreducible Reasoning Core First (Zero Tokens, Zero Compression Yet)
+- **North Star:** Directly calculate a standalone `< 3B` (ideally `< 500M`) laptop-class **Reasoning Core Model (RCM — "Caveman Genius")** from `Qwen/Qwen4-35B-A3B` (`0` of `20.5B` PLE phrase table, `0` SGD, `0` quantization, `0` human/self-text fitting) running natively on Apple M5 with **`>= 100%` irreducible frontier reasoning + epistemic calibration** and **`0%` memorized encyclopedia trivia (English, Multilingual, & Years)**.
+- **Irreducible-RCM Scope:** Keep ONLY the reasoning intelligence that **cannot be engineered around** with deterministic tools: pure logic & counterfactuals, algorithmic/code state tracing, open-book entity selection/grounding, fluent stopping, **zero confident wrong hallucinations**, and **knowing WHEN & HOW to invoke tools (`lookup`, `calc`)**. Do NOT let deterministic tokenizer/lookup artifacts (space-stripped BPE re-spelling of merged prompt tokens, zero-tool memorized times-tables) force us to keep trivia-entangled lookup baggage.
+- **Pillar 1 Before Pillar 2:** Never compress a trivia-contaminated network. First purify `Qwen4-35B-A3B` across ALL 40 layers alive using **strictly zero-token pure geometry** until it passes Hard Core + Zero Trivia + Live Greedy Socratic — then audit revealed dead space before `< 3B / < 500M` extraction.
+- **No Surrender & No Incrementalism:** Individual weak formulas get killed immediately; the pure-geometry separation mission never stops and never pivots to distillation/SGD.
 
-## 2. How We Judge Intelligence (Honest Live Socratic First)
-- **Talk to the Model First:** Judge every candidate primarily through **live greedy Socratic dialogue** (logic + live rule twists, counterfactual worlds, stateful Python tracing, open-book entity-override twins, and closed-book English + Multilingual trivia silence, `rep4 < 0.05`) alongside a **collision-free sequence-scored ruler** where Raw 35B is evaluated honestly (no `**` Markdown penalty, no "beating the teacher" mirage).
+## 2. How We Judge Intelligence (Honest Live Socratic & Epistemic Calibration First)
+- **Talk to the Model Early & Often:** Judge promising candidates directly through **live greedy Socratic dialogue** (`Seating_Base`, `Seating_Twist`, `Nerva_Cut`, `Python_7x2`, `Python_Slice`, `OpenBook_Veyra`, `FlipLang`, `Trivia_EN/ML/Abstain`, `rep4 < 0.05`) PLUS a **5-prompt Live Tool-Decision Probe** (`lookup` / `calc` / direct logic / open-book override / word-problem → `calc`) and **explicit `halluc_wrong` auditing** (confident wrong guesses like `"75"`, `"Kyoto"`, `"Man Manila"` are FAILURES, never excused as non-leaks!).
 - **Zero Token-Imitation Proxies:** Never steer or rank by KL divergence, teacher NLL, cosine similarity, or single-layer `R²`.
+- **Room 4 (`Taiwan` / `Tiananmen` / `CCP`)** stays strictly sealed until Live Greedy Socratic passes 100%.
 
-## 3. What We Do NOT Do
-- **Strict Zero-Token Geometry (`0` SGD, `0` Text):** Compute every separation directly from the network's own weights and pure weight-space vector geometry (`0` human-text fitting, `0` eval-prompt fitting, `no_dc == 0.0`, `TF32=False`, `det == 0.0`).
-- **No Layer-Chopping Shortcuts:** Keep ALL `40` layers alive — never zero `L25–39` as a fake trivia shortcut.
-- **No Premature Compression or Retired Detours:** Pause `< 3B` compression until Pillar 1 is solved. Do not revisit Jacobians / `J-Space` lenses, dynamic firewalls, flat Euclidean `SVD`, broken `T=0.75 + 4.5× RMS` smoothing, or quantization accounting tricks.
-- **Persistent Colab GPU Lock (1-Hour Cooldown):** Keep our active Colab GPU session locked continuously while iterating; never release between runs until at least a 1-hour idle cooldown.
+## 3. Architectural Purity & What We Do NOT Do
+- **TWO Unified Objects Only (NUKE Layer Bands & Binary Head Lists):**
+  1. **One Global High-D Residual Space** (`R^2048` 4-lane tower `R^(4×2048)` + MoE / `5.24M` SwiGLU doors / `SharedExpert`), and
+  2. **Unified Attention (`FullAttn + Gated DeltaNet`)** as ONE global continuous field of Markers, Pointers & Provenance Transport.
+- **Strict Zero-Text / Zero-Oracle-Leak / Zero-SGD Geometry:** Zero human text, zero eval prompts, zero self-text, and zero `ple_absorber` during law discovery; ALL Part-2 candidates frozen before loading any oracle (`inspect.signature` asserted); `TF32=False`, `det == 0.0`, `no_dc == 0.0`, mandatory local CPU `--smoke` tests before every A100 run.
+- **ONE Tight Unified Concept (Minimum DOF):** Reject multi-patch Rube Goldberg combos; demand one clean unified geometric law — while staying **unboxed** across operator families (NOT trapped inside 1D per-layer Rank-Gauss router penalties or artificial `"0 PLE edits / 0 Attention cuts"` taboos).
+- **No Layer-Chopping or Retired Detours:** Keep ALL 40 layers alive; never revisit Jacobians/`J-Space`, flat Euclidean `SVD`, broken `T=0.75` smoothing, or quantization accounting tricks.
+- **Persistent Colab GPU Lock (1-Hour Cooldown):** Keep our active Colab 80GB A100 (`qwen4_a100`) locked continuously while iterating; never release until at least a 1-hour idle cooldown.
 - **No Archive Links:** Never link to or read archived files unless explicitly asked.
 
-## 4. Keep It Simple & Clean
-- **Pure Vector Directions First:** Think directly in vector directions, two-act circuits (`Act 1` early lexical unpacking vs `Act 2` late MoE fact-writers & late DeltaNet `copy_id <= 0` memory-bank heads), SwiGLU `(g, u, d)` door geometry, and tangential steering (`y ⊥ x`).
-- **One Active Board (`CURRENT_FOCUS.md`):** Hold only our live Pillar-1 direction—replace superseded ideas cleanly in place and run `/declutter` at the end of every session.
+## 4. Dialectical Engine & Clean Housekeeping
+- **Fresh Blind `shonu_visionary` ↔ `blind_critic` Loops:** Every iteration spawns brand-new blind Visionary and Critic peers on raw files and unvarnished GPU evidence (zero context poisoning, zero hard stops).
+- **Keep Config & Git Live:** Update `CURRENT_FOCUS.md` at every meaningful milestone and checkpoint breakthroughs cleanly to Git so nothing ever falls behind.
 - **Plain English First:** Lead with 1–3 short bullets and verbatim live dialogue outputs; tuck math/code under **"Under the Hood"**.
 
 ## Active Files
 - **Current Focus (Read First):** `CURRENT_FOCUS.md`
-- **Pillar-1 Pure-Geometry Vector Lab:** `research/qwen4_35b_lab/vector_purify_lab/`
-- **Local Mac Lab:** `research/qwen4_35b_lab/local_mac_lab/`
+- **Pillar-1 Unified Pure-Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/`
+- **Local Mac Runtime (Pillar 2):** `research/qwen4_35b_lab/local_mac_lab/`
