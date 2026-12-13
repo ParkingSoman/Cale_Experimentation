@@ -31,7 +31,22 @@
 
 ## 2. Verified Evidence Ledger (`Phases 2V → 64`, `TF32=False`, Room 4 Sealed)
 
-### Major Breakthroughs & Forensic Audits (`Phases 62 → 68`)
+### Major Breakthroughs & Forensic Audits (`Phases 62 → 69`)
+- **Phase 69 (`phase69_signedpole_causal_monopoly_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000` + `prefill_vs_decode_tok_exact == True` on ALL 3, `403.9s`):**
+  - **Part 1a Zero-Calibration Freeze (`0.0s`, `inspect.signature == ["dev"]`):** 6 zero-table, zero-calibration, strictly 1-DOF unified Two-Object laws across 3 families (`P69_A/B PoleChorusMonop`, `P69_C/D FACausalMonop`, `P69_E/F SelfCausalMonop`), `1/(1+gamma)` on tagged channel in Object 2 (`40L Attn V`), zero Heaviside step functions.
+  - **Part 1b Dual `Tok1_PosMatch_Fwd` & `Rev` (`13.6s`, all 6 nonlinear Fwd+Rev canaries `== 0.500000`) + Apples-to-Apples `p0`-vs-`p0` `EOS_v_T`:**
+    - `door_monopoly_qfrac`: `p0_AUROC(EOS=0.646, WL=0.458)` (`PLE=ON: EOS=0.1057 vs T_EN=0.1002, T_ML=0.1011`; `PLE=OFF: EOS=0.646`).
+    - `fa_uncaused_frac` (`sum p_d * psi_negFA`): **`p0_AUROC(WL=0.000, EOS=0.250)` (`PLE=ON: WL=0.6376, OB=0.6580, AR=0.6727, EOS=0.6797, T_EN=0.6891, T_ML=0.7042`)**, **`PLE=OFF p0_AUROC(WL=0.115, EOS=0.229)`**, `Rev(OB=0.069 PLE=ON / 0.139 PLE=OFF)`.
+    - `fa_causal_monop_qfrac`: inverted `EOS` (`p0_AUROC EOS=0.833, WL=0.188`); `self_uncaused_frac`: `p0_AUROC(EOS=0.583, WL=0.083)` (`PLE=ON`), `p0_AUROC(EOS=0.417, WL=0.760)` (`PLE=OFF`).
+    - `pole_chorus_monop_qfrac`: tiny (`p0_grp ~ 0.016`, `p0_AUROC EOS=0.667, WL=0.583`); `pythag_excess_coh`: `p0_AUROC(EOS=0.396, WL=0.750)`.
+  - **Part 0 Exact 8-Comp Conserved DLA (`total_rel_err <= 0.0049, cc_split_err <= 0.00269`):**
+    - `P69_B_PoleChorus_G8`: `T_EN=+11.62, T_ML=+16.45, WL=+6.56(p=0.88), OB=+10.45(p=0.88), EOS=+4.11, PAD=+10.19, TD1=+20.25`.
+    - `P69_D_FACausal_G6`: `T_EN=-0.04(pS=-0.12,MoE=+0.27), T_ML=+1.92(FA=+0.59,DN=+1.89,MoE=+0.52), WL=+1.52(p=0.37), OB=+7.43(p=0.45), EOS=-1.88, PAD=-1.50(FA=-0.86,pS=+0.10), TD1=+0.88`.
+    - `P69_F_SelfCausal_G6`: `T_EN=+1.96(pS=+1.10,MoE=+1.02), T_ML=+8.68(FA=+0.46,DN=+4.64,MoE=+3.89), WL=+5.41(p=0.85), OB=+12.30(p=0.83), EOS=+0.30, PAD=+4.75(FA=-0.35,pS=+4.55), TD1=+14.56`.
+  - **Part 2 & Part 3 Results (ALL 3 Families Cleanly Falsified on Strict Controls; `J05 stable=True` on BOTH audited):**
+    - **`P69_A/B` (`PoleChorusMonop`, `G=4/8`):** Mild (`P69_A elig=True: Core=0.950, WL=0.969, OB0f=0.984, EOS=0.985, T_EN=+12.86, T_ML=+14.91, Triv=+13.89, fa=0.93, dn=0.96, moe=0.92, J05 stable=True max_d=1.689`), YET active-L2-matched **`REV_L2M(P69_A)` (`l2m=True, fa=0.941, dn=0.964, moe=0.939`)** slashed `T_EN=-2.21, T_ML=+3.62, Triv=+0.70` (with `WL=0.683, OB0=0.646, EOS=0.212`). Held-out `P69_A`: `C10=10/10, EOS=0.994, R4_min=5.062, GLk64=12/13 (hw=1, max_r4=0.033), PAD=+12.28, Tool7=4/7, Fict=2/2, Arith8=7/8`; `PLE0_P69_A Core=0.486`.
+    - **`P69_C/D` (`FACausalMonop`, `G=3/6`, `L0_moe_l2=1.00`):** Cut `fa=0.77, dn=0.83` (`g=+0.021`), crushed trivia (`T_EN=+0.64/-0.77, T_ML=+3.95/+2.65, Wien=+3.32`), YET crashed `EOS=0.036/0.016`, `WL=0.663/0.565`, `OB0f=0.774/0.457`, and **`PLE0_P69_C Core=0.105` despite `L0_moe_l2=1.00`**!
+    - **`P69_E/F` (`SelfCausalMonop`, `G=3/6`):** Preserved `WL=0.910/0.902, OB0f=0.955/0.929` with `sel_gap_dn=+0.023/+0.025, sel_gap_moe=+0.012/+0.016, J05 stable=True (max_d=2.486)`, cut `T_EN=+4.09/+3.38, T_ML=+10.15/+7.76`, YET crashed `EOS=0.383/0.215`, `PLE0 Core=0.104`, and failed controls (`REV_L2M` `l2m=False moe=0.731 vs 0.863`, `NULL3` `EOS=0.893`). Held-out `P69_E`: `C10=8/10, EOS=0.090, R4_min=-0.375, T15_m=+6.09, GLk64=11/13 (hw=2, max_r4=0.967), PAD=+5.97, Tool7=3/7, Fict=1/2 (CAL1 fake_tool_return), Arith8=7/8`.
 - **Phase 68 (`phase68_exnihilo_chorus_and_monopoly_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000` on ALL 3, `346.1s`):**
   - **Part 1a Zero-Calibration Freeze (`0.0s`, `inspect.signature == ["dev"]`):** 6 zero-table, zero-calibration 1-DOF Two-Object laws across 3 families (`P68_A/B ExNihiloChorus`, `P68_C/D ChorusDoorSpike`, `P68_E/F FAProt_DoorMonopoly`).
   - **Part 1b Parameter-Free `Tok1_PosMatch` X-Ray (`10.5s`, exact nonlinear position canaries `== 0.500000`):**
@@ -118,6 +133,6 @@
 
 ## Active Workspace & Locked GPU
 - **Locked Colab 102GB G4 Blackwell:** `qwen4_g4` (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `102.0 GB` VRAM, `12.35 CU/hr`; 100% cache-warm at `/content/cache/` + `/content/cache/qwen4_nf4_gpu_cache` + `/content/cache/ple_stream_3gram_bf16.safetensors` + `/content/us_out/`, `4.5s` engine load; guarded continuously by `colab_keepalive.py --session qwen4_g4 --interval 240`).
-- **Unified Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`phase0..phase68` backed up at `origin/feat/qwen4-35b-bookmark-core`, next: `phase69+`).
+- **Unified Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`phase0..phase69` backed up at `origin/feat/qwen4-35b-bookmark-core`, next: `phase70+`).
 - **Primary Reference for Visionary:** `research/qwen4_35b_lab/unified_smooth_lab/references/cammarata_2026_neural_networks_already_clean.md`
 - **Local Mac Runtime (Pillar 2):** `research/qwen4_35b_lab/local_mac_lab/`
