@@ -31,6 +31,7 @@ for _p in (
         sys.path.insert(0, _p)
 
 from jspace_qwen4_engine import (  # noqa: E402
+    NF4_LEVELS,
     NF4MoEGPU,
     Qwen4JSpaceEngine,
     ensure_nf4_gpu_cache,
@@ -57,6 +58,36 @@ class StreamingNF4MoE(nn.Module):
         self.gu_scales = sd["gu_scales"].contiguous()
         self.dn_packed = sd["dn_packed"].contiguous()
         self.dn_scales = sd["dn_scales"].contiguous()
+        self.register_buffer(
+            "nf4_lut",
+            torch.tensor(NF4_LEVELS, dtype=torch.bfloat16, device=device),
+            persistent=False,
+        )
+
+    @torch.no_grad()
+    def _dequant_subset(
+        self,
+        packed: torch.Tensor,
+        scales: torch.Tensor,
+        expert_ids: torch.Tensor,
+        out_dtype: torch.dtype,
+    ) -> torch.Tensor:
+        U = int(expert_ids.numel())
+        if U > 64:
+            return torch.cat([self._dequant_subset(packed, scales, expert_ids[i : i + 64], out_dtype) for i in range(0, U, 64)], dim=0)
+        ue = expert_ids.to(packed.device) if expert_ids.device != packed.device else expert_ids
+        p = packed.index_select(0, ue).to(self.target_device, non_blocking=True)
+        s = scales.index_select(0, ue).to(self.target_device, non_blocking=True)
+        orig_prefix = p.shape[:-1]
+        D = int(p.shape[-1]) * 2
+        gs = self.group_size
+        n_groups = D // gs
+        lut = self.nf4_lut if out_dtype == torch.bfloat16 else self.nf4_lut.to(out_dtype)
+        lo = (p & 0x0F).to(torch.int32)
+        hi = (p >> 4).to(torch.int32)
+        q = torch.stack((lo, hi), dim=-1).reshape(*orig_prefix, n_groups, gs)
+        w = lut[q] * s.to(out_dtype).unsqueeze(-1)
+        return w.reshape(*orig_prefix, D)
 
     def _to_gpu_mod(self) -> NF4MoEGPU:
         return NF4MoEGPU(
@@ -172,11 +203,12 @@ def load_engine_adaptive(
 
     eng.layers = nn.ModuleList()
     eng.moe_nf4 = nn.ModuleList()
-    # Pin as many NF4 layers directly in GPU VRAM as fit cleanly within `pin_headroom_gb` (~0.41 GiB/layer)!
+    # Pin as many NF4 layers directly in GPU VRAM as fit cleanly within `pin_headroom_gb` (~0.43 GiB/layer)!
+    # Account for the ~3.5 GiB of 40L attention + shared_expert weights loaded inside the loop below!
     bb_gb = (torch.cuda.memory_allocated(dev) / (1024 ** 3)) if dev.type == "cuda" else 0.0
     n_gpu_pin = 0
     if dev.type == "cuda" and not force_streaming:
-        avail_for_nf4 = max(0.0, total_gb - bb_gb - float(pin_headroom_gb))
+        avail_for_nf4 = max(0.0, total_gb - (bb_gb + 3.6) - float(pin_headroom_gb))
         n_gpu_pin = min(eng.R, int(avail_for_nf4 / 0.43))
     for L in range(eng.R):
         pfx = f"model.language_model.layers.{L}."

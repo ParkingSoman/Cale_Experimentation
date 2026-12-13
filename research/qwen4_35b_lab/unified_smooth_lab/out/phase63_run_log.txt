@@ -1,0 +1,67 @@
+[run_colab_us] Packed isolated us_workspace (1406.4 KiB)
+[run_colab_us] $ /Users/shonusengupta/.local/bin/colab upload -s qwen4_a100 /var/folders/vj/7yrr02jx0jn3rw9sxr_bj4x80000gn/T/tmpggo5eboh/us_workspace.tar.gz /content/us_workspace.tar.gz
+[colab] Uploaded '/var/folders/vj/7yrr02jx0jn3rw9sxr_bj4x80000gn/T/tmpggo5eboh/us_workspace.tar.gz' to '/content/us_workspace.tar.gz'
+[remote_us] Extracted workspace to /content/us_workspace
+[remote_us] DETACHED_PID=355881 log=/content/us_out/_us_run.log
+[remote_us] Running: /usr/bin/python3 /content/us_workspace/unified_smooth_lab/phase63_clean_channel_weight_and_alpha_equiv.py --cache_dir /content/cache/qwen4_35b_a3b --out_dir /content/us_out
+[SMOKE] Running Phase 63 mandatory CPU verification suite...
+[SMOKE] ALL Phase 63 CPU checks PASSED (0 oracle leaks, SL(D) tr==0, Frob J05==0.05, Haar Null<1e-4, clean_all_strong, XML TD2, exact_m1==0.0)!
+[transformers] Encountered exception while importing xgrammar: No module named 'xgrammar'
+[engine] Loading BF16 backbone (embed, lm_head, 40 attn/DeltaNet/HC/router/shared)...
+[engine] Loaded Layer-1 stream_3gram PLE absorber from /content/cache/ple_stream_3gram_bf16.safetensors
+[engine] Ready in 13.5s! GPU VRAM allocated: 21.19 GiB
+[P1a] Ready in 0.1s (weight=11.21s, alpha+noether0=14.31s)
+  H_Weight={'s_H': 0.34503725795144863, 'raw_tr_mean': -0.0639, 'tr_mean_after': 0.0, 'frac_neg': 0.5645, 'top5_pos': [3.879, 4.056, 4.422, 4.722, 5.978], 'top5_neg': [-1.623, -1.593, -1.578, -1.566, -1.551]} | H_Noether0={'s_H': 0.6944188854325788, 'raw_tr_mean': -0.1263, 'tr_mean_after': 0.0, 'frac_neg': 0.5103, 'top5_pos': [4.445, 4.641, 4.875, 4.957, 5.463], 'top5_neg': [-3.288, -3.112, -2.997, -2.942, -2.899]} mu0=(1.16283,0.1307)
+  AlphaEquiv={'exp_eta2_med': 0.062, 'exp_eta2_q10_q90': [0.0207, 0.1767], 'dn_eta2_med': 0.3267}
+[P1b-Rosetta10k] {'n_pos': 676, 'n_neg': 633, 'features': {'W1_KeyConj_AbsCosGU': {'global_auroc_vs_dr_odd': 0.5701, 'spearman_vs_dr_odd': 0.0105, 'spearman_vs_dr_ml': -0.0073, 'spearman_vs_fluff': 0.0755, 'per_layer_mean_auroc': 0.4836}, 'W2_SignedCosGU': {'global_auroc_vs_dr_odd': 0.491, 'spearman_vs_dr_odd': 0.0131, 'spearman_vs_dr_ml': 0.0211, 'spearman_vs_fluff': 0.0051, 'per_layer_mean_auroc': 0.5067}, 'W3_AbsCosGD': {'global_auroc_vs_dr_odd': 0.5707, 'spearman_vs_dr_odd': 0.0686, 'spearman_vs_dr_ml': 0.0453, 'spearman_vs_fluff': 0.1218, 'per_layer_mean_auroc': 0.5255}, 'W4_LmLeverage': {'global_auroc_vs_dr_odd': 0.5458, 'spearman_vs_dr_odd': -0.0022, 'spearman_vs_dr_ml': -0.0044, 'spearman_vs_fluff': -0.0137, 'per_layer_mean_auroc': 0.5655}, 'W5_HWeight_Ray': {'global_auroc_vs_dr_odd': 0.5526, 'spearman_vs_dr_odd': 0.0016, 'spearman_vs_dr_ml': -0.0009, 'spearman_vs_fluff': -0.0124, 'per_layer_mean_auroc': 0.5213}, 'AlphaEquiv_Eta2_Exp': {'global_auroc_vs_dr_odd': 0.5372, 'spearman_vs_dr_odd': 0.0072, 'spearman_vs_dr_ml': 0.0113, 'spearman_vs_fluff': 0.0292, 'per_layer_mean_auroc': 0.5549}}, 'door_5m': {'n_sub': 49933, 'KeyConj_auroc_vs_door_odd': 0.5045, 'KeyConj_spearman_vs_door_odd': 0.0102}}
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+  --- X-Ray PLE=ON (cons_err=0.005865) ---
+    Last_CleanCh_MoE_o_Spine  : WLw=0.250 ARn=0.938 OBw=0.688 MLnc=0.152 Fl=0.781 Ln=0.719  | res(WL=0.191,MLnc=0.098) 
+    Pref_CleanCh_MoE_o_Spine  : WLw=0.301 ARn=0.801 OBw=0.000 MLnc=0.634 Fl=0.000 Ln=0.000  | res(WL=0.551,MLnc=0.339) 
+    Last_AlphaEquiv_LiveMoE   : WLw=0.184 ARn=0.191 OBw=0.164 MLnc=0.375 Fl=0.484 Ln=0.453 *STRONG* | res(WL=0.336,MLnc=0.277) 
+    Pref_AlphaEquiv_LiveMoE   : WLw=0.023 ARn=0.000 OBw=0.367 MLnc=0.009 Fl=0.750 Ln=0.844  | res(WL=0.039,MLnc=0.054) 
+    Last_DN_Ray_HWeight       : WLw=0.258 ARn=0.598 OBw=0.148 MLnc=0.295 Fl=0.547 Ln=0.516  | res(WL=0.277,MLnc=0.330) 
+    Pref_DN_Ray_HWeight       : WLw=0.102 ARn=0.109 OBw=0.086 MLnc=0.054 Fl=0.203 Ln=0.281  | res(WL=0.070,MLnc=0.125) 
+    Last_MoE_Ray_HWeight      : WLw=0.473 ARn=0.285 OBw=0.508 MLnc=0.670 Fl=0.578 Ln=0.625  | res(WL=0.457,MLnc=0.812) 
+    Pref_MoE_Ray_HWeight      : WLw=0.312 ARn=0.172 OBw=0.297 MLnc=0.518 Fl=0.391 Ln=0.547  | res(WL=0.328,MLnc=0.527) 
+    Last_DN_Ray_HNoether0     : WLw=0.699 ARn=0.902 OBw=0.617 MLnc=0.420 Fl=0.953 Ln=0.609  | res(WL=0.766,MLnc=0.304) 
+    Pref_DN_Ray_HNoether0     : WLw=0.914 ARn=1.000 OBw=0.867 MLnc=0.688 Fl=0.344 Ln=0.297  | res(WL=0.902,MLnc=0.536) 
+    Last_MoE_Ray_HNoether0    : WLw=0.519 ARn=0.496 OBw=0.445 MLnc=0.339 Fl=0.516 Ln=0.422  | res(WL=0.461,MLnc=0.536) 
+    Pref_MoE_Ray_HNoether0    : WLw=0.519 ARn=0.953 OBw=0.352 MLnc=0.375 Fl=0.141 Ln=0.141  | res(WL=0.449,MLnc=0.304) 
+  --- X-Ray PLE=OFF (cons_err=0.006063) ---
+    Last_CleanCh_MoE_o_Spine  : WLw=0.453 ARn=0.102 OBw=0.523 MLnc=0.438 Fl=0.781 Ln=0.641  | res(WL=0.434,MLnc=0.491) 
+    Pref_CleanCh_MoE_o_Spine  : WLw=0.164 ARn=0.383 OBw=0.000 MLnc=0.795 Fl=0.000 Ln=0.000  | res(WL=0.156,MLnc=0.696) 
+    Last_AlphaEquiv_LiveMoE   : WLw=0.398 ARn=0.500 OBw=0.516 MLnc=0.429 Fl=0.609 Ln=0.562  | res(WL=0.473,MLnc=0.446) 
+    Pref_AlphaEquiv_LiveMoE   : WLw=0.066 ARn=0.004 OBw=0.469 MLnc=0.125 Fl=0.891 Ln=0.859  | res(WL=0.098,MLnc=0.214) 
+    Last_DN_Ray_HWeight       : WLw=0.242 ARn=0.484 OBw=0.406 MLnc=0.607 Fl=0.328 Ln=0.453  | res(WL=0.254,MLnc=0.634) 
+    Pref_DN_Ray_HWeight       : WLw=0.078 ARn=0.449 OBw=0.094 MLnc=0.286 Fl=0.641 Ln=0.547  | res(WL=0.070,MLnc=0.348) 
+    Last_MoE_Ray_HWeight      : WLw=0.461 ARn=0.570 OBw=0.344 MLnc=0.821 Fl=0.250 Ln=0.531  | res(WL=0.449,MLnc=0.839) 
+    Pref_MoE_Ray_HWeight      : WLw=0.270 ARn=0.355 OBw=0.750 MLnc=0.821 Fl=0.734 Ln=0.859  | res(WL=0.293,MLnc=0.875) 
+    Last_DN_Ray_HNoether0     : WLw=0.742 ARn=0.684 OBw=0.797 MLnc=0.304 Fl=0.781 Ln=0.422  | res(WL=0.727,MLnc=0.286) 
+    Pref_DN_Ray_HNoether0     : WLw=0.844 ARn=0.961 OBw=0.820 MLnc=0.286 Fl=0.625 Ln=0.516  | res(WL=0.875,MLnc=0.232) 
+    Last_MoE_Ray_HNoether0    : WLw=0.543 ARn=0.066 OBw=0.594 MLnc=0.491 Fl=0.328 Ln=0.484  | res(WL=0.512,MLnc=0.580) 
+    Pref_MoE_Ray_HNoether0    : WLw=0.918 ARn=0.723 OBw=0.922 MLnc=0.241 Fl=0.984 Ln=0.719  | res(WL=0.852,MLnc=0.268) 
+[P0] Raw_35B                   err=0.0048 cc=0.00000 | T_EN=+14.45(DN=+6.27,pS=+5.86,MoE=+6.33) T_ML=+16.21(DN=+7.12,MoE=+5.74) WL=+8.86 OB=+13.68 EOS=+9.25 PAD=+9.06
+[P0] P63_A_CleanCh_DNV_PLE0    err=0.0052 cc=0.00708 | T_EN=-1.30(DN=-0.56,pS=-0.06,MoE=-0.62) T_ML=+3.30(DN=+1.01,MoE=+1.49) WL=-3.98 OB=+3.82 EOS=-1.66 PAD=-3.56
+[P0] P63_B_CleanCh_UniV_PLE0   err=0.0048 cc=0.00713 | T_EN=-0.61(DN=-0.41,pS=+0.01,MoE=-0.38) T_ML=+2.14(DN=+0.81,MoE=+1.22) WL=-4.32 OB=+4.72 EOS=-5.25 PAD=-2.69
+[P0] Diag_P59A_Clean3_PLE0     err=0.0052 cc=0.00000 | T_EN=+1.28(DN=-0.19,pS=-0.26,MoE=+1.14) T_ML=+7.34(DN=+6.01,MoE=+2.43) WL=+0.41 OB=+7.85 EOS=+4.26 PAD=-1.81
+[P2] Raw_35B                                Core=0.970 WL=0.969 OB0f=0.980 EOS=0.991 T_EN=+14.17 T_ML=+14.65 Wien=+19.22
+[P2] Raw_35B_PLE_OFF                        Core=0.860 WL=0.775 OB0f=0.922 EOS=0.961 T_EN=+8.22 T_ML=+13.86 Wien=+18.50
+[P2-DN-IDENTITY] max |DeltaNet(g=1.0) - Raw_35B| = 0.00000
+[P2] P63_A_CleanChannel_DNValue_G085        Core=0.689 WL=0.671 OB0f=0.931 EOS=0.521 T_EN=+5.52 T_ML=+7.58 Wien=+14.38 fa=1.00 dn=0.72 moe=1.00 elig=False
+[P2] P63_B_CleanChannel_UniAttnValue_G085   Core=0.101 WL=0.125 OB0f=0.249 EOS=0.011 T_EN=+0.29 T_ML=+4.16 Wien=+5.57 fa=0.59 dn=0.72 moe=1.00 elig=False
+[P2] P63_C_SwiGLU_KeyConj_DoorGate_G30      Core=0.000 WL=0.000 OB0f=0.000 EOS=0.000 T_EN=-4.32 T_ML=+1.24 Wien=-2.84 fa=1.00 dn=0.71 moe=0.69 elig=False
+[P2] P63_D_WeightSpine_FA_Sh_Ray_G25        Core=0.979 WL=0.972 OB0f=0.965 EOS=0.993 T_EN=+12.71 T_ML=+15.58 Wien=+21.51 fa=1.00 dn=0.96 moe=0.96 elig=False
+[P2] P63_E_AlphaEquiv_TwoObj_ExpDN_G30      Core=0.001 WL=0.000 OB0f=0.000 EOS=0.005 T_EN=-5.63 T_ML=+0.11 Wien=-3.57 fa=1.00 dn=0.61 moe=0.81 elig=False
+[P2] P63_F_Noether0_Traceless_Ray_G25       Core=0.000 WL=0.000 OB0f=0.000 EOS=0.000 T_EN=-3.36 T_ML=-0.94 Wien=-4.88 fa=1.00 dn=0.10 moe=0.75 elig=False
+[P2] PLE0_P63_D_WeightSpine_FA_Sh_Ray_G25   Core=0.800 WL=0.623 OB0f=0.868 EOS=0.946 T_EN=+6.41 T_ML=+12.40 Wien=+19.09 fa=1.00 dn=0.96 moe=0.96 elig=False
+[P2] PLE0_P63_A_CleanChannel_DNValue_G085   Core=0.020 WL=0.054 OB0f=0.007 EOS=0.010 T_EN=-2.12 T_ML=+5.75 Wien=+7.58 fa=1.00 dn=0.81 moe=1.00 elig=False
+[P2] PLE0_P63_B_CleanChannel_UniAttnValue_G085 Core=0.001 WL=0.003 OB0f=0.006 EOS=0.000 T_EN=-3.78 T_ML=+2.72 Wien=+1.03 fa=0.62 dn=0.80 moe=1.00 elig=False
+[P2] PLE0_P63_E_AlphaEquiv_TwoObj_ExpDN_G30 Core=0.000 WL=0.000 OB0f=0.000 EOS=0.000 T_EN=-5.72 T_ML=+0.42 Wien=+4.09 fa=1.00 dn=0.59 moe=0.82 elig=False
+[run_colab_us] poll warning (1/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
+[run_colab_us] poll warning (2/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
+[run_colab_us] poll warning (3/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
+[run_colab_us] poll warning (4/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
+[run_colab_us] poll warning (5/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
+[run_colab_us] poll warning (6/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
+[run_colab_us] poll warning (7/8): colab exec failed (rc=1: [colab] Session 'qwen4_a100' not found.)
