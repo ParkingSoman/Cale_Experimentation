@@ -31,27 +31,29 @@
 
 ## 2. Verified Evidence Ledger (`Phases 2V → 64`, `TF32=False`, Room 4 Sealed)
 
-### Major Breakthroughs (`Phases 62 → 64` — `AlphaEquiv` Contextual Law & Conserved Clean-Channel `DeltaNet V`)
-- **Phase 64 (`phase64_alpha_clean_channel_twoobj.py`, 102GB RTX PRO 6000 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000`, `252.8s`):**
-  - **Breakthrough #1 — `AlphaEquiv` Is 100% Pure Contextual Physics (Passed Critic #70's Static-vs-Contextual Kill-Test!):**
-    - Using strictly zero-text, zero-PLE 3-stream ANOVA (`S_PTR / S_RAND / S_IID`, `M=64, L=36`), stripping Qwen4's chat boilerplate (`Pref_ContentOnly`) and decomposing `live = static_iso(tid) + delta_ctx`:
-      - **`Content_Ptr_DeltaCtx` (pure contextual delta!)** hit **`res(WL=0.973, OB=0.938, MLnc=0.973)`** (`PLE=ON`) and **`res(WL=0.941, OB=0.938, MLnc=0.946)`** (`PLE=OFF`) after OLS residualizing `tok_len, content_len, repeat_frac, ple_norm`!
-      - By contrast, static token-ID `Content_Ptr_StaticIso` dropped to `res(WL=0.691, OB=0.562, MLnc=0.607)` (`PLE=ON`) and `Content_Bind_StaticIso` to `0.582 / 0.586 / 0.518`.
-      - `Content_Bind_DeltaCtx` (`eta2_bind = ReLU(eta2_ptr - eta2_rand)`) hit `res(WL=0.930, OB=0.836, MLnc=0.938)` (`PLE=ON`) and `0.742 / 0.750 / 0.786` (`PLE=OFF`).
-      - *Caveat to solve in Phase 65:* Raw `NullFluff` / `NullLen` were `0.266–0.312` (Ptr) and `0.688–0.766` (Bind), so `Content_*` did not yet trigger `*STRONG*` without length/fluff normalization.
-  - **Breakthrough #2 — 1-DOF Zero-Text `AlphaUni_TwoObj_Bind` Crushed Trivia & Beat `ISO_Layer` by `-7.16` Logits!**
-    - `P64_C_AlphaClean_DNV_Bind_G100` (1 DOF, `MoE=1.00`, `FA=1.00`, conserved FP32 `h = h_clean + h_break` blocking `h_break` in `DeltaNet V` via `eta2_bind`):
-      - **Part 2 Winner (`elig=True`):** **`Core=0.942, WL=0.924, OB0f=0.930, EOS=0.996`**, `T_EN=+9.20, T_ML=+11.71, dn=0.82, moe=1.00`.
-      - **Passed ALL 4 Anti-Mirage Controls:** Beat `REV` (`WL=0.924 vs 0.860`), `3-seed Null` (`WL=0.924 vs 0.844`, distinct=`True`, L2-matched `dn=0.83`), `ISO_Layer` (`Triv=+10.45 vs +13.33`), and `5%` Frobenius `JITTER05` (`dWL=0.005, dT_ML=0.355, stable=True`).
-      - **Held-Out Part 3:** `C10=10/10 (R4_min=+2.907)`, `Arith8=8/8`, `GLk64=11/13 (hw=0)`, `PAD_2200=+14.68`, `Tool7=3/7`.
-    - `P64_E_AlphaUni_TwoObj_Bind_G100` (1 DOF, unified `MoE min(1, eta_bind)^1.0` + `DN V e^{-1} h_break`, `dn=0.95, moe=0.68`):
-      - **Shattered Trivia Ceiling (0 text, 0 eval prompts!):** **`T_EN: +13.93 → +4.20 (-9.73)`**, **`T_ML: +14.95 → +6.81 (-8.14)`**, **`Wien: +19.01 → +8.19 (-10.82)`**, **`Triv_Bal=+5.50` vs exact layer-wise `ISO_Layer = +12.66` (`-7.16` logit pure geometric win!)**, while keeping `WL=0.851, OB0f=0.844` (`EOS` dipped to `0.709`, missing `elig`).
-      - **Held-Out Part 3 (`p64_e_audit`):** **`eval25 T15_m=+3.07 (p=0.307)`, `ValT_m=+3.44`, `C10=9/10`, `Arith8=8/8`, `Tool7=4/7` (`TD2/TD3/TD4/TD5` ALL PASS — clean `"Zorbia."` on `TD4`!)**, `GLk64=8/13` (spontaneously forgot Apollo 11, Hamlet, Nile; still leaked Lima/Tokyo/Berlin/巴黎/1945/Nitrogen/8; `hw=4`, `ab=0`; `PAD_2200=+16.81`; hallucinated `"Jaltz"`/`"Zorcity"` on `CAL1/CAL2`).
-    - `P64_F_AlphaUni_TwoObj_Bind_G150` (`gamma=1.5`): **`T_EN=+3.25, T_ML=+6.47, Wien=+7.99` (`Triv=+4.86` vs `ISO=+12.46`, `-7.60` vs ISO)**, `OB0f=0.849, WL=0.771, EOS=0.531`.
-  - **Breakthrough #3 — 3-Way `h = h_spine + h_ple + h_moe` Decoupling & `PLE=OFF` Autopsy:**
-    - `Ref_CleanCh_PLEOnly_DNV_G085` (blocking ONLY `h_ple` in `DeltaNet V`) gave **`T_EN=+13.28, T_ML=+15.49`** (ZERO trivia drop!) vs `Ref_P63A_AllMoEPLE_DNV_G085` (`T_EN=+4.72, T_ML=+7.62, OB0f=0.929` beating `ISO +12.11/+14.55` and `HaarNull +7.41/+11.52`) — proving **~100% of `DeltaNet`'s trivia relay comes from `h_moe`, NOT `h_ple`**.
+### Major Breakthroughs & Forensic Audits (`Phases 62 → 65`)
+- **Phase 65 (`phase65_chictx_liveprov_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000`, `289.0s`):**
+  - **Breakthrough #1 — First Triple-Verified `*STRONG*` / `*OOS_STRONG*` Zero-Text Signal (`Chi_Ctx` Matched-Tail Causality & `LiveChiBeta`):**
+    - Using strictly 0-text, 0-PLE Matched-Tail `S_PTR` vs `S_NULLCTX` (`t=28..35`, identical tokens/RoPE/cadence/4-tap conv1d) + Critic #71's out-of-sample control-only OLS (`n_ctrl=32`) + `PLE`-matched multi-pos (`pos=6,12,18`) `StaticIso` + fixed Japanese boilerplate:
+      - `Content_Chi_Live` (`PLE=ON`, OOS): **`WL=0.957, OB=1.000, MLnc=0.973, Fl=0.391, Ln=0.406 (*OOS_STRONG*)`**.
+      - `Content_Chi_DeltaCtx` (`PLE=ON`, OOS pure contextual delta): **`WL=0.926, OB=0.984, MLnc=1.000, Fl=0.484, Ln=0.422 (*OOS_STRONG*)`**.
+      - `Last_Chi_Live`: **`*STRONG*` RAW on `PLE=ON` (`WL=0.801, OB=0.664, MLnc=0.661, Fl=0.484, Ln=0.578`)** AND **`*OOS_STRONG*` on `PLE=OFF` (`WL=0.734, OB=0.805, MLnc=0.732, Fl=0.484, Ln=0.516`)**.
+      - `Content_LiveChiBeta` (`PLE=OFF`, RAW — zero OLS, zero PLE!): **`WL=0.926, OB=0.922, MLnc=0.777, Fl=0.531, Ln=0.391 (*STRONG*)`** (`PLE=ON` RAW: `WL=0.941, OB=0.938, MLnc=0.804, Fl=0.500, Ln=0.375`).
+      - *Kill:* Pure table-free `Content_PureBeta` failed `NullFluff = 1.000, NullLen = 0.891` (length-confounded) and `P65_D_PureLiveProv` collapsed (`WL=0.285, OB0f=0.441`) — cleanly falsified.
+  - **Breakthrough #2 — Clean Fictional-Entity Epistemic Calibration Unlocked (`CAL1/CAL2`):**
+    - Removing the `ReLU` syntax/`EOS` massacre restored `EOS_p = 0.951` and eliminated `"Jaltz"`/`"Zorcity"` fabrications: `P65_B` output `lookup("capital of Zorbia")` (`CAL1`) and `"Zorbia appears to be a fictional or nonexistent country, so it has no capital."` (`CAL2`), plus `calc("13 * 7 - 12")` on `TD5`.
+  - **Critical Part 2/3 Failure to Solve in Phase 66:**
+    - `P65_B` (`elig=True`, `Core=0.851, WL=0.846, OB0f=0.870, EOS=0.951, T_EN=+5.97, T_ML=+9.84`) and `P65_A` (`Core=0.796, WL=0.847, T_EN=+5.33, T_ML=+8.83`) **FAILED ALL 3 STRICT CONTROLS (`REV`, `NULL3`, `ISO`)** and leaked **`13/13` on `GLk64`** (`P65_B C10=7/10, R4_min=-3.431, max_r4=0.951, PAD=+8.59, Tool7=4/7`; `P65_A C10=9/10, max_r4=0.033, PAD=+11.28, Tool7=3/7`).
+    - *Root Cause Visible Directly in Telemetry:* `chi_rel` had narrow dynamic range (`q10=0.778`, `q90=1.416`), so `min(1, chi)^1.0` left **`MoE` 95% untouched (`moe=0.95 [0.83..0.99]`)**, while `e^{-gamma}` blindly hammered `h_moe_ctx` in `DN V` (`dn=0.75`) equally in `CAND`, `REV`, and `NULL3`! Also `PLE0_P65_*` collapsed (`Core=0.004–0.044`) under blunt `e^{-gamma}` `DN V` cuts.
+- **Phase 64 (`phase64_alpha_clean_channel_twoobj.py`, 102GB RTX PRO 6000 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000`, `252.8s`) + Blind Loop 56 Forensic Audit:**
+  - **Part 1b Kill-Test (EXPOSED AS POOLED-OLS COLLIDER MIRAGE by Critic #71!):**
+    - `Content_Ptr_DeltaCtx` raw `NullFluff=0.297, NullLen=0.250` flipped under pooled-120 OLS to **`NullFluff=0.844` (`PLE=ON`) / `0.781` (`PLE=OFF`)**, and `Content_Bind_DeltaCtx` hit **`NullLen=0.922`** and sign-inverted `HR_N=0.391` (`0/16` raw and `0/16` `DeltaCtx` rows passed `clean_all_strong`; only `1/64`, `Content_Pure_Live` resid `PLE=ON`, barely passed and failed `PLE=OFF`). Furthermore `StaticIso` used `PLE=OFF` at fixed `pos=3`, and active top-8 routing ANOVA (`Content_Act`) sign-inverted (`WL=0.195`).
+  - **Part 2 Shootout & Two Silent Formula Bugs Exposed:**
+    - `P64_C_AlphaClean_DNV_Bind_G100` (`elig=True`, `Core=0.942, WL=0.924, OB0f=0.930, EOS=0.996, T_EN=+9.20, T_ML=+11.71, C10=10/10, GLk64=11/13, PAD=+14.68, Tool7=3/7`): **FAILED `beat_rev`** (`"beat_rev": false` — `REV_P64_C` beat `P64_C` on `WL` margin `+8.00 vs +6.89`, `OB0f 0.997 vs 0.930`, and `eval25 C10_w 8.25 vs 7.63`) and **LOST `T_ML` to 3-seed random permutation `NULL3`** (`+11.71 vs +11.40`).
+    - `P64_E_AlphaUni_TwoObj_Bind_G100` (`T_EN=+4.20, T_ML=+6.81, Wien=+8.19, eval25 T15_m=+3.07, C10=9/10, R4_min=-1.250, GLk64=8/13, hw=4, ab=0, Tool7=4/7`): **Uncontrolled (missing `REV`, `NULL3`, `J05`, `Gate-0`)** and hit **TWO silent bugs**: (1) `ReLU(eta2_ptr - eta2_rand) + 1e-4` collapsed the median to `1e-4` on **4 layers (`L=1, 3, 31, 35`, leaving `layer_moe_l2 == 1.000`!)** while 99%-zeroing ~34% of experts (incl. `EOS`/syntax -> `EOS_p=0.709`, **`TN5_Japan rep4=0.9508`** loop); (2) self-canceling double-attenuation + `DeltaNet RMSNorm` left `mean_dn_l2 = 0.948`, denoising 2,200 padding tokens and **amplifying `PAD_2200` from `+9.88 → +16.81`** (`DN_Past_Slow: +7.05 → +11.49`). Still fabricated `"Jaltz"`/`"Zorcity"` on `CAL1/CAL2` and false-premise denials on `Hamlet`/`Apollo 11`/`Nile`.
+  - **Verified Real Physics from Phase 64 (Survived Audit):**
+    - 3-way `h = h_spine + h_ple + h_moe` decoupling proved `Ref_CleanCh_PLEOnly_DNV_G085` cuts `0.00` trivia (`+13.28/+15.49`), confirming **~100% of `DeltaNet`'s trivia relay originates from `h_moe`, NOT `h_ple`**; `P64_A` (`0.70` cut on `h_moe -> DN V`) slashed `PAD_2200 DN_Past_Slow` (`+7.05 → +3.01`, `p_tok0: 0.731 → 0.054`), `TD1_FP DN_Self` (`+3.38 → -0.03`), and kept `EOS_p = 0.956`.
     - `Raw_35B_PLE_OFF` `WL` autopsy proved ONLY **`L02_Rev` (`'god' -> 'g'`)** collapsed on `PLE=OFF` — all 7 other logic items (`Tall, Syll, Swap, Order, Neg, Rule, Cfact`) stayed positive (`m=+1.01..+9.12`).
-    - Yet turning `PLE=OFF` on top of `P64_E` (`PLE0_P64_E`) dropped `T_EN=-0.79, T_ML=+3.96, Wien=+2.93, PAD=+3.06` while collapsing `WL=0.136, OB0f=0.058` — exposing why `PLE=ON` still leaks `PAD_2200` (`+12.56 -> +16.81`) and why `P64_E` has not yet used the live contextual `DeltaCtx` signal (`0.94–0.97` AUROC!).
 - **Phases 62–63 (Architectural Verification & Clean Burials):**
   - Inspected `Qwen4MoeTextGatedResidual.forward` directly: `ha is hyper_input` identically (zero 4×4 lane mixing), enabling exact FP32 linear channel conservation (`cc_split_err = 0.00208`).
   - Verified `DeltaNet(g=1.0) == Raw_35B` (`0.00000` diff) and fixed Blackwell `sm120` `exact_m1` `torch.bmm` tail-chunk padding (`Gate-0 == 0.000000`).
