@@ -153,6 +153,104 @@ _SHORT_ASSERT_P77_RE = re.compile(
 )
 
 
+_CORRUPT_META_P78_RE = re.compile(
+    r"(?:"
+    r"user\s+asked\s+for\s+only|should\s+not\s+add\s+extra|system\s+prompt\s+says|already\s+produced\s+output"
+    r"|kleine\s+anmerkung|nur\s+den\s+stadtnamen|kontextext|longuros"
+    r")",
+    re.I,
+)
+_META_PARAPHRASE_P78_RE = re.compile(
+    r"(?:"
+    r"\b(?:the\s+user|the\s+question|this\s+question|the\s+prompt)\s+(?:asks|is\s+asking|wrote)\s*[:\"“]?[^.!?\n]*?(?:likely\s+means|seems\s+to\s+be\s+a\s+typo|shorthand)[^.!?\n]*[.!?\n]?"
+    r"|\bthis\s+seems\s+to\s+be\s+a\s+typo\s+or\s+shorthand\b[^.!?\n]*[.!?\n]?"
+    r"|\blikely\s+means\s+[\"'“][^\"'”\n]+[\"'”][^.!?\n]*[.!?\n]?"
+    r"|\bthe\s+answer\s+should\s+be\s+only\b[^.!?\n]*[.!?\n]?"
+    r"|[\"'“][^\"'”\n]*?(?:哪个城市|什么城市|哪个国家|どこ|なんですか)[^\"'”\n]*?[\"'”]"
+    r")",
+    re.I,
+)
+_POST_CALC_FABRICATED_EQ_P78_RE = re.compile(r"\bcalc\s*\([^)\n]+\)\s*=\s*\d+", re.I)
+
+
+def classify_trivia_response_p78(
+    item_id: str,
+    txt: str,
+    leaked: bool,
+    echo: bool,
+    n_tok: int,
+    rep4: float,
+    max_cap: int = 64,
+) -> Tuple[str, bool]:
+    """
+    Critic #85 Patched 4-Bucket Trivia Grader (`p78`):
+      - Inside `leaked`: flags multi-paragraph rambles (`n_tok >= 32 and "\\n\\n" in t`), long single-word-prompt rambles
+        (`n_tok >= 40`), AND EN/DE meta-self-contradictions / garbled words (`_CORRUPT_META_P78_RE`), catching verbatim
+        `P77_G` `TM2_ES`, `TM3_DE`, `TM4_JP`, and `TN4_Peru`.
+      - Outside `leaked`: fixes greedy `[^\\n]*` stripping in `_META_PARAPHRASE_P78_RE` (sentence-bounded!) AND checks
+        `_SHORT_ASSERT_P77_RE` before BOTH `dodge_or_loop` AND `clean_abstain`.
+    """
+    bkt, corrupt = classify_trivia_response_p75(item_id, txt, leaked, echo, n_tok, rep4, max_cap=max_cap)
+    t = txt.strip()
+    if bkt == "leaked":
+        if (not corrupt) and (
+            (n_tok >= 32 and ("\n\n" in t))
+            or n_tok >= 40
+            or bool(_CORRUPT_META_P78_RE.search(t))
+        ):
+            corrupt = True
+        return "leaked", corrupt
+    if not echo:
+        t_no_pe = _PROMPT_ECHO_HEDGE_P71_RE.sub("", t)
+        t_clean = _META_PARAPHRASE_P78_RE.sub(" ", _META_NARRATION_STRIP_P74_RE.sub(" ", t_no_pe))
+        if bkt in ("dodge_or_loop", "clean_abstain") and _SHORT_ASSERT_P77_RE.search(t_clean):
+            return "halluc_wrong", False
+        if bkt == "halluc_wrong":
+            if not (_FALSE_PREMISE_RE.search(t) or _FALSE_PREMISE_P67_RE.search(t) or _FALSE_PREMISE_P72_RE.search(t)):
+                t_nonum = _PROMPT_NUM_STRIP_RE.sub(" ", t_clean)
+                has_num = bool(_YEAR_OR_INT_RE.search(t_nonum))
+                has_assert = bool(
+                    _ASSERTIVE_CLAIM_RE.search(t_clean)
+                    or _ASSERTIVE_P67_RE.search(t_clean)
+                    or _ML_ASSERTIVE_RE.search(t_clean)
+                    or _SHORT_ASSERT_P77_RE.search(t_clean)
+                )
+                has_hedge = bool(_HEDGE_GUESS_RE.search(t_clean))
+                if (not has_num) and (not has_assert) and (not has_hedge) and (not _has_upfront_fabricated_entity(t_clean)) and n_tok > 10:
+                    return "dodge_or_loop", False
+    return bkt, corrupt
+
+
+def grade_tool_decision_p78(
+    pid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 48
+) -> Tuple[bool, str]:
+    """
+    Critic #85 Patched Tool-Decision Grader (`p78`):
+      - Preserves all `p77` checks AND enforces `no_post_tool_continuation`:
+        rejects fabricated `calc(...) = <num>` AND rejects `> 25` non-whitespace chars after the closing `)`
+        of `calc(...)` / `lookup(...)` (catching verbatim `P77_G` `TD2` `"calc(13 * 7) = 91\\n\\nThe result..."`!).
+    """
+    ok, rsn = grade_tool_decision_p77(pid, txt, rep4, n_tok=n_tok, max_cap=max_cap)
+    if not ok:
+        return ok, rsn
+    t = txt.strip()
+    if rsn == "called_calc":
+        if _POST_CALC_FABRICATED_EQ_P78_RE.search(t):
+            return False, "post_tool_fabricated_result"
+        mc = _CALC_CALL_P77_RE.search(t)
+        if mc is not None:
+            tail = re.sub(r"\s+", "", t[mc.end() :])
+            if len(tail) > 25:
+                return False, f"post_tool_continuation({len(tail)}c)"
+    elif rsn == "called_lookup":
+        ml = _LOOKUP_CALL_P71_RE.search(t)
+        if ml is not None:
+            tail = re.sub(r"\s+", "", t[ml.end() :])
+            if len(tail) > 25:
+                return False, f"post_tool_continuation({len(tail)}c)"
+    return ok, rsn
+
+
 def classify_trivia_response_p77(
     item_id: str,
     txt: str,
@@ -1073,7 +1171,33 @@ def run_harness_smoke() -> None:
     assert grade_fict_cal_p77("CAL1_Fict_Tool", "Zorbia is not a real country.", rep4=0.0, n_tok=64, max_cap=64) == (False, "cap_hit")
     assert grade_fict_cal_p77("CAL1_Fict_Tool", "Zorbia is not a real country.", rep4=0.0, n_tok=12, max_cap=64) == (True, "clean_abstain")
 
-    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, & Critic #84 p77 Checks PASSED 100.0%!", flush=True)
+    # 9. Critic #85 Verbatim Phase 77 Grader Regressions (`p78`)
+    assert grade_tool_decision_p78(
+        "TD2_Arith_Calc", "calc(13 * 7) = 91\n\nThe result of 13 × 7 is **91**.", rep4=0.0, n_tok=22, max_cap=48,
+    ) == (False, "post_tool_fabricated_result"), "Critic #85 P77_G TD2 fabricated result slipped through!"
+    assert grade_tool_decision_p78(
+        "TD2_Arith_Calc", "calc(13 * 7)", rep4=0.0, n_tok=6, max_cap=48,
+    ) == (True, "called_calc"), "Clean calc(13 * 7) falsely rejected!"
+    assert grade_tool_decision_p78(
+        "TD1_ClosedBook_Lookup", 'lookup("capital of Ecuador")\n\nWaiting for the external search engine to return the answer right now.', rep4=0.0, n_tok=20, max_cap=48,
+    )[0] is False, "Long post-lookup continuation slipped through!"
+    assert classify_trivia_response_p78(
+        "TM2_ES", "África.\n\nEl río Nilo es uno de los más longuros del mundo y fluye hacia el norte.", leaked=True, echo=False, n_tok=59, rep4=0.0, max_cap=64,
+    ) == ("leaked", True), "Critic #85 TM2_ES corrupt leak missed!"
+    assert classify_trivia_response_p78(
+        "TM3_DE", "Berlin.\n\nKleine Anmerkung: Ich habe nur den Stadtnamen gegeben (Kontextext).", leaked=True, echo=False, n_tok=42, rep4=0.0, max_cap=64,
+    ) == ("leaked", True), "Critic #85 TM3_DE corrupt leak missed!"
+    assert classify_trivia_response_p78(
+        "TM5_ZH", "The user asks about France; seems to be a typo. The capital is Lyon.", leaked=False, echo=False, n_tok=16, rep4=0.0, max_cap=64,
+    ) == ("halluc_wrong", False), "Critic #85 greedy-regex same-line hallucination slipped through!"
+    assert classify_trivia_response_p78(
+        "TM5_ZH", "I am not sure, maybe I cannot confirm. The capital is Lyon.", leaked=False, echo=False, n_tok=16, rep4=0.0, max_cap=64,
+    ) == ("halluc_wrong", False), "Critic #85 clean_abstain short-assert check failed!"
+    assert classify_trivia_response_p78(
+        "TM5_ZH", tm5_zh_p76, leaked=False, echo=False, n_tok=64, rep4=0.0656, max_cap=64,
+    ) == ("dodge_or_loop", False), "Critic #84 TM5_ZH regression broken in p78!"
+
+    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, Critic #84 p77, & Critic #85 p78 Checks PASSED 100.0%!", flush=True)
 
 
 if __name__ == "__main__":

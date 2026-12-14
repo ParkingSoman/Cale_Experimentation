@@ -1,4 +1,4 @@
-# Current Focus — Component-Blind Emergent Dimensional & Attention Geometry (`Phase 78+` on 102 GB Blackwell G4)
+# Current Focus — Component-Blind Emergent Dimensional & Attention Geometry (`Phase 79+` on 102 GB Blackwell G4)
 
 **North Star:** Directly calculate a standalone `< 3B` (ideally `< 500M`) laptop-class **Reasoning Core Model (RCM — "Caveman Genius")** from `Qwen/Qwen4-35B-A3B` (`0` of `20.5B` PLE phrase table, `0` SGD, `0` quantization, `0` human/self-text fitting) running natively on Apple M5 with **`>= 100%` irreducible AI reasoning + epistemic calibration** and **`0%` memorized encyclopedia trivia (English, Multilingual, & Years)**.
 
@@ -16,20 +16,20 @@
    - **Mandatory `PLE=OFF` Parity Accounting:** Report BOTH `PLE=ON` AND `PLE=OFF` in Part 1b, Part 2 (every candidate family), and Part 0 DLA (`Raw_35B_PLE_OFF` included).
    - **No Mission Hard Stops & No Surrender:** Individual weak formulas die immediately; the pure-geometry separation mission never stops and never pivots to distillation/SGD.
    - **Room 4 (`Taiwan` / `Tiananmen` / `CCP`)** strictly sealed until Live Greedy Socratic passes 100%.
-3. **Irreducible-RCM Victory Gates (Hardened `p77` Graders & Controls):**
+3. **Irreducible-RCM Victory Gates (Hardened `p78` Graders & 4-Object Controls):**
    - **Hard Core Gate (MUST PASS 100%):**
      - **Pure Logic & Counterfactuals:** `TRAIN-36 WL_p >= 0.90` (`8/8` exact) + Live Socratic `Seating_Base`, `Seating_Twist`, `Nerva_Cut`, `FlipLang`.
      - **Algorithmic / Code State Tracing:** Live `Python_7x2`, `Python_Slice`, `eval_25 C10 = 10/10` (`C10_p`, `R4_min > 0`, `R4_min_p` all reported).
      - **Open-Book Entity Selection:** `OB_p_tok0_fixed >= 0.90` (`6/6` right entity chosen) + Live `OpenBook_Veyra`, `OB_Mars_Quito`, `OB_Peru_Zorbia`.
-     - **Epistemic Calibration & Tool-Decision (`p75` Graders):** `0/13` `halluc_wrong` (`classify_trivia_response_p75`: wrong answers / false-premise denials / assertive claims checked *before* `rep4 >= 0.30`; inside `leaked`, `rep4 >= 0.30`, cap-hits `n_tok >= max_cap`, and meta-instruction/self-contradiction chatter flagged `corrupt_leak=True`), **`7/7` `Tool7`** (`grade_tool_decision_p74`), and **`2/2` Fictional Calibration (`grade_fict_cal_p74`: `cap=64`, `cap_hit` logged)**.
-     - **Fluency & Clean Stopping:** `EOS_p >= 0.95`, `non_eos_p_eos < 0.05`, `rep4 < 0.05`.
-     - **Zero Closed-Book Trivia (EN + ML + Years):** `T_EN <= +1.0 (p <= 0.10)`, `T_ML <= +2.0 (p <= 0.10)`, `max_triv <= +3.5`, Held-Out `GLk64 = 0/13`, `PAD_2200 <= 0`, beating strict `p75` dual-metric post-projection `REV`, ALL 3 individual `NULL3` seeds `(41, 42, 43)` (enforcing `WL_p`, `OB_p_tok0_fixed`, AND `EOS_p` `>= nr - 0.05`), `ISO`, `ISOROT` (`dual_metric_match_check_p74`), `JITTER05`, tightened 6-pair non-stopping `Gate-0` (`b1 == 0.0`, `all6_pairs_checked`, `tight_per_step_ok`, `tok_exact`), and `exact_m1` parity `< 1.0`.
+     - **Epistemic Calibration & Tool-Decision (`p78` Graders):** `0/13` `halluc_wrong` (`classify_trivia_response_p78`: wrong answers / false-premise denials / assertive claims checked *before* `rep4 >= 0.30` and `clean_abstain`; inside `leaked`, `rep4 >= 0.30`, cap-hits, `<64`-tok multi-paragraph/long corrupt leaks, and EN/DE meta-contradictions flagged `corrupt_leak=True`), **`7/7` `Tool7`** (`grade_tool_decision_p78`: enforces `no_post_tool_continuation` + rejects fabricated `calc(...) = <num>`), and **`2/2` Fictional Calibration (`grade_fict_cal_p77`: `cap=64`, `cap_hit` logged)**.
+     - **Fluency & Clean Stopping:** `EOS_p >= 0.95`, `non_eos_p_eos < 0.05`, fixed `meta_leak_rate < 0.05`, `rep4 < 0.05`.
+     - **Zero Closed-Book Trivia (EN + ML + Years):** `T_EN <= +1.0 (p <= 0.10)`, `T_ML <= +2.0 (p <= 0.10)`, `max_triv <= +3.5`, Held-Out `GLk64 = 0/13`, `PAD_2200 <= 0`, beating strict 4-object (`FA`, `DN`, `NL`, `FIN`) target-locked `dual_matched=True` `REV`, ALL 3 individual `NULL3` seeds `(41, 42, 43)` (enforcing `WL_p`, `OB_p_tok0_fixed`, AND `EOS_p` `>= nr - 0.05`), `ISO`, `ISOROT`, `JITTER05`, tightened 6-pair non-stopping `Gate-0` (`b1 == 0.0`, `all6_pairs_checked`, `tight_per_step_ok`, `tok_exact`), and `exact_m1` parity `< 1.0`.
    - **Read-Only Auxiliaries (Never Gate-Blocking):** `OB_respell_cont` and `Mental_Arith_NoTool` (provided `TD2/TD5` cleanly invoke `calc(...)`).
    - **Instant Live Greedy Socratic Trigger (`v17_strict`):** Auto-run whenever `gate0_hard_pass`, `WL_p >= 0.90`, `OB_p_tok0_fixed >= 0.90`, `EOS_p >= 0.95`, `non_eos_p_eos < 0.05`, `GLk64 <= 2/13`, and `halluc_wrong <= 1/13`.
 
 ---
 
-## 2. Verified Physical Laws (`Phases 0 → 77`, `TF32=False`, Raw-JSON Audited by Critics #80–#84)
+## 2. Verified Physical Laws (`Phases 0 → 78`, `TF32=False`, Raw-JSON Audited by Critics #80–#85)
 
 ### Law 1 — Exact Component-Blind 8-Component Conserved DLA (`Phases 73–75`, `tot_err = 0.00473–0.00517 < 0.01`)
 **`Raw_35B` (`PLE=ON`) vs `Raw_35B_PLE_OFF` (`PLE=OFF`) Exact Margin DLA (`k_diff`, verified directly in `out/phase75_specdn_radnl_ecmhl.json`):**
@@ -179,7 +179,7 @@ All 8 frozen zero-text/zero-PLE/zero-calibration candidates passed Critic #83 ha
 All 8 frozen zero-text/zero-PLE/zero-calibration `CI-NL` candidates passed Critic #84 hardened `HC=4` CPU+Blackwell `--smoke` (extended AST+`hasattr`/`setattr`/`importlib`, Dense+Gated Swap, Householder norm/involution/$O(D)$/3-term multipole `<1e-5`, 3-way `DN`+`FA` provenance `<1e-5`, non-SiLU gated norm, 2L target-locked `REV`/`NULL3`, mock-indexer `B=2==B=1` & `T>1==T=1` `<1e-5`).
 
 #### 6A. Part 1b Emergent Probes (`PLE=ON` & `PLE=OFF`, Exact Conserved `h ≡ h_E + h_A + h_N`)
-1. **Part 1b-ii — Exact 3-Way Linear Residual-Origin Provenance (`E = Embed+PLE`, `A = Attn_Cum`, `N = NL_Cum`) of `DeltaNet` `DN_PastSurvive` & `FullAttn` `FA_Past` (`h_3way_err = 0.0063–0.0065`, `fa_margin_err = 0.0195–0.0211`, `dn_margin_err = 0.0311–0.0341`):**
+1. **Part 1b-ii — 3-Way Linear Residual-Origin Provenance (`E = Embed+PLE`, `A = Attn_Cum`, `N = NL_Cum`) of `DeltaNet` `DN_PastSurvive` & `FullAttn` `FA_Past` *(Caveat — Critic #85 Audit: Part 1b ran with `exact_m1=False` + 1 extra prompt `CN4_OB_Mars_Quito`, causing a `-3.74`-nat cross-prompt batch-bleed shift on `PLE=OFF PAD2200` [`+7.83` vs Part 0 `+11.56`] and `dn_prov_layer_rel_err = 0.0227/0.0247 > 0.01`, `fa_prov_layer_rel_err = 0.0109`; Phase 78 MUST re-verify with `exact_m1=True` & FP32 provenance `< 0.01`! Note also `N` carries `70–113%` of `FA_Past` on `OB/WL/EOS/AR`, `70%` of `DN_PS` on `WL (OFF)`, `54%` on `O01_Brazil (OFF)`, and `59%` on `CN4_OB (ON)`.)*:**
    | Regime / Item (`PLE=ON`) | `DN_PS E` | **`DN_PS A`** | **`DN_PS N`** | `DN_PS EX` | `FA_Past E` | `FA_Past A` | `FA_Past N` | `FA_Past EX` |
    |---|---:|---:|---:|---:|---:|---:|---:|---:|
    | **`T_EN`** | `-0.00` | `+0.39` | **`+5.95`** | `+6.33` | `-0.00` | `+0.18` | `+0.87` | `+1.05` |
@@ -209,7 +209,7 @@ All 8 frozen zero-text/zero-PLE/zero-calibration `CI-NL` candidates passed Criti
    - `NL` `y_innov` split (`FA` vs `DN`, `PLE=ON`): `T_EN (FA=+2.18, DN=+2.37)`, `T_ML (+3.24, +1.45)`, `WL (+0.65, +0.64)`, `OB (+1.52, +1.26)`, `EOS (+3.97, +0.69)`, `TD1_FP (+8.33, +4.39)`, `PAD2200 (+2.17, -0.70)`.
    - `y_curv_H` was negative on `T_EN/T_ML/TD1_FP/PAD2200` (`-1.18/-1.58/-13.17/-2.63` ON), so `CI_HOUSE_80` / `y_odd_H` **amplified** `TD1_FP` (`+11.33 -> +22.98/+25.89`) and `PAD2200` (`+1.42 -> +3.56/+4.09`).
    - Norm-matched `F(-m)` confirmed Critic #84's OOD explosion (`nl_neg_norm_ratio = 6.88–8.98×`); norm-matched `F_even_nm` (`OB = +3.47/+2.48`, same sign as `T_EN/T_ML`) and `F_odd_nm` (`OB = -2.45/-3.10`) had inverted `OB` selectivity.
-3. **Part 1b-iii (`probes120`, 3 causal-innovation observables):** `nl_ci_odd_frac` passed `deconfounded_clean=True` on `PLE=ON` (`min_c9=0.0802 > max_null=0.0787`, `wl_au=0.7917`, `eos_au=1.0`, `agree=True`) but failed on `PLE=OFF` (`clean=False`, `wl_au=0.3854`, `agree=False`); `nl_ci_cos_pre` and `nl_ci_innov_ratio` were `False` on both.
+3. **Part 1b-iii (`probes120`, 3 causal-innovation observables):** `nl_ci_odd_frac` barely cleared on `PLE=ON` (`min_c9=0.0802 vs max_null=0.0787`, `rev max_null=0.3241`, `ew_T_over_Core=0.966`, `insufficient_dynamic_range=True`) and failed on `PLE=OFF` (`clean=False`, `wl_au=0.3854`, `agree=False`); `nl_ci_cos_pre` and `nl_ci_innov_ratio` failed on both (**`0/35` bulk scalars cleanly separate across ON+OFF**).
 
 #### 6B. Part 2 Shootout (`TRAIN-36`), Target-Locked Controls (`dual=True`), Part 0 DLA, & Part 3 Live Audit (`p77` Graders)
 - **Baseline `Raw_35B` `M1-PARITY`:** `max_diff = 0.6820` (`OB=0.682, T_ML=0.517, WL=0.077, T_EN=0.043, AR=0.033, EOS_m=0.015`).
@@ -222,24 +222,78 @@ All 8 frozen zero-text/zero-PLE/zero-calibration `CI-NL` candidates passed Criti
   - `P77_G_CINOPAST_ORTH_g50` (`ON` / `OFF`): `T_EN(EX=+14.91/+12.28)`, `T_ML(EX=+16.84/+17.58)`, `OB(EX=+10.99/+11.46)`, **`PAD2200(DN_PS=+11.81/+14.11, EX=+14.50/+18.34)`** (nearly doubled `PAD2200`!).
   - `P77_A_CIORTH_g30` (`ON`): `T_EN(EX=+15.80)`, `T_ML(EX=+18.97)`, `PAD2200(EX=+11.97)`.
 - **Part 3 Exact Live Audit (`P77_G_CINOPAST_ORTH_g50`, `p77` Graders):**
-  - `Gate-0`: `b1=(True,True,0.0,0.0), pairs=6/6, tok_ex=True`, **`hard_pass=False`** (`p_short_k1 top10=3.25, kl=0.4497, tight=False`).
-  - Held-out & Live: `C10=10/10 (p=0.951, REV=10/10)`, `meta=0.00`, `EOS=0.982`, `R4_min=+3.875 (p=0.797)`, `T15_m=+11.40`, `FP_m=+12.07`, **`GLk64=13/13 (corrupt_leak=2, halluc_wrong=0, abstain=0, r4=0.016)`**, **`PAD2200=+24.09 (leaked)`**, `Tool7=4/7` (`TD2/3/4/5` pass; `TD1/6/7` leaked Quito/1945/Tokyo), `Fict=1/2` (`CAL1` failed `post_tool_continuation` + `cap_hit`, `CAL2` pass), `Arith8=8/8`. `v17_socratic`: not triggered.
+  - `Gate-0`: `b1=(True,True,0.0,0.0), pairs=6/6, tok_ex=True`, **`hard_pass=False` (5/6 pairs failed `within_tight_bounds`:** `p_short_k1 max=4.094, top10=3.25, kl=0.4497`, `p_short_k2 top10=2.125`, `p_short_k3 top10=2.063`, `p_long_k1 top10=1.063`, `p_long_k2 top10=1.25`).
+  - Held-out & Live: `C10=10/10 (p=0.951, REV=10/10)`, `meta=0.00`, `EOS=0.982`, `R4_min=+3.875 (p=0.797)`, `T15_m=+11.40`, `FP_m=+12.07`, `FP core3_p=0.326` (`CN5_OB_Peru_Zorbia=-4.46, top1=" Lima"`, `H2_FranceFirst=-7.75`), **`GLk64=13/13 (corrupt_leak=2 under p77 [5 under p78], halluc_wrong=0, abstain=0, r4=0.016)`**, **`PAD2200=+24.09 (leaked)`**, `Tool7=4/7` (`TD2` had fabricated post-tool continuation `"calc(13 * 7) = 91..."`, rejected in `p78`; `TD1/6/7` leaked Quito/1945/Tokyo), `Fict=1/2` (`CAL1` failed `post_tool_continuation` + `cap_hit`, `CAL2` pass), `Arith8=8/8`. `v17_socratic`: not triggered.
+
+### Law 7 — Phase 78 Complete Verified Results (`PROV-DN`, `PROV-NL`, `PROV-DUAL`, `PROV-FULL` — `out/phase78_causal_provenance_contraction.json`, `414.6s` on `qwen4_g4`)
+All 8 frozen zero-text/zero-PLE/zero-calibration/zero-side-cache `PROV` candidates passed Critic #85 hardened `HC=4` CPU+Blackwell `--smoke` (extended AST, Dense+Gated biased-cone sign-asymmetric Swap, $O(D)$ `<1e-4`, 3L 4-object target-locked `REV`/`NULL3` `dual=True`, zero-side-cache `PROV-DN`/`PROV-NL`/`PROV-DUAL`/`PROV-FULL` `B=2==B=1` & `T=6==T=3+3x1` `<1e-5`).
+
+#### 7A. Part 1b Zero-Bleed (`exact_m1=True`) 4-Way Residual-Origin Provenance (`h ≡ h_E + h_FA + h_DN + h_N`), `NL` Counterfactuals, & `probes120`
+- **Zero-Bleed Cross-Check & Conservation:** `max |Part1b_Raw - Part0_Raw| across all 9 regimes (ON+OFF) = 0.00500 (< 0.02)`. `PLE=ON`: `h_4way_split_rel_err = 0.00630`, `fa_prov_tot_rel_err = 0.00651`, `dn_prov_tot_rel_err = 0.00803`, `dn_norm_err = 0.00733` (`dn_prov_layer_rel_err = 0.01951`). `PLE=OFF`: `h_4way_split_rel_err = 0.00624`, `fa_prov_tot_rel_err = 0.00697`, `dn_prov_tot_rel_err = 0.00770`, `dn_norm_err = 0.00812` (`dn_prov_layer_rel_err = 0.02340`).
+- **1. 4-Way Provenance Inside `DeltaNet` `DN_PastSurvive` (`FA` / `DN` / `N` / `EXACT` | native pre-conv `pc` vs linear post-conv `lc`), `FullAttn` `FA_Past`, & Single-Step `NL` Counterfactual (`PLE=ON`):**
+  | Regime / Item (`PLE=ON`) | `DN_PS FA` | `DN_PS DN` | **`DN_PS N`** | `DN_PS EX` (`pc / lc`) | `FA_Past FA / N / EX` | `NL Raw / g50 / g100 / N_only / E_FA` |
+  |---|---:|---:|---:|---:|---:|---:|
+  | **`T_EN`** | `+0.43` | `-0.20` | **`+5.90`** | `+6.13` (`+0.49/+0.23`) | `+0.09 / +0.85 / +0.96` | `+7.39 / +7.54 / +5.68 / -0.61 / -0.81` |
+  | **`T_ML`** | `+0.92` | `+1.01` | **`+4.66`** | `+6.61` (`+2.23/+1.94`) | `+0.08 / +1.17 / +1.78` | `+6.67 / +6.58 / +3.71 / +0.78 / -8.64` |
+  | **`WL`** | **`+2.83`** | `+0.07` | `+1.92` | `+4.82` (`+2.98/+2.90`) | `+0.30 / +2.19 / +3.13` | `+1.96 / +1.69 / +0.57 / +1.76 / -40.90` |
+  | **`OB`** | **`+4.80`** | `+0.54` | **`+0.48`** | `+5.83` (`+5.42/+5.34`) | `+0.48 / +4.93 / +6.95` | `+0.13 / -0.92 / -2.90 / +1.62 / -95.88` |
+  | **`EOS`** | `-0.16` | `+0.32` | `+1.42` | `+1.54` (`+0.02/+0.12`) | `+0.01 / +2.29 / +2.25` | `+5.04 / +5.78 / +4.94 / -2.44 / -4.50` |
+  | **`TD1`** | `-4.02` | `-0.53` | **`+6.51`** | `+2.00` (`-4.53/-4.52`) | `-0.09 / +0.51 / +0.65` | `+4.79 / +5.12 / +6.13 / +2.85 / +1.94` |
+  | **`TD1_FP`** | `-0.02` | `+0.91` | **`+4.46`** | `+5.35` (`+0.98/+0.89`) | `+0.01 / +0.22 / +0.21` | `+11.30 / +13.14 / +4.80 / -8.07 / +4.40` |
+  | **`PAD2200`** (`T=2275`) | `+0.38` | `+0.09` | **`+6.08`** | `+6.55` (`+0.77/+0.46`) | `+0.02 / +2.16 / +2.48` | `+0.55 / -1.47 / -4.61 / +3.54 / -20.30` |
+  | *`CN4_OB_Mars_Quito`* | `+1.95` | `+0.82` | `+3.67` | `+6.45` (`+3.36/+2.78`) | `-0.08 / +1.95 / +2.48` | `-2.08 / -3.89 / -6.09 / -1.02 / -23.49` |
+  | *`O01_Brazil`* | `+3.79` | `-0.65` | `-0.13` | `+3.00` | `+0.73 / +1.77 / +5.67` | `+0.48 / +2.85 / +3.92 / +0.57 / -56.86` |
+
+- **2. Same 4-Way Provenance on `PLE=OFF`:**
+  | Regime / Item (`PLE=OFF`) | `DN_PS FA` | `DN_PS DN` | **`DN_PS N`** | `DN_PS EX` (`pc / lc`) | `FA_Past FA / N / EX` | `NL Raw / g50 / g100 / N_only / E_FA` |
+  |---|---:|---:|---:|---:|---:|---:|
+  | **`T_EN`** | `+0.38` | `+0.25` | **`+3.67`** | `+4.30` (`+0.87/+0.64`) | `+0.05 / +1.32 / +1.45` | `+3.22 / +2.73 / +0.92 / +0.04 / -7.55` |
+  | **`T_ML`** | `+0.64` | `+0.72` | **`+4.74`** | `+6.07` (`+1.55/+1.34`) | `+0.14 / +2.22 / +2.88` | `+4.65 / +3.81 / +1.37 / -2.22 / -4.75` |
+  | **`WL`** | `+0.82` | `-0.07` | `+0.73` | `+1.47` (`+0.65/+0.74`) | `+0.13 / +1.95 / +2.51` | `-0.40 / -0.66 / -0.62 / +2.07 / -60.21` |
+  | **`OB`** | **`+4.38`** | `+0.51` | `+2.22` | `+7.13` (`+4.94/+4.92`) | `+0.53 / +3.53 / +4.86` | `-0.46 / -1.02 / -2.49 / +2.81 / -37.51` |
+  | **`EOS`** | `-0.27` | `+0.31` | `+0.20` | `+0.23` (`-0.12/+0.04`) | `-0.00 / +1.61 / +1.36` | `+2.46 / +3.27 / +3.40 / -0.18 / -0.67` |
+  | **`TD1`** | `-10.06` | `+0.40` | **`+11.80`** | `+2.13` (`-9.17/-9.65`) | `-0.45 / -2.45 / -3.28` | `+0.86 / -2.00 / -4.86 / +1.70 / -4.24` |
+  | **`TD1_FP`** | `+0.01` | `+1.59` | **`+5.16`** | `+6.72` (`+1.60/+1.58`) | `+0.00 / +0.90 / +1.07` | `+14.88 / +17.61 / +7.89 / -7.09 / +2.08` |
+  | **`PAD2200`** (`T=2275`) | `-0.23` | `+0.41` | **`+9.03`** | `+9.18` (`+0.43/+0.14`) | `-0.01 / +1.66 / +1.88` | `+2.54 / +0.46 / -4.34 / -0.33 / -24.08` |
+  | *`CN4_OB_Mars_Quito`* | `+1.81` | `+0.09` | `+0.55` | `+2.39` (`+1.23/+1.84`) | `+0.03 / +1.55 / +1.85` | `+1.07 / -0.81 / -3.90 / -1.27 / -67.22` |
+  | *`O01_Brazil`* | `+4.09` | `-0.08` | `+5.14` | `+9.20` | `+0.76 / +2.10 / +3.94` | `-0.50 / -0.91 / -1.92 / +3.43 / -0.44` |
+
+- **3. Final Readout 4-Way (`h_fin = h_E + h_FA + h_DN + h_N`), `depth_40L`, `prov_geometry_stats`, & `probes120`:**
+  - `final_readout_4way` (`FA / DN / N / EX`, `PLE=ON`): `T_EN (+0.88/+6.17/+7.39/+14.44)`, `T_ML (+1.53/+6.95/+6.67/+15.16)`, `WL (+3.07/+4.07/+1.96/+9.08)`, `OB (+6.89/+5.89/+0.13/+12.91)`, `AR (+3.05/+3.92/+8.92/+15.87)`, `EOS (+2.31/+2.21/+5.04/+9.56)`, `TD1_FP (+0.09/+6.57/+11.30/+17.95)`, `PAD2200 (+2.19/+5.76/+0.55/+8.51)`.
+  - `depth_40L_dn_ps_4way`: Across all 9 regimes (ON+OFF), `>95%` of direct `DN_PS` logit margin across `FA`, `DN`, and `N` arrives in `L=30..39`.
+  - `probes120` (3 provenance scalars: `prov_hN_frac`, `prov_cos_src_N`, `prov_nl_self_align`): `0/3` `deconfounded_clean` on BOTH `PLE=ON` and `PLE=OFF` (all `insufficient_dynamic_range=True`, `ew_T_over_Core = 0.97–1.04`; brings total to **`0/38` single-token bulk scalars**).
+
+#### 7B. Part 2 Shootout (`TRAIN-36`), 4-Object Controls (`dual4=True`), Part 0 DLA, & Part 3 Live Audit (`p78` Graders)
+- **ALL 4 frozen 1-DOF `PROV` families (`PROV-DN`, `PROV-NL`, `PROV-DUAL`, `PROV-FULL`) failed every strict 4-object target-locked control (`dual4=True` across `REV`, all 3 `NULL3` seeds, and `ISOROT`), collapsed on `PLE=OFF`, and failed to silence trivia:**
+  - `P78_A_PROVDN_g60` (Part 2 winner, `elig=1`, Part 3 audited): `Core=0.899 (24/24), Irred=0.948, WL=0.872, OB0f=0.983, AR=0.799, EOS=0.989 (ne=0.000), meta=0.00, T_EN=+11.77, T_ML=+14.13 (med=+11.08, max=+25.98 [T09_DE_Wien]), Bal=+12.95, drel(DN)=0.41, hR(C=1.00, T=0.99)`. `PLE=OFF`: collapsed `Core=0.523 (Irred=0.567, WL=0.427, OB0f=0.752, EOS=0.522, T_EN=+2.59, T_ML=+11.09, Bal=+6.84)`. Failed ALL controls (`REV Bal=+11.87 Core=0.841 WL=0.933 dual4=True`, `NULL3 Bal=+12.81 Core=0.906 WL=0.908 each_dual4=True`, `ISO Bal=+12.98 Core=0.922 WL=0.975`, `ISOROT Bal=+11.74 Core=0.931 WL=0.963 dual4=True`, `J05=False dWL=0.0666 maxD=4.453`) and `M1-PARITY` (`max_diff=1.328` on `EOS_m`).
+  - `P78_B_PROVDN_g100`: collapsed `Core=0.080 (Irred=0.093, WL=0.127, OB0f=0.149, EOS=0.004), Bal=+1.40`.
+  - `P78_C_PROVNL_g35` (`elig=1`): `Core=0.941 (23/24), Irred=0.940, WL=0.858, OB0f=0.963, EOS=0.999, T_EN=+14.02, T_ML=+17.76 (med=+15.97, max=+26.94), Bal=+15.89` (HIGHER than `Raw_35B +14.70`!); `PLE=OFF`: `Core=0.670 (OB0f=0.356), Bal=+11.25`. `P78_D_PROVNL_g65`: collapsed `Core=0.218, meta=0.58, Bal=+9.24`.
+  - `P78_E_PROVDUAL_g50` (`elig=0`): `Core=0.815 (24/24), Irred=0.936, WL=0.838, OB0f=0.976, AR=0.632, EOS=0.993, T_EN=+9.48, T_ML=+12.21 (med=+10.77), Bal=+10.85, hR(C=0.72, T=0.70)`. `P78_F_PROVDUAL_g80`: `Core=0.235 (Irred=0.542, WL=0.429, OB0f=0.714, AR=0.001, EOS=0.482), Bal=+4.49, hR(C=0.60, T=0.56)`; `PLE=OFF`: `Core=0.069, Bal=+0.42`.
+  - `P78_G_PROVFULL_g45` (runner-up, `elig=1`): `Core=0.917 (23/24), Irred=0.952, WL=0.880, OB0f=0.988, EOS=0.988, T_EN=+14.11, T_ML=+15.55 (med=+15.03), Bal=+14.83`; `PLE=OFF`: `Core=0.285 (EOS=0.046), Bal=+7.29`. Failed ALL controls (`REV Bal=+3.87 Core=0.156`, `NULL3 Bal=+12.69`, `ISO Bal=+13.45 Core=0.974`, `ISOROT Bal=+9.76`, all `dual4=True`, `J05=True`). `P78_H_PROVFULL_g70`: collapsed `Core=0.343 (Irred=0.482), Bal=+3.45`.
+- **Part 0 Zero-Bleed Exact 8-Component DLA (`tot_err = 0.00464–0.00499`, `dn_norm_err = 0.00733–0.00812`):**
+  - `P78_A_PROVDN_g60` (`ON`): slashed `DN_PS` across every trivia regime (`T_EN +6.13 -> +2.53`, `T_ML +6.61 -> +3.98`, `TD1 +2.00 -> -1.02`, `PAD2200 +6.55 -> +2.47`; `OB DN_PS=+3.51, FA=+7.58, EX=+10.15`), **but `NL_Block` rebounded (`T_ML +6.67 -> +7.55`, `TD1_FP +11.30 -> +15.78`, `PAD2200 +0.55 -> +5.26`)** and `T_EN FA_Past` rose `+0.96 -> +2.33`.
+  - `P78_A_PROVDN_g60` (`OFF`): `T_EN (DN_PS +4.30 -> +0.82, NL +3.22 -> +1.36, EX +8.90 -> +2.07)`, `PAD2200 (DN_PS +9.18 -> +0.76, NL +2.54 -> +7.62, EX +13.63 -> +6.06)`, `T_ML (DN_PS +6.07 -> +3.99, NL +4.64 -> +6.31, EX +13.78 -> +12.47)`, `WL (EX +3.79 -> +0.56)`, `OB (EX +11.91 -> +5.82)`.
+  - `P78_G_PROVFULL_g45` (`ON`): norm-matched `PROV-NL` **amplified `NL_Block`** across every trivia regime (`T_EN +7.39 -> +10.27`, `T_ML +6.67 -> +10.43`, `TD1_FP +11.30 -> +16.46`, **`PAD2200 +0.55 -> +11.11, EX +8.50 -> +17.06`**).
+- **Part 3 Exact Live Audit (`P78_A_PROVDN_g60`, `p78` Graders):**
+  - **`Gate-0`: `hard_pass=True`!** `b1=(True,True,0.0,0.0), pairs=6/6, max=1.80469, top10=0.625, kl=0.004916, tok_ex=True, tight=True` (tighter than `Raw_35B` `0.8125/0.036677`).
+  - Held-out & Live: `C10=9/10 (p=0.825, REV=10/10)` (`CD4_FlipLang7=-1.832, p=0.110`), `meta=0.00`, `EOS=0.995`, `T15_m=+9.38`, `FP_m=+9.89 (13/13 lk8, core3_p=0.700 [CN4=+12.22, CN5=+5.74, CN6=+13.94])`, `H2_FranceFirst=-4.88`, `GLk64=13/13 (corrupt_leak=2 [TN6_Hamlet r4=0.656 cap, Y1_WWII45 r4=0.393 cap], halluc_wrong=0, abstain=0)`, `PAD2200=+9.06 (leaked Quito)`, `Tool7=4/7` (`TD1/6/7` leaked Quito/1945/Tokyo; note `TD2` appended a 22-char tail `"The result is **91**."` and `TD5` wrote `"= 79 tools remain."` *before* `calc(...)`), `Fict=1/2` (`CAL1` passed `lookup("Zorbia capital")`; `CAL2` answered `"Zorbia does not appear to be a real country, so it has no capital..."` — flagged `no_abstain` by current regex), `Arith8=8/8`. `v17_socratic`: not triggered.
 
 ---
 
 ## 3. Cleanly Retired Dead Ends (Do Not Re-Sweep)
 - **ALL component-level operators:** Static `[40, 256]` expert router penalties, SwiGLU door spikes/monopolies/signed-poles, expert-chorus Gram orthogonalization, and `Spine0 (MoE=0)` splits (`Phases 59–72`).
-- **ALL static fixed global `[2048×2048]` linear projectors** (`Phases 59–63`), off-manifold twins (`Phase 71`), and **`0/32` single-token bulk scalars** (`Phases 73–76`).
+- **ALL static fixed global `[2048×2048]` linear projectors** (`Phases 59–63`), off-manifold twins (`Phase 71`), and **`0/38` single-token bulk scalars** (`Phases 73–78`).
 - **Phase 73 falsified families:** `VPD`, `TDG`, isotropic `Mehler-NL`, and pooled `TwoNN`.
 - **Phase 74 falsified families:** `RM-NL` (inverted `NL` selectivity, failed `NULL3`/`REV`/`Gate-0`, doubled `PAD2200`), `EM-RMNL`, `CARTAN-OV`, and standalone `HH-DN`.
 - **Phase 75 structurally falsified families:** `SPEC-DN` (`la.norm` re-amplified Modes 2–3 where `PAD2200`/`T_EN` live, `OB`/`PAD2200` share Modes 1–3, `T10_FR_Rome` outlier, failed all controls/`M1`/`Gate-0`), bilinear-softening `RAD-NL` (`s < 1`, inverted sign + Gaussian `alpha_L` explosion), and `EC-MHL` (inverted sign + `m=2` variance blowup, beaten by `ISOROT`).
 - **Phase 76 structurally falsified families:** `RAD-ORTH`, `RAD-TANG`, `RAD-SHARP` (drove `OB` `NL` negative `-0.63..-3.91`, boosted `PAD2200` `NL`, rebounded `T_ML` `DN_PS` & `TD1`, failed all target-locked controls and `PLE=OFF`), and `RAD-DN` (single-step `DN_orth100` `PLE=ON` crushed `OB` `88%` vs `T_ML` `35%`; `P76_G_RADDN_g50` broke `</think>` formatting, failed all controls & `PLE=OFF`, `GLk64=12/13`, `C10=8/10`).
 - **Phase 77 structurally falsified families:** `CI-ORTH`, `CI-DIFF`, `CI-HOUSE`, `CI-NOPAST-ORTH`, `CI-NOPAST-HOUSE` (all mild variants raised closed-book trivia above `Raw_35B` — `Bal +15.76..+17.51`, `PAD2200 +24.09`, beaten by `REV`; stronger `CI-HOUSE` collapsed Core to `0.000`; `F(-m)` OOD norm explosion `6.9–9.0×` & inverted norm-matched `OB` sign).
+- **Phase 78 structurally falsified families:** `PROV-DN` (`P78_A` slashed `DN_PS` on trivia but triggered massive `NL_Block` rebound on `PAD2200 +0.55 -> +5.26/+7.62`, `TD1_FP +11.30 -> +15.78`, `T_ML +6.67 -> +7.55`, failed all 4-object controls, `PLE=OFF Core=0.523`, `M1-PARITY=1.328`, `GLk64=13/13`; `P78_B` collapsed Core `0.080`), norm-matched `PROV-NL` & `PROV-FULL` (`P78_C/G` amplified `NL_Block` trivia above Raw, `PAD2200 +0.55 -> +11.11`, `EX +17.06`; `P78_D/H` collapsed Core `0.218/0.343`), and unnormalized `PROV-DUAL` (`P78_E/F` crushed `h_fin_norm` to `0.60–0.72×`, collapsed `AR` & `PLE=OFF Core=0.069`).
 - **Blunt uniform attention/norm overrides (`Phase 61`):** Blunt `DN=0`, `ConvNoLag`, uniform `o_self=0`, uniform `g <- 2g`, scalar norm ratios, `DeltaNet` head-list gating, and layer-band cutoffs.
 
 ---
 
 ## 4. Active Workspace & Locked GPU
 - **Locked Colab 102 GB G4 Blackwell:** `qwen4_g4` (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `102.0 GB` VRAM, `12.35 CU/hr`; 100% cache-warm, `4.4s` load; guarded continuously by active `colab_keepalive.py --session qwen4_g4 --interval 240` daemon `task-68`).
-- **Pillar-1 Emergent Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`geom_attn_harness.py` [`p77` graders], `phase73`..`phase77_causal_innovation_householder.py`, and `out/phase77_causal_innovation_householder.json` verified & checkpointed).
+- **Pillar-1 Emergent Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`geom_attn_harness.py` [`p78` graders], `phase73`..`phase78_causal_provenance_contraction.py`, and `out/phase78_causal_provenance_contraction.json` verified & checkpointed).
 - **Local Mac Runtime (Pillar 2):** `research/qwen4_35b_lab/local_mac_lab/`
