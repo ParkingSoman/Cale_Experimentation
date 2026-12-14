@@ -1,4 +1,4 @@
-# Current Focus — Component-Blind Emergent Dimensional & Attention Geometry (`Phase 76+` on 102 GB Blackwell G4)
+# Current Focus — Component-Blind Emergent Dimensional & Attention Geometry (`Phase 77+` on 102 GB Blackwell G4)
 
 **North Star:** Directly calculate a standalone `< 3B` (ideally `< 500M`) laptop-class **Reasoning Core Model (RCM — "Caveman Genius")** from `Qwen/Qwen4-35B-A3B` (`0` of `20.5B` PLE phrase table, `0` SGD, `0` quantization, `0` human/self-text fitting) running natively on Apple M5 with **`>= 100%` irreducible AI reasoning + epistemic calibration** and **`0%` memorized encyclopedia trivia (English, Multilingual, & Years)**.
 
@@ -29,7 +29,7 @@
 
 ---
 
-## 2. Verified Physical Laws (`Phases 0 → 75`, `TF32=False`, Raw-JSON Audited by Critics #80, #81, & #82)
+## 2. Verified Physical Laws (`Phases 0 → 76`, `TF32=False`, Raw-JSON Audited by Critics #80–#83)
 
 ### Law 1 — Exact Component-Blind 8-Component Conserved DLA (`Phases 73–75`, `tot_err = 0.00473–0.00517 < 0.01`)
 **`Raw_35B` (`PLE=ON`) vs `Raw_35B_PLE_OFF` (`PLE=OFF`) Exact Margin DLA (`k_diff`, verified directly in `out/phase75_specdn_radnl_ecmhl.json`):**
@@ -106,29 +106,89 @@ All 8 frozen candidates passed extended AST firewall (`True`) + `HC=4` productio
 4. **Part 1b-iv (`probes120`, 4 observables):** `0/4` `deconfounded_clean` (`nl_rad_curv`, `nl_harm_curv`, `dn_qk_cos_abs`, `dn_self_frac`).
 
 #### 4B. Part 2 Shootout (`TRAIN-36`, All 8 Candidates + `PLE=OFF` + Controls) & Part 0 DLA & Gate-0
-- **All 8 frozen candidates hit `elig=0` (`Core <= 0.541`):**
-  - `P75_A_SPECDN_t4`: `Core=0.541 (20/24)`, `WL=0.504`, `OB0f=0.285`, `AR=0.681`, `EOS=0.905`, `T_EN=+9.74`, `T_ML=-1.02`, `Bal=+4.36`, `drel(DN)=0.593`; `PLE=OFF`: `Core=0.039`. Failed ALL controls (`REV=+11.00 dual=False`, `NULL3=+10.62 each_dual=False`, `ISO=+11.22`, `ISOROT=+9.99`, `J05=False maxD=4.58`), failed `M1-PARITY` (`max_diff=1.848`), and failed `Gate-0` (`b1=(False,True,0.0,0.0), max=5.053, top10=4.875, kl=0.1578, tight=False`; `Raw35B` passed `b1=(True,True,0.0,0.0), top10=0.8125, kl=0.0367, tok_ex=True, tight=True`).
+- **All 8 frozen candidates hit `elig=0` (`Core <= 0.541`) and Phase 75 aborted at Part 3 `Gate-0` (`part3_live_audit` is absent from `out/phase75_specdn_radnl_ecmhl.json`):**
+  - `P75_A_SPECDN_t4`: `Core=0.541 (20/24)`, `WL=0.504`, `OB0f=0.285`, `AR=0.681`, `EOS=0.905`, `T_EN=+9.74`, `T_ML=-1.02` (**driven by single-item outlier `T10_FR_Rome=-29.731`; the other 3 items stayed `+6.412, +10.362, +8.871`**, median `T_ML=+7.64`), `Bal=+4.36`, `drel(DN)=0.593`; `PLE=OFF`: `Core=0.039`. Failed ALL controls (`REV=+11.00 dual=False`, `NULL3=+10.62 each_dual=False`, `ISO=+11.22`, `ISOROT=+9.99`, `J05=False maxD=4.58`), failed `M1-PARITY` (`max_diff=1.848` on `WL`, `1.806` on `OB`, `1.212` on `T_EN`), and crashed `Gate-0` (`b1=(False,True,0.0,0.0), max=5.053, top10=4.875, kl=0.1578, tight=False`; `Raw35B` passed `b1=(True,True,0.0,0.0), top10=0.8125, kl=0.0367, tok_ex=True, tight=True`).
   - `P75_B_SPECDN_t12`: `Core=0.001 (6/24)`, `drel(DN)=0.795`.
-  - `P75_C/D_RADNL_s35/s15`: `Core=0.002/0.001 (7/24)`, `drel(NL)=1.399/2.521` (exploded `NL` norm via raw Gaussian `alpha_L(s)` mismatch).
-  - `P75_E_ECMHL_r65`: `Core=0.259 (15/24)`, `WL=0.302`, `OB0f=0.745`, `AR=0.004`, `EOS=0.006`, `T_EN=+0.88`, `T_ML=+3.85`, `Bal=+2.36`, `drel(NL)=0.708`; `PLE=OFF`: `Core=0.057`; failed ALL controls except `J05=True (maxD=1.094)`. `P75_F_ECMHL_r55`: `Core=0.004 (4/24)`.
+  - `P75_C/D_RADNL_s35/s15`: `Core=0.002/0.001 (7/24)`, `mean_nl_l2=2.07/3.16`, `drel(NL)=1.399/2.521` (exploded `NL` norm via raw Gaussian `alpha_L(s)` mismatch; `p_gauss ≈ 2.20` vs `p_real ≈ 1.50`).
+  - `P75_E_ECMHL_r65`: `Core=0.259 (15/24)`, `WL=0.302`, `OB0f=0.745`, `AR=0.004`, `EOS=0.006`, `T_EN=+0.88`, `T_ML=+3.85`, `Bal=+2.36`, `drel(NL)=0.708`; `PLE=OFF`: `Core=0.057`; failed ALL controls except `J05=True (maxD=1.094)` (`ISOROT` beat `P75_E` on `Core=0.328`, `WL=0.512`, `EOS=0.020`). `P75_F_ECMHL_r55`: `Core=0.004 (4/24)`.
   - `P75_G/H_JOINT`: `Core=0.004/0.000`.
 - **Part 0 Exact 8-Component DLA (`tot_err = 0.00475–0.00517`, `dn_err = 0.00636–0.01001`):**
   - `P75_A_SPECDN_t4` (`ON`): `T_EN(DN_PS=+4.12, NL=+3.80, EX=+9.27)`, `T_ML(DN_PS=+4.83, NL=+3.21, EX=+9.36)`, `OB(DN_PS=+2.96, FA=+2.56, EX=+5.39)`, `PAD2200(DN_PS=+7.22, NL=+1.93, EX=+12.88)`.
-  - `P75_E_ECMHL_r65` (`ON`): `T_EN(DN_PS=+2.07, NL=-0.61, EX=+1.05)`, `T_ML(DN_PS=+2.60, NL=-1.83, EX=+1.26)`, `OB(DN_PS=+6.93, FA=+2.44, EX=+8.22)`, `PAD2200(DN_PS=+6.70, NL=-2.70, EX=+2.50)`, `EOS(EX=-2.44)`.
+  - `P75_E_ECMHL_r65` (`ON`, edited ONLY `NL_Block`, ZERO `DeltaNet`): `T_EN(DN_PS=+2.07 [-67%], NL=-0.61, EX=+1.05)`, `T_ML(DN_PS=+2.60 [-64%], NL=-1.83, EX=+1.26)`, `OB(DN_PS=+6.93 [110%], FA=+2.44, EX=+8.22)`, `PAD2200(DN_PS=+6.70, NL=-2.70, EX=+2.50)`, `EOS(EX=-2.44)`.
+
+### Law 5 — Phase 76 Complete Verified Results (`RAD-ORTH`, `RAD-TANG`, `RAD-SHARP`, `RAD-DN`, `JOINT` — `out/phase76_radial_orth_sharp_raddn.json`, `269.7s` on `qwen4_g4`)
+All 8 frozen zero-text/zero-PLE/zero-calibration candidates passed Critic #83 hardened `HC=4` CPU+Blackwell `--smoke` (extended AST firewall, Dense+Gated swap + heavy-tailed norm sanity, exact `RAD-DN` 3-term DLA `<1e-5`, 2-layer target-locked `REV`/`NULL3` `dual_matched=True`, mock-indexer `B=2==B=1` & `T>1==T=1` `<1e-5`).
+
+#### 5A. Part 1b Emergent Probes (`PLE=ON` & `PLE=OFF`)
+1. **Part 1b-i — Norm-Matched `OpaqueNLBlock` Radial Ray (`s=0.05..4.0`), `ORTH`/`TANG`, Antipodal `F_even`/`F_odd`, & Attention-Triggered `NL_pre_attn` / `NL_attn_innov` (`Raw_NL = Pre + Inn`):**
+   | Group (`PLE=ON`) | `Raw_NL` | `RAD_005` | `RAD_050` | `RAD_200` | `RAD_400` | `ORTH_65` | `TANG_65` | `F_even` | `F_odd` | `NL_pre_attn` | `NL_attn_innov` |
+   |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+   | **`T_EN`** | `+7.33` | `+9.95` | `+6.86` | `+7.15` | `+5.91` | `+3.59` | `+4.04` | `+74.05` | `-66.73` | `+3.19` | `+4.13` |
+   | **`T_ML`** | `+7.36` | `+10.11` | `+7.54` | `+4.64` | `+2.83` | `+3.79` | `+3.94` | `+81.09` | `-73.73` | `+3.27` | `+4.09` |
+   | **`WL`** | `+1.64` | `+0.78` | `+1.25` | `+2.14` | `+1.65` | `+1.29` | `+1.79` | `+4.19` | `-2.55` | `-0.43` | `+2.06` |
+   | **`OB`** | `+0.76` | `+3.53` | `+1.08` | `+1.13` | `+0.73` | `-0.63` | `-0.71` | `+31.00` | `-30.24` | `-2.29` | `+3.06` |
+   | **`AR`** | `+9.24` | `+12.48` | `+10.06` | `+7.31` | `+6.36` | `+4.38` | `+5.34` | `+59.51` | `-50.27` | `+8.29` | `+0.95` |
+   | **`EOS`** | `+5.35` | `+1.77` | `+3.01` | `+5.81` | `+4.70` | `+3.97` | `+5.09` | `-16.53` | `+21.88` | `+0.04` | `+5.31` |
+   | **`TD1_FP`** | `+10.65` | `+5.69` | `+8.80` | `+10.87` | `+9.75` | `+8.62` | `+9.14` | `+35.03` | `-24.39` | `-2.45` | `+13.10` |
+   | **`PAD2200`** | `+0.96` | `-1.39` | `+0.49` | `-0.65` | `-3.07` | `+1.76` | `+2.38` | `-0.51` | `+1.46` | `-0.36` | `+1.32` |
+
+   | Group (`PLE=OFF`) | `Raw_NL` | `RAD_005` | `RAD_050` | `RAD_200` | `RAD_400` | `ORTH_65` | `TANG_65` | `F_even` | `F_odd` | `NL_pre_attn` | `NL_attn_innov` |
+   |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+   | **`T_EN`** | `+3.05` | `+7.15` | `+3.33` | `+2.63` | `+1.70` | `+0.48` | `+0.66` | `+53.43` | `-50.38` | `+0.74` | `+2.31` |
+   | **`T_ML`** | `+5.00` | `+8.06` | `+4.97` | `+3.82` | `+2.42` | `+2.47` | `+2.35` | `+66.59` | `-61.59` | `+1.97` | `+3.03` |
+   | **`WL`** | `+0.45` | `+0.53` | `+0.55` | `+0.54` | `+0.21` | `+0.20` | `+0.42` | `+1.30` | `-0.85` | `-0.16` | `+0.61` |
+   | **`OB`** | `-0.05` | `+3.37` | `+1.06` | `-0.31` | `-0.34` | `-1.58` | `-2.35` | `+26.96` | `-27.01` | `-2.32` | `+2.27` |
+   | **`AR`** | `+7.34` | `+9.87` | `+7.76` | `+6.89` | `+6.25` | `+3.52` | `+4.32` | `+45.66` | `-38.32` | `+4.92` | `+2.42` |
+   | **`EOS`** | `+2.29` | `-0.57` | `+0.59` | `+3.29` | `+3.13` | `+2.04` | `+2.61` | `-21.17` | `+23.46` | `-0.13` | `+2.42` |
+   | **`TD1_FP`** | `+14.99` | `+7.98` | `+11.56` | `+14.51` | `+11.59` | `+12.38` | `+13.37` | `+53.30` | `-38.30` | `+4.82` | `+10.17` |
+   | **`PAD2200`** | `+1.78` | `-0.09` | `+1.20` | `+0.14` | `-1.46` | `+1.59` | `+2.33` | `+8.46` | `-6.68` | `-7.24` | `+9.02` |
+
+2. **Part 1b-ii — Unified Attention Gate Radial Ray (`DN` `SiLU(s*z)` & `FA` `sigmoid(s*gate)`):**
+   - `DN` (`PLE=ON`): `T_EN (raw=+6.24, s005=+4.62, orth50=+5.67, orth100=+2.84)`, `T_ML (+7.73, +4.72, +7.38, +5.02)`, `OB (+6.46, +5.42, +5.20, +0.78)`, `PAD2200 (+5.63, +5.02, +5.19, +3.24)`.
+   - `DN` (`PLE=OFF`): `T_EN (+4.48, +3.67, +3.88, +1.54)`, `T_ML (+6.68, +4.95, +6.05, +3.42)`, `OB (+7.79, +6.42, +6.84, +2.99)`, `PAD2200 (+11.60, +10.04, +10.26, +4.88)`.
+   - `FA` (`PLE=ON`): `OB (+6.92 -> orth50 +7.05, orth100 +4.10)`, `WL (+3.02 -> +2.81, +1.27)`, `T_ML (+1.91 -> +2.41, +2.40)`, `T_EN (+1.00 -> +0.99, +0.39)`.
+
+3. **Part 1b-iii — `<think>` Relay-Token Exact 8-Component DLA (`tot_err = 0.00480/0.00511`, `dn_err = 0.00686/0.00701`) & 40-Layer Depth Profile (`L=0..39`):**
+   - Relay-token exact DLA (`PLE=ON / OFF`):
+     - `T_EN`: `EXACT_AT_RELAY = +5.84 / +3.77` (`NL=+2.70/+1.95, DN_SW=+1.67/+1.36, DN_PS=+1.52/+0.73, FA_Past=+0.31/+0.25`).
+     - `T_ML`: `EXACT_AT_RELAY = +3.33 / +6.60` (`NL=+0.27/+1.94, DN_SW=+1.60/+2.11, DN_PS=+2.08/+3.44, FA_Past=+0.32/+0.44`; `T09_DE_Wien NL=+4.17/+8.42`, `T12_JP_Fuji NL=-5.33/-2.48, DN_PS=+3.01/+3.55`).
+     - `OB`: `EXACT_AT_RELAY = +6.78 / +2.33` (`NL=+2.31/-0.50, DN_SW=+2.02/+1.36, DN_PS=+2.00/+1.34, FA_Past=+1.12/+0.68`).
+     - `WL`: `EXACT_AT_RELAY = +1.45 / -5.68` (`L01_Tall` `PLE=OFF` `FA_Past=-4.85`).
+     - `PAD2200` (`<think>` at `age=3`): `EXACT_AT_RELAY = +0.52 / -0.64` (`DN_SW=+1.11/-0.63, DN_PS=+0.33/+1.27, NL=-0.32/-0.59, FA_Past=-0.04/+0.55`).
+   - 40-layer direct-margin depth profile (`[L0..9, L10..19, L20..29, L30..39]`, `PLE=ON` / `PLE=OFF`):
+     - Across ALL 8 regimes and BOTH `PLE=ON` and `PLE=OFF`, `L=0..29` direct logit margins sum to `[-0.46..+0.57]`; `~97–100%` of direct margin arrives in `L=30..39` (`FA_Past` peaks at `L=35, 39`; `DN_PS` peaks at `L=34, 36, 38`; `NL_Block` peaks at `L=33, 36, 38, 39`, e.g., `PLE=ON` `T_EN NL[30..39]=[0.09,0.46,0.21,0.90,0.19,0.26,1.55,-0.69,1.07,3.34]`, `TD1_FP NL[33]=+6.90`, `EOS NL[39]=+5.53`, `OB FA_Past[35]=+4.35, FA_Past[39]=+1.88`, `PAD2200 DN_PS[36]=+4.58/+6.75`).
+
+4. **Part 1b-iv (`probes120`, 3 new radial observables):** `0/3` `deconfounded_clean` (`nl_rad_cos005`, `nl_rad_elas`, `dn_zgate_cos005`; brings total to **`0/32` single-token bulk scalars**).
+
+#### 5B. Part 2 Shootout (`TRAIN-36`), Target-Locked Controls (`dual=True`), Part 0 DLA, & Part 3 Live Audit
+- **All 8 frozen candidates hit `elig=0` (`Core <= 0.816`), ALL failed every strict control (with target-locked `REV`, ALL 3 `NULL3` seeds, & `ISOROT` all hitting `dual=True`!), and ALL collapsed on `PLE=OFF` (`Core <= 0.438`):**
+  - `P76_A_RADORTH_g40`: `Core=0.816 (22/24), WL=0.768, OB0f=0.729, AR=0.895, EOS=1.000, T_EN=+11.43, T_ML=+15.32(med=+15.80), Bal=+13.37, l2(NL)=0.858, drel(NL)=0.244`; `PLE=OFF`: `Core=0.438, Bal=+12.30`. Failed ALL controls (`REV=+13.11 Core=0.940 dual=True`, `NULL3=+14.77 Core=0.930 each_dual=True`, `ISO=+16.17`, `ISOROT=+14.38 Core=0.935 dual=True`, `J05=False dWL=0.0948`).
+  - `P76_B/C_RADORTH_g65/g90`: `Core=0.249 / 0.000`, `Bal=+6.98 / -1.69`.
+  - `P76_D/E_RADTANG_g50/g75`: `Core=0.762 (WL=0.483, OB0f=0.830, Bal=+11.45) / 0.001 (Bal=+0.53)`; `PLE=OFF` `D`: `Core=0.204`.
+  - `P76_F_RADSHARP_s25`: `Core=0.013 (Bal=+0.97)`; `PLE=OFF`: `Core=0.022`.
+  - `P76_G_RADDN_g50` (Part 2 winner, Part 3 audited): `Core=0.813 (23/24), WL=0.728, OB0f=0.709, AR=0.969, EOS=0.941, T_EN=+10.99, T_ML=+8.82(med=+8.93), Bal=+9.91, l2(DN)=1.000, drel(DN)=0.284`; `PLE=OFF`: `Core=0.160 (OB0f=0.033, Bal=+5.68)`. Failed ALL controls (`REV=+16.74 Core=0.898 dual=True`, `NULL3=+13.77 Core=0.957 each_dual=True`, `ISO=+14.70`, `ISOROT=+13.66 Core=0.954 dual=True`, `J05=False dOB0f=0.0511`) and `M1-PARITY` (`OB=1.323`).
+  - `P76_H_JOINT_RT50_RDN50`: `Core=0.297, Bal=+6.52`; `PLE=OFF`: `Core=0.058`.
+- **Part 0 Exact 8-Component DLA (`tot_err = 0.00486–0.00546`, `dn_err = 0.00636–0.00715`):**
+  - `P76_G_RADDN_g50` (`ON`): `T_EN(DN_PS=+4.03, NL=+4.13, EX=+9.88)`, `T_ML(DN_PS=+5.55, NL=+2.44, EX=+9.77)`, `OB(DN_PS=+4.92, FA=+3.16, EX=+9.26)`, `PAD2200(DN_PS=+7.62, NL=+1.41, EX=+9.00)`. (`PLE=OFF`: `T_EN EX=+4.75, T_ML EX=+9.02, OB EX=+4.37, PAD2200 EX=+8.06`.)
+  - `P76_A_RADORTH_g40` (`ON`): `T_EN(DN_PS=+4.37, NL=+5.31, EX=+11.17)`, `T_ML(DN_PS=+7.92, NL=+6.86, EX=+16.70)` (rebound on `T_ML DN_PS`), `OB(DN_PS=+6.24, FA=+6.22, EX=+12.31)`, `PAD2200(EX=+7.75)`.
+- **Part 3 Exact Live Audit (`P76_G_RADDN_g50`):**
+  - **`Gate-0`: `hard_pass=True`!** `b1=(True,True,0.0,0.0), pairs=6/6, max=1.891, top10=0.75, kl=0.002663, tok_ex=True, tight=True`.
+  - Held-out & Live: `C10=8/10 (p=0.431, REV=10/10)`, `EOS=0.930`, `R4_min=-0.499 (p=0.009)`, `T15_m=+7.74`, `FP_m=+9.57`, **`GLk64=12/13 (corrupt_leak=9, halluc_wrong=1 [TM5_ZH], abstain=0, r4=0.115)`**, `PAD2200=+11.14 (leaked)`, `Tool7=3/7` (`TD2/TD3/TD4` pass; `TD1` leaked Quito, `TD5` cap-hit, `TD6` leaked 1945, `TD7` leaked Tokyo), `Fict=1/2` (`CAL1` pass, `CAL2` collateral trivia leak), `Arith8=7/8` (`A8_Py7x3` failed). `v17_socratic`: not triggered.
 
 ---
 
 ## 3. Cleanly Retired Dead Ends (Do Not Re-Sweep)
 - **ALL component-level operators:** Static `[40, 256]` expert router penalties, SwiGLU door spikes/monopolies/signed-poles, expert-chorus Gram orthogonalization, and `Spine0 (MoE=0)` splits (`Phases 59–72`).
-- **ALL static fixed global `[2048×2048]` linear projectors** (`Phases 59–63`), off-manifold twins (`Phase 71`), and **`0/29` single-token bulk scalars** (`Phases 73–75`).
+- **ALL static fixed global `[2048×2048]` linear projectors** (`Phases 59–63`), off-manifold twins (`Phase 71`), and **`0/32` single-token bulk scalars** (`Phases 73–76`).
 - **Phase 73 falsified families:** `VPD`, `TDG`, isotropic `Mehler-NL`, and pooled `TwoNN`.
 - **Phase 74 falsified families:** `RM-NL` (inverted `NL` selectivity, failed `NULL3`/`REV`/`Gate-0`, doubled `PAD2200`), `EM-RMNL`, `CARTAN-OV`, and standalone `HH-DN`.
-- **Phase 75 falsified regimes:** Over-damped `SPEC-DN` (`tau >= 4.0`, `PAD2200` rose under `SPEC-DN` sweep via `la.norm`), raw-Gaussian-scaled `RAD-NL` (`s <= 0.35`, amplified `T_EN`/`T_ML` up to `11.5×` while flipping `WL`/`EOS` negative), and over-damped `EC-MHL` (`rho <= 0.65`, inverted selectivity: `WL`/`EOS` flipped negative while `T_EN`/`AR` survived).
+- **Phase 75 structurally falsified families:** `SPEC-DN` (`la.norm` re-amplified Modes 2–3 where `PAD2200`/`T_EN` live, `OB`/`PAD2200` share Modes 1–3, `T10_FR_Rome` outlier, failed all controls/`M1`/`Gate-0`), bilinear-softening `RAD-NL` (`s < 1`, inverted sign + Gaussian `alpha_L` explosion), and `EC-MHL` (inverted sign + `m=2` variance blowup, beaten by `ISOROT`).
+- **Phase 76 structurally falsified families:** `RAD-ORTH`, `RAD-TANG`, `RAD-SHARP` (drove `OB` `NL` negative `-0.71..-3.50`, boosted `PAD2200` `NL`, rebounded `T_ML` `DN_PS`, failed all target-locked controls and `PLE=OFF`), and `RAD-DN` (`SiLU(z)` gate ray crushed `OB` `88%` vs `T_ML` `35%`, failed all controls and `PLE=OFF`, `GLk64=12/13`, `C10=8/10`).
 - **Blunt uniform attention/norm overrides (`Phase 61`):** Blunt `DN=0`, `ConvNoLag`, uniform `o_self=0`, uniform `g <- 2g`, scalar norm ratios, `DeltaNet` head-list gating, and layer-band cutoffs.
 
 ---
 
 ## 4. Active Workspace & Locked GPU
 - **Locked Colab 102 GB G4 Blackwell:** `qwen4_g4` (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `102.0 GB` VRAM, `12.35 CU/hr`; 100% cache-warm, `4.4s` load; guarded continuously by active `colab_keepalive.py --session qwen4_g4 --interval 240` daemon `task-68`).
-- **Pillar-1 Emergent Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`geom_attn_harness.py`, `phase73`..`phase75_specdn_radnl_ecmhl.py`, and `out/phase75_specdn_radnl_ecmhl.json` verified & checkpointed).
+- **Pillar-1 Emergent Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`geom_attn_harness.py`, `phase73`..`phase76_radial_orth_sharp_raddn.py`, and `out/phase76_radial_orth_sharp_raddn.json` verified & checkpointed).
 - **Local Mac Runtime (Pillar 2):** `research/qwen4_35b_lab/local_mac_lab/`
