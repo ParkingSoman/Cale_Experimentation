@@ -642,6 +642,8 @@ class OperatorHooks:
     name: str = "raw"
     ple_enabled: Optional[bool] = None                 # None -> inherit engine default (False!)
     needs_shadow_cache: bool = False
+    needs_fullattn_attn_mean: bool = False
+    needs_layer_residuals: bool = False
 
     def on_step_start(
         self,
@@ -650,6 +652,40 @@ class OperatorHooks:
         is_decode: bool = False,
     ) -> None:
         """Optional per-forward/per-decode-step preparation hook (causal, batch-local)."""
+        return None
+
+    def on_kv_mask(
+        self,
+        kv_valid_mask: torch.Tensor,
+        prompt_lens: Optional[torch.Tensor],
+    ) -> None:
+        """Optional hook receiving `(kv_valid_mask [B, T_kv], prompt_lens [B])` for external-only provenance."""
+        return None
+
+    def on_fullattn_attn_mean(self, L: int, a_mean: torch.Tensor) -> None:
+        """Optional callback receiving head-averaged causal FullAttn weights `[B, T_q, T_kv]` FP32."""
+        return None
+
+    def on_layer_residual(
+        self,
+        L: int,
+        h_4d: torch.Tensor,
+        final_mixer: Any,
+        exact_m1: bool,
+    ) -> None:
+        """Optional callback receiving pre-Layer-`L` residual `h [B, T, HC*D]` (`L=0..R-1`)."""
+        return None
+
+    def compact(self, keep_t: torch.Tensor) -> None:
+        """Optional decode batch-slot compaction hook matching `cache` compaction on early EOS."""
+        return None
+
+    def snapshot_state(self) -> Optional[Any]:
+        """Optional B=1 decode state snapshot for exact cached continuation scoring (`PAD2200`)."""
+        return None
+
+    def restore_state(self, state: Any) -> None:
+        """Optional B=1 decode state restore for exact cached continuation scoring (`PAD2200`)."""
         return None
 
     def init_streams(self, h_embed: torch.Tensor) -> Dict[str, torch.Tensor]:
@@ -1377,6 +1413,37 @@ def _fullattn_chunked_fp32(
     return out_h
 
 
+def _fullattn_head_mean_weights(
+    q_states: torch.Tensor,
+    k_states: torch.Tensor,
+    attn_mask_eff: Optional[torch.Tensor],
+    scaling: float,
+    q_chunk: int = 64,
+) -> torch.Tensor:
+    """Chunked FP32 head-averaged causal attention weights `[B, T_q, T_kv]` (low VRAM even at T=2275)."""
+    B, H_q, T_q, _ = q_states.shape
+    H_kv = int(k_states.shape[1])
+    T_kv = int(k_states.shape[2])
+    n_rep = H_q // H_kv
+    k_rep = (k_states.repeat_interleave(n_rep, dim=1) if n_rep > 1 else k_states).float()
+    a_mean = torch.empty((B, T_q, T_kv), device=q_states.device, dtype=torch.float32)
+    kv_off = T_kv - T_q
+    k_pos_all = torch.arange(T_kv, device=q_states.device).view(1, 1, 1, T_kv)
+    for q0 in range(0, T_q, q_chunk):
+        q1 = min(T_q, q0 + q_chunk)
+        sc = torch.matmul(q_states[:, :, q0:q1, :].float(), k_rep.transpose(-1, -2)) * float(scaling)
+        if attn_mask_eff is not None:
+            m_sl = attn_mask_eff[:, :, q0:q1, :T_kv]
+            sc = sc + (torch.where(m_sl, 0.0, float("-inf")) if m_sl.dtype == torch.bool else m_sl.float())
+        elif T_q > 1:
+            q_pos = (kv_off + torch.arange(q0, q1, device=q_states.device)).view(1, 1, q1 - q0, 1)
+            sc = sc.masked_fill(k_pos_all > q_pos, float("-inf"))
+        w = torch.softmax(sc, dim=-1, dtype=torch.float32)
+        w = torch.where(torch.isfinite(w), w, torch.zeros_like(w))
+        a_mean[:, q0:q1, :] = w.mean(dim=1)
+    return a_mean
+
+
 def _run_qsa_indexer_vectorized(
     indexer: Any,
     hidden_states: torch.Tensor,
@@ -1584,6 +1651,9 @@ def run_fullattn_vectorized(
 
     if ao_eff is None:
         ao_eff = _get_raw()
+
+    if hooks is not None and getattr(hooks, "needs_fullattn_attn_mean", False):
+        hooks.on_fullattn_attn_mean(L, _fullattn_head_mean_weights(q_states, k_states, attn_mask_eff, float(sa.scaling)))
 
     ao_self: Optional[torch.Tensor] = None
     if need_self_split:
@@ -2326,6 +2396,7 @@ class _BaseEngineMixin:
         eos_mask_bt: Optional[torch.Tensor] = None,
         precomputed_masks: Optional[Tuple[Any, Any, Any]] = None,
         return_h_4d: bool = False,
+        prompt_lens: Optional[Sequence[int]] = None,
     ) -> Dict[str, Any]:
         """100% vectorized 40-layer forward pass returning `h_fin` + optional layerwise stats."""
         ids = input_ids.to(self.device)
@@ -2338,6 +2409,13 @@ class _BaseEngineMixin:
 
         if hooks is not None and type(hooks).on_step_start is not OperatorHooks.on_step_start:
             hooks.on_step_start(ids, act_bt, is_decode=False)
+        if hooks is not None and type(hooks).on_kv_mask is not OperatorHooks.on_kv_mask:
+            pl_t = (
+                torch.tensor(list(prompt_lens), dtype=torch.long, device=self.device)
+                if prompt_lens is not None
+                else act_bt.long().sum(dim=1)
+            )
+            hooks.on_kv_mask(act_bt, pl_t)
 
         h = self.embed_tokens(ids).repeat(1, 1, self.HC) * am_f
         streams = hooks.init_streams(h) if hooks is not None else {}
@@ -2348,6 +2426,8 @@ class _BaseEngineMixin:
         cos_dn_c, cos_dn_t, cos_nl_c, cos_nl_t, cos_nl_e = [], [], [], [], []
 
         for L in range(self.R):
+            if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
+                hooks.on_layer_residual(L, h, self.final_mixer, exact_m1)
             if L == 1 and use_ple and self.ple_absorber is not None:
                 d_ple = ple_forward_vectorized(
                     self.ple_absorber, ids, h, self.embed_tokens.weight,
@@ -2417,6 +2497,7 @@ class _BaseEngineMixin:
         return_step0_logits: bool = False,
         return_all_b1_logits: bool = False,
         return_b1_cache: bool = False,
+        prompt_lens: Optional[Sequence[int]] = None,
     ) -> Tuple[List[str], List[List[int]], Dict[str, float], Optional[List[torch.Tensor]], Optional[Any]]:
         """
         100% Vectorized Left-Padded Prefill + Batched Greedy Decode:
@@ -2433,6 +2514,7 @@ class _BaseEngineMixin:
 
         t_pf = time.time()
         seq_lens = [len(s) for s in p_ids_list]
+        pl_t = torch.tensor(list(prompt_lens) if prompt_lens is not None else seq_lens, dtype=torch.long, device=dev)
         max_L = max(seq_lens)
         # Right-padded vectorized prefill -> `0.00e+00` bit-identical to `B=1` on BOTH DeltaNet & FullAttn!
         pt = torch.full((B_orig, max_L), pad_id, dtype=torch.long, device=dev)
@@ -2450,11 +2532,15 @@ class _BaseEngineMixin:
 
         if hooks is not None and type(hooks).on_step_start is not OperatorHooks.on_step_start:
             hooks.on_step_start(pt, act_bt, is_decode=False)
+        if hooks is not None and type(hooks).on_kv_mask is not OperatorHooks.on_kv_mask:
+            hooks.on_kv_mask(act_bt, pl_t)
 
         h = self.embed_tokens(pt).repeat(1, 1, self.HC) * am_f
         streams = hooks.init_streams(h) if hooks is not None else {}
 
         for L in range(self.R):
+            if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
+                hooks.on_layer_residual(L, h, self.final_mixer, exact_m1)
             if L == 1 and use_ple and self.ple_absorber is not None:
                 d_ple = ple_forward_vectorized(
                     self.ple_absorber, pt, h, self.embed_tokens.weight,
@@ -2468,15 +2554,20 @@ class _BaseEngineMixin:
             )
 
         # Gather each row's exact last real token `(bi, seq_lens[bi] - 1)` for `step0_logits`!
+        # Pass FULL prefill sequence into `edit_final_mixer` so history-dependent hooks match `forward_batch`!
         b_idx = torch.arange(B_orig, device=dev)
         last_pos = torch.tensor([L_i - 1 for L_i in seq_lens], dtype=torch.long, device=dev)
-        h_last = h[b_idx, last_pos].unsqueeze(1)
-        h_fin_raw = final_mixer_vectorized(self.final_mixer, h_last, exact_m1=exact_m1)
         if hooks is not None and type(hooks).edit_final_mixer is not OperatorHooks.edit_final_mixer:
-            s_last = {k: v[b_idx, last_pos].unsqueeze(1) for k, v in streams.items()}
-            h_fin_eff = hooks.edit_final_mixer(h_fin_raw, h_last.view(B_orig, 1, self.HC, self.D).float(), s_last)
+            h_fin_all_raw = final_mixer_vectorized(self.final_mixer, h, exact_m1=exact_m1)
+            setattr(hooks, "_greedy_prefill_last_pos", last_pos)
+            try:
+                h_fin_all_eff = hooks.edit_final_mixer(h_fin_all_raw, h.view(B_orig, max_L, self.HC, self.D).float(), streams)
+            finally:
+                setattr(hooks, "_greedy_prefill_last_pos", None)
+            h_fin_eff = h_fin_all_eff[b_idx, last_pos].unsqueeze(1)
         else:
-            h_fin_eff = h_fin_raw
+            h_last = h[b_idx, last_pos].unsqueeze(1)
+            h_fin_eff = final_mixer_vectorized(self.final_mixer, h_last, exact_m1=exact_m1)
         lg0 = (
             linear_m1_exact(h_fin_eff[:, 0, :], self.lm_head_weight).float()
             if exact_m1
@@ -2487,6 +2578,8 @@ class _BaseEngineMixin:
         prefill_s = round(time.time() - t_pf, 3)
 
         snap_b1 = self._clone_cache(cache) if (return_b1_cache and B_orig == 1) else None
+        if snap_b1 is not None and hooks is not None and type(hooks).snapshot_state is not OperatorHooks.snapshot_state:
+            snap_b1._us_hook_state = hooks.snapshot_state()
         b1_step_logits: Optional[List[torch.Tensor]] = [step0_logits[0]] if (return_all_b1_logits and B_orig == 1) else None
 
         if max_cap <= 0:
@@ -2530,6 +2623,9 @@ class _BaseEngineMixin:
                 self._compact_cache(cache, keep_t)
                 if shadow_cache is not None:
                     self._compact_cache(shadow_cache, keep_t)
+                if hooks is not None and type(hooks).compact is not OperatorHooks.compact:
+                    hooks.compact(keep_t)
+                pl_t = pl_t.index_select(0, keep_t).contiguous()
                 am = am.index_select(0, keep_t).contiguous()
                 orig_idx = [orig_idx[si] for si in keep_slots]
                 cur_next = [cur_next[si] for si in keep_slots]
@@ -2542,11 +2638,15 @@ class _BaseEngineMixin:
 
             if hooks is not None and type(hooks).on_step_start is not OperatorHooks.on_step_start:
                 hooks.on_step_start(tok_t, None, is_decode=True)
+            if hooks is not None and type(hooks).on_kv_mask is not OperatorHooks.on_kv_mask:
+                hooks.on_kv_mask(am == 1, pl_t)
 
             h = self.embed_tokens(tok_t).repeat(1, 1, self.HC)
             streams = hooks.init_streams(h) if hooks is not None else {}
 
             for L in range(self.R):
+                if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
+                    hooks.on_layer_residual(L, h, self.final_mixer, exact_m1)
                 if L == 1 and use_ple and self.ple_absorber is not None:
                     d_ple = ple_forward_vectorized(
                         self.ple_absorber, tok_t, h, self.embed_tokens.weight,
@@ -2597,12 +2697,18 @@ class _BaseEngineMixin:
         am = torch.ones((1, past_len + 1), dtype=torch.long, device=dev)
         pe, idx_m, conv_m = self._make_pos_and_masks(tok_t, am, cache=cache_live)
 
+        if hooks is not None and hasattr(cache_live, "_us_hook_state") and cache_live._us_hook_state is not None:
+            hooks.restore_state(cache_live._us_hook_state)
         if hooks is not None and type(hooks).on_step_start is not OperatorHooks.on_step_start:
             hooks.on_step_start(tok_t, None, is_decode=True)
+        if hooks is not None and type(hooks).on_kv_mask is not OperatorHooks.on_kv_mask:
+            hooks.on_kv_mask(am == 1, None)
 
         h = self.embed_tokens(tok_t).repeat(1, 1, self.HC)
         streams = hooks.init_streams(h) if hooks is not None else {}
         for L in range(self.R):
+            if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
+                hooks.on_layer_residual(L, h, self.final_mixer, exact_m1)
             if L == 1 and use_ple and self.ple_absorber is not None:
                 h = h + ple_forward_vectorized(
                     self.ple_absorber, tok_t, h, self.embed_tokens.weight,
@@ -2618,6 +2724,8 @@ class _BaseEngineMixin:
             h_fin_eff = hooks.edit_final_mixer(h_fin_raw, h.view(1, 1, self.HC, self.D).float(), streams)
         else:
             h_fin_eff = h_fin_raw
+        if hooks is not None and type(hooks).snapshot_state is not OperatorHooks.snapshot_state:
+            cache_live._us_hook_state = hooks.snapshot_state()
         return (
             linear_m1_exact(h_fin_eff[:, 0, :], self.lm_head_weight).float()[0]
             if exact_m1
@@ -3132,6 +3240,11 @@ class Qwen4BF16Engine(_BaseEngineMixin, nn.Module):
         dst = clone_qwen4_cache(cache, self.text_cfg)
         if hasattr(cache, "_us_plugin_states"):
             dst._us_plugin_states = {k: v.clone() for k, v in cache._us_plugin_states.items()}
+        if hasattr(cache, "_us_hook_state") and cache._us_hook_state is not None:
+            dst._us_hook_state = {
+                k: (v.clone() if isinstance(v, torch.Tensor) else v)
+                for k, v in cache._us_hook_state.items()
+            } if isinstance(cache._us_hook_state, dict) else cache._us_hook_state
         return dst
 
     def _left_align_kv_cache(self, cache: Any, seq_lens: List[int], max_L: int) -> None:
@@ -3605,7 +3718,10 @@ class PhaseRunner:
             for step_k in (1, 2, 3):
                 if len(g_seq) >= step_k and len(l_all) > step_k:
                     ext_p = list(p_base) + list(g_seq[:step_k])
-                    _, _, _, l_pf, _ = self.engine.greedy_generate_batch([ext_p], [0], hooks=hooks, exact_m1=exact_m1, return_step0_logits=True)
+                    _, _, _, l_pf, _ = self.engine.greedy_generate_batch(
+                        [ext_p], [0], hooks=hooks, exact_m1=exact_m1,
+                        return_step0_logits=True, prompt_lens=[len(p_base)],
+                    )
                     assert l_pf is not None
                     v_pf = l_pf[0].float()
                     v_dc = l_all[step_k].float()
@@ -4085,6 +4201,11 @@ class _ToyCache:
             setattr(dst, nm, {k: v.clone() for k, v in getattr(self, nm).items()})
         if hasattr(self, "_us_plugin_states"):
             dst._us_plugin_states = {k: v.clone() for k, v in self._us_plugin_states.items()}
+        if hasattr(self, "_us_hook_state") and self._us_hook_state is not None:
+            dst._us_hook_state = {
+                k: (v.clone() if isinstance(v, torch.Tensor) else v)
+                for k, v in self._us_hook_state.items()
+            } if isinstance(self._us_hook_state, dict) else self._us_hook_state
         return dst
 
 
