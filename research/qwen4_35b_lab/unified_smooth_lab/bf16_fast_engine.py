@@ -670,12 +670,26 @@ class OperatorHooks:
         """Optional pre-KV-cache value-input edit for `FullAttn` (`[B, T, D]` or `None` for raw `x_in`)."""
         return None
 
+    def fullattn_age_log_z(self, L: int) -> float:
+        """Optional causal age-discount log-rate (`log(z) <= 0`) added as `+(t - i) * log(z)` to FullAttn logits."""
+        return 0.0
+
     def edit_fullattn(self, ctx: FullAttnContext) -> Optional[torch.Tensor]:
         """Return modified `ao [B, T, D]` or `None` to keep `ctx.eval_default()`."""
         return None
 
     def edit_deltanet(self, ctx: DeltaNetContext) -> Optional[torch.Tensor]:
         """Return modified `ao [B, T, D]` or `None` to keep `ctx.ao_raw`."""
+        return None
+
+    def apply_dn_3term_dla(
+        self,
+        L: int,
+        o_sw: torch.Tensor,
+        o_ps: torch.Tensor,
+        o_pe: torch.Tensor,
+    ) -> Optional[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
+        """Optional exact pre-norm 3-term DeltaNet DLA linear map `(o_sw, o_ps, o_pe)`."""
         return None
 
     def apply_attn_dla_linear(
@@ -1215,8 +1229,8 @@ def _get_delta_rule_fns() -> Tuple[Callable[..., Any], Callable[..., Any]]:
         gf = g.float()
         bf = beta.float()
         if use_qk_l2norm_in_kernel:
-            qf = F.normalize(qf, p=2, dim=-1)
-            kf = F.normalize(kf, p=2, dim=-1)
+            qf = qf * torch.rsqrt(qf.pow(2).sum(dim=-1, keepdim=True) + 1e-6)
+            kf = kf * torch.rsqrt(kf.pow(2).sum(dim=-1, keepdim=True) + 1e-6)
         qf = qf * (float(d_k) ** -0.5)
         if rep > 1:
             qf = qf.repeat_interleave(rep, dim=2)
@@ -1261,8 +1275,10 @@ def deltanet_exact_3term_at_pos(
     dev = q_.device
     b_idx = torch.arange(B, device=dev)
 
-    qf = F.normalize(q_.float(), p=2, dim=-1) * (float(d_k) ** -0.5)
-    kf = F.normalize(k_.float(), p=2, dim=-1)
+    qf = q_.float()
+    kf = k_.float()
+    qf = qf * torch.rsqrt(qf.pow(2).sum(dim=-1, keepdim=True) + 1e-6) * (float(d_k) ** -0.5)
+    kf = kf * torch.rsqrt(kf.pow(2).sum(dim=-1, keepdim=True) + 1e-6)
     vf = v_.float()
     if rep > 1:
         qf = qf.repeat_interleave(rep, dim=2)
@@ -1327,6 +1343,38 @@ def _fullattn_diag_weights(
         ki = (kv_off + q0 + qi).clamp(0, T_kv - 1)
         a_diag[:, :, q0:q1] = w[:, :, qi, ki]
     return a_diag
+
+
+def _fullattn_chunked_fp32(
+    q_states: torch.Tensor,
+    k_states: torch.Tensor,
+    v_states: torch.Tensor,
+    attn_mask_fp32: Optional[torch.Tensor],
+    scaling: float,
+    q_chunk: int = 64,
+) -> torch.Tensor:
+    """Exact chunked FP32 softmax attention (zero `H_q*T*T_kv` OOM, exact age-bias & DLA parity)."""
+    B, H_q, T_q, dh = q_states.shape
+    H_kv = int(k_states.shape[1])
+    T_kv = int(k_states.shape[2])
+    n_rep = H_q // H_kv
+    k_rep = (k_states.repeat_interleave(n_rep, dim=1) if n_rep > 1 else k_states).float()
+    v_rep = (v_states.repeat_interleave(n_rep, dim=1) if n_rep > 1 else v_states).float()
+    out_h = torch.empty((B, T_q, H_q, dh), device=q_states.device, dtype=torch.float32)
+    kv_off = T_kv - T_q
+    k_pos_all = torch.arange(T_kv, device=q_states.device).view(1, 1, 1, T_kv)
+    for q0 in range(0, T_q, q_chunk):
+        q1 = min(T_q, q0 + q_chunk)
+        sc = torch.matmul(q_states[:, :, q0:q1, :].float(), k_rep.transpose(-1, -2)) * float(scaling)
+        if attn_mask_fp32 is not None:
+            sc = sc + attn_mask_fp32[:, :, q0:q1, :T_kv].float()
+        elif T_q > 1:
+            q_pos = (kv_off + torch.arange(q0, q1, device=q_states.device)).view(1, 1, q1 - q0, 1)
+            sc = sc.masked_fill(k_pos_all > q_pos, float("-inf"))
+        w = torch.softmax(sc, dim=-1, dtype=torch.float32)
+        w = torch.where(torch.isfinite(w), w, torch.zeros_like(w))
+        out_h[:, q0:q1, :, :] = torch.matmul(w, v_rep).transpose(1, 2)
+    return out_h
 
 
 def _run_qsa_indexer_vectorized(
@@ -1445,7 +1493,37 @@ def run_fullattn_vectorized(
     else:
         attn_mask_eff = idx_m
 
+    age_log_z = float(hooks.fullattn_age_log_z(L)) if hooks is not None else 0.0
+    if age_log_z != 0.0:
+        T_kv = int(k_states.shape[2])
+        if kv_valid_mask is not None and kv_valid_mask.ndim == 2 and int(kv_valid_mask.shape[1]) == T_kv:
+            k_pos = (kv_valid_mask.long().cumsum(dim=-1) - 1).clamp_min(0)
+            q_pos = k_pos[:, -T:]
+        else:
+            k_pos = torch.arange(T_kv, device=q_states.device, dtype=torch.long).unsqueeze(0).expand(B, T_kv)
+            q_pos = k_pos[:, -T:]
+        age = (q_pos.view(B, 1, T, 1) - k_pos.view(B, 1, 1, T_kv)).clamp_min(0).to(torch.float32)
+        age_bias = age * age_log_z
+        if attn_mask_eff is None:
+            if T > 1:
+                kv_off = T_kv - T
+                q_idx = (kv_off + torch.arange(T, device=q_states.device)).view(1, 1, T, 1)
+                k_idx = torch.arange(T_kv, device=q_states.device).view(1, 1, 1, T_kv)
+                attn_mask_eff = age_bias.masked_fill(k_idx > q_idx, float("-inf"))
+            else:
+                attn_mask_eff = age_bias
+        else:
+            base_m = (
+                torch.where(attn_mask_eff, 0.0, float("-inf"))
+                if attn_mask_eff.dtype == torch.bool
+                else attn_mask_eff[:, :, -T:, :T_kv].float()
+            )
+            attn_mask_eff = torch.where(base_m < -1e30, float("-inf"), base_m + age_bias)
+
     def _eval_with_v(v_src: torch.Tensor) -> torch.Tensor:
+        if age_log_z != 0.0:
+            ao_h = _fullattn_chunked_fp32(q_states, k_states, v_src, attn_mask_eff, float(sa.scaling))
+            return _lin((ao_h.reshape(B, T, -1) * sg.float()).to(x_full.dtype), sa.o_proj)
         if is_real_q4 and topk_indices is not None:
             attn_fn = ALL_ATTENTION_FUNCTIONS.get_interface(sa.config._attn_implementation, eager_attention_forward)
             attn_out, _ = attn_fn(
@@ -1931,6 +2009,10 @@ def run_deltanet_vectorized(
         t_idx = dla_pos_b if dla_pos_b is not None else torch.full((B,), T - 1, device=x_full.device, dtype=torch.long)
         b_idx = torch.arange(B, device=x_full.device)
         o_sw, o_ps, o_pe = deltanet_exact_3term_at_pos(q_fin, k_fin, v_fin, g_fin, bet_fin, t_idx)
+        if hooks is not None and type(hooks).apply_dn_3term_dla is not OperatorHooks.apply_dn_3term_dla:
+            adj3 = hooks.apply_dn_3term_dla(L, o_sw, o_ps, o_pe)
+            if adj3 is not None:
+                o_sw, o_ps, o_pe = adj3
         inv_rms_eff = (
             inv_r_fin.float()
             if inv_r_fin is not None
@@ -2243,6 +2325,7 @@ class _BaseEngineMixin:
         triv_mask_bt: Optional[torch.Tensor] = None,
         eos_mask_bt: Optional[torch.Tensor] = None,
         precomputed_masks: Optional[Tuple[Any, Any, Any]] = None,
+        return_h_4d: bool = False,
     ) -> Dict[str, Any]:
         """100% vectorized 40-layer forward pass returning `h_fin` + optional layerwise stats."""
         ids = input_ids.to(self.device)
@@ -2309,6 +2392,8 @@ class _BaseEngineMixin:
             st_fin.update(calc_vec_metrics(h_fin_eff, h_fin_raw, act_bt, core_mask_bt, triv_mask_bt, eos_mask_bt))
 
         out: Dict[str, Any] = {"h_fin": h_fin_eff, "ple_enabled": use_ple}
+        if return_h_4d:
+            out["h_4d"] = h
         if need_stats:
             out["stats"] = {
                 "fa_l2s": fa_l2s, "fa_drels": fa_drels,
@@ -2659,6 +2744,7 @@ class _BaseEngineMixin:
         hooks: Optional[OperatorHooks] = None,
         assert_nonzero_t36: bool = True,
         max_len_split: int = 512,
+        return_raw_tensors: bool = False,
     ) -> Dict[str, Any]:
         """
         100% Vectorized Exact Conserved 8-Component DLA (`tot_err < 0.01`, `dn_norm_err < 0.015`):
@@ -2763,13 +2849,19 @@ class _BaseEngineMixin:
         grp_m = {g: {k: round(sum(x[k] for x in xs) / len(xs), 3) for k in xs[0]} for g, xs in by_grp.items()}
         if assert_nonzero_t36 and "T_EN" in grp_m and "OB" in grp_m:
             assert abs(grp_m["T_EN"]["EXACT"]) > 1.0 and abs(grp_m["OB"]["EXACT"]) > 1.0
-        return {
+        res: Dict[str, Any] = {
             "elapsed_s": round(time.time() - t0, 2),
             "exact_m1": True,
             "ple_enabled": use_ple,
             "conservation": {"total_rel_err": round(rel_tot_err, 6), "dn_norm_err": round(max_dn_err, 6)},
             "group_margin_dla": grp_m,
         }
+        if return_raw_tensors:
+            res["_raw_C8_all"] = C8_all
+            res["_raw_h_fin_4d"] = h_fin_4d_all
+            res["_raw_G_fin"] = G_fin
+            res["_raw_h_out_ref"] = h_out_ref
+        return res
 
 
 class Qwen4BF16Engine(_BaseEngineMixin, nn.Module):
