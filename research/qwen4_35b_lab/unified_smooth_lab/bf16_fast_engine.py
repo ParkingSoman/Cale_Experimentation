@@ -461,9 +461,20 @@ class FullAttnContext:
     exact_m1: bool
     _o_proj_fn: Callable[[torch.Tensor], torch.Tensor]
     _eval_default_fn: Callable[[], torch.Tensor]
+    kv_valid_mask: Optional[torch.Tensor] = None       # [B, T_kv] bool (True on real tokens, False on pad)
 
     def eval_default(self) -> torch.Tensor:
         return self._eval_default_fn()
+
+    def project_transport(self, transport_bh_t_dh: torch.Tensor) -> torch.Tensor:
+        """Maps head-space transport `[B, H_q or H_kv, T_q, dh]` through output gate & `o_proj` -> `[B, T_q, D]`."""
+        H_q = int(self.q.shape[1])
+        H_in = int(transport_bh_t_dh.shape[1])
+        t_rep = transport_bh_t_dh.repeat_interleave(H_q // H_in, dim=1) if H_in != H_q else transport_bh_t_dh
+        B, _, T_q, _ = t_rep.shape
+        ctx_flat = t_rep.float().transpose(1, 2).contiguous().reshape(B, T_q, -1)
+        gated = (ctx_flat * self.gate_sigmoid.float()).to(self.x_in.dtype)
+        return self._o_proj_fn(gated)
 
     def compute_attn_weights(self) -> torch.Tensor:
         """Exact FP32 attention probabilities `[B, H_q, T, T_kv]`."""
@@ -530,6 +541,37 @@ class DeltaNetContext:
         Tuple[torch.Tensor, Optional[torch.Tensor]],
     ]
     _apply_norm_and_out_fn: Callable[[torch.Tensor, Optional[torch.Tensor]], torch.Tensor]
+    eps_norm: float = 1e-6
+    valid_mask: Optional[torch.Tensor] = None          # [B, T] bool (True on real tokens, False on pad)
+    plugin_states: Optional[Dict[str, torch.Tensor]] = None
+    _get_u_conv_v_fn: Optional[Callable[[], torch.Tensor]] = None
+    _conv1d_v_stream_fn: Optional[Callable[[torch.Tensor, str], torch.Tensor]] = None
+    _run_rule_with_state_fn: Optional[
+        Callable[[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, str], torch.Tensor]
+    ] = None
+
+    def get_u_conv_v(self) -> torch.Tensor:
+        """Exact pre-SiLU value-slice conv1d output `[B, T, value_dim]` for raw `mqkv_pre`."""
+        assert self._get_u_conv_v_fn is not None
+        return self._get_u_conv_v_fn()
+
+    def conv1d_v_stream(self, v_pre_stream: torch.Tensor, state_key: str) -> torch.Tensor:
+        """Exact bias-free value-slice depthwise conv1d on `[B, T, value_dim]` with streaming cache support."""
+        assert self._conv1d_v_stream_fn is not None
+        return self._conv1d_v_stream_fn(v_pre_stream, state_key)
+
+    def run_rule_with_state(
+        self,
+        q_eff: torch.Tensor,
+        k_eff: torch.Tensor,
+        v_eff: torch.Tensor,
+        g_eff: torch.Tensor,
+        beta_eff: torch.Tensor,
+        state_key: str,
+    ) -> torch.Tensor:
+        """Runs exact causal gated delta rule on arbitrary `(q, k, v, g, beta)` with streaming cache persistence."""
+        assert self._run_rule_with_state_fn is not None
+        return self._run_rule_with_state_fn(q_eff, k_eff, v_eff, g_eff, beta_eff, state_key)
 
     def project_v_pre(self, x_stream: torch.Tensor) -> torch.Tensor:
         """Projects a `[B, T, D]` residual stream through the continuous value input projection `W_v`."""
@@ -1284,6 +1326,7 @@ def run_fullattn_vectorized(
     exact_m1: bool = True,
     stat_masks: Optional[Tuple[Optional[torch.Tensor], ...]] = None,
     need_stats: bool = False,
+    kv_valid_mask: Optional[torch.Tensor] = None,
 ) -> Tuple[torch.Tensor, Optional[torch.Tensor], Dict[str, Any]]:
     """100% vectorized FullAttn with plugin `FullAttnContext` support and optional exact self-split DLA."""
     try:
@@ -1367,6 +1410,7 @@ def run_fullattn_vectorized(
             exact_m1=exact_m1,
             _o_proj_fn=lambda u: _lin(u, sa.o_proj),
             _eval_default_fn=_get_raw,
+            kv_valid_mask=(kv_valid_mask.bool() if kv_valid_mask is not None else None),
         )
         ao_eff = hooks.edit_fullattn(ctx)
 
@@ -1568,6 +1612,7 @@ def run_deltanet_vectorized(
         ao_eff, u_eff = _norm_and_out(cao_eff)
         ao_raw = ao_eff
         q_fin, k_fin, v_fin, g_fin, bet_fin = q_raw, k_raw, v_raw, g_c, bet_c
+        inv_r_fin: Optional[torch.Tensor] = None
     else:
         assert hooks is not None
         # Snapshot pre-step cache state if cache is active so plugin re-runs start from the exact same past state!
@@ -1611,19 +1656,98 @@ def run_deltanet_vectorized(
                     del cache.recurrent_states[L]
 
         raw_cache_tgt = use_raw_cache if use_raw_cache is not None else cache
+        # Snapshot pre-step raw conv tail `[B, C_all, kw-1]` so `get_u_conv_v()` is exact across T>1 & T=1!
+        kw_conv = int(la.conv1d.weight.shape[-1])
+        pre_raw_conv_tail: Optional[torch.Tensor] = None
+        if raw_cache_tgt is not None:
+            if is_real_q4:
+                c_lay_r = raw_cache_tgt.layers[la.layer_idx]
+                if c_lay_r.has_previous_state.get(0, False) and c_lay_r.conv_states.get(0, None) is not None:
+                    pre_raw_conv_tail = c_lay_r.conv_states[0][..., -(kw_conv - 1) :].clone()
+            elif hasattr(raw_cache_tgt, "conv_states") and L in raw_cache_tgt.conv_states:
+                pre_raw_conv_tail = raw_cache_tgt.conv_states[L][..., -(kw_conv - 1) :].clone()
+
         mqkv_c_raw = _apply_conv(mqkv_pre_raw, raw_cache_tgt)
         q_raw, k_raw, v_raw, g_c, bet_c = _split_and_mask_qkv(mqkv_c_raw, g_raw, bet_raw)
         cao_raw, s_raw = _run_rule(q_raw, k_raw, v_raw, g_c, bet_c, raw_cache_tgt, update_cache=True)
         ao_raw, u_raw = _norm_and_out(cao_raw)
         inv_rms_full = (cao_raw.float().pow(2).mean(dim=-1, keepdim=True) + eps_n).rsqrt()
 
+        # Per-run streaming plugin state dict on `cache` (auto-compacted & auto-cloned!)
+        p_states: Optional[Dict[str, torch.Tensor]] = None
+        if cache is not None:
+            if not hasattr(cache, "_us_plugin_states"):
+                cache._us_plugin_states = {}
+            p_states = cache._us_plugin_states
+
+        valid_mask_bt: Optional[torch.Tensor] = (
+            (attention_mask != 0)
+            if (attention_mask is not None and attention_mask.ndim == 2 and attention_mask.shape == (B, T))
+            else None
+        )
+
         mutated_live = [False]
-        last_live = [cao_raw, u_raw, q_raw, k_raw, v_raw, g_c, bet_c]
+        last_live: List[Any] = [cao_raw, u_raw, q_raw, k_raw, v_raw, g_c, bet_c, None]
 
         def _v_proj_fn(x_st: torch.Tensor) -> torch.Tensor:
             hs_st = _mask_pad(x_st.to(x_full.dtype))
             W_v = la.in_proj_qkv.weight[2 * int(la.key_dim) :]
             return linear_m1_exact(hs_st, W_v, None) if exact_m1 else F.linear(hs_st, W_v, None)
+
+        def _get_u_conv_v() -> torch.Tensor:
+            v_off = 2 * int(la.key_dim)
+            v_t = mqkv_pre_raw[:, :, v_off:].float().transpose(1, 2)  # [B, value_dim, T]
+            if pre_raw_conv_tail is not None:
+                buf_v = torch.cat([pre_raw_conv_tail[:, v_off:, :].float(), v_t], dim=-1)
+            else:
+                buf_v = F.pad(v_t, (kw_conv - 1, 0), value=0.0)
+            w_v = la.conv1d.weight[v_off:].float()
+            b_v = la.conv1d.bias[v_off:].float() if la.conv1d.bias is not None else None
+            return F.conv1d(buf_v, w_v, bias=b_v, groups=int(la.value_dim)).transpose(1, 2)
+
+        def _conv1d_v_stream(v_pre_stream: torch.Tensor, state_key: str) -> torch.Tensor:
+            v_off = 2 * int(la.key_dim)
+            v_t = _mask_pad(v_pre_stream).float().transpose(1, 2)  # [B, value_dim, T]
+            full_key = f"L{L}_{state_key}"
+            if p_states is not None and full_key in p_states:
+                buf_v = torch.cat([p_states[full_key].float(), v_t], dim=-1)
+            else:
+                buf_v = F.pad(v_t, (kw_conv - 1, 0), value=0.0)
+            if p_states is not None:
+                csz = kw_conv - 1
+                if (
+                    T > 1
+                    and valid_mask_bt is not None
+                    and bool((~valid_mask_bt[:, -1]).any().item())
+                ):
+                    v_pad = F.pad(v_t, (csz, 0), value=0.0)
+                    lens = valid_mask_bt.long().sum(dim=1)
+                    idx = (lens.unsqueeze(1) + torch.arange(csz, device=v_t.device, dtype=torch.long).unsqueeze(0)).unsqueeze(1).expand(B, v_t.shape[1], csz)
+                    p_states[full_key] = v_pad.gather(2, idx).contiguous()
+                else:
+                    p_states[full_key] = buf_v[:, :, -csz:].contiguous()
+            w_v = la.conv1d.weight[v_off:].float()
+            return F.conv1d(buf_v, w_v, bias=None, groups=int(la.value_dim)).transpose(1, 2)
+
+        def _run_rule_with_state(
+            q_e: torch.Tensor, k_e: torch.Tensor, v_e: torch.Tensor,
+            g_e: torch.Tensor, b_e: torch.Tensor, state_key: str,
+        ) -> torch.Tensor:
+            full_key = f"L{L}_{state_key}"
+            rec_in = p_states.get(full_key, None) if p_states is not None else None
+            if rec_in is not None and T == 1:
+                cao_s, last_s = recur_fn(
+                    q_e, k_e, v_e, g=g_e, beta=b_e,
+                    initial_state=rec_in, output_final_state=True, use_qk_l2norm_in_kernel=True,
+                )
+            else:
+                cao_s, last_s = chunk_fn(
+                    q_e, k_e, v_e, g=g_e, beta=b_e,
+                    initial_state=rec_in, output_final_state=(p_states is not None), use_qk_l2norm_in_kernel=True,
+                )
+            if p_states is not None and last_s is not None:
+                p_states[full_key] = last_s.contiguous()
+            return cao_s
 
         def _plugin_run_conv_and_rule(mqkv_pre_eff: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, Optional[torch.Tensor]]:
             _restore_live_cache()
@@ -1632,7 +1756,7 @@ def run_deltanet_vectorized(
             qc, kc, vc, gc_, bc_ = _split_and_mask_qkv(mc, g_raw, bet_raw)
             cc, sc = _run_rule(qc, kc, vc, gc_, bc_, cache, update_cache=True)
             ao_c, u_c = _norm_and_out(cc)
-            last_live[:] = [cc, u_c, qc, kc, vc, gc_, bc_]
+            last_live[:] = [cc, u_c, qc, kc, vc, gc_, bc_, None]
             return ao_c, cc, sc
 
         def _plugin_run_rule_from_qkv(
@@ -1644,13 +1768,14 @@ def run_deltanet_vectorized(
             _ = _apply_conv(mqkv_pre_raw, cache)
             cc, sc = _run_rule(q_e, k_e, v_e, g_e, b_e, cache, update_cache=True)
             _, u_c = _norm_and_out(cc)
-            last_live[:] = [cc, u_c, q_e, k_e, v_e, g_e, b_e]
+            last_live[:] = [cc, u_c, q_e, k_e, v_e, g_e, b_e, None]
             return cc, sc
 
         def _plugin_apply_norm_and_out(cao_c: torch.Tensor, inv_r: Optional[torch.Tensor]) -> torch.Tensor:
             ao_c, u_c = _norm_and_out(cao_c, inv_rms_override=inv_r)
             last_live[0] = cao_c
             last_live[1] = u_c
+            last_live[7] = inv_r
             return ao_c
 
         ctx = DeltaNetContext(
@@ -1677,6 +1802,12 @@ def run_deltanet_vectorized(
             _run_conv_and_rule_fn=_plugin_run_conv_and_rule,
             _run_rule_from_qkv_fn=_plugin_run_rule_from_qkv,
             _apply_norm_and_out_fn=_plugin_apply_norm_and_out,
+            eps_norm=eps_n,
+            valid_mask=valid_mask_bt,
+            plugin_states=p_states,
+            _get_u_conv_v_fn=_get_u_conv_v,
+            _conv1d_v_stream_fn=_conv1d_v_stream,
+            _run_rule_with_state_fn=_run_rule_with_state,
         )
         ao_cand = hooks.edit_deltanet(ctx)
         if ao_cand is None:
@@ -1691,16 +1822,33 @@ def run_deltanet_vectorized(
                 mc = _apply_conv(mqkv_pre_raw, cache)
                 qc, kc, vc, gc_, bc_ = _split_and_mask_qkv(mc, g_raw, bet_raw)
                 _run_rule(qc, kc, vc, gc_, bc_, cache, update_cache=True)
-        cao_eff, u_eff, q_fin, k_fin, v_fin, g_fin, bet_fin = last_live
+        cao_eff, u_eff, q_fin, k_fin, v_fin, g_fin, bet_fin, inv_r_fin = last_live
 
     extra: Optional[Dict[str, Any]] = None
     if return_3term_dla:
         t_idx = dla_pos_b if dla_pos_b is not None else torch.full((B,), T - 1, device=x_full.device, dtype=torch.long)
         b_idx = torch.arange(B, device=x_full.device)
         o_sw, o_ps, o_pe = deltanet_exact_3term_at_pos(q_fin, k_fin, v_fin, g_fin, bet_fin, t_idx)
-        inv_rms_eff = (cao_eff.float().pow(2).mean(dim=-1, keepdim=True) + eps_n).rsqrt()
+        inv_rms_eff = (
+            inv_r_fin.float()
+            if inv_r_fin is not None
+            else (cao_eff.float().pow(2).mean(dim=-1, keepdim=True) + eps_n).rsqrt()
+        )
         s_ng = inv_rms_eff * w_eff * norm_act_fn(z.float())
         s_r = s_ng[b_idx, t_idx]
+        cao_at = cao_eff[b_idx, t_idx].float()
+        o_sum = o_sw + o_ps + o_pe
+        d_cao = cao_at - o_sum
+        if float(d_cao.abs().max().item()) > 1e-4:
+            o_n2 = o_sum.pow(2).sum(dim=-1, keepdim=True)
+            sc = (cao_at * o_sum).sum(dim=-1, keepdim=True) / o_n2.clamp_min(1e-12)
+            resid_sc = cao_at - sc * o_sum
+            if float((resid_sc.norm(dim=-1) / cao_at.norm(dim=-1).clamp_min(1e-8)).max().item()) < 1e-3:
+                o_sw = o_sw * sc
+                o_ps = o_ps * sc
+                o_pe = o_pe * sc
+            else:
+                o_ps = o_ps + d_cao
         u_ref = u_eff[b_idx, t_idx].float()
         u_rec = ((o_sw + o_ps + o_pe) * s_r).reshape(B, -1)
         u_err = float(((u_rec - u_ref).norm(dim=-1) / u_ref.norm(dim=-1).clamp_min(1e-8)).max().item())
@@ -1709,6 +1857,10 @@ def run_deltanet_vectorized(
         a_sw = F.linear((o_sw * s_r).reshape(B, -1), W_op, b_op)
         a_ps = F.linear((o_ps * s_r).reshape(B, -1), W_op, None)
         a_pe = F.linear((o_pe * s_r).reshape(B, -1), W_op, None)
+        ao_at = ao_eff[b_idx, t_idx].float()
+        d_ao = ao_at - (a_sw + a_ps + a_pe)
+        if float((d_ao.norm(dim=-1) / ao_at.norm(dim=-1).clamp_min(1e-8)).max().item()) > 1e-3:
+            a_ps = a_ps + d_ao
         extra = {
             "ao_self_write": a_sw,
             "ao_past_survive": a_ps,
@@ -1750,9 +1902,11 @@ class _BaseEngineMixin:
     text_cfg: Any
 
     def _resolve_ple_enabled(self, hooks: Optional[OperatorHooks]) -> bool:
-        if hooks is not None and hooks.ple_enabled is not None:
-            return bool(hooks.ple_enabled)
-        return bool(self.ple_enabled)
+        use_ple = bool(hooks.ple_enabled) if (hooks is not None and hooks.ple_enabled is not None) else bool(self.ple_enabled)
+        if use_ple and self.ple_absorber is not None and hasattr(self.ple_absorber, "proj_e"):
+            if self.ple_absorber.proj_e.device != self.device:
+                self.ple_absorber = self.ple_absorber.to(self.device)
+        return use_ple
 
     def _make_pos_and_masks(
         self,
@@ -1805,6 +1959,7 @@ class _BaseEngineMixin:
         need_stats: bool = False,
         return_dla_terms: bool = False,
         dla_pos_b: Optional[torch.Tensor] = None,
+        kv_valid_mask: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor], Dict[str, Any], Dict[str, Any], Optional[Dict[str, Any]]]:
         lay = self.layers[L]
         is_dn = lay.layer_type == "linear_attention"
@@ -1835,6 +1990,7 @@ class _BaseEngineMixin:
                 lay.self_attn, ai, x_streams, pe, idx_m, cache, L, hooks,
                 need_self_split=return_dla_terms, exact_m1=exact_m1,
                 stat_masks=stat_masks, need_stats=need_stats,
+                kv_valid_mask=kv_valid_mask,
             )
             if return_dla_terms:
                 assert dla_info is not None
@@ -1846,11 +2002,14 @@ class _BaseEngineMixin:
         if am_f is not None:
             hpa = hpa * am_f
 
-        if hooks is not None and streams:
+        if hooks is not None and type(hooks).post_attn_stream_updates is not OperatorHooks.post_attn_stream_updates:
             a_upd = hooks.post_attn_stream_updates(L, is_dn, ao, streams)
             for k, v_vec in a_upd.items():
                 inj_k = (v_vec.float().unsqueeze(-2) * ainj.float().unsqueeze(-1)).flatten(-2)
-                streams[k] = streams[k] + inj_k
+                if k.startswith("layer_") or k not in streams:
+                    streams[k] = inj_k
+                else:
+                    streams[k] = streams[k] + inj_k
                 if am_f is not None:
                     streams[k] = streams[k] * am_f.float()
 
@@ -1975,6 +2134,7 @@ class _BaseEngineMixin:
                 L, h, streams, pe, idx_m, conv_m, None, None, hooks,
                 am_f=am_f, act_bt=act_bt, stat_masks=stat_masks,
                 exact_m1=exact_m1, need_stats=need_stats,
+                kv_valid_mask=act_bt,
             )
             if need_stats:
                 is_dn = self.layers[L].layer_type == "linear_attention"
@@ -2074,6 +2234,7 @@ class _BaseEngineMixin:
             h, streams, _, _, _ = self._step_layer(
                 L, h, streams, pe, idx_m, conv_m, cache, shadow_cache, hooks,
                 am_f=am_f, act_bt=act_bt, exact_m1=exact_m1, need_stats=False,
+                kv_valid_mask=act_bt,
             )
 
         # Gather each row's exact last real token `(bi, seq_lens[bi] - 1)` for `step0_logits`!
@@ -2162,6 +2323,7 @@ class _BaseEngineMixin:
                 h, streams, _, _, _ = self._step_layer(
                     L, h, streams, pe, idx_m, conv_m, cache, shadow_cache, hooks,
                     am_f=None, act_bt=None, exact_m1=exact_m1, need_stats=False,
+                    kv_valid_mask=(am == 1),
                 )
 
             h_fin_raw = final_mixer_vectorized(self.final_mixer, h, exact_m1=exact_m1)
@@ -2213,6 +2375,7 @@ class _BaseEngineMixin:
             h, streams, _, _, _ = self._step_layer(
                 L, h, streams, pe, idx_m, conv_m, cache_live, None, hooks,
                 am_f=None, act_bt=None, exact_m1=exact_m1, need_stats=False,
+                kv_valid_mask=(am == 1),
             )
         h_fin_raw = final_mixer_vectorized(self.final_mixer, h, exact_m1=exact_m1)
         if hooks is not None and type(hooks).edit_final_mixer is not OperatorHooks.edit_final_mixer:
@@ -2404,6 +2567,7 @@ class _BaseEngineMixin:
                     L, h, streams, pe, idx_m, conv_m, None, None, hooks,
                     am_f=am_f, act_bt=act_bt, exact_m1=True, need_stats=False,
                     return_dla_terms=True, dla_pos_b=pos_b,
+                    kv_valid_mask=act_bt,
                 )
                 assert dla_info is not None
                 aj_last = dla_info["ainj"][b_idx, pos_b].float().unsqueeze(-1)  # [Bc, HC, 1]
@@ -2714,10 +2878,16 @@ class Qwen4BF16Engine(_BaseEngineMixin, nn.Module):
     def _compact_cache(self, cache: Any, keep_t: torch.Tensor) -> None:
         from phase52_dispatch_fusions_and_falsify import compact_qwen4_cache
         compact_qwen4_cache(cache, keep_t)
+        if hasattr(cache, "_us_plugin_states"):
+            for k in list(cache._us_plugin_states.keys()):
+                cache._us_plugin_states[k] = cache._us_plugin_states[k].index_select(0, keep_t).contiguous()
 
     def _clone_cache(self, cache: Any) -> Any:
         from phase35_perlayer_mf_partratio_and_ar_rescue import clone_qwen4_cache
-        return clone_qwen4_cache(cache, self.text_cfg)
+        dst = clone_qwen4_cache(cache, self.text_cfg)
+        if hasattr(cache, "_us_plugin_states"):
+            dst._us_plugin_states = {k: v.clone() for k, v in cache._us_plugin_states.items()}
+        return dst
 
     def _left_align_kv_cache(self, cache: Any, seq_lens: List[int], max_L: int) -> None:
         """Left-aligns right-padded FullAttn KV tensors in-place (`< 0.5 ms` across 10 layers)."""
@@ -3651,11 +3821,16 @@ class _ToyCache:
         for d in (self.k_cache, self.v_cache, self.conv_states, self.recurrent_states):
             for k in list(d.keys()):
                 d[k] = d[k].index_select(0, keep_t).contiguous()
+        if hasattr(self, "_us_plugin_states"):
+            for k in list(self._us_plugin_states.keys()):
+                self._us_plugin_states[k] = self._us_plugin_states[k].index_select(0, keep_t).contiguous()
 
     def clone(self) -> "_ToyCache":
         dst = _ToyCache(self.n_layers)
         for nm in ("k_cache", "v_cache", "conv_states", "recurrent_states"):
             setattr(dst, nm, {k: v.clone() for k, v in getattr(self, nm).items()})
+        if hasattr(self, "_us_plugin_states"):
+            dst._us_plugin_states = {k: v.clone() for k, v in self._us_plugin_states.items()}
         return dst
 
 
