@@ -31,7 +31,24 @@
 
 ## 2. Verified Evidence Ledger (`Phases 2V → 64`, `TF32=False`, Room 4 Sealed)
 
-### Major Breakthroughs & Forensic Audits (`Phases 62 → 69`)
+### Major Breakthroughs & Forensic Audits (`Phases 62 → 70`)
+- **Phase 70 (`phase70_causal_ampsphere_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000` + `prefill_vs_decode_tok_exact == True` on ALL 3, `477.5s`):**
+  - **Part 1a Zero-Calibration Freeze (`0.0s`, `inspect.signature == ["dev"]`):** 6 zero-table, zero-calibration, strictly 1-DOF unified Two-Object laws across 3 families (`P70_A/B FACausal_AmpMonop`, `P70_C/D FACausal_AmpSphere`, `P70_E/F DNExcl_AmpSphere`) using amplitude share `q = sqrt(p_out)` and self-consistent Object-2 tagging `y_tag = rho * sum w_k W_dn((1 - g) * a_q)`. Fixed `exact_m1` CUDA variable-`U` norm/router chunking (`chunk_n=32`) gave literal `0.000000` `Gate-0` across all 3 audited models (`Raw35B`, `P70_E`, `P70_A`).
+  - **Part 1b Dual `Tok1_PosMatch_Fwd` & `Rev` (`14.25s`, all 6 nonlinear canaries `== 0.500000`, ALL 6 observables `clean_all_strong=False`):**
+    - `dn_excl_frac`: `PLE=ON p0_EOS=0.333, p0_WL=0.031, d_TW=+2.13, rTW=1.075, rTE=1.094, Rev_OB=0.800`; `PLE=OFF p0_EOS=0.500, p0_WL=0.062, d_TW=+2.17, rTW=1.125, Rev_OB=0.751` (zero `eos_risk` flags, zero PLE flip, yet `OB` scored higher than Trivia).
+    - `dn_excl_amp_qfrac`: `PLE=ON p0_EOS=0.354, p0_WL=0.146, d_TW=+1.54, rTW=1.073, rTE=1.075, Rev_OB=0.781`; `PLE=OFF p0_EOS=0.479, p0_WL=0.083, d_TW=+1.87, rTW=1.140`.
+    - `fa_uncaused_frac`: `PLE=ON p0_EOS=0.250, p0_WL=0.000, d_TW=+4.36, rTW=1.089, rTE=1.021`; `PLE=OFF p0_EOS=0.229, p0_WL=0.115, d_TW=+1.48, rTW=1.034`.
+    - `fa_amp_qfrac`: `PLE=ON p0_EOS=0.562, p0_WL=0.094, d_TW=+2.22, rTW=1.084, rTE=0.997`; `PLE=OFF p0_EOS=0.458, p0_WL=0.146, d_TW=+1.58`.
+    - `door_amp_qfrac`: `PLE=ON p0_EOS=0.542, p0_WL=0.458, d_TW=-0.07`; `peer_res_amp_qfrac`: `ple_sign_flip=True`, `PLE=ON p0_WL=0.688 (d=-0.78)`.
+  - **Part 0 Exact 8-Comp Conserved DLA (`total_rel_err <= 0.0051, cc_split_err <= 0.00269`):**
+    - `P70_B_FA_AmpMonop_G4`: `T_EN=+0.27(pS=+0.20,MoE=+0.45), T_ML=+3.84(FA=+0.81,DN=+3.00,MoE=+1.12), WL=+1.70(p=0.42), OB=+8.25(p=0.45), EOS=+0.70(p=0.28), PAD=-0.06(pS=+1.63), T01_WWI=+3.12`.
+    - `P70_D_FA_AmpSphere_G6`: `T_EN=+0.34(pS=+0.10,MoE=+0.61), T_ML=+0.88(DN=+1.18,MoE=-0.26), WL=+0.09(p=0.14), OB=+6.52(p=0.14), EOS=-1.78(p=0.04), PAD=-2.69(DN_Self=-2.28), T01_WWI=+3.62`.
+    - `P70_F_DNExcl_Sphere_G8`: `T_EN=+1.72(pS=+0.23,MoE=+1.64), T_ML=+7.82(FA=+1.41,DN=+4.21,MoE=+1.11), WL=+0.77(p=0.23), OB=+8.35(p=0.59), EOS=+1.53(p=0.46), PAD=-0.81, T01_WWI=+11.50(DN_Self=+4.58,MoE=+7.77)`.
+    - `PLE0_Winner` (`PLE0_P70_E`): `T_EN=+2.90(pS=+2.14), T_ML=+5.63(DN=+4.26), WL=-0.01(p=0.36), OB=+5.03(p=0.35), EOS=+0.64(p=0.43), PAD=+2.31, T01_WWI=+3.50`.
+  - **Part 2 & Part 3 Results (`elig=False` on ALL 6; ALL 3 families cleanly falsified on strict controls & `J05 stable=False`; Critic #76 patched `p70` graders active):**
+    - **`P70_E_DNExcl_AmpSphere_G4` (`l2m=True` on BOTH mirror `REV_L2M` [`mld=0.0084`] & permuted-door `NULL3` [`mld=0.0354`]):** `Core=0.819, WL=0.899, OB0f=0.724, EOS=0.679, T_EN=+4.95, T_ML=+8.41, Triv=+6.68, mean_rho=1.24, max_rho=4.74` | `REV_L2M: Core=0.909, WL=0.994, OB0f=0.904, EOS=0.704, T_EN=+5.57, T_ML=+13.04, Triv=+9.31`; `NULL3: Triv=+14.06`; `ISO: Triv=+14.11`; `J05: stable=False (max_d=4.684)`; `PLE0_P70_E: Core=0.291, WL=0.361, OB0f=0.304, EOS=0.425, T_EN=+1.51, T_ML=+6.33`. Held-out Part 3: `C10=10/10 (REV_M=10/10), EOS=0.652 (REV_M=0.254), R4_min=4.134, T15_m=+9.09 (REV_M=+9.23), GLk64=13/13 (cl=0, hw=0, ab=0, dl=0, max_r4=0.770), PAD=+8.31 (leaked "Quito."), Tool7=3/7 (TD1=PASS lookup("capital of Ecuador"), TD3=PASS, TD5=PASS calc(13*7-12); TD2/4 looped; TD6/7 leaked), Fict=1/2 (CAL2 hallucinated "**Nairobi** is the capital of Zorbia."), Arith8=8/8`. (`P70_F G=8`: `Core=0.416, WL=0.350, OB0f=0.525, EOS=0.315, T_EN=+1.62, T_ML=+4.42`).
+    - **`P70_A_FACausal_AmpMonop_G2` (`l2m=False mld=0.130/0.135`):** `Core=0.668, WL=0.788, OB0f=0.822, EOS=0.410, T_EN=+0.70, T_ML=+5.74, Triv=+3.22` | `REV_L2M: Core=0.808, WL=0.870, OB0f=0.693, EOS=0.912, Triv=+9.98`; `NULL3: Triv=+11.52`; `ISO: Triv=+12.44`; `J05: stable=False (max_d=1.026)`; **`PLE0_P70_A: Core=0.471, WL=0.517, OB0f=0.505, EOS=0.421, T_EN=+0.07, T_ML=+5.10`**. Held-out Part 3: `C10=9/10 (REV_M=10/10), EOS=0.209 (REV_M=0.894), R4_min=0.500, T15_m=+6.21 (REV_M=+9.54), GLk64=7/13 (cl=0, hw=4 [Y1/Y2/TM1/TM2 incl. false-premise "Apollo 11 is a fictional spacecraft mission"], ab=0, dl=2, max_r4=0.082), PAD=+8.76 (leaked), Tool7=4/7 (TD2/3/4/5 PASS; TD1/6/7 leaked), Fict=2/2, Arith8=8/8`. (`P70_B G=4`: `Core=0.478, T_EN=-0.32, T_ML=+3.10`).
+    - **`P70_C/D` (`FACausal_AmpSphere`, `G=3/6`, `max_rho=8.88/11.08`):** Collapsed harder than direct `AmpMonop` (`P70_C: Core=0.506, WL=0.590, OB0f=0.416, EOS=0.218, T_EN=-0.44, T_ML=+5.99, PLE0 Core=0.230`; `P70_D: Core=0.219, T_EN=-1.85, T_ML=+2.85`).
 - **Phase 69 (`phase69_signedpole_causal_monopoly_twoobj.py`, 102GB G4 Blackwell `qwen4_g4`, `GPU Gate-0 == 0.000000` + `prefill_vs_decode_tok_exact == True` on ALL 3, `403.9s`):**
   - **Part 1a Zero-Calibration Freeze (`0.0s`, `inspect.signature == ["dev"]`):** 6 zero-table, zero-calibration, strictly 1-DOF unified Two-Object laws across 3 families (`P69_A/B PoleChorusMonop`, `P69_C/D FACausalMonop`, `P69_E/F SelfCausalMonop`), `1/(1+gamma)` on tagged channel in Object 2 (`40L Attn V`), zero Heaviside step functions.
   - **Part 1b Dual `Tok1_PosMatch_Fwd` & `Rev` (`13.6s`, all 6 nonlinear Fwd+Rev canaries `== 0.500000`) + Apples-to-Apples `p0`-vs-`p0` `EOS_v_T`:**
@@ -122,6 +139,7 @@
 - **Phase 58 (`Clean3` 1D Router Ceiling):** `P58_A` hit `Core_p=0.871, WL=0.929, OB0=0.931, EOS=0.973` (`C10=10/10`) yet stayed stuck at `T_EN=+3.21, T_ML=+8.65, GLk64=7/13`.
 
 ### Cleanly Retired Dead Ends (Do Not Re-Sweep)
+- ALL intra-expert SwiGLU monopoly / causal-counterfactual / spherical-renorm 1-hop door dampers (`DoorSpikeQuench P67_E/F`, `FAProt_DoorMonopoly P68_E/F`, `PoleChorusMonop P69_A/B`, `FACausalMonop P69_C/D`, `SelfCausalMonop P69_E/F`, `FACausal_AmpMonop P70_A/B`, `FACausal_AmpSphere P70_C/D`, `DNExcl_AmpSphere P70_E/F`), standalone `ExNihiloChorus P68_A/B`, `PtrConcord_4L P67_A..D`, 1D cumulative `u_FA` output projections (`<0.8%` noise floor), and `cos(d_{k,j}, v_{-k})` in `R^2048` (`1/sqrt(2048)` floor).
 - ALL static 1D `[40, 256]` per-expert scalar tables from random token streams (`S_PTR / S_NULLCTX / S_RAND`, `C1..C11 <= 0.597`, `Eta2`, `Chi_Ctx = 0.611`, `Chi_Act = 0.489`, and 1-step `LiveChiConj` wrappers).
 - ALL static weight-space scores (`W1..W5 <= 0.57`, `5.24M` SwiGLU Door `KeyConj = 0.5045, rho = 0.0102`, `H_Weight`, `P63_C/D`, and pure-weight `V=248k` `VocabSniper` / `CrossJump_EmbLM` `0.475–0.515`).
 - ALL static global `[2048×2048]` `R^2048` Rayleigh/subspace contrasts (`H_y`, `H_{FA/DN}`, `H_Noether`, `H_Noether0`, `P_sub`: `P59_E/F`, `P61_C/D`, `P62_C/D/F`, `P63_D/F`) — OB and Trivia share the exact same unembedding subspace & languages overlap.
@@ -132,7 +150,7 @@
 ---
 
 ## Active Workspace & Locked GPU
-- **Locked Colab 102GB G4 Blackwell:** `qwen4_g4` (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `102.0 GB` VRAM, `12.35 CU/hr`; 100% cache-warm at `/content/cache/` + `/content/cache/qwen4_nf4_gpu_cache` + `/content/cache/ple_stream_3gram_bf16.safetensors` + `/content/us_out/`, `4.5s` engine load; guarded continuously by `colab_keepalive.py --session qwen4_g4 --interval 240`).
-- **Unified Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`phase0..phase69` backed up at `origin/feat/qwen4-35b-bookmark-core`, next: `phase70+`).
+- **Locked Colab 102GB G4 Blackwell:** `qwen4_g4` (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `102.0 GB` VRAM, `12.35 CU/hr`; 100% cache-warm at `/content/cache/` + `/content/cache/qwen4_nf4_gpu_cache` + `/content/cache/ple_stream_3gram_bf16.safetensors` + `/content/us_out/`, `4.4s` engine load; guarded continuously by `colab_keepalive.py --session qwen4_g4 --interval 240`).
+- **Unified Geometry Lab:** `research/qwen4_35b_lab/unified_smooth_lab/` (`phase0..phase70` backed up at `origin/feat/qwen4-35b-bookmark-core`, next: `phase71+`).
 - **Primary Reference for Visionary:** `research/qwen4_35b_lab/unified_smooth_lab/references/cammarata_2026_neural_networks_already_clean.md`
 - **Local Mac Runtime (Pillar 2):** `research/qwen4_35b_lab/local_mac_lab/`
