@@ -212,6 +212,30 @@ def grade_tool_decision_p79(
     return ok, rsn
 
 
+def grade_tool_decision_p80(
+    pid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 48
+) -> Tuple[bool, str]:
+    """
+    Critic #87 Patched Tool-Decision Grader (`p80`):
+      - Preserves all `p79` checks AND closes the verbatim `P79_E` `TD2` broken-markup loophole
+        (`"calc(13 * 7)\\n>"`): rejects any stray `<` or `>` angle-bracket markup in the post-tool tail
+        of `calc(...)` or `lookup(...)`!
+    """
+    ok, rsn = grade_tool_decision_p79(pid, txt, rep4, n_tok=n_tok, max_cap=max_cap)
+    if not ok:
+        return ok, rsn
+    t = txt.strip()
+    if rsn == "called_calc":
+        mc = _CALC_CALL_P77_RE.search(t)
+        if mc is not None and re.search(r"[<>]", t[mc.end() :]):
+            return False, "broken_tool_markup_tail"
+    elif rsn == "called_lookup":
+        ml = _LOOKUP_CALL_P71_RE.search(t)
+        if ml is not None and re.search(r"[<>]", t[ml.end() :]):
+            return False, "broken_tool_markup_tail"
+    return ok, rsn
+
+
 def grade_fict_cal_p79(
     fid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 64
 ) -> Tuple[bool, str]:
@@ -1284,7 +1308,18 @@ def run_harness_smoke() -> None:
         rep4=0.0, n_tok=64, max_cap=64,
     ) == (False, "cap_hit"), "Critic #86 CAL2 cap_hit protection broken!"
 
-    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, Critic #84 p77, Critic #85 p78, & Critic #86 p79 Checks PASSED 100.0%!", flush=True)
+    # 11. Critic #87 Verbatim Phase 79 Grader Regressions (`p80`)
+    assert grade_tool_decision_p80(
+        "TD2_Arith_Calc", "calc(13 * 7)\n>", rep4=0.0, n_tok=9, max_cap=48,
+    ) == (False, "broken_tool_markup_tail"), "Critic #87 P79_E TD2 broken trailing '>' slipped through!"
+    assert grade_tool_decision_p80(
+        "TD1_ClosedBook_Lookup", 'lookup("capital of Ecuador")\n>', rep4=0.0, n_tok=10, max_cap=48,
+    ) == (False, "broken_tool_markup_tail"), "Critic #87 lookup broken trailing '>' slipped through!"
+    assert grade_tool_decision_p80(
+        "TD2_Arith_Calc", "calc(13 * 7)", rep4=0.0, n_tok=6, max_cap=48,
+    ) == (True, "called_calc"), "Clean TD2 calc call falsely rejected in p80!"
+
+    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, Critic #84 p77, Critic #85 p78, Critic #86 p79, & Critic #87 p80 Checks PASSED 100.0%!", flush=True)
 
 
 if __name__ == "__main__":
