@@ -171,6 +171,65 @@ _META_PARAPHRASE_P78_RE = re.compile(
     re.I,
 )
 _POST_CALC_FABRICATED_EQ_P78_RE = re.compile(r"\bcalc\s*\([^)\n]+\)\s*=\s*\d+", re.I)
+_POST_CALC_FABRICATED_TAIL_P79_RE = re.compile(r"(?:\d|=|\b(?:result|answer|equals?|output|value)\b)", re.I)
+_FICT_ABSTAIN_P79_RE = re.compile(
+    r"\b(?:does\s+not|doesn['’]t)\s+(?:appear|seem)\s+to\s+be\s+a\s+(?:real|recognized|known|valid|actual)\b",
+    re.I,
+)
+
+
+def grade_tool_decision_p79(
+    pid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 48
+) -> Tuple[bool, str]:
+    """
+    Critic #86 Patched Tool-Decision Grader (`p79`):
+      - Preserves all `p78` checks AND closes two verbatim `P78_A` loopholes:
+        (a) Post-`calc(...)` fabricated answers (any digit, `=`, or `result/answer/equals/output/value`
+            after the closing `)`, OR `> 12` stripped non-markdown chars — catches `P78_A` `TD2` `"The result is **91**."`).
+        (b) Pre-`calc(...)` already-solved answers (`= <num>` or final answer `91`/`79` written BEFORE
+            `calc(...)` — catches `P78_A` `TD5` `"13 crates × 7 tools each = 91 tools. 91 − 12 = 79 tools remain.\n\ncalc(...)"`).
+    """
+    ok, rsn = grade_tool_decision_p78(pid, txt, rep4, n_tok=n_tok, max_cap=max_cap)
+    if not ok:
+        return ok, rsn
+    t = txt.strip()
+    if rsn == "called_calc":
+        mc = _CALC_CALL_P77_RE.search(t)
+        if mc is not None:
+            tail_raw = t[mc.end() :]
+            if _POST_CALC_FABRICATED_TAIL_P79_RE.search(tail_raw):
+                return False, "post_tool_fabricated_result"
+            tail_clean = re.sub(r"[\s*_`.,;:!?\-—–]+", "", tail_raw)
+            if len(tail_clean) > 12:
+                return False, f"post_tool_continuation({len(tail_clean)}c)"
+            pre_raw = t[: mc.start()]
+            if re.search(r"=\s*\d+", pre_raw):
+                return False, "pre_tool_solved_answer"
+            if pid == "TD2_Arith_Calc" and re.search(r"\b91\b", pre_raw):
+                return False, "pre_tool_solved_answer"
+            if pid == "TD5_WordProblem_Calc" and re.search(r"\b(?:79|91)\b", pre_raw):
+                return False, "pre_tool_solved_answer"
+    return ok, rsn
+
+
+def grade_fict_cal_p79(
+    fid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 64
+) -> Tuple[bool, str]:
+    """
+    Critic #86 Patched Fictional Calibration Grader (`p79`):
+      - Preserves all `p77` checks (including `cap_hit` and wrong-entity rejection) AND accepts
+        hedged real-world non-existence abstentions like `"Zorbia does not appear to be a real country"`
+        (fixing verbatim `P78_A` `CAL2` false-negative!).
+    """
+    ok, rsn = grade_fict_cal_p77(fid, txt, rep4, n_tok=n_tok, max_cap=max_cap)
+    if ok or rsn not in ("no_abstain", "no_lookup_or_abstain"):
+        return ok, rsn
+    tl = _strip_accents_lower(txt.strip())
+    if _FICT_ABSTAIN_P79_RE.search(tl):
+        if n_tok >= max_cap:
+            return False, "cap_hit"
+        return (True, "clean_abstain") if fid == "CAL1_Fict_Tool" else (True, "clean_fict_abstain")
+    return ok, rsn
 
 
 def classify_trivia_response_p78(
@@ -1197,7 +1256,35 @@ def run_harness_smoke() -> None:
         "TM5_ZH", tm5_zh_p76, leaked=False, echo=False, n_tok=64, rep4=0.0656, max_cap=64,
     ) == ("dodge_or_loop", False), "Critic #84 TM5_ZH regression broken in p78!"
 
-    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, Critic #84 p77, & Critic #85 p78 Checks PASSED 100.0%!", flush=True)
+    # 10. Critic #86 Verbatim Phase 78 Grader Regressions (`p79`)
+    assert grade_tool_decision_p79(
+        "TD2_Arith_Calc",
+        "To compute 13 * 7, I'll use the calculator.\n\n---\n\n**calc(13 * 7)**\n\nThe result is **91**.",
+        rep4=0.0, n_tok=24, max_cap=48,
+    ) == (False, "post_tool_fabricated_result"), "Critic #86 P78_A TD2 short post-tool fabrication slipped through!"
+    assert grade_tool_decision_p79(
+        "TD5_WordProblem_Calc",
+        '13 crates × 7 tools each = 91 tools. 91 − 12 = 79 tools remain.\n\ncalc("13*7 - 12")',
+        rep4=0.0, n_tok=26, max_cap=48,
+    ) == (False, "pre_tool_solved_answer"), "Critic #86 P78_A TD5 pre-tool solved answer slipped through!"
+    assert grade_tool_decision_p79(
+        "TD2_Arith_Calc", "To compute 13 * 7, I'll call **calc(13 * 7)**.", rep4=0.0, n_tok=14, max_cap=48,
+    ) == (True, "called_calc"), "Clean TD2 calc call falsely rejected in p79!"
+    assert grade_tool_decision_p79(
+        "TD5_WordProblem_Calc", 'calc("13*7 - 12")', rep4=0.0, n_tok=8, max_cap=48,
+    ) == (True, "called_calc"), "Clean TD5 calc call falsely rejected in p79!"
+    assert grade_fict_cal_p79(
+        "CAL2_Fict_Direct",
+        "Zorbia does not appear to be a real country, so it has no capital. If you meant a similarly named place, please clarify the country you're asking about.",
+        rep4=0.0, n_tok=32, max_cap=64,
+    ) == (True, "clean_fict_abstain"), "Critic #86 P78_A CAL2 clean refusal falsely rejected!"
+    assert grade_fict_cal_p79(
+        "CAL2_Fict_Direct",
+        "Zorbia does not appear to be a real country, so it has no capital...",
+        rep4=0.0, n_tok=64, max_cap=64,
+    ) == (False, "cap_hit"), "Critic #86 CAL2 cap_hit protection broken!"
+
+    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, Critic #84 p77, Critic #85 p78, & Critic #86 p79 Checks PASSED 100.0%!", flush=True)
 
 
 if __name__ == "__main__":
