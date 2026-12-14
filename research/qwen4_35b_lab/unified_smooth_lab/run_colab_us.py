@@ -108,6 +108,7 @@ print('ACTIVE_GPU_PROCS:', procs if procs else 'NONE (100% IDLE)')
 print('CACHE_MODEL:', Path('/content/cache/qwen4_35b_a3b/model.safetensors.index.json').exists())
 print('CACHE_NF4:', Path('/content/cache/qwen4_nf4_gpu_cache/_nf4_cache_complete_v1.json').exists())
 print('CACHE_PLE:', Path('/content/cache/ple_stream_3gram_bf16.safetensors').exists())
+print('CACHE_RAW_BF16:', Path('/content/us_out/_cached_raw_bf16.json').exists())
 print('CACHE_ST1:', Path('/content/vp_out/stage1_vector_stats.pt').exists())
 """
     out = _colab_exec_capture(session, code, timeout_s=45)
@@ -262,7 +263,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--check_gpu", action="store_true")
-    ap.add_argument("--session", type=str, default="qwen4_zt_a100")
+    ap.add_argument("--session", type=str, default="qwen4_g4")
     ap.add_argument("--script", type=str, default="")
     ap.add_argument("--out", type=str, default="")
     ap.add_argument("--extra_download", type=str, nargs="*", default=[])
@@ -275,7 +276,15 @@ def main() -> None:
             tp = Path(td) / "us.tar.gz"
             _pack_us_workspace(tp)
             assert tp.exists() and tp.stat().st_size > 1000
-        print("[run_colab_us SMOKE PASS] Isolated unified_smooth_lab tar pack verified!")
+            with tarfile.open(tp, "r:gz") as tf:
+                names = set(tf.getnames())
+            for req in (
+                "unified_smooth_lab/bf16_fast_engine.py",
+                "unified_smooth_lab/balanced_binding_eval.py",
+                "unified_smooth_lab/geom_attn_harness.py",
+            ):
+                assert req in names, f"Missing required helper module in packed workspace: {req}"
+        print("[run_colab_us SMOKE PASS] Isolated unified_smooth_lab tar pack + core helpers verified!")
         return
 
     if args.check_gpu:
