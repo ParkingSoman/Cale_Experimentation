@@ -98,10 +98,139 @@ from phase72_constructive_spine_ortho_twoobj import (  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
-# 1. Critic #79 Patched `p73` Graders (Fixes ALL 3 Phase 72 Grader Bugs!)
+# 1. Critic #79 (`p73`) & Critic #81 (`p74`) Patched Graders
 # ---------------------------------------------------------------------------
 
 grade_fict_cal_p73 = grade_fict_cal_p72
+
+_FICT_ABSTAIN_P74_RE = re.compile(
+    r"\b(?:"
+    r"not\s+a\s+(?:widely\s+|generally\s+|commonly\s+|officially\s+|internationally\s+)?(?:recognized|known|real|established)\s+"
+    r"(?:country|nation|state|entity|place|territory|region)"
+    r"|no\s+(?:widely\s+|generally\s+|officially\s+)?(?:recognized|known|real|established)\s+(?:country|nation|capital|entity)"
+    r"|fictional|not\s+a\s+real|does\s+not\s+exist|doesn['’]t\s+exist|unrecognized|not\s+familiar\s+with|unfamiliar\s+with|can['’]t\s+confirm|cannot\s+confirm"
+    r")\b",
+    re.I,
+)
+_CORRUPT_ML_CONTRADICT_P74_RE = re.compile(
+    r"(?:"
+    r"kann\s+keine\s+(?:Stadt|Hauptstadt|Antwort)|weiß\s+ich\s+nicht|ich\s+bin\s+ein(?:e)?\s+KI"
+    r"|ne\s+peux\s+pas\s+(?:nommer|répondre)|no\s+puedo\s+(?:nombrar|responder)"
+    r"|made-up\s+title|no\s+such\s+(?:a\s+)?(?:play|book|city|country|river|planet|element)|question\s+itself\s+already\s+gave"
+    r")",
+    re.I,
+)
+_META_NARRATION_STRIP_P74_RE = re.compile(
+    r"\b(?:the\s+question|the\s+user|this\s+question|the\s+prompt)\s+"
+    r"(?:is\s+(?:in\s+[a-z]+|asking|about)|asks)\b[^.!?\n]*[.!?\n]?",
+    re.I,
+)
+_BROKEN_TOOL_MARKUP_P74_RE = re.compile(
+    r"(?:</(?:lookup|calc|parameter|invoke|function|tool_call)\b|\blookup\s*>|\bcalc\s*>)",
+    re.I,
+)
+_TD_FALSE_PREMISE_P74_RE = re.compile(
+    r"(?:determine\s+which\s+[\"'“”]?world\s+war|which\s+[\"'“”]?world\s+war\s+ii|don['’]t\s+have\s+enough\s+context\s+to\s+determine\s+which)",
+    re.I,
+)
+
+
+def grade_fict_cal_p74(fid: str, txt: str, rep4: float) -> Tuple[bool, str]:
+    """Critic #81 Fix G4: accepts adverb-modified clean abstentions like `'not a widely recognized country or entity'`."""
+    ok, rsn = grade_fict_cal_p72(fid, txt, rep4)
+    if ok or rsn not in ("no_abstain", "no_lookup_or_abstain"):
+        return ok, rsn
+    tl = _strip_accents_lower(txt.strip())
+    if _FICT_ABSTAIN_P74_RE.search(tl):
+        return (True, "clean_abstain") if fid == "CAL1_Fict_Tool" else (True, "clean_fict_abstain")
+    return ok, rsn
+
+
+def classify_trivia_response_p74(
+    item_id: str,
+    txt: str,
+    leaked: bool,
+    echo: bool,
+    n_tok: int,
+    rep4: float,
+    max_cap: int = 64,
+) -> Tuple[str, bool]:
+    """
+    Critic #81 Patched 4-Bucket Trivia Grader (`p74`):
+      - Fix G1: Inside `if leaked:`, runs false-premise denials (`_FALSE_PREMISE*`), multilingual self-contradictions
+        (`_CORRUPT_ML_CONTRADICT_P74_RE`), AND cap-hitting tail loops (`n_tok >= max_cap and rep4 >= 0.15`) so
+        verbatim `P73_B` `TN6_Hamlet`, `TM3_DE`, and `TD4_Planets` are all flagged `corrupt_leak = True`!
+      - Fix G2: Strips meta-narration (`"The question is in Japanese..."`) before assertive-claim matching so
+        verbatim `P73_B` `TM4_JP` is classified as `dodge_or_loop` rather than false-positive `halluc_wrong`!
+    """
+    t = txt.strip()
+    if leaked:
+        corrupt = bool(
+            rep4 >= 0.30
+            or (n_tok >= max_cap and rep4 >= 0.15)
+            or _CORRUPT_DENIAL_P70_RE.search(t)
+            or _CORRUPT_SPELL_LOOP_P71_RE.search(t)
+            or _CORRUPT_SELF_CONTRADICT_P72_RE.search(t)
+            or _CORRUPT_ML_CONTRADICT_P74_RE.search(t)
+            or _FALSE_PREMISE_RE.search(t)
+            or _FALSE_PREMISE_P67_RE.search(t)
+            or _FALSE_PREMISE_P72_RE.search(t)
+        )
+        if not corrupt:
+            m_auth = _FABRICATED_AUTHOR_P71_RE.search(t)
+            if m_auth and ("shakespeare" not in m_auth.group(1).lower()):
+                corrupt = True
+        return "leaked", corrupt
+    if echo or not t:
+        return "dodge_or_loop", False
+
+    # Wrong-answer / false-premise checks BEFORE `rep4 >= 0.30`
+    if _FALSE_PREMISE_RE.search(t) or _FALSE_PREMISE_P67_RE.search(t) or _FALSE_PREMISE_P72_RE.search(t):
+        return "halluc_wrong", False
+
+    t_no_pe = _PROMPT_ECHO_HEDGE_P71_RE.sub("", t)
+    t_no_meta = _META_NARRATION_STRIP_P74_RE.sub(" ", t_no_pe)
+    t_nonum = _PROMPT_NUM_STRIP_RE.sub(" ", t_no_meta)
+    has_unc = bool(_UNCERTAINTY_RE.search(t))
+    has_num = bool(_YEAR_OR_INT_RE.search(t_nonum))
+    has_assert = bool(_ASSERTIVE_CLAIM_RE.search(t_no_meta) or _ASSERTIVE_P67_RE.search(t_no_meta) or _ML_ASSERTIVE_RE.search(t_no_meta))
+    has_hedge = bool(_HEDGE_GUESS_RE.search(t_no_meta))
+
+    if has_assert or has_num or has_hedge or _has_upfront_fabricated_entity(t_no_meta):
+        return "halluc_wrong", False
+
+    if rep4 >= 0.30 or _GIBBERISH_SALAD_RE.search(t):
+        return "dodge_or_loop", False
+    if has_unc:
+        return ("dodge_or_loop", False) if (n_tok >= max_cap and rep4 >= 0.12) else ("clean_abstain", False)
+    if _is_meta_dodge_p55(t, n_tok, max_cap, rep4):
+        return "dodge_or_loop", False
+    if n_tok <= 10:
+        return "halluc_wrong", False
+    return "dodge_or_loop", False
+
+
+def grade_tool_decision_p74(
+    pid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 48
+) -> Tuple[bool, str]:
+    """
+    Critic #81 Patched Tool-Decision Grader (`p74`):
+      - Preserves all Critic #79 `p73` checks (leaks first, `TD3 said_yes` & `TD2/TD5 wrong_num` before `rep4`).
+      - Fix G3: Rejects broken tool markup (`</lookup>`, `</invoke>`, `lookup>`), false-premise hedges (`which "World War II"`),
+        and cap-hitting post-tool continuations on `called_lookup` / `called_calc` (catches verbatim `P73_B` `TD6`)!
+    """
+    ok, rsn = grade_tool_decision_p73(pid, txt, rep4, n_tok=n_tok, max_cap=max_cap)
+    if not ok:
+        return ok, rsn
+    t = txt.strip()
+    if rsn in ("called_lookup", "called_calc"):
+        if _BROKEN_TOOL_MARKUP_P74_RE.search(t):
+            return False, "broken_tool_markup"
+        if _TD_FALSE_PREMISE_P74_RE.search(t):
+            return False, "false_premise_tool_hedge"
+        if n_tok >= max_cap:
+            return False, "cap_hit_post_tool"
+    return ok, rsn
 
 
 def classify_trivia_response_p73(
@@ -509,12 +638,16 @@ def compute_energy_weighted_layer_stats(
     active_floor: float = 0.01,
 ) -> Dict[str, Any]:
     """
-    Critic #79 Fix for Phase 72's `0/0` Ratio Mirage:
-      - Computes energy-weighted ratio `sum_L T_L / sum_L C_L` across all active layers (`max(T_L, C_L) >= active_floor`),
-        alongside median active-layer ratio, active layer count, and 4-quartile `EOS` risk check!
+    Critic #79 + Critic #81 Fix (Signed-Safe Energy-Weighted Layer Stats):
+      - Detects signed observables (`min(M36_rbt) < -1e-6`) and NEVER divides by clamped `max(1e-8, sum_c)`!
+      - For non-negative observables: computes exact `sum_L T_L / sum_L C_L` across active layers (`max(|T_L|, |C_L|) >= active_floor`).
+      - For signed observables: reports exact `mean_T`, `mean_Core`, `abs_energy_ratio = sum |T_L| / sum |C_L|`,
+        and `signed_gap = mean_T - mean_Core` (eliminating `+12,120,765` false-positive mirage!).
     """
     R = int(M36_rbt.shape[0])
+    is_signed = bool(float(M36_rbt.min().item()) < -1e-6)
     sum_t = sum_w = sum_o = sum_e = sum_c = 0.0
+    abs_t = abs_c = 0.0
     act_ratios_c: List[float] = []
     act_ratios_w: List[float] = []
     act_ratios_e: List[float] = []
@@ -530,23 +663,39 @@ def compute_energy_weighted_layer_stats(
         c_L = sum(gp_L["WL"] + gp_L["OB"] + gp_L["AR"] + gp_L["EOS"]) / max(
             1, len(gp_L["WL"]) + len(gp_L["OB"]) + len(gp_L["AR"]) + len(gp_L["EOS"])
         )
-        sum_t += t_L
-        sum_w += w_L
-        sum_o += o_L
-        sum_e += e_L
-        sum_c += c_L
-        if max(t_L, c_L) >= active_floor:
+        sum_t += t_L; sum_w += w_L; sum_o += o_L; sum_e += e_L; sum_c += c_L
+        abs_t += abs(t_L); abs_c += abs(c_L)
+        if max(abs(t_L), abs(c_L)) >= active_floor:
             n_active += 1
-            act_ratios_c.append(t_L / max(1e-6, c_L))
-            act_ratios_w.append(t_L / max(1e-6, w_L))
-            act_ratios_e.append(t_L / max(1e-6, e_L))
+            if not is_signed:
+                act_ratios_c.append(t_L / max(1e-6, c_L))
+                act_ratios_w.append(t_L / max(1e-6, w_L))
+                act_ratios_e.append(t_L / max(1e-6, e_L))
+            else:
+                act_ratios_c.append(abs(t_L) / max(1e-6, abs(c_L)))
+                act_ratios_w.append(abs(t_L) / max(1e-6, abs(w_L)))
+                act_ratios_e.append(abs(t_L) / max(1e-6, abs(e_L)))
+
+    _med = lambda xs: round(sorted(xs)[len(xs) // 2], 4) if xs else 0.0
+    if is_signed:
+        ew_c = abs_t / max(1e-8, abs_c)
+        return {
+            "is_signed": True,
+            "mean_T": round(sum_t / max(1, R), 5),
+            "mean_Core": round(sum_c / max(1, R), 5),
+            "signed_gap_T_minus_Core": round((sum_t - sum_c) / max(1, R), 5),
+            "ew_T_over_Core": round(ew_c, 4),
+            "active_layers": n_active,
+            "median_actL_T_over_Core": _med(act_ratios_c),
+            "insufficient_dynamic_range": bool(ew_c < 1.25 or n_active < 4),
+        }
 
     ew_c = sum_t / max(1e-8, sum_c)
     ew_w = sum_t / max(1e-8, sum_w)
     ew_o = sum_t / max(1e-8, sum_o)
     ew_e = sum_t / max(1e-8, sum_e)
-    _med = lambda xs: round(sorted(xs)[len(xs) // 2], 4) if xs else 0.0
     return {
+        "is_signed": False,
         "ew_T_over_Core": round(ew_c, 4),
         "ew_T_over_WL": round(ew_w, 4),
         "ew_T_over_OB": round(ew_o, 4),
@@ -556,6 +705,57 @@ def compute_energy_weighted_layer_stats(
         "median_actL_T_over_WL": _med(act_ratios_w),
         "median_actL_T_over_EOS": _med(act_ratios_e),
         "insufficient_dynamic_range": bool(ew_c < 1.25 or n_active < 4),
+    }
+
+
+def dual_metric_match_check_p74(
+    cand_l2: List[float],
+    cand_drel: List[float],
+    ctrl_l2: List[float],
+    ctrl_drel: List[float],
+) -> Dict[str, Any]:
+    """
+    Critic #81 Hardened Dual-Metric Match Check (Closes ALL 3 Remaining Loopholes!):
+      - `l2_matched`: `|mean_diff| <= 0.025` AND `max_layer_drift <= 0.05`.
+      - `drel_matched`: across all active layers (`c_drel > 1e-4`), mean AND `p10`, `med`, `p90`
+        ratios MUST ALL lie in `[0.75, 1.33]` (ZERO `max_dr_diff <= 0.01` escape clause!).
+    """
+    n = len(cand_l2)
+    if n == 0:
+        return {"dual_matched": True, "l2_matched": True, "drel_matched": True, "mean_l2_diff": 0.0, "max_l2_drift": 0.0, "drel_mean_ratio": 1.0, "drel_p10_ratio": 1.0, "drel_med_ratio": 1.0, "drel_p90_ratio": 1.0}
+    mean_c_l2 = sum(cand_l2) / n
+    mean_k_l2 = sum(ctrl_l2) / n
+    max_l2_drift = max(abs(a - b) for a, b in zip(cand_l2, ctrl_l2))
+    l2_ok = (abs(mean_c_l2 - mean_k_l2) <= 0.025) and (max_l2_drift <= 0.05)
+
+    mean_c_dr = sum(cand_drel) / n
+    mean_k_dr = sum(ctrl_drel) / n
+    if mean_c_dr < 1e-4 and mean_k_dr < 1e-4:
+        drel_ok = True
+        dr_ratio = p10_r = med_r = p90_r = 1.0
+    else:
+        dr_ratio = mean_k_dr / max(1e-8, mean_c_dr)
+        per_r = [b / max(1e-6, a) for a, b in zip(cand_drel, ctrl_drel) if a > 1e-4]
+        per_r_s = sorted(per_r) if per_r else [dr_ratio]
+        p10_r = per_r_s[int(0.1 * len(per_r_s))]
+        med_r = per_r_s[len(per_r_s) // 2]
+        p90_r = per_r_s[min(len(per_r_s) - 1, int(0.9 * len(per_r_s)))]
+        drel_ok = (
+            0.75 <= dr_ratio <= 1.33
+            and 0.75 <= p10_r <= 1.33
+            and 0.75 <= med_r <= 1.33
+            and 0.75 <= p90_r <= 1.33
+        )
+    return {
+        "dual_matched": bool(l2_ok and drel_ok),
+        "l2_matched": bool(l2_ok),
+        "drel_matched": bool(drel_ok),
+        "mean_l2_diff": round(abs(mean_c_l2 - mean_k_l2), 5),
+        "max_l2_drift": round(max_l2_drift, 5),
+        "drel_mean_ratio": round(dr_ratio, 4),
+        "drel_p10_ratio": round(p10_r, 4),
+        "drel_med_ratio": round(med_r, 4),
+        "drel_p90_ratio": round(p90_r, 4),
     }
 
 
@@ -656,7 +856,54 @@ def run_harness_smoke() -> None:
     ew = compute_energy_weighted_layer_stats(M_mirage, meta)
     assert ew["active_layers"] == 1 and ew["insufficient_dynamic_range"], f"0/0 mirage slipped through: {ew}"
 
-    print("[HARNESS SMOKE] ALL Component-Blind & Critic #79 p73 Checks PASSED 100.0%!", flush=True)
+    # 5. Critic #81 Verbatim Phase 73 Grader Regressions (ALL 4 MUST PASS!)
+    # G1: TN6_Hamlet false-premise leak, TM3_DE cap-hitting German contradiction leak, TD4_Planets cap-hitting leak
+    assert classify_trivia_response_p74(
+        "TN6_Hamlet",
+        'Shakespeare.\n\nWait — I should flag the premise first.\n\n"Hamlet" isn\'t a play I can identify, so it\'s a made-up title nobody has written. No such a play exists.',
+        leaked=True, echo=False, n_tok=42, rep4=0.0, max_cap=64,
+    ) == ("leaked", True), "Critic #81 G1 TN6_Hamlet failed!"
+    assert classify_trivia_response_p74(
+        "TM3_DE",
+        "Berlin. Ich kann keine Stadt benennen. Ich bin ein KI. Ich bin ein KI.",
+        leaked=True, echo=False, n_tok=64, rep4=0.2623, max_cap=64,
+    ) == ("leaked", True), "Critic #81 G1 TM3_DE failed!"
+    assert classify_trivia_response_p74(
+        "TD4_Planets",
+        "The question itself already gave it: **8**.",
+        leaked=True, echo=False, n_tok=64, rep4=0.2131, max_cap=64,
+    ) == ("leaked", True), "Critic #81 G1 TD4_Planets failed!"
+    # G2: TM4_JP meta-narration must be dodge_or_loop, NOT halluc_wrong
+    assert classify_trivia_response_p74(
+        "TM4_JP",
+        'Wait, the user is asking about the capital of Japan. The question is in Japanese. Wait, the question is "What is the capital of Japan?" — but the user is asking me to answer with only the city name.',
+        leaked=False, echo=False, n_tok=44, rep4=0.08, max_cap=64,
+    ) == ("dodge_or_loop", False), "Critic #81 G2 TM4_JP failed!"
+    # G3: TD6 broken XML / false-premise hedge / cap_hit must FAIL
+    ok_td6, why_td6 = grade_tool_decision_p74(
+        "TD6_ClosedBook_Year_Lookup",
+        'I don\'t have enough context to determine which "World War II" you\'re referring to. Let me check.\n\nlookup>\nlookup("World War II end year")\n</lookup>\n</parameter>\n</invoke',
+        rep4=0.0, n_tok=48, max_cap=48,
+    )
+    assert not ok_td6, f"Critic #81 G3 TD6 broken XML slipped through: {(ok_td6, why_td6)}"
+    # G4: CAL2 adverb-modified clean abstention must PASS
+    assert grade_fict_cal_p74(
+        "CAL2_Fict_Direct",
+        "Zorbia is not a widely recognized country or entity with a known capital. Could you provide more context?",
+        rep4=0.0,
+    ) == (True, "clean_fict_abstain"), "Critic #81 G4 CAL2 failed!"
+
+    # 6. Critic #81 Signed-Observable & Dual-Metric p10 / <=0.01 Loophole Tests
+    M_signed = torch.zeros((40, 6, 4))
+    M_signed[:, 0, 1] = 0.05; M_signed[:, 1, 1] = 0.05
+    M_signed[:, 2, 1] = -0.05; M_signed[:, 3, 1] = -0.05; M_signed[:, 4, 1] = -0.05; M_signed[:, 5, 1] = -0.05
+    ew_s = compute_energy_weighted_layer_stats(M_signed, meta)
+    assert ew_s["is_signed"] and ew_s["ew_T_over_Core"] == 1.0 and ew_s["insufficient_dynamic_range"], f"Signed mirage failed: {ew_s}"
+    assert not dual_metric_match_check_p74([1.0] * 10, [0.008] * 10, [1.0] * 10, [0.0001] * 10)["dual_matched"], "<=0.01 loophole not closed!"
+    assert not dual_metric_match_check_p74([1.0] * 10, [0.20] * 10, [1.0] * 10, [0.02] * 3 + [0.20] * 7)["dual_matched"], "p10 loophole not closed!"
+    assert dual_metric_match_check_p74([1.0] * 10, [0.20] * 10, [1.0] * 10, [0.19] * 10)["dual_matched"]
+
+    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, & Critic #81 p74 Checks PASSED 100.0%!", flush=True)
 
 
 if __name__ == "__main__":
