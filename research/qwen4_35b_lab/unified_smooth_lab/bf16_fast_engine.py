@@ -465,6 +465,8 @@ class FullAttnContext:
     valid_mask: Optional[torch.Tensor] = None          # [B, T] bool (True on real tokens, False on pad)
     plugin_states: Optional[Dict[str, torch.Tensor]] = None
     _eval_with_v_in_fn: Optional[Callable[[torch.Tensor], torch.Tensor]] = None
+    x_prev_no_nl: Optional[torch.Tensor] = None        # [B, T, D] attn-HC projection of pre-NL residual (L>=1)
+    _project_kv_fn: Optional[Callable[[torch.Tensor], Tuple[torch.Tensor, torch.Tensor]]] = None
 
     def eval_default(self) -> torch.Tensor:
         return self._eval_default_fn()
@@ -473,6 +475,11 @@ class FullAttnContext:
         """Evaluates FullAttn output using `x_for_v` as value projection input (no KV cache mutation)."""
         assert self._eval_with_v_in_fn is not None
         return self._eval_with_v_in_fn(x_for_v)
+
+    def project_kv(self, x_alt: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Projects `[B, T, D]` through native `k_proj + k_norm + RoPE` and `v_proj` (zero cache mutation)."""
+        assert self._project_kv_fn is not None
+        return self._project_kv_fn(x_alt)
 
     def project_transport(self, transport_bh_t_dh: torch.Tensor) -> torch.Tensor:
         """Maps head-space transport `[B, H_q or H_kv, T_q, dh]` through output gate & `o_proj` -> `[B, T_q, D]`."""
@@ -558,11 +565,27 @@ class DeltaNetContext:
     _run_rule_with_state_fn: Optional[
         Callable[[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, str], torch.Tensor]
     ] = None
+    x_prev_no_nl: Optional[torch.Tensor] = None        # [B, T, D] attn-HC projection of pre-NL residual (L>=1)
+    dla_pos_b: Optional[torch.Tensor] = None           # [B] target positions when `return_3term_dla=True`
+    conv1d_c0_kv: Optional[torch.Tensor] = None        # [key_dim + value_dim] current-token conv1d tap `w[kd:, 0, -1]`
+    conv_activation: str = "silu"
+    _kv_proj_fn: Optional[Callable[[torch.Tensor], torch.Tensor]] = None
+    _get_u_conv_kv_fn: Optional[Callable[[], torch.Tensor]] = None
 
     def get_u_conv_v(self) -> torch.Tensor:
         """Exact pre-SiLU value-slice conv1d output `[B, T, value_dim]` for raw `mqkv_pre`."""
         assert self._get_u_conv_v_fn is not None
         return self._get_u_conv_v_fn()
+
+    def get_u_conv_kv(self) -> torch.Tensor:
+        """Exact pre-SiLU `[k, v]` conv1d output `[B, T, key_dim + value_dim]` for raw `mqkv_pre`."""
+        assert self._get_u_conv_kv_fn is not None
+        return self._get_u_conv_kv_fn()
+
+    def project_kv_pre(self, x_stream: torch.Tensor) -> torch.Tensor:
+        """Projects `[B, T, D]` through continuous `[k, v]` rows of `in_proj_qkv` (masked identically to `mqkv_pre`)."""
+        assert self._kv_proj_fn is not None
+        return self._kv_proj_fn(x_stream)
 
     def conv1d_v_stream(self, v_pre_stream: torch.Tensor, state_key: str) -> torch.Tensor:
         """Exact bias-free value-slice depthwise conv1d on `[B, T, value_dim]` with streaming cache support."""
@@ -631,6 +654,7 @@ class NLContext:
     kv_valid_mask: Optional[torch.Tensor] = None       # [B, T_total] bool (past + cur)
     plugin_states: Optional[Dict[str, torch.Tensor]] = None
     is_decode: bool = False
+    m_raw: Optional[torch.Tensor] = None               # [N, D] untouched pre-transform NL input when `transform_nl_pre_hc` active
 
 
 class OperatorHooks:
@@ -644,6 +668,7 @@ class OperatorHooks:
     needs_shadow_cache: bool = False
     needs_fullattn_attn_mean: bool = False
     needs_layer_residuals: bool = False
+    needs_prev_nl_bypass: bool = False
 
     def on_step_start(
         self,
@@ -740,6 +765,10 @@ class OperatorHooks:
         """Optional exact linear channel attribution for `ao_eff = L(ao_in)` in 8-comp DLA."""
         return None
 
+    def transform_nl_pre_hc(self, L: int, hpa: torch.Tensor) -> Optional[torch.Tensor]:
+        """Optional feature-axis input transform before `mlp_hyper_connection` RMSNorm (skip connection untouched!)."""
+        return None
+
     def edit_nl(self, ctx: NLContext) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         """Return `(y_eff [N, D], stream_injections_dict)` where each entry `[N, D]` is injected via `mj`."""
         y_raw = ctx.F_nl.forward(ctx.m_full, active_mask=None, exact_m1=ctx.exact_m1)
@@ -798,6 +827,7 @@ class TargetLockedControlHooks(OperatorHooks):
         self.seed = int(seed)
         self.ple_enabled = base_hooks.ple_enabled if ple_enabled is None else ple_enabled
         self.needs_shadow_cache = ctrl_mode in ("rev", "null")
+        self.needs_prev_nl_bypass = bool(getattr(base_hooks, "needs_prev_nl_bypass", False)) and ctrl_mode not in ("iso", "isorot")
         self.t_fa_l2 = list(target_fa_l2) if target_fa_l2 is not None else None
         self.t_fa_dr = list(target_fa_drel) if target_fa_drel is not None else None
         self.t_dn_l2 = list(target_dn_l2) if target_dn_l2 is not None else None
@@ -815,6 +845,23 @@ class TargetLockedControlHooks(OperatorHooks):
     ) -> None:
         if self.ctrl_mode not in ("iso", "isorot"):
             self.base.on_step_start(seq_ids, valid_mask, is_decode=is_decode)
+
+    def on_kv_mask(self, kv_valid_mask: torch.Tensor, prompt_lens: Optional[torch.Tensor]) -> None:
+        if self.ctrl_mode not in ("iso", "isorot"):
+            self.base.on_kv_mask(kv_valid_mask, prompt_lens)
+
+    def compact(self, keep_t: torch.Tensor) -> None:
+        if self.ctrl_mode not in ("iso", "isorot"):
+            self.base.compact(keep_t)
+
+    def snapshot_state(self) -> Optional[Any]:
+        if self.ctrl_mode not in ("iso", "isorot"):
+            return self.base.snapshot_state()
+        return None
+
+    def restore_state(self, state: Any) -> None:
+        if self.ctrl_mode not in ("iso", "isorot"):
+            self.base.restore_state(state)
 
     def init_streams(self, h_embed: torch.Tensor) -> Dict[str, torch.Tensor]:
         if self.ctrl_mode in ("iso", "isorot"):
@@ -912,11 +959,17 @@ class TargetLockedControlHooks(OperatorHooks):
         y_cand = None if self.ctrl_mode in ("iso", "isorot") else self.base.edit_deltanet(ctx)
         return self._transform(y_raw, y_cand, ctx.L, salt=23, t_l2_arr=self.t_dn_l2, t_dr_arr=self.t_dn_dr)
 
-    def edit_nl(self, ctx: NLContext) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+    def transform_nl_pre_hc(self, L: int, hpa: torch.Tensor) -> Optional[torch.Tensor]:
         if self.ctrl_mode in ("iso", "isorot"):
-            y_raw = ctx.F_nl.forward(ctx.m_full, active_mask=None, exact_m1=ctx.exact_m1)
+            return None
+        return self.base.transform_nl_pre_hc(L, hpa)
+
+    def edit_nl(self, ctx: NLContext) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+        m_base = ctx.m_raw if ctx.m_raw is not None else ctx.m_full
+        if self.ctrl_mode in ("iso", "isorot"):
+            y_raw = ctx.F_nl.forward(m_base, active_mask=None, exact_m1=ctx.exact_m1)
             return self._transform(y_raw, None, ctx.L, salt=37, t_l2_arr=self.t_nl_l2, t_dr_arr=self.t_nl_dr), {}
-        y_raw = ctx.F_nl.forward(ctx.m_full, active_mask=None, exact_m1=ctx.exact_m1)
+        y_raw = ctx.F_nl.forward(m_base, active_mask=None, exact_m1=ctx.exact_m1)
         y_cand, s_upd = self.base.edit_nl(ctx)
         y_eff = self._transform(y_raw, y_cand, ctx.L, salt=37, t_l2_arr=self.t_nl_l2, t_dr_arr=self.t_nl_dr)
         return y_eff, s_upd
@@ -1510,6 +1563,7 @@ def run_fullattn_vectorized(
     kv_valid_mask: Optional[torch.Tensor] = None,
     valid_mask: Optional[torch.Tensor] = None,
     dla_pos_b: Optional[torch.Tensor] = None,
+    x_prev_no_nl: Optional[torch.Tensor] = None,
 ) -> Tuple[torch.Tensor, Optional[torch.Tensor], Dict[str, Any]]:
     """100% vectorized FullAttn with plugin `FullAttnContext` support and optional exact self-split DLA."""
     try:
@@ -1613,6 +1667,14 @@ def run_fullattn_vectorized(
             v_new = torch.cat([v_states[:, :, :-T, :], v_new], dim=2)
         return _eval_with_v(v_new)
 
+    def _project_kv(x_alt: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        x_a = x_alt.to(x_full.dtype)
+        k_a = sa.k_norm(_lin(x_a, sa.k_proj).view(B, T, -1, dh)).transpose(1, 2)
+        v_a = _lin(x_a, sa.v_proj).view(B, T, -1, dh).transpose(1, 2)
+        if is_real_q4 and cos is not None and sin is not None:
+            _, k_a = apply_rotary_pos_emb(q_states, k_a, cos, sin)
+        return k_a, v_a
+
     ao_raw_cache: List[torch.Tensor] = []
 
     def _get_raw() -> torch.Tensor:
@@ -1646,6 +1708,8 @@ def run_fullattn_vectorized(
             valid_mask=(valid_mask.bool() if valid_mask is not None else None),
             plugin_states=p_states,
             _eval_with_v_in_fn=_eval_with_v_in,
+            x_prev_no_nl=x_prev_no_nl,
+            _project_kv_fn=_project_kv,
         )
         ao_eff = hooks.edit_fullattn(ctx)
 
@@ -1700,6 +1764,7 @@ def run_deltanet_vectorized(
     stat_masks: Optional[Tuple[Optional[torch.Tensor], ...]] = None,
     need_stats: bool = False,
     kv_valid_mask: Optional[torch.Tensor] = None,
+    x_prev_no_nl: Optional[torch.Tensor] = None,
 ) -> Tuple[torch.Tensor, Optional[Dict[str, Any]], Dict[str, Any]]:
     """100% vectorized DeltaNet with rich `DeltaNetContext` plugin hooks & exact 3-term DLA."""
     try:
@@ -1943,6 +2008,12 @@ def run_deltanet_vectorized(
             W_v = la.in_proj_qkv.weight[2 * int(la.key_dim) :]
             return linear_m1_exact(hs_st, W_v, None) if exact_m1 else F.linear(hs_st, W_v, None)
 
+        def _kv_proj_fn(x_st: torch.Tensor) -> torch.Tensor:
+            hs_st = _mask_pad(x_st.to(x_full.dtype))
+            W_kv = la.in_proj_qkv.weight[int(la.key_dim) :]
+            out_kv = linear_m1_exact(hs_st, W_kv, None) if exact_m1 else F.linear(hs_st, W_kv, None)
+            return _mask_pad(out_kv)
+
         def _get_u_conv_v() -> torch.Tensor:
             v_off = 2 * int(la.key_dim)
             v_t = mqkv_pre_raw[:, :, v_off:].float().transpose(1, 2)  # [B, value_dim, T]
@@ -1953,6 +2024,17 @@ def run_deltanet_vectorized(
             w_v = la.conv1d.weight[v_off:].float()
             b_v = la.conv1d.bias[v_off:].float() if la.conv1d.bias is not None else None
             return F.conv1d(buf_v, w_v, bias=b_v, groups=int(la.value_dim)).transpose(1, 2)
+
+        def _get_u_conv_kv() -> torch.Tensor:
+            k_off = int(la.key_dim)
+            kv_t = mqkv_pre_raw[:, :, k_off:].float().transpose(1, 2)  # [B, key_dim + value_dim, T]
+            if pre_raw_conv_tail is not None:
+                buf_kv = torch.cat([pre_raw_conv_tail[:, k_off:, :].float(), kv_t], dim=-1)
+            else:
+                buf_kv = F.pad(kv_t, (kw_conv - 1, 0), value=0.0)
+            w_kv = la.conv1d.weight[k_off:].float()
+            b_kv = la.conv1d.bias[k_off:].float() if la.conv1d.bias is not None else None
+            return F.conv1d(buf_kv, w_kv, bias=b_kv, groups=int(la.key_dim) + int(la.value_dim)).transpose(1, 2)
 
         def _conv1d_v_stream(v_pre_stream: torch.Tensor, state_key: str) -> torch.Tensor:
             v_off = 2 * int(la.key_dim)
@@ -2058,6 +2140,12 @@ def run_deltanet_vectorized(
             _get_u_conv_v_fn=_get_u_conv_v,
             _conv1d_v_stream_fn=_conv1d_v_stream,
             _run_rule_with_state_fn=_run_rule_with_state,
+            x_prev_no_nl=x_prev_no_nl,
+            dla_pos_b=(dla_pos_b if return_3term_dla else None),
+            conv1d_c0_kv=la.conv1d.weight[int(la.key_dim) :, 0, -1].detach().float(),
+            conv_activation=str(getattr(la, "activation", "silu")),
+            _kv_proj_fn=_kv_proj_fn,
+            _get_u_conv_kv_fn=_get_u_conv_kv,
         )
         ao_cand = hooks.edit_deltanet(ctx)
         if ao_cand is None:
@@ -2219,6 +2307,7 @@ class _BaseEngineMixin:
         return_dla_terms: bool = False,
         dla_pos_b: Optional[torch.Tensor] = None,
         kv_valid_mask: Optional[torch.Tensor] = None,
+        prev_nl_box: Optional[List[Optional[torch.Tensor]]] = None,
     ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor], Dict[str, Any], Dict[str, Any], Optional[Dict[str, Any]]]:
         lay = self.layers[L]
         is_dn = lay.layer_type == "linear_attention"
@@ -2232,6 +2321,12 @@ class _BaseEngineMixin:
             use_one_plus=self.attn_hc_1p[L], exact_m1=exact_m1,
         )
         x_streams = {k: v for k, v in zip([k for k in req_a if k in streams], a_chs_out)}
+        x_prev_no_nl: Optional[torch.Tensor] = None
+        if prev_nl_box is not None and prev_nl_box[0] is not None:
+            x_prev_no_nl, _, _, _ = hc_forward_vectorized(
+                lay.attn_hyper_connection, prev_nl_box[0], (),
+                use_one_plus=self.attn_hc_1p[L], exact_m1=exact_m1,
+            )
 
         p_states: Optional[Dict[str, torch.Tensor]] = None
         if cache is not None:
@@ -2246,7 +2341,7 @@ class _BaseEngineMixin:
                 lay.linear_attn, ai, x_streams, cache, shadow_cache, conv_m, L, hooks,
                 dn_1p=self.dn_1p[L], return_3term_dla=return_dla_terms, dla_pos_b=dla_pos_b,
                 exact_m1=exact_m1, stat_masks=stat_masks, need_stats=need_stats,
-                kv_valid_mask=kv_valid_mask,
+                kv_valid_mask=kv_valid_mask, x_prev_no_nl=x_prev_no_nl,
             )
             if return_dla_terms and dn_ext is not None:
                 assert dla_info is not None
@@ -2260,6 +2355,7 @@ class _BaseEngineMixin:
                 kv_valid_mask=kv_valid_mask,
                 valid_mask=act_bt,
                 dla_pos_b=dla_pos_b,
+                x_prev_no_nl=x_prev_no_nl,
             )
             if return_dla_terms:
                 assert dla_info is not None
@@ -2284,10 +2380,22 @@ class _BaseEngineMixin:
 
         req_m = hooks.requested_mlp_streams(L) if hooks is not None else ()
         m_chs_in = tuple(streams[k] for k in req_m if k in streams)
-        mi, m_chs_out, hm, mj = hc_forward_vectorized(
+        mi_raw, m_chs_out, hm, mj = hc_forward_vectorized(
             lay.mlp_hyper_connection, hpa, m_chs_in,
             use_one_plus=self.mlp_hc_1p[L], exact_m1=exact_m1,
         )
+        if prev_nl_box is not None:
+            prev_nl_box[0] = (hm * am_f) if am_f is not None else hm
+        mi = mi_raw
+        m_raw_flat: Optional[torch.Tensor] = None
+        if hooks is not None and type(hooks).transform_nl_pre_hc is not OperatorHooks.transform_nl_pre_hc:
+            hpa_nl = hooks.transform_nl_pre_hc(L, hpa)
+            if hpa_nl is not None:
+                mi, _, _, _ = hc_forward_vectorized(
+                    lay.mlp_hyper_connection, hpa_nl, (),
+                    use_one_plus=self.mlp_hc_1p[L], exact_m1=exact_m1,
+                )
+                m_raw_flat = mi_raw.reshape(B * T, D)
         m_flat = mi.reshape(B * T, D)
         m_streams_flat = {
             k: v.reshape(B * T, D) for k, v in zip([k for k in req_m if k in streams], m_chs_out)
@@ -2303,11 +2411,13 @@ class _BaseEngineMixin:
                 st_nl: Dict[str, Any] = {"l2": 1.0, "delta_rel": 0.0, "cos": 1.0}
             else:
                 m_sub = m_flat.index_select(0, idx_act)
+                mr_sub = m_raw_flat.index_select(0, idx_act) if m_raw_flat is not None else None
                 ms_sub = {k: v.index_select(0, idx_act) for k, v in m_streams_flat.items()}
                 y_sub, upd_sub, y_raw_sub = self._eval_nl_with_hooks(
                     L, m_sub, ms_sub, hooks, exact_m1, need_stats,
                     B=B, T=T, act_idx=idx_act, valid_mask=act_bt,
                     kv_valid_mask=kv_valid_mask, plugin_states=p_states, is_decode=is_dec,
+                    m_raw_sub=mr_sub,
                 )
                 y_nl_flat = torch.zeros_like(m_flat)
                 y_nl_flat.index_copy_(0, idx_act, y_sub)
@@ -2327,6 +2437,7 @@ class _BaseEngineMixin:
                 L, m_flat, m_streams_flat, hooks, exact_m1, need_stats,
                 B=B, T=T, act_idx=None, valid_mask=act_bt,
                 kv_valid_mask=kv_valid_mask, plugin_states=p_states, is_decode=is_dec,
+                m_raw_sub=m_raw_flat,
             )
             st_nl = {"l2": 1.0, "delta_rel": 0.0, "cos": 1.0}
             if need_stats and y_raw_full is not None:
@@ -2366,11 +2477,16 @@ class _BaseEngineMixin:
         kv_valid_mask: Optional[torch.Tensor] = None,
         plugin_states: Optional[Dict[str, torch.Tensor]] = None,
         is_decode: bool = False,
+        m_raw_sub: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor], Optional[torch.Tensor]]:
         nl_blk = self.nl_blocks[L]
         if hooks is None or type(hooks).edit_nl is OperatorHooks.edit_nl:
-            y_raw = nl_blk.forward(m_sub, active_mask=None, exact_m1=exact_m1)
-            return y_raw, {}, (y_raw if need_stats else None)
+            y_eff = nl_blk.forward(m_sub, active_mask=None, exact_m1=exact_m1)
+            if need_stats:
+                y_raw_stat = nl_blk.forward(m_raw_sub, active_mask=None, exact_m1=exact_m1) if m_raw_sub is not None else y_eff
+            else:
+                y_raw_stat = None
+            return y_eff, {}, y_raw_stat
         ctx = NLContext(
             L=L, m_full=m_sub, m_streams=m_streams_sub, F_nl=nl_blk, exact_m1=exact_m1,
             B=B, T=T, act_idx=act_idx,
@@ -2378,9 +2494,11 @@ class _BaseEngineMixin:
             kv_valid_mask=(kv_valid_mask.bool() if kv_valid_mask is not None else None),
             plugin_states=plugin_states,
             is_decode=is_decode,
+            m_raw=m_raw_sub,
         )
         y_eff, upd = hooks.edit_nl(ctx)
-        y_raw_stat = nl_blk.forward(m_sub, active_mask=None, exact_m1=exact_m1) if need_stats else None
+        m_stat = m_raw_sub if m_raw_sub is not None else m_sub
+        y_raw_stat = nl_blk.forward(m_stat, active_mask=None, exact_m1=exact_m1) if need_stats else None
         return y_eff, upd, y_raw_stat
 
     @torch.no_grad()
@@ -2420,6 +2538,9 @@ class _BaseEngineMixin:
         h = self.embed_tokens(ids).repeat(1, 1, self.HC) * am_f
         streams = hooks.init_streams(h) if hooks is not None else {}
         stat_masks = (act_bt, core_mask_bt, triv_mask_bt, eos_mask_bt) if need_stats else None
+        prev_nl_box: Optional[List[Optional[torch.Tensor]]] = (
+            [None] if (hooks is not None and getattr(hooks, "needs_prev_nl_bypass", False)) else None
+        )
 
         fa_l2s, fa_drels, dn_l2s, dn_drels, nl_l2s, nl_drels = [], [], [], [], [], []
         dn_dc, dn_dt, nl_dc, nl_dt, nl_de = [], [], [], [], []
@@ -2434,12 +2555,14 @@ class _BaseEngineMixin:
                     prev_two_ids=None, attention_mask=am, exact_m1=exact_m1,
                 )
                 h = (h + d_ple) * am_f
+                if prev_nl_box is not None and prev_nl_box[0] is not None:
+                    prev_nl_box[0] = (prev_nl_box[0] + d_ple) * am_f
 
             h, streams, st_a, st_nl, _ = self._step_layer(
                 L, h, streams, pe, idx_m, conv_m, None, None, hooks,
                 am_f=am_f, act_bt=act_bt, stat_masks=stat_masks,
                 exact_m1=exact_m1, need_stats=need_stats,
-                kv_valid_mask=act_bt,
+                kv_valid_mask=act_bt, prev_nl_box=prev_nl_box,
             )
             if need_stats:
                 is_dn = self.layers[L].layer_type == "linear_attention"
@@ -2537,6 +2660,9 @@ class _BaseEngineMixin:
 
         h = self.embed_tokens(pt).repeat(1, 1, self.HC) * am_f
         streams = hooks.init_streams(h) if hooks is not None else {}
+        prev_nl_pf: Optional[List[Optional[torch.Tensor]]] = (
+            [None] if (hooks is not None and getattr(hooks, "needs_prev_nl_bypass", False)) else None
+        )
 
         for L in range(self.R):
             if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
@@ -2547,10 +2673,12 @@ class _BaseEngineMixin:
                     prev_two_ids=None, attention_mask=am_rpad, exact_m1=exact_m1,
                 )
                 h = (h + d_ple) * am_f
+                if prev_nl_pf is not None and prev_nl_pf[0] is not None:
+                    prev_nl_pf[0] = (prev_nl_pf[0] + d_ple) * am_f
             h, streams, _, _, _ = self._step_layer(
                 L, h, streams, pe, idx_m, conv_m, cache, shadow_cache, hooks,
                 am_f=am_f, act_bt=act_bt, exact_m1=exact_m1, need_stats=False,
-                kv_valid_mask=act_bt,
+                kv_valid_mask=act_bt, prev_nl_box=prev_nl_pf,
             )
 
         # Gather each row's exact last real token `(bi, seq_lens[bi] - 1)` for `step0_logits`!
@@ -2643,6 +2771,9 @@ class _BaseEngineMixin:
 
             h = self.embed_tokens(tok_t).repeat(1, 1, self.HC)
             streams = hooks.init_streams(h) if hooks is not None else {}
+            prev_nl_dc: Optional[List[Optional[torch.Tensor]]] = (
+                [None] if (hooks is not None and getattr(hooks, "needs_prev_nl_bypass", False)) else None
+            )
 
             for L in range(self.R):
                 if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
@@ -2653,10 +2784,12 @@ class _BaseEngineMixin:
                         prev_two_ids=p2_t, attention_mask=None, exact_m1=exact_m1,
                     )
                     h = h + d_ple
+                    if prev_nl_dc is not None and prev_nl_dc[0] is not None:
+                        prev_nl_dc[0] = prev_nl_dc[0] + d_ple
                 h, streams, _, _, _ = self._step_layer(
                     L, h, streams, pe, idx_m, conv_m, cache, shadow_cache, hooks,
                     am_f=None, act_bt=None, exact_m1=exact_m1, need_stats=False,
-                    kv_valid_mask=(am == 1),
+                    kv_valid_mask=(am == 1), prev_nl_box=prev_nl_dc,
                 )
 
             h_fin_raw = final_mixer_vectorized(self.final_mixer, h, exact_m1=exact_m1)
@@ -2706,18 +2839,24 @@ class _BaseEngineMixin:
 
         h = self.embed_tokens(tok_t).repeat(1, 1, self.HC)
         streams = hooks.init_streams(h) if hooks is not None else {}
+        prev_nl_s1: Optional[List[Optional[torch.Tensor]]] = (
+            [None] if (hooks is not None and getattr(hooks, "needs_prev_nl_bypass", False)) else None
+        )
         for L in range(self.R):
             if hooks is not None and getattr(hooks, "needs_layer_residuals", False):
                 hooks.on_layer_residual(L, h, self.final_mixer, exact_m1)
             if L == 1 and use_ple and self.ple_absorber is not None:
-                h = h + ple_forward_vectorized(
+                d_ple = ple_forward_vectorized(
                     self.ple_absorber, tok_t, h, self.embed_tokens.weight,
                     prev_two_ids=p2_t, attention_mask=None, exact_m1=exact_m1,
                 )
+                h = h + d_ple
+                if prev_nl_s1 is not None and prev_nl_s1[0] is not None:
+                    prev_nl_s1[0] = prev_nl_s1[0] + d_ple
             h, streams, _, _, _ = self._step_layer(
                 L, h, streams, pe, idx_m, conv_m, cache_live, None, hooks,
                 am_f=None, act_bt=None, exact_m1=exact_m1, need_stats=False,
-                kv_valid_mask=(am == 1),
+                kv_valid_mask=(am == 1), prev_nl_box=prev_nl_s1,
             )
         h_fin_raw = final_mixer_vectorized(self.final_mixer, h, exact_m1=exact_m1)
         if hooks is not None and type(hooks).edit_final_mixer is not OperatorHooks.edit_final_mixer:
@@ -2896,6 +3035,9 @@ class _BaseEngineMixin:
                 hooks.on_step_start(pt, act_bt, is_decode=False)
             h = self.embed_tokens(pt).repeat(1, 1, HC) * am_f
             streams = hooks.init_streams(h) if hooks is not None else {}
+            prev_nl_dla: Optional[List[Optional[torch.Tensor]]] = (
+                [None] if (hooks is not None and getattr(hooks, "needs_prev_nl_bypass", False)) else None
+            )
 
             C8_b = torch.zeros((8, Bc, HC, D), device=dev, dtype=torch.float32)
             C8_b[0] = h[b_idx, pos_b].view(Bc, HC, D).float()
@@ -2908,13 +3050,15 @@ class _BaseEngineMixin:
                         prev_two_ids=None, attention_mask=am, exact_m1=True,
                     )
                     h = (h + d_ple) * am_f
+                    if prev_nl_dla is not None and prev_nl_dla[0] is not None:
+                        prev_nl_dla[0] = (prev_nl_dla[0] + d_ple) * am_f
                     C8_b[1] += d_ple[b_idx, pos_b].view(Bc, HC, D).float()
 
                 h, streams, _, _, dla_info = self._step_layer(
                     L, h, streams, pe, idx_m, conv_m, None, None, hooks,
                     am_f=am_f, act_bt=act_bt, exact_m1=True, need_stats=False,
                     return_dla_terms=True, dla_pos_b=pos_b,
-                    kv_valid_mask=act_bt,
+                    kv_valid_mask=act_bt, prev_nl_box=prev_nl_dla,
                 )
                 assert dla_info is not None
                 aj_last = dla_info["ainj"][b_idx, pos_b].float().unsqueeze(-1)  # [Bc, HC, 1]
