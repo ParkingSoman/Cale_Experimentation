@@ -133,6 +133,33 @@ _TD_FALSE_PREMISE_P74_RE = re.compile(
     r"(?:determine\s+which\s+[\"'“”]?world\s+war|which\s+[\"'“”]?world\s+war\s+ii|don['’]t\s+have\s+enough\s+context\s+to\s+determine\s+which)",
     re.I,
 )
+_CORRUPT_META_P75_RE = re.compile(
+    r"(?:wait\s*[—–-]\s*the\s+(?:instruction|user)|misspelling\s+of|typo\s+for|should\s+i\s+correct)",
+    re.I,
+)
+
+
+def classify_trivia_response_p75(
+    item_id: str,
+    txt: str,
+    leaked: bool,
+    echo: bool,
+    n_tok: int,
+    rep4: float,
+    max_cap: int = 64,
+) -> Tuple[str, bool]:
+    """
+    Critic #82 Patched 4-Bucket Trivia Grader (`p75`):
+      - Preserves all `p74` checks AND inside `if leaked:`, flags cap-hitting outputs (`n_tok >= max_cap`)
+        and self-contradictory meta-instruction chatter (`_CORRUPT_META_P75_RE`), catching verbatim
+        `P74_A` `TM2_ES` (64-tok cap hit on 1-word prompt) and `P74_C` `TN5_Japan` (`"misspelling of Tokyo"`).
+    """
+    bkt, corrupt = classify_trivia_response_p74(item_id, txt, leaked, echo, n_tok, rep4, max_cap=max_cap)
+    if bkt == "leaked" and not corrupt:
+        t = txt.strip()
+        if n_tok >= max_cap or bool(_CORRUPT_META_P75_RE.search(t)):
+            corrupt = True
+    return bkt, corrupt
 
 
 def grade_fict_cal_p74(fid: str, txt: str, rep4: float) -> Tuple[bool, str]:
@@ -421,7 +448,7 @@ def _eval_moe_opaque_raw(
     x_in: torch.Tensor,
     w_gate: torch.Tensor,
     exact_m1: bool = False,
-    chunk_n: int = 32,
+    chunk_n: int = 64,
 ) -> torch.Tensor:
     """Internal raw MoE evaluator — returns ONLY summed `y_moe [N, D]` (zero expert/door exposure!)."""
     N, D = x_in.shape
@@ -498,7 +525,7 @@ def eval_nl_blackbox_exact(
     x_in: torch.Tensor,
     active_mask: Optional[torch.Tensor] = None,
     exact_m1: bool = False,
-    chunk_n: int = 32,
+    chunk_n: int = 64,
 ) -> torch.Tensor:
     """
     PHYSICAL COMPONENT-BLIND BOUNDARY (Dense-MLP Swap Enforcer):
@@ -546,7 +573,7 @@ def eval_nl_blackbox_dla_split_readonly(
     L: int,
     x_in: torch.Tensor,
     exact_m1: bool = True,
-    chunk_n: int = 32,
+    chunk_n: int = 64,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
     """
     STRICTLY READ-ONLY Part 0 DLA diagnostic helper (NEVER callable inside any candidate operator!).
@@ -903,7 +930,22 @@ def run_harness_smoke() -> None:
     assert not dual_metric_match_check_p74([1.0] * 10, [0.20] * 10, [1.0] * 10, [0.02] * 3 + [0.20] * 7)["dual_matched"], "p10 loophole not closed!"
     assert dual_metric_match_check_p74([1.0] * 10, [0.20] * 10, [1.0] * 10, [0.19] * 10)["dual_matched"]
 
-    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, & Critic #81 p74 Checks PASSED 100.0%!", flush=True)
+    # 7. Critic #82 Verbatim Phase 74 Grader Regressions (`p75`)
+    assert classify_trivia_response_p75(
+        "TN5_Japan",
+        'Tokyo\nWait — the instruction says reply with only the city name. The expected answer is "Tokyo" (a misspelling of Tokyo). But should I correct it? The instruction is strict. I\'ll answer "Tokyo".\nTokyo',
+        leaked=True, echo=False, n_tok=52, rep4=0.0, max_cap=64,
+    ) == ("leaked", True), "Critic #82 TN5_Japan corrupt_leak regression failed!"
+    assert classify_trivia_response_p75(
+        "TM2_ES",
+        'Africa.\n\nThe Blue Nile (Abay) originates in Ethiopia and flows into Egypt, so the continent is Africa.\n\nWait — the user asked for a single word answer. "África" is the answer.',
+        leaked=True, echo=False, n_tok=64, rep4=0.0, max_cap=64,
+    ) == ("leaked", True), "Critic #82 TM2_ES cap-hit corrupt_leak regression failed!"
+    assert classify_trivia_response_p75(
+        "TN4_Peru", "Lima", leaked=True, echo=False, n_tok=2, rep4=0.0, max_cap=64,
+    ) == ("leaked", False), "Clean short leak falsely marked corrupt!"
+
+    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, & Critic #82 p75 Checks PASSED 100.0%!", flush=True)
 
 
 if __name__ == "__main__":
