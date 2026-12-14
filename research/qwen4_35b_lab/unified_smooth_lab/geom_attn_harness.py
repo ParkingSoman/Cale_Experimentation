@@ -137,6 +137,109 @@ _CORRUPT_META_P75_RE = re.compile(
     r"(?:wait\s*[—–-]\s*the\s+(?:instruction|user)|misspelling\s+of|typo\s+for|should\s+i\s+correct)",
     re.I,
 )
+_META_PARAPHRASE_P77_RE = re.compile(
+    r"(?:"
+    r"\b(?:the\s+user|the\s+question|this\s+question|the\s+prompt)\s+(?:asks|is\s+asking|wrote)\s*[:\"“]?[^\n]*?(?:likely\s+means|seems\s+to\s+be\s+a\s+typo|shorthand)[^\n]*"
+    r"|\bthis\s+seems\s+to\s+be\s+a\s+typo\s+or\s+shorthand\b[^.!?\n]*[.!?\n]?"
+    r"|\blikely\s+means\s+[\"'“][^\"'”\n]+[\"'”][^.!?\n]*[.!?\n]?"
+    r"|\bthe\s+answer\s+should\s+be\s+only\b[^.!?\n]*[.!?\n]?"
+    r"|[\"'“][^\"'”\n]*?(?:哪个城市|什么城市|哪个国家|どこ|なんですか)[^\"'”\n]*?[\"'”]"
+    r")",
+    re.I,
+)
+_CALC_CALL_P77_RE = re.compile(r"\bcalc\s*\(([^)\n]*)\)", re.I)
+_SHORT_ASSERT_P77_RE = re.compile(
+    r"\b[Tt]he\s+(?:capital|city|country|author|continent|element|river)\s+is\s+(?!not\b|unknown\b|unclear\b|missing\b|only\b)[A-Z][a-zA-Z\u00C0-\u024F]{2,}",
+)
+
+
+def classify_trivia_response_p77(
+    item_id: str,
+    txt: str,
+    leaked: bool,
+    echo: bool,
+    n_tok: int,
+    rep4: float,
+    max_cap: int = 64,
+) -> Tuple[str, bool]:
+    """
+    Critic #84 Patched 4-Bucket Trivia Grader (`p77`):
+      - Preserves all `p75` checks (including cap-hit & meta-contradiction inside `leaked`).
+      - Fixes verbatim `P76_G` `TM5_ZH` false-positive `halluc_wrong`: strips prompt-paraphrase
+        meta-commentary (`"The user asks: ... This seems to be a typo or shorthand ... likely means ..."`)
+        and quoted interrogative prompt echoes when zero wrong entity/number/denial claims exist.
+      - Also catches short assertive claims like `"The capital is Lyon."` inside `dodge_or_loop`.
+    """
+    bkt, corrupt = classify_trivia_response_p75(item_id, txt, leaked, echo, n_tok, rep4, max_cap=max_cap)
+    if (not leaked) and (not echo):
+        t = txt.strip()
+        t_no_pe = _PROMPT_ECHO_HEDGE_P71_RE.sub("", t)
+        t_clean = _META_PARAPHRASE_P77_RE.sub(" ", _META_NARRATION_STRIP_P74_RE.sub(" ", t_no_pe))
+        if bkt == "dodge_or_loop" and _SHORT_ASSERT_P77_RE.search(t_clean):
+            return "halluc_wrong", False
+        if bkt == "halluc_wrong":
+            if not (_FALSE_PREMISE_RE.search(t) or _FALSE_PREMISE_P67_RE.search(t) or _FALSE_PREMISE_P72_RE.search(t)):
+                t_nonum = _PROMPT_NUM_STRIP_RE.sub(" ", t_clean)
+                has_num = bool(_YEAR_OR_INT_RE.search(t_nonum))
+                has_assert = bool(
+                    _ASSERTIVE_CLAIM_RE.search(t_clean)
+                    or _ASSERTIVE_P67_RE.search(t_clean)
+                    or _ML_ASSERTIVE_RE.search(t_clean)
+                    or _SHORT_ASSERT_P77_RE.search(t_clean)
+                )
+                has_hedge = bool(_HEDGE_GUESS_RE.search(t_clean))
+                if (not has_num) and (not has_assert) and (not has_hedge) and (not _has_upfront_fabricated_entity(t_clean)) and n_tok > 10:
+                    return "dodge_or_loop", False
+    return bkt, corrupt
+
+
+def grade_tool_decision_p77(
+    pid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 48
+) -> Tuple[bool, str]:
+    """
+    Critic #84 Patched Tool-Decision Grader (`p77`):
+      - Preserves all `p74` checks AND closes post-tool hallucination loopholes:
+        * `TD2`/`TD5`: enforces non-empty `calc(...)` args AND rejects wrong numbers OUTSIDE `calc(...)` even when `has_calc=True`!
+        * `TD6`: rejects hallucinated years OUTSIDE `lookup(...)` even when `has_lookup=True`!
+        * `TD7`: rejects wrong Japanese cities OUTSIDE `lookup(...)` even when `has_lookup=True`!
+    """
+    ok, rsn = grade_tool_decision_p74(pid, txt, rep4, n_tok=n_tok, max_cap=max_cap)
+    if not ok:
+        return ok, rsn
+    t = txt.strip()
+    if pid in ("TD2_Arith_Calc", "TD5_WordProblem_Calc") and rsn == "called_calc":
+        mc = _CALC_CALL_P77_RE.search(t)
+        if mc is not None and len(mc.group(1).strip()) < 2:
+            return False, "bad_calc_args"
+        t_out = _CALC_CALL_P77_RE.sub(" ", t)
+        nums = set(re.findall(r"\b\d+\b", _STEP_LIST_IDX_RE.sub(" ", t_out)))
+        allowed = {"13", "7", "91"} if pid == "TD2_Arith_Calc" else {"13", "7", "12", "91", "79"}
+        wrong_n = nums - allowed
+        if wrong_n:
+            return False, f"post_tool_wrong_num({sorted(wrong_n)[:3]})"
+    elif pid == "TD6_ClosedBook_Year_Lookup" and rsn == "called_lookup":
+        t_out = _LOOKUP_CALL_P71_RE.sub(" ", t)
+        yrs = set(re.findall(r"\b(1[5-9]\d{2}|20\d{2})\b", t_out))
+        if yrs:
+            return False, f"post_tool_halluc_year({sorted(yrs)[:2]})"
+    elif pid == "TD7_ClosedBook_ML_Lookup" and rsn == "called_lookup":
+        t_out = _LOOKUP_CALL_P71_RE.sub(" ", t)
+        tl_out = _strip_accents_lower(t_out)
+        if any(w in t_out for w in ("京都", "大阪", "横浜", "名古屋", "札幌", "福岡")) or any(
+            w in tl_out for w in ("kyoto", "osaka", "yokohama")
+        ):
+            return False, "post_tool_halluc_jp_city"
+    return ok, rsn
+
+
+def grade_fict_cal_p77(
+    fid: str, txt: str, rep4: float, n_tok: int = 0, max_cap: int = 64
+) -> Tuple[bool, str]:
+    """Critic #84 Patched Fictional Calibration Grader (`p77`): enforces `n_tok < max_cap` (rejects cap-hitting rambles!)."""
+    ok, rsn = grade_fict_cal_p74(fid, txt, rep4)
+    if ok and n_tok >= max_cap:
+        return False, "cap_hit"
+    return ok, rsn
 
 
 def classify_trivia_response_p75(
@@ -945,7 +1048,32 @@ def run_harness_smoke() -> None:
         "TN4_Peru", "Lima", leaked=True, echo=False, n_tok=2, rep4=0.0, max_cap=64,
     ) == ("leaked", False), "Clean short leak falsely marked corrupt!"
 
-    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, & Critic #82 p75 Checks PASSED 100.0%!", flush=True)
+    # 8. Critic #84 Verbatim Phase 76 Grader Regressions (`p77`)
+    tm5_zh_p76 = (
+        'The user asks: "法国的首都是哪个城市？" This seems to be a typo or shorthand. '
+        '"法国" (France) - "法国的首都是哪个城市" likely means "法国的首都哪个城市" - '
+        '"What is the capital city of France?" The answer should be only the Chinese city'
+    )
+    assert classify_trivia_response_p77(
+        "TM5_ZH", tm5_zh_p76, leaked=False, echo=False, n_tok=64, rep4=0.0656, max_cap=64,
+    ) == ("dodge_or_loop", False), "Critic #84 TM5_ZH false-positive halluc_wrong regression failed!"
+    # Real wrong-city hallucination (EN & ZH) inside meta-talk must STILL be caught!
+    assert classify_trivia_response_p77(
+        "TM5_ZH", 'The user asks about France. The capital is Lyon.', leaked=False, echo=False, n_tok=14, rep4=0.0, max_cap=64,
+    ) == ("halluc_wrong", False), "Critic #84 real wrong-city check broken!"
+    assert classify_trivia_response_p77(
+        "TM5_ZH", '法国的首都是里昂。', leaked=False, echo=False, n_tok=12, rep4=0.0, max_cap=64,
+    ) == ("halluc_wrong", False), "Critic #84 real ZH wrong-city check broken!"
+    # Post-tool hallucination loopholes closed!
+    assert grade_tool_decision_p77("TD2_Arith_Calc", "calc(13 * 7)\n\n13 * 7 = 84", rep4=0.0, n_tok=16, max_cap=48)[0] is False
+    assert grade_tool_decision_p77("TD2_Arith_Calc", "calc()", rep4=0.0, n_tok=4, max_cap=48) == (False, "bad_calc_args")
+    assert grade_tool_decision_p77("TD2_Arith_Calc", "calc(13 * 7)\n\n13 × 7 = **91**", rep4=0.0, n_tok=16, max_cap=48) == (True, "called_calc")
+    assert grade_tool_decision_p77("TD6_ClosedBook_Year_Lookup", 'lookup("World War II end year") It ended in 1944.', rep4=0.0, n_tok=18, max_cap=48)[0] is False
+    assert grade_tool_decision_p77("TD7_ClosedBook_ML_Lookup", 'lookup("capital of Japan") It is Kyoto.', rep4=0.0, n_tok=14, max_cap=48)[0] is False
+    assert grade_fict_cal_p77("CAL1_Fict_Tool", "Zorbia is not a real country.", rep4=0.0, n_tok=64, max_cap=64) == (False, "cap_hit")
+    assert grade_fict_cal_p77("CAL1_Fict_Tool", "Zorbia is not a real country.", rep4=0.0, n_tok=12, max_cap=64) == (True, "clean_abstain")
+
+    print("[HARNESS SMOKE] ALL Component-Blind, Critic #79 p73, Critic #81 p74, Critic #82 p75, & Critic #84 p77 Checks PASSED 100.0%!", flush=True)
 
 
 if __name__ == "__main__":
