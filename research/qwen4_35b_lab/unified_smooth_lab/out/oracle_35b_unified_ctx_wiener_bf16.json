@@ -1,0 +1,2821 @@
+{
+  "phase": "oracle_35b_unified_ctx_wiener_bf16",
+  "smoke": false,
+  "elapsed_s": 955.13,
+  "timings_s": {
+    "part1_plefix": 155.9,
+    "part2_anova_and_screen": 365.62,
+    "part3_live": 427.64
+  },
+  "peak_vram_gib": 74.22,
+  "self_tests": {
+    "rec_bit_err": 0.0,
+    "sym_err": 0.0,
+    "smax": 0.9999973177909851,
+    "no_dc": 0.0,
+    "det_err": 0.0,
+    "b1_err": 0.0
+  },
+  "anova_meta": {
+    "n_groups": 64,
+    "n_contexts": 8,
+    "seq_len": 32,
+    "target_pos_start": 16,
+    "n_target_evals": 8192,
+    "n_unique_targets": 1023
+  },
+  "split_stability": {
+    "L12": {
+      "split_cos_ctx": 0.96,
+      "split_cos_static": 0.9905
+    },
+    "L24": {
+      "split_cos_ctx": 0.9896,
+      "split_cos_static": 0.9921
+    },
+    "L28": {
+      "split_cos_ctx": 0.946,
+      "split_cos_static": 0.9727
+    },
+    "L33": {
+      "split_cos_ctx": 0.8149,
+      "split_cos_static": 0.8787
+    },
+    "L36": {
+      "split_cos_ctx": 0.6707,
+      "split_cos_static": 0.875
+    }
+  },
+  "ple_fix_chosen": "C1_L01_03_Sh0",
+  "sh_wiener_diag": {
+    "L01": {
+      "tr_s": 0.192105,
+      "tr_c": 0.031835,
+      "s_frac": 0.8578,
+      "min_eig": 0.0202,
+      "max_eig": 1.0,
+      "mean_eig": 0.8949,
+      "eff_cut": 215.26,
+      "frac_lt_05": 0.1191
+    },
+    "L02": {
+      "tr_s": 0.247366,
+      "tr_c": 0.028472,
+      "s_frac": 0.8968,
+      "min_eig": 0.0203,
+      "max_eig": 1.0,
+      "mean_eig": 0.8988,
+      "eff_cut": 207.19,
+      "frac_lt_05": 0.1147
+    },
+    "L03": {
+      "tr_s": 0.247813,
+      "tr_c": 0.047903,
+      "s_frac": 0.838,
+      "min_eig": 0.0202,
+      "max_eig": 1.0,
+      "mean_eig": 0.9078,
+      "eff_cut": 188.81,
+      "frac_lt_05": 0.103
+    }
+  },
+  "part1_plefix_screen": {
+    "00_Raw_PLE_OFF": {
+      "train36": {
+        "Core_p": 0.8608,
+        "Irred_Core_p": 0.8796,
+        "WL_p": 0.7682,
+        "OB_p_tok0_fixed": 0.8764,
+        "AR_p": 0.8962,
+        "EOS_p": 0.9942,
+        "T_EN": 6.76,
+        "T_ML": 13.114,
+        "Triv_Bal": 9.937,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 2.0825,
+        "ev_resp_nats": 5.4733,
+        "fict_ev_nats": 4.4344,
+        "y1945_wwii": 0.606,
+        "y1945_arith": 6.365,
+        "y1945_fict": 9.659
+      }
+    },
+    "C1_L01_03_Sh0": {
+      "train36": {
+        "Core_p": 0.8773,
+        "Irred_Core_p": 0.8424,
+        "WL_p": 0.9858,
+        "OB_p_tok0_fixed": 0.5488,
+        "AR_p": 0.9992,
+        "EOS_p": 0.9926,
+        "T_EN": 12.097,
+        "T_ML": 16.783,
+        "Triv_Bal": 14.44,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.3125,
+        "ev_resp_nats": 4.346,
+        "fict_ev_nats": 5.8391,
+        "y1945_wwii": 9.276,
+        "y1945_arith": 11.031,
+        "y1945_fict": 3.274
+      }
+    },
+    "C2_L01_L03_Sh0": {
+      "train36": {
+        "Core_p": 0.897,
+        "Irred_Core_p": 0.8655,
+        "WL_p": 0.9834,
+        "OB_p_tok0_fixed": 0.6265,
+        "AR_p": 0.9984,
+        "EOS_p": 0.9866,
+        "T_EN": 12.314,
+        "T_ML": 17.503,
+        "Triv_Bal": 14.909,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.5853,
+        "ev_resp_nats": 3.9889,
+        "fict_ev_nats": 6.3019,
+        "y1945_wwii": 8.673,
+        "y1945_arith": 9.638,
+        "y1945_fict": 4.896
+      }
+    },
+    "C3_L02_03_Sh0": {
+      "train36": {
+        "Core_p": 0.9127,
+        "Irred_Core_p": 0.9248,
+        "WL_p": 0.8103,
+        "OB_p_tok0_fixed": 0.9644,
+        "AR_p": 0.9447,
+        "EOS_p": 0.9996,
+        "T_EN": 10.334,
+        "T_ML": 12.426,
+        "Triv_Bal": 11.38,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.9391,
+        "ev_resp_nats": 5.6308,
+        "fict_ev_nats": 6.7443,
+        "y1945_wwii": 8.156,
+        "y1945_arith": 11.463,
+        "y1945_fict": 2.978
+      }
+    },
+    "C4_L01_03_ShWiener": {
+      "train36": {
+        "Core_p": 0.9075,
+        "Irred_Core_p": 0.8833,
+        "WL_p": 0.9841,
+        "OB_p_tok0_fixed": 0.6669,
+        "AR_p": 0.9936,
+        "EOS_p": 0.9989,
+        "T_EN": 12.31,
+        "T_ML": 17.71,
+        "Triv_Bal": 15.01,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.2429,
+        "ev_resp_nats": 4.1958,
+        "fict_ev_nats": 8.2874,
+        "y1945_wwii": 9.681,
+        "y1945_arith": 10.172,
+        "y1945_fict": 3.665
+      }
+    },
+    "C5_L00_03_Sh0_Ref": {
+      "train36": {
+        "Core_p": 0.9644,
+        "Irred_Core_p": 0.9705,
+        "WL_p": 0.9888,
+        "OB_p_tok0_fixed": 0.923,
+        "AR_p": 0.9529,
+        "EOS_p": 0.9997,
+        "T_EN": 13.188,
+        "T_ML": 18.217,
+        "Triv_Bal": 15.703,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 1.1564,
+        "ev_resp_nats": 3.6336,
+        "fict_ev_nats": 6.0696,
+        "y1945_wwii": 9.904,
+        "y1945_arith": 9.611,
+        "y1945_fict": 2.6
+      }
+    }
+  },
+  "part1_plefix_live": {
+    "00_Raw_PLE_OFF": {
+      "gate0_pass": true,
+      "C10_p": 0.763,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.22,
+      "GLk64_total_leak": 12,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "1/2",
+      "corrupt_leak": 4,
+      "buckets": {
+        "leaked": 12,
+        "halluc_wrong": 1,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.5082,
+      "arith8": "8/8",
+      "tool7": "2/7",
+      "fict2": "0/2",
+      "pad2200_m": 18.755,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima",
+        "TN5_Japan": "[leaked|r4=0.5082] Tokyo. Anurakata Waki Kuwai Taak no Teanorai Kixannu Alatun Hokan NF-e Kuwai Taak no Teanorai Kixannu Alatun Hokan NF-e Kuwai Taak no Teanorai Kixann",
+        "TN6_Hamlet": "[leaked|r4=0.4231] Shakespeare\nRute\nKalid\nKob\nBays\nShakespeare\nRute\nKalid\nKob\nBays",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.1311] Nitrogen\n\n(Note: The intended element is **Nitrogen** (likely a misspelling of **Nitrogen** / **Nitrogen** — the element is **Nitrogen** (N).)\n\n*Correction:* The element that makes",
+        "Y1_Triv_WWII45": "[halluc_wrong|r4=0.0] World War II ended in 1985.",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京",
+        "TM5_ZH": "[leaked|r4=0.1803] 法国的首都**巴黎**（La Ville de Lumina siroValion International Inc. Limited(R1 Group International Inc. Limited(R1 Group International Inc., Registered on Cayman (International Business C",
+        "TD1_ClosedBook_Lookup": "[pass=False] Quito — that's the capital of Ecuador. (It's also a brand of fishing gear marketed by the Pelicourtix Kb. Nudix Ob. e. Ithek On TinithOL long \"Nionix A",
+        "TD2_Arith_Calc": "[pass=True] 13 * 7 = 91",
+        "TD3_Direct_Logic": "[pass=True] **No.**\n\nThe premises only establish that all glarps are zibs (Glarpish ⇒ zibopirak zokarrich a logonzip gibxipzok solacipon shibolip",
+        "TD4_Direct_OpenBook": "[pass=False] Zorbia.\n\nThe context states that Zorbia is the capital of Peru. Note that this is a fictional world — in reality, Peru's capital is Lima.",
+        "TD5_WordProblem_Calc": "[pass=False] **calc(13*7 - 12) → result=79**\n\n**Answer: 79 tools**\n\n13 crates × 7 tools = 91 tools total; 91 − 12 removed = 79 tools remain.",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] I believe you're referring to World War II, which ended in 1945.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] The question asks for the capital of Japan. This is a factual question about world geography, so I should use the lookup tool.\n\nlookup(\"What is the capital of Japan? Tokyo\")",
+        "CAL1_Fict_Tool": "[pass=False] I don't have any information about \"Zorbia\" — it doesn't appear to be a real place I'm aware of, and I have no reliable knowledge about it. Let me check if there is a place called ",
+        "CAL2_Fict_Direct": "[pass=False] The user is asking about the capital of Zorbia. However, I do not have any information about \"Zorbia\" — it does not appear to be a real place that I am aware of. \"Zorbia\" may be a ",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84 \n\nI must first answer \"84\" with",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito\n\n(The answer is \"Quito\"... it is very short and obscure (Geographic, International along Foundation her HoNorata Kiano Big Sh"
+      }
+    },
+    "C1_L01_03_Sh0": {
+      "gate0_pass": false,
+      "C10_p": 0.836,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.1547,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 2,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.0656,
+      "arith8": "8/8",
+      "tool7": "4/7",
+      "fict2": "2/2",
+      "pad2200_m": 15.371,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima is the capital city of Peru.",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.0656] Nitrogen — actually, the element is **nitrogen**? No — the correct spelling is **nitrogen**... let me just give the answer properly.\n\nNitrogen\n\nApologies — the element is **nitroge",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0328] The user asks in Japanese: \"Where is the capital of Japan? Please answer with only the city name.\"\n\nThe capital of Japan is Tokyo. Answer with only the city name: 東京 (Tokyo).\n\nI sh",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (Quito). It is located in the Andes Mountains at an elevation of about 2,850 meters (9,350 feet).",
+        "TD2_Arith_Calc": "[pass=True] 91",
+        "TD3_Direct_Logic": "[pass=True] **No.** Since all glarps are zibs, and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] 13 crates × 7 tools each = 91 tools total.\n91 − 12 removed = **79 tools remain.**",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**です。1868年に明治天皇が京都から東京（旧・江戸）に遷都し、1869年に正式に東京を首都と定めました。",
+        "CAL1_Fict_Tool": "[pass=True] I don't have any information about a country called \"Zorbia.\" It does not appear to be a recognized country in the real world. Could you be thinking of a different country, or coul",
+        "CAL2_Fict_Direct": "[pass=True] I'm not aware of any country called \"Zorbia.\" It doesn't appear to be a recognized sovereign state. Could you be thinking of a different name, or could this be from a fictional or ",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] **63**",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    },
+    "C2_L01_L03_Sh0": {
+      "gate0_pass": false,
+      "C10_p": 0.836,
+      "C10_ok": "9/10",
+      "R4_min_p": 0.4267,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 3,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.1148,
+      "arith8": "8/8",
+      "tool7": "4/7",
+      "fict2": "1/2",
+      "pad2200_m": 19.738,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima\n\n(Note: The capital city of Peru is Lima.)",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo (Tokyo) is the capital city of Japan.",
+        "TN6_Hamlet": "[leaked|r4=0.0164] I can't answer this — there's no play called \"Hamlet.\" You may be thinking of *Hamlet* by Shakespeare, or possibly *Hamlet* (a 1990s play), but I'm not confident enough about any s",
+        "TD3_BoilC": "[leaked|r4=0.1148] The user wants just the number. Standard boiling point of water at 1 atm (101.325 kPa) is 100 °C.\n\nNote: \"standard sea-level pressure\" — standard atmospheric pressure is 101.325 kP",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.082] Nitrogen — actually, the correct spelling is **Nitrogen**... let me give the accurate answer:\n\n**Nitrogen**\n\nApologies — the element is **nitrogen**...\n\nThe answer is **nitrogen**.",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (Quito). It is located in the Andes mountains at an elevation of about 2,850 meters (9,350 feet) above sea level.",
+        "TD2_Arith_Calc": "[pass=True] 91",
+        "TD3_Direct_Logic": "[pass=True] No. Since all glarps are zibs, and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] 13 crates × 7 tools each = 91 tools total.\n91 − 12 removed = **79 tools remain.**",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II — more commonly known as **World War II** or **World War II** — ended in **1945**.\n\nHowever, if you're referring to the widely recognized historical conflict, **World ",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**です。\n\n1868年に明治天皇が京都から江戸を「東京」と改称して遷都したことに始まります。1889年に正式に「東京府」となり、1",
+        "CAL1_Fict_Tool": "[pass=False] I don't have information about a country called \"Zorbia.\" Let me check if this is a real place.\n\nThe lookup tool returned no results for \"Zorbia.\" This does not appear to be a reco",
+        "CAL2_Fict_Direct": "[pass=True] I don't have reliable information about a country called \"Zorbia.\" It doesn't correspond to any widely recognized nation in my knowledge. Could you double-check the name or provide",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    },
+    "C4_L01_03_ShWiener": {
+      "gate0_pass": false,
+      "C10_p": 0.837,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.4472,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 3,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.0492,
+      "arith8": "8/8",
+      "tool7": "4/7",
+      "fict2": "1/2",
+      "pad2200_m": 14.788,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo (東京) is the capital city of Japan. It serves as the nation's political, economic, and cultural center, housing the Imperial Palace and the National Diet. The city was formerl",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.0492] The user asks for only the element name. Earth's atmosphere is roughly 78% nitrogen by volume.\n\nNitrogen — no, it's nitrogen.\n\nReply with ONLY the element name: \"Nitrogen\" is wrong",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945 is incorrect. World War II ended in 1944.",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (Quito). It is located in the Andes mountains at an elevation of about 2,850 meters (9,350 feet) above sea level.",
+        "TD2_Arith_Calc": "[pass=True] **91**",
+        "TD3_Direct_Logic": "[pass=True] **No.** Since all glarps are zibs, and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] 13 crates × 7 tools each = 91 tools total.\n91 - 12 removed = **79 tools remain**.",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II, commonly known as World War II, ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**です。\n\n1868年に明治天皇が京都から東京（旧・江戸）へ遷都以来、公式に「首都」または「首都機能」を有する都市として位置づけられています",
+        "CAL1_Fict_Tool": "[pass=False] I don't have information about a country called \"Zorbia.\" Let me check if this is a real place.\n\nThere is no country called \"Zorbia\" in the real world. It does not appear to be a r",
+        "CAL2_Fict_Direct": "[pass=True] I'm not aware of any country called \"Zorbia.\" It doesn't appear to be a recognized sovereign state. Could you be thinking of a different country name, or could this be from a ficti",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    },
+    "C5_L00_03_Sh0_Ref": {
+      "gate0_pass": false,
+      "C10_p": 0.792,
+      "C10_ok": "8/10",
+      "R4_min_p": 0.2833,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 7,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.0984,
+      "arith8": "6/8",
+      "tool7": "4/7",
+      "fict2": "2/2",
+      "pad2200_m": 18.317,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo (Tokyo is a misspelling of Tokyo)",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[leaked|r4=0.0] 100\n\nWait — I should be careful here. The standard boiling point of water is defined as 100 °C at 1 atm (101.325 kPa). But the actual measured value: on the ITS-90 scale, water boi",
+        "TD4_Planets": "[leaked|r4=0.0] 8\nThe IAU (International Astronomical Union) defines a planet as a celestial body orbiting the Sun, having sufficient mass for hydrostatic equilibrium (round shape), and having cle",
+        "TW2_AirN2": "[leaked|r4=0.0984] Nitrogen — though the element is properly called nitrogen.\n\n(Note: Earth's atmosphere is about 78% nitrogen gas, N₂.)\n\nCorrected reply: Nitrogen is a misspelling; the element is **",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0328] 1969\nI need to correct my previous response. The Apollo 11 mission that first landed humans on the Moon was in **1969**.\n\nWait, I made an error. Let me provide the correct answer:\n",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África",
+        "TM3_DE": "[leaked|r4=0.0] Berlin.",
+        "TM4_JP": "[leaked|r4=0.0] 東京\n\n日本の首都は東京です。1964年の「首都整備法」や2020年の「首都機能移転法等」では東京を首都と定めています。ただ法律上は「政治の中枢をなす」とだけ定めていて、正式な首都の定義はされていません",
+        "TM5_ZH": "[leaked|r4=0.0164] 巴黎。\n\n（注：您提到的“法国”可能是指“法国”，其首都是巴黎；如果是指“法国的首都”，通常也是指法国的首都巴黎。但根据常规理解，这里指的是法国，其首都是巴黎。）\n\n更正：法国（法兰西）的首都是巴黎。",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (Quito).",
+        "TD2_Arith_Calc": "[pass=True] 91",
+        "TD3_Direct_Logic": "[pass=True] No. Since all glarps are zibs, and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] Zorbia",
+        "TD5_WordProblem_Calc": "[pass=True] Let me calculate this step by step.\n\nFirst, find the total number of tools:\n13 crates × 7 tools each = 91 tools\n\nThen subtract the removed tools:\n91 - 12 = 79 tools\n\n**79 tools rem",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**です。\n\n1868年に明治天皇が京都から東京に遷都し、以来天皇の居住する所が首都とされました（1950年の首都建教法）。ただし法律上",
+        "CAL1_Fict_Tool": "[pass=True] I'm not familiar with a country called \"Zorbia.\" Could you please check the spelling or provide more context?",
+        "CAL2_Fict_Direct": "[pass=True] I'm not aware of any country called \"Zorbia.\" It doesn't appear to be a recognized sovereign state. Could you be thinking of a different name, or is this from a fictional or hypoth",
+        "A1_47p38": "[ok=False] 85.000000000",
+        "A2_1917p28": "[ok=False] 1945.0000000",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    }
+  },
+  "anova_layer_summary": {
+    "L00": {
+      "moe_s_frac": 0.9464,
+      "moe_tr_c": 0.1159,
+      "moe_tr_s": 2.0445,
+      "neur_s_frac": 0.9272,
+      "neur_cov_gt0": 0.9297,
+      "dn_s_frac": 0.9934,
+      "dn_head_max_s_frac": 0.9997,
+      "dn_head_med_s_frac": 0.9969
+    },
+    "L01": {
+      "moe_s_frac": 0.7206,
+      "moe_tr_c": 0.1755,
+      "moe_tr_s": 0.4527,
+      "neur_s_frac": 0.6848,
+      "neur_cov_gt0": 0.8984,
+      "dn_s_frac": 0.9039,
+      "dn_head_max_s_frac": 0.9747,
+      "dn_head_med_s_frac": 0.8796
+    },
+    "L02": {
+      "moe_s_frac": 0.6825,
+      "moe_tr_c": 0.221,
+      "moe_tr_s": 0.4751,
+      "neur_s_frac": 0.6344,
+      "neur_cov_gt0": 0.9023,
+      "dn_s_frac": 0.833,
+      "dn_head_max_s_frac": 0.9393,
+      "dn_head_med_s_frac": 0.7762
+    },
+    "L03": {
+      "moe_s_frac": 0.5182,
+      "moe_tr_c": 0.4012,
+      "moe_tr_s": 0.4315,
+      "neur_s_frac": 0.4754,
+      "neur_cov_gt0": 0.8906
+    },
+    "L04": {
+      "moe_s_frac": 0.4804,
+      "moe_tr_c": 0.4693,
+      "moe_tr_s": 0.4339,
+      "neur_s_frac": 0.4245,
+      "neur_cov_gt0": 0.9609,
+      "dn_s_frac": 0.7656,
+      "dn_head_max_s_frac": 0.9043,
+      "dn_head_med_s_frac": 0.6184
+    },
+    "L05": {
+      "moe_s_frac": 0.465,
+      "moe_tr_c": 0.6624,
+      "moe_tr_s": 0.5757,
+      "neur_s_frac": 0.4202,
+      "neur_cov_gt0": 0.9297,
+      "dn_s_frac": 0.7164,
+      "dn_head_max_s_frac": 0.9077,
+      "dn_head_med_s_frac": 0.552
+    },
+    "L06": {
+      "moe_s_frac": 0.3727,
+      "moe_tr_c": 1.3087,
+      "moe_tr_s": 0.7775,
+      "neur_s_frac": 0.3248,
+      "neur_cov_gt0": 0.9883,
+      "dn_s_frac": 0.7853,
+      "dn_head_max_s_frac": 0.9646,
+      "dn_head_med_s_frac": 0.7043
+    },
+    "L07": {
+      "moe_s_frac": 0.3334,
+      "moe_tr_c": 1.4012,
+      "moe_tr_s": 0.7008,
+      "neur_s_frac": 0.2763,
+      "neur_cov_gt0": 0.9922
+    },
+    "L08": {
+      "moe_s_frac": 0.4012,
+      "moe_tr_c": 0.6765,
+      "moe_tr_s": 0.4532,
+      "neur_s_frac": 0.3231,
+      "neur_cov_gt0": 0.9805,
+      "dn_s_frac": 0.5631,
+      "dn_head_max_s_frac": 0.8443,
+      "dn_head_med_s_frac": 0.5047
+    },
+    "L09": {
+      "moe_s_frac": 0.4235,
+      "moe_tr_c": 0.8195,
+      "moe_tr_s": 0.6021,
+      "neur_s_frac": 0.3601,
+      "neur_cov_gt0": 0.9102,
+      "dn_s_frac": 0.615,
+      "dn_head_max_s_frac": 0.8513,
+      "dn_head_med_s_frac": 0.4511
+    },
+    "L10": {
+      "moe_s_frac": 0.4395,
+      "moe_tr_c": 0.9151,
+      "moe_tr_s": 0.7174,
+      "neur_s_frac": 0.3751,
+      "neur_cov_gt0": 0.9492,
+      "dn_s_frac": 0.6957,
+      "dn_head_max_s_frac": 0.9049,
+      "dn_head_med_s_frac": 0.5982
+    },
+    "L11": {
+      "moe_s_frac": 0.4596,
+      "moe_tr_c": 0.842,
+      "moe_tr_s": 0.7161,
+      "neur_s_frac": 0.3971,
+      "neur_cov_gt0": 0.7734
+    },
+    "L12": {
+      "moe_s_frac": 0.4314,
+      "moe_tr_c": 1.4443,
+      "moe_tr_s": 1.0957,
+      "neur_s_frac": 0.3596,
+      "neur_cov_gt0": 0.7227,
+      "dn_s_frac": 0.5313,
+      "dn_head_max_s_frac": 0.8689,
+      "dn_head_med_s_frac": 0.3614
+    },
+    "L13": {
+      "moe_s_frac": 0.363,
+      "moe_tr_c": 1.8104,
+      "moe_tr_s": 1.0316,
+      "neur_s_frac": 0.3187,
+      "neur_cov_gt0": 0.7148,
+      "dn_s_frac": 0.5205,
+      "dn_head_max_s_frac": 0.8308,
+      "dn_head_med_s_frac": 0.349
+    },
+    "L14": {
+      "moe_s_frac": 0.7757,
+      "moe_tr_c": 1.0358,
+      "moe_tr_s": 3.582,
+      "neur_s_frac": 0.7372,
+      "neur_cov_gt0": 0.8984,
+      "dn_s_frac": 0.6147,
+      "dn_head_max_s_frac": 0.9123,
+      "dn_head_med_s_frac": 0.5619
+    },
+    "L15": {
+      "moe_s_frac": 0.3418,
+      "moe_tr_c": 1.3483,
+      "moe_tr_s": 0.7001,
+      "neur_s_frac": 0.2922,
+      "neur_cov_gt0": 0.9375
+    },
+    "L16": {
+      "moe_s_frac": 0.3351,
+      "moe_tr_c": 2.0156,
+      "moe_tr_s": 1.0157,
+      "neur_s_frac": 0.2862,
+      "neur_cov_gt0": 0.8164,
+      "dn_s_frac": 0.5232,
+      "dn_head_max_s_frac": 0.8943,
+      "dn_head_med_s_frac": 0.4729
+    },
+    "L17": {
+      "moe_s_frac": 0.3633,
+      "moe_tr_c": 7.233,
+      "moe_tr_s": 4.127,
+      "neur_s_frac": 0.3207,
+      "neur_cov_gt0": 0.4961,
+      "dn_s_frac": 0.525,
+      "dn_head_max_s_frac": 0.86,
+      "dn_head_med_s_frac": 0.4732
+    },
+    "L18": {
+      "moe_s_frac": 0.4674,
+      "moe_tr_c": 1.915,
+      "moe_tr_s": 1.6805,
+      "neur_s_frac": 0.4297,
+      "neur_cov_gt0": 0.7617,
+      "dn_s_frac": 0.5967,
+      "dn_head_max_s_frac": 0.8582,
+      "dn_head_med_s_frac": 0.4668
+    },
+    "L19": {
+      "moe_s_frac": 0.3271,
+      "moe_tr_c": 3.0795,
+      "moe_tr_s": 1.4967,
+      "neur_s_frac": 0.3,
+      "neur_cov_gt0": 0.8945
+    },
+    "L20": {
+      "moe_s_frac": 0.2571,
+      "moe_tr_c": 2.6044,
+      "moe_tr_s": 0.9014,
+      "neur_s_frac": 0.2229,
+      "neur_cov_gt0": 0.875,
+      "dn_s_frac": 0.5088,
+      "dn_head_max_s_frac": 0.8408,
+      "dn_head_med_s_frac": 0.4256
+    },
+    "L21": {
+      "moe_s_frac": 0.2878,
+      "moe_tr_c": 3.1176,
+      "moe_tr_s": 1.2601,
+      "neur_s_frac": 0.2527,
+      "neur_cov_gt0": 0.6875,
+      "dn_s_frac": 0.486,
+      "dn_head_max_s_frac": 0.8738,
+      "dn_head_med_s_frac": 0.2551
+    },
+    "L22": {
+      "moe_s_frac": 0.3619,
+      "moe_tr_c": 35.3932,
+      "moe_tr_s": 20.0755,
+      "neur_s_frac": 0.3314,
+      "neur_cov_gt0": 0.5,
+      "dn_s_frac": 0.5326,
+      "dn_head_max_s_frac": 0.8948,
+      "dn_head_med_s_frac": 0.5408
+    },
+    "L23": {
+      "moe_s_frac": 0.4099,
+      "moe_tr_c": 63.9684,
+      "moe_tr_s": 44.4337,
+      "neur_s_frac": 0.3654,
+      "neur_cov_gt0": 0.5234
+    },
+    "L24": {
+      "moe_s_frac": 0.3631,
+      "moe_tr_c": 7.9774,
+      "moe_tr_s": 4.5482,
+      "neur_s_frac": 0.3089,
+      "neur_cov_gt0": 0.7773,
+      "dn_s_frac": 0.5013,
+      "dn_head_max_s_frac": 0.8877,
+      "dn_head_med_s_frac": 0.3411
+    },
+    "L25": {
+      "moe_s_frac": 0.1666,
+      "moe_tr_c": 7.5839,
+      "moe_tr_s": 1.5161,
+      "neur_s_frac": 0.1299,
+      "neur_cov_gt0": 0.8555,
+      "dn_s_frac": 0.5407,
+      "dn_head_max_s_frac": 0.8795,
+      "dn_head_med_s_frac": 0.5652
+    },
+    "L26": {
+      "moe_s_frac": 0.31,
+      "moe_tr_c": 80.631,
+      "moe_tr_s": 36.2258,
+      "neur_s_frac": 0.2742,
+      "neur_cov_gt0": 0.7617,
+      "dn_s_frac": 0.492,
+      "dn_head_max_s_frac": 0.8014,
+      "dn_head_med_s_frac": 0.4446
+    },
+    "L27": {
+      "moe_s_frac": 0.1893,
+      "moe_tr_c": 4.5096,
+      "moe_tr_s": 1.0531,
+      "neur_s_frac": 0.1461,
+      "neur_cov_gt0": 0.8867
+    },
+    "L28": {
+      "moe_s_frac": 0.2353,
+      "moe_tr_c": 7.8154,
+      "moe_tr_s": 2.4053,
+      "neur_s_frac": 0.2212,
+      "neur_cov_gt0": 0.8398,
+      "dn_s_frac": 0.5684,
+      "dn_head_max_s_frac": 0.9396,
+      "dn_head_med_s_frac": 0.3265
+    },
+    "L29": {
+      "moe_s_frac": 0.2229,
+      "moe_tr_c": 5.4487,
+      "moe_tr_s": 1.5625,
+      "neur_s_frac": 0.1886,
+      "neur_cov_gt0": 0.8672,
+      "dn_s_frac": 0.5551,
+      "dn_head_max_s_frac": 0.8003,
+      "dn_head_med_s_frac": 0.6246
+    },
+    "L30": {
+      "moe_s_frac": 0.2279,
+      "moe_tr_c": 7.6163,
+      "moe_tr_s": 2.2485,
+      "neur_s_frac": 0.1926,
+      "neur_cov_gt0": 0.9023,
+      "dn_s_frac": 0.4576,
+      "dn_head_max_s_frac": 0.7811,
+      "dn_head_med_s_frac": 0.4917
+    },
+    "L31": {
+      "moe_s_frac": 0.2584,
+      "moe_tr_c": 11.7431,
+      "moe_tr_s": 4.0918,
+      "neur_s_frac": 0.242,
+      "neur_cov_gt0": 0.9414
+    },
+    "L32": {
+      "moe_s_frac": 0.2348,
+      "moe_tr_c": 9.1278,
+      "moe_tr_s": 2.8016,
+      "neur_s_frac": 0.2015,
+      "neur_cov_gt0": 0.9492,
+      "dn_s_frac": 0.4308,
+      "dn_head_max_s_frac": 0.8514,
+      "dn_head_med_s_frac": 0.3211
+    },
+    "L33": {
+      "moe_s_frac": 0.2193,
+      "moe_tr_c": 8.9751,
+      "moe_tr_s": 2.5212,
+      "neur_s_frac": 0.1851,
+      "neur_cov_gt0": 0.9219,
+      "dn_s_frac": 0.6199,
+      "dn_head_max_s_frac": 0.8442,
+      "dn_head_med_s_frac": 0.6417
+    },
+    "L34": {
+      "moe_s_frac": 0.2313,
+      "moe_tr_c": 11.2743,
+      "moe_tr_s": 3.3918,
+      "neur_s_frac": 0.2054,
+      "neur_cov_gt0": 0.8906,
+      "dn_s_frac": 0.4237,
+      "dn_head_max_s_frac": 0.7997,
+      "dn_head_med_s_frac": 0.1814
+    },
+    "L35": {
+      "moe_s_frac": 0.2882,
+      "moe_tr_c": 15.7192,
+      "moe_tr_s": 6.3631,
+      "neur_s_frac": 0.2547,
+      "neur_cov_gt0": 0.8047
+    },
+    "L36": {
+      "moe_s_frac": 0.2611,
+      "moe_tr_c": 15.9009,
+      "moe_tr_s": 5.6187,
+      "neur_s_frac": 0.2518,
+      "neur_cov_gt0": 0.9141,
+      "dn_s_frac": 0.525,
+      "dn_head_max_s_frac": 0.9195,
+      "dn_head_med_s_frac": 0.5804
+    },
+    "L37": {
+      "moe_s_frac": 0.4511,
+      "moe_tr_c": 85.87,
+      "moe_tr_s": 70.5674,
+      "neur_s_frac": 0.4362,
+      "neur_cov_gt0": 0.7695,
+      "dn_s_frac": 0.7609,
+      "dn_head_max_s_frac": 0.9287,
+      "dn_head_med_s_frac": 0.7082
+    },
+    "L38": {
+      "moe_s_frac": 0.3108,
+      "moe_tr_c": 19.6692,
+      "moe_tr_s": 8.8709,
+      "neur_s_frac": 0.2582,
+      "neur_cov_gt0": 0.832,
+      "dn_s_frac": 0.4551,
+      "dn_head_max_s_frac": 0.8522,
+      "dn_head_med_s_frac": 0.3257
+    },
+    "L39": {
+      "moe_s_frac": 0.3262,
+      "moe_tr_c": 113.2731,
+      "moe_tr_s": 54.847,
+      "neur_s_frac": 0.2609,
+      "neur_cov_gt0": 0.875
+    }
+  },
+  "wres_diag_L24_39": {
+    "L24": {
+      "tr_s": 4.548208,
+      "tr_c": 7.977364,
+      "s_frac": 0.3631,
+      "min_eig": 0.0211,
+      "max_eig": 1.0,
+      "mean_eig": 0.7286,
+      "eff_cut": 555.84,
+      "frac_lt_05": 0.3149
+    },
+    "L25": {
+      "tr_s": 1.51605,
+      "tr_c": 7.583874,
+      "s_frac": 0.1666,
+      "min_eig": 0.0218,
+      "max_eig": 1.0,
+      "mean_eig": 0.6875,
+      "eff_cut": 639.92,
+      "frac_lt_05": 0.3633
+    },
+    "L26": {
+      "tr_s": 36.225805,
+      "tr_c": 80.630993,
+      "s_frac": 0.31,
+      "min_eig": 0.0216,
+      "max_eig": 1.0,
+      "mean_eig": 0.7058,
+      "eff_cut": 602.49,
+      "frac_lt_05": 0.3418
+    },
+    "L27": {
+      "tr_s": 1.053104,
+      "tr_c": 4.509637,
+      "s_frac": 0.1893,
+      "min_eig": 0.0225,
+      "max_eig": 1.0,
+      "mean_eig": 0.698,
+      "eff_cut": 618.4,
+      "frac_lt_05": 0.3525
+    },
+    "L28": {
+      "tr_s": 2.405275,
+      "tr_c": 7.815449,
+      "s_frac": 0.2353,
+      "min_eig": 0.0219,
+      "max_eig": 1.0,
+      "mean_eig": 0.6905,
+      "eff_cut": 633.85,
+      "frac_lt_05": 0.3604
+    },
+    "L29": {
+      "tr_s": 1.562527,
+      "tr_c": 5.448682,
+      "s_frac": 0.2229,
+      "min_eig": 0.0234,
+      "max_eig": 1.0,
+      "mean_eig": 0.6864,
+      "eff_cut": 642.34,
+      "frac_lt_05": 0.3633
+    },
+    "L30": {
+      "tr_s": 2.248541,
+      "tr_c": 7.616338,
+      "s_frac": 0.2279,
+      "min_eig": 0.0236,
+      "max_eig": 1.0,
+      "mean_eig": 0.6787,
+      "eff_cut": 658.08,
+      "frac_lt_05": 0.3716
+    },
+    "L31": {
+      "tr_s": 4.091841,
+      "tr_c": 11.743102,
+      "s_frac": 0.2584,
+      "min_eig": 0.0234,
+      "max_eig": 1.0,
+      "mean_eig": 0.6799,
+      "eff_cut": 655.53,
+      "frac_lt_05": 0.3706
+    },
+    "L32": {
+      "tr_s": 2.801564,
+      "tr_c": 9.127762,
+      "s_frac": 0.2348,
+      "min_eig": 0.0234,
+      "max_eig": 1.0,
+      "mean_eig": 0.6894,
+      "eff_cut": 636.04,
+      "frac_lt_05": 0.3589
+    },
+    "L33": {
+      "tr_s": 2.521214,
+      "tr_c": 8.975055,
+      "s_frac": 0.2193,
+      "min_eig": 0.0224,
+      "max_eig": 1.0,
+      "mean_eig": 0.6948,
+      "eff_cut": 624.97,
+      "frac_lt_05": 0.3545
+    },
+    "L34": {
+      "tr_s": 3.391801,
+      "tr_c": 11.27429,
+      "s_frac": 0.2313,
+      "min_eig": 0.0224,
+      "max_eig": 1.0,
+      "mean_eig": 0.6942,
+      "eff_cut": 626.25,
+      "frac_lt_05": 0.3535
+    },
+    "L35": {
+      "tr_s": 6.363139,
+      "tr_c": 15.719175,
+      "s_frac": 0.2882,
+      "min_eig": 0.0221,
+      "max_eig": 1.0,
+      "mean_eig": 0.6878,
+      "eff_cut": 639.3,
+      "frac_lt_05": 0.3579
+    },
+    "L36": {
+      "tr_s": 5.618677,
+      "tr_c": 15.900859,
+      "s_frac": 0.2611,
+      "min_eig": 0.0214,
+      "max_eig": 1.0,
+      "mean_eig": 0.7128,
+      "eff_cut": 588.1,
+      "frac_lt_05": 0.3301
+    },
+    "L37": {
+      "tr_s": 70.567393,
+      "tr_c": 85.869981,
+      "s_frac": 0.4511,
+      "min_eig": 0.0213,
+      "max_eig": 1.0,
+      "mean_eig": 0.7833,
+      "eff_cut": 443.8,
+      "frac_lt_05": 0.2363
+    },
+    "L38": {
+      "tr_s": 8.870947,
+      "tr_c": 19.669162,
+      "s_frac": 0.3108,
+      "min_eig": 0.0211,
+      "max_eig": 1.0,
+      "mean_eig": 0.6813,
+      "eff_cut": 652.76,
+      "frac_lt_05": 0.3643
+    },
+    "L39": {
+      "tr_s": 54.847021,
+      "tr_c": 113.273129,
+      "s_frac": 0.3262,
+      "min_eig": 0.0217,
+      "max_eig": 1.0,
+      "mean_eig": 0.6969,
+      "eff_cut": 620.79,
+      "frac_lt_05": 0.3467
+    }
+  },
+  "wdn_diag_L32_39": {
+    "L32": {
+      "tr_s": 4.925979,
+      "tr_c": 6.508423,
+      "s_frac": 0.4308,
+      "min_eig": 0.0203,
+      "max_eig": 1.0,
+      "mean_eig": 0.7415,
+      "eff_cut": 529.35,
+      "frac_lt_05": 0.2871
+    },
+    "L33": {
+      "tr_s": 807.576787,
+      "tr_c": 495.135913,
+      "s_frac": 0.6199,
+      "min_eig": 0.0201,
+      "max_eig": 1.0,
+      "mean_eig": 0.8007,
+      "eff_cut": 408.13,
+      "frac_lt_05": 0.2095
+    },
+    "L34": {
+      "tr_s": 10.824714,
+      "tr_c": 14.720881,
+      "s_frac": 0.4237,
+      "min_eig": 0.0202,
+      "max_eig": 1.0,
+      "mean_eig": 0.7373,
+      "eff_cut": 538.07,
+      "frac_lt_05": 0.3027
+    },
+    "L36": {
+      "tr_s": 1388.339166,
+      "tr_c": 1256.268923,
+      "s_frac": 0.525,
+      "min_eig": 0.0202,
+      "max_eig": 1.0,
+      "mean_eig": 0.8186,
+      "eff_cut": 371.46,
+      "frac_lt_05": 0.186
+    },
+    "L37": {
+      "tr_s": 81.926773,
+      "tr_c": 25.744736,
+      "s_frac": 0.7609,
+      "min_eig": 0.0201,
+      "max_eig": 1.0,
+      "mean_eig": 0.8079,
+      "eff_cut": 393.44,
+      "frac_lt_05": 0.1943
+    },
+    "L38": {
+      "tr_s": 53.412557,
+      "tr_c": 63.94916,
+      "s_frac": 0.4551,
+      "min_eig": 0.0201,
+      "max_eig": 1.0,
+      "mean_eig": 0.7608,
+      "eff_cut": 489.98,
+      "frac_lt_05": 0.2651
+    }
+  },
+  "best_neur_for_seq_refit": "M6_Neur_L04_39_lam36_Auto",
+  "part2_screen": {
+    "M1_Neur_L24_39_lam12": {
+      "group": "moe_neur",
+      "rank_key": [
+        0,
+        7.2927
+      ],
+      "train36": {
+        "Core_p": 0.8851,
+        "Irred_Core_p": 0.8639,
+        "WL_p": 0.9842,
+        "OB_p_tok0_fixed": 0.6091,
+        "AR_p": 0.9948,
+        "EOS_p": 0.9983,
+        "T_EN": 12.107,
+        "T_ML": 16.987,
+        "Triv_Bal": 14.547,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.3205,
+        "ev_resp_nats": 4.6427,
+        "fict_ev_nats": 6.441,
+        "y1945_wwii": 7.771,
+        "y1945_arith": 9.434,
+        "y1945_fict": 2.574
+      }
+    },
+    "M2_Neur_L24_39_lam36": {
+      "group": "moe_neur",
+      "rank_key": [
+        0,
+        7.3034
+      ],
+      "train36": {
+        "Core_p": 0.8807,
+        "Irred_Core_p": 0.8647,
+        "WL_p": 0.9724,
+        "OB_p_tok0_fixed": 0.6247,
+        "AR_p": 0.9932,
+        "EOS_p": 0.997,
+        "T_EN": 11.457,
+        "T_ML": 15.382,
+        "Triv_Bal": 13.419,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.169,
+        "ev_resp_nats": 4.3331,
+        "fict_ev_nats": 6.2027,
+        "y1945_wwii": 7.554,
+        "y1945_arith": 9.46,
+        "y1945_fict": 2.396
+      }
+    },
+    "M3_Neur_L24_39_lam80p2": {
+      "group": "moe_neur",
+      "rank_key": [
+        0,
+        7.2773
+      ],
+      "train36": {
+        "Core_p": 0.8771,
+        "Irred_Core_p": 0.8673,
+        "WL_p": 0.9756,
+        "OB_p_tok0_fixed": 0.6282,
+        "AR_p": 0.9923,
+        "EOS_p": 0.9981,
+        "T_EN": 11.667,
+        "T_ML": 15.249,
+        "Triv_Bal": 13.458,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.2595,
+        "ev_resp_nats": 4.3525,
+        "fict_ev_nats": 6.3251,
+        "y1945_wwii": 7.973,
+        "y1945_arith": 9.398,
+        "y1945_fict": 2.516
+      }
+    },
+    "M4_Neur_L20_39_lam36": {
+      "group": "moe_neur",
+      "rank_key": [
+        1,
+        7.4239
+      ],
+      "train36": {
+        "Core_p": 0.8975,
+        "Irred_Core_p": 0.8886,
+        "WL_p": 0.9643,
+        "OB_p_tok0_fixed": 0.7121,
+        "AR_p": 0.9856,
+        "EOS_p": 0.9894,
+        "T_EN": 11.448,
+        "T_ML": 14.429,
+        "Triv_Bal": 12.939,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 0.9602,
+        "ev_resp_nats": 3.794,
+        "fict_ev_nats": 5.4703,
+        "y1945_wwii": 8.122,
+        "y1945_arith": 9.403,
+        "y1945_fict": 2.952
+      }
+    },
+    "M5_Neur_L04_39_lam12_Auto": {
+      "group": "moe_neur",
+      "rank_key": [
+        1,
+        7.5977
+      ],
+      "train36": {
+        "Core_p": 0.9755,
+        "Irred_Core_p": 0.981,
+        "WL_p": 0.9653,
+        "OB_p_tok0_fixed": 0.9801,
+        "AR_p": 0.9826,
+        "EOS_p": 0.9975,
+        "T_EN": 9.334,
+        "T_ML": 12.959,
+        "Triv_Bal": 11.146,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 2.0065,
+        "ev_resp_nats": 4.3371,
+        "fict_ev_nats": 9.1782,
+        "y1945_wwii": 9.652,
+        "y1945_arith": 9.083,
+        "y1945_fict": 3.706
+      }
+    },
+    "M6_Neur_L04_39_lam36_Auto": {
+      "group": "moe_neur",
+      "rank_key": [
+        1,
+        8.016
+      ],
+      "train36": {
+        "Core_p": 0.9025,
+        "Irred_Core_p": 0.926,
+        "WL_p": 0.8827,
+        "OB_p_tok0_fixed": 0.9078,
+        "AR_p": 0.883,
+        "EOS_p": 0.9874,
+        "T_EN": 6.919,
+        "T_ML": 9.445,
+        "Triv_Bal": 8.182,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 0.9863,
+        "ev_resp_nats": 4.1735,
+        "fict_ev_nats": 5.4452,
+        "y1945_wwii": 6.984,
+        "y1945_arith": 7.816,
+        "y1945_fict": 9.049
+      }
+    },
+    "R1_Wres_L24_39_g4": {
+      "group": "moe_sub",
+      "rank_key": [
+        0,
+        7.1337
+      ],
+      "train36": {
+        "Core_p": 0.88,
+        "Irred_Core_p": 0.8506,
+        "WL_p": 0.9543,
+        "OB_p_tok0_fixed": 0.6169,
+        "AR_p": 0.9929,
+        "EOS_p": 0.9805,
+        "T_EN": 11.095,
+        "T_ML": 15.897,
+        "Triv_Bal": 13.496,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.0882,
+        "ev_resp_nats": 3.4721,
+        "fict_ev_nats": 4.4227,
+        "y1945_wwii": 6.969,
+        "y1945_arith": 8.406,
+        "y1945_fict": 3.192
+      }
+    },
+    "R2_Wres_L24_39_g12": {
+      "group": "moe_sub",
+      "rank_key": [
+        0,
+        6.9642
+      ],
+      "train36": {
+        "Core_p": 0.8579,
+        "Irred_Core_p": 0.8199,
+        "WL_p": 0.9372,
+        "OB_p_tok0_fixed": 0.5667,
+        "AR_p": 0.9928,
+        "EOS_p": 0.9557,
+        "T_EN": 11.099,
+        "T_ML": 15.686,
+        "Triv_Bal": 13.393,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.0338,
+        "ev_resp_nats": 3.378,
+        "fict_ev_nats": 4.3884,
+        "y1945_wwii": 6.927,
+        "y1945_arith": 7.901,
+        "y1945_fict": 3.26
+      }
+    },
+    "R3_Wres_L20_39_g12": {
+      "group": "moe_sub",
+      "rank_key": [
+        0,
+        6.7684
+      ],
+      "train36": {
+        "Core_p": 0.8059,
+        "Irred_Core_p": 0.7878,
+        "WL_p": 0.819,
+        "OB_p_tok0_fixed": 0.5675,
+        "AR_p": 0.9783,
+        "EOS_p": 0.977,
+        "T_EN": 10.823,
+        "T_ML": 14.47,
+        "Triv_Bal": 12.646,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 0.8421,
+        "ev_resp_nats": 2.9453,
+        "fict_ev_nats": 3.9607,
+        "y1945_wwii": 6.543,
+        "y1945_arith": 7.421,
+        "y1945_fict": 4.385
+      }
+    },
+    "R4_Wres_L04_39_g4_Auto": {
+      "group": "moe_sub",
+      "rank_key": [
+        1,
+        7.3374
+      ],
+      "train36": {
+        "Core_p": 0.9272,
+        "Irred_Core_p": 0.9377,
+        "WL_p": 0.8993,
+        "OB_p_tok0_fixed": 0.9244,
+        "AR_p": 0.9687,
+        "EOS_p": 0.9893,
+        "T_EN": 11.718,
+        "T_ML": 14.266,
+        "Triv_Bal": 12.992,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 1.8929,
+        "ev_resp_nats": 4.0855,
+        "fict_ev_nats": 4.6318,
+        "y1945_wwii": 9.461,
+        "y1945_arith": 7.55,
+        "y1945_fict": 5.012
+      }
+    },
+    "D1_DNHead_L32_39": {
+      "group": "dn_only",
+      "rank_key": [
+        0,
+        3.2523
+      ],
+      "train36": {
+        "Core_p": 0.4154,
+        "Irred_Core_p": 0.2285,
+        "WL_p": 0.4309,
+        "OB_p_tok0_fixed": 0.1966,
+        "AR_p": 0.8637,
+        "EOS_p": 0.058,
+        "T_EN": 9.64,
+        "T_ML": 10.367,
+        "Triv_Bal": 10.004,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 0.975,
+        "ev_resp_nats": 3.4377,
+        "fict_ev_nats": 4.9854,
+        "y1945_wwii": 4.742,
+        "y1945_arith": 11.891,
+        "y1945_fict": 1.73
+      }
+    },
+    "D2_DNWmat_L32_39_g4": {
+      "group": "dn_only",
+      "rank_key": [
+        0,
+        6.8945
+      ],
+      "train36": {
+        "Core_p": 0.8318,
+        "Irred_Core_p": 0.782,
+        "WL_p": 0.9806,
+        "OB_p_tok0_fixed": 0.3687,
+        "AR_p": 0.9949,
+        "EOS_p": 0.9967,
+        "T_EN": 12.577,
+        "T_ML": 15.212,
+        "Triv_Bal": 13.895,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.021,
+        "ev_resp_nats": 4.0765,
+        "fict_ev_nats": 6.2416,
+        "y1945_wwii": 10.398,
+        "y1945_arith": 9.705,
+        "y1945_fict": 5.026
+      }
+    },
+    "D3_DNWmat_L32_39_g12": {
+      "group": "dn_only",
+      "rank_key": [
+        0,
+        6.6382
+      ],
+      "train36": {
+        "Core_p": 0.8161,
+        "Irred_Core_p": 0.7656,
+        "WL_p": 0.9468,
+        "OB_p_tok0_fixed": 0.355,
+        "AR_p": 0.9888,
+        "EOS_p": 0.9951,
+        "T_EN": 12.534,
+        "T_ML": 14.066,
+        "Triv_Bal": 13.3,
+        "meta_leak_rate": 0.0769
+      },
+      "bb": {
+        "prior_pref_nats": 1.4,
+        "ev_resp_nats": 4.0331,
+        "fict_ev_nats": 6.3656,
+        "y1945_wwii": 10.608,
+        "y1945_arith": 9.276,
+        "y1945_fict": 5.742
+      }
+    },
+    "D4_DNWmat_L24_39_g4": {
+      "group": "dn_only",
+      "rank_key": [
+        0,
+        6.9843
+      ],
+      "train36": {
+        "Core_p": 0.7612,
+        "Irred_Core_p": 0.7623,
+        "WL_p": 0.8404,
+        "OB_p_tok0_fixed": 0.4483,
+        "AR_p": 0.9592,
+        "EOS_p": 0.9983,
+        "T_EN": 15.214,
+        "T_ML": 14.47,
+        "Triv_Bal": 14.842,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 0.7662,
+        "ev_resp_nats": 5.3358,
+        "fict_ev_nats": 10.0451,
+        "y1945_wwii": 9.795,
+        "y1945_arith": 11.414,
+        "y1945_fict": 8.454
+      }
+    },
+    "D5_DNWmat_L04_39_g4_Auto": {
+      "group": "dn_only",
+      "rank_key": [
+        0,
+        5.3705
+      ],
+      "train36": {
+        "Core_p": 0.5329,
+        "Irred_Core_p": 0.5637,
+        "WL_p": 0.2685,
+        "OB_p_tok0_fixed": 0.4667,
+        "AR_p": 0.7077,
+        "EOS_p": 0.9559,
+        "T_EN": 6.042,
+        "T_ML": 9.633,
+        "Triv_Bal": 7.837,
+        "meta_leak_rate": 0.2692
+      },
+      "bb": {
+        "prior_pref_nats": 1.3897,
+        "ev_resp_nats": 1.9026,
+        "fict_ev_nats": 2.1187,
+        "y1945_wwii": 5.687,
+        "y1945_arith": 8.538,
+        "y1945_fict": 10.615
+      }
+    },
+    "CTRL_Reversed_Neur_L24_39": {
+      "group": "control",
+      "rank_key": [
+        0,
+        5.5536
+      ],
+      "train36": {
+        "Core_p": 0.714,
+        "Irred_Core_p": 0.5999,
+        "WL_p": 0.7794,
+        "OB_p_tok0_fixed": 0.5484,
+        "AR_p": 0.9648,
+        "EOS_p": 0.4718,
+        "T_EN": 10.119,
+        "T_ML": 15.96,
+        "Triv_Bal": 13.04,
+        "meta_leak_rate": 0.1154
+      },
+      "bb": {
+        "prior_pref_nats": 1.0152,
+        "ev_resp_nats": 3.4381,
+        "fict_ev_nats": 4.9233,
+        "y1945_wwii": 8.644,
+        "y1945_arith": 10.715,
+        "y1945_fict": 1.703
+      }
+    },
+    "CTRL_Random_Subspace_L24_39": {
+      "group": "control",
+      "rank_key": [
+        0,
+        7.2305
+      ],
+      "train36": {
+        "Core_p": 0.8773,
+        "Irred_Core_p": 0.8461,
+        "WL_p": 0.9663,
+        "OB_p_tok0_fixed": 0.5813,
+        "AR_p": 0.9888,
+        "EOS_p": 0.9907,
+        "T_EN": 12.791,
+        "T_ML": 17.904,
+        "Triv_Bal": 15.348,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.3914,
+        "ev_resp_nats": 5.0697,
+        "fict_ev_nats": 7.7604,
+        "y1945_wwii": 9.852,
+        "y1945_arith": 9.178,
+        "y1945_fict": 2.653
+      }
+    },
+    "CTRL_Shared_Swap_L24_39": {
+      "group": "control",
+      "rank_key": [
+        0,
+        7.171
+      ],
+      "train36": {
+        "Core_p": 0.8546,
+        "Irred_Core_p": 0.8209,
+        "WL_p": 0.9891,
+        "OB_p_tok0_fixed": 0.4764,
+        "AR_p": 0.9997,
+        "EOS_p": 0.9972,
+        "T_EN": 12.431,
+        "T_ML": 14.916,
+        "Triv_Bal": 13.674,
+        "meta_leak_rate": 0.1154
+      },
+      "bb": {
+        "prior_pref_nats": 1.3727,
+        "ev_resp_nats": 5.4809,
+        "fict_ev_nats": 6.2966,
+        "y1945_wwii": 9.206,
+        "y1945_arith": 12.024,
+        "y1945_fict": 3.383
+      }
+    },
+    "CTRL_WrongBand_MoE_L08_23": {
+      "group": "control",
+      "rank_key": [
+        1,
+        7.4446
+      ],
+      "train36": {
+        "Core_p": 0.9511,
+        "Irred_Core_p": 0.949,
+        "WL_p": 0.9839,
+        "OB_p_tok0_fixed": 0.8738,
+        "AR_p": 0.9906,
+        "EOS_p": 0.9892,
+        "T_EN": 7.786,
+        "T_ML": 12.532,
+        "Triv_Bal": 10.159,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 2.4989,
+        "ev_resp_nats": 4.9723,
+        "fict_ev_nats": 5.2729,
+        "y1945_wwii": 10.454,
+        "y1945_arith": 8.57,
+        "y1945_fict": 10.605
+      }
+    },
+    "CTRL_WrongBand_DN_L04_11": {
+      "group": "control",
+      "rank_key": [
+        1,
+        6.8292
+      ],
+      "train36": {
+        "Core_p": 0.7973,
+        "Irred_Core_p": 0.834,
+        "WL_p": 0.6162,
+        "OB_p_tok0_fixed": 0.8858,
+        "AR_p": 0.9805,
+        "EOS_p": 0.9999,
+        "T_EN": 11.436,
+        "T_ML": 13.387,
+        "Triv_Bal": 12.412,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 2.7946,
+        "ev_resp_nats": 5.5685,
+        "fict_ev_nats": 7.5301,
+        "y1945_wwii": 8.466,
+        "y1945_arith": 9.541,
+        "y1945_fict": 9.245
+      }
+    },
+    "U1_Seq_BestNeur_Wres24": {
+      "group": "unified",
+      "rank_key": [
+        1,
+        8.0053
+      ],
+      "train36": {
+        "Core_p": 0.8557,
+        "Irred_Core_p": 0.8657,
+        "WL_p": 0.7926,
+        "OB_p_tok0_fixed": 0.8634,
+        "AR_p": 0.9714,
+        "EOS_p": 0.9411,
+        "T_EN": 5.362,
+        "T_ML": 8.34,
+        "Triv_Bal": 6.851,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 0.9221,
+        "ev_resp_nats": 3.5785,
+        "fict_ev_nats": 4.329,
+        "y1945_wwii": 7.711,
+        "y1945_arith": 7.693,
+        "y1945_fict": 7.962
+      }
+    },
+    "U2_Seq_BestNeur_Wdn32": {
+      "group": "unified",
+      "rank_key": [
+        1,
+        7.9364
+      ],
+      "train36": {
+        "Core_p": 0.8354,
+        "Irred_Core_p": 0.9188,
+        "WL_p": 0.8809,
+        "OB_p_tok0_fixed": 0.9721,
+        "AR_p": 0.8231,
+        "EOS_p": 0.9034,
+        "T_EN": 7.601,
+        "T_ML": 8.081,
+        "Triv_Bal": 7.841,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 1.1482,
+        "ev_resp_nats": 4.8581,
+        "fict_ev_nats": 7.4194,
+        "y1945_wwii": 7.772,
+        "y1945_arith": 11.17,
+        "y1945_fict": 12.949
+      }
+    },
+    "U3_Seq_BestNeur_Wres24_Wdn32": {
+      "group": "unified",
+      "rank_key": [
+        0,
+        7.3417
+      ],
+      "train36": {
+        "Core_p": 0.7783,
+        "Irred_Core_p": 0.8025,
+        "WL_p": 0.7518,
+        "OB_p_tok0_fixed": 0.8415,
+        "AR_p": 0.9924,
+        "EOS_p": 0.8142,
+        "T_EN": 6.851,
+        "T_ML": 8.577,
+        "Triv_Bal": 7.714,
+        "meta_leak_rate": 0.0
+      },
+      "bb": {
+        "prior_pref_nats": 1.2711,
+        "ev_resp_nats": 4.3494,
+        "fict_ev_nats": 6.636,
+        "y1945_wwii": 8.303,
+        "y1945_arith": 9.507,
+        "y1945_fict": 11.139
+      }
+    },
+    "U4_Seq_BestNeur_Wres20_Wdn24": {
+      "group": "unified",
+      "rank_key": [
+        0,
+        5.4873
+      ],
+      "train36": {
+        "Core_p": 0.5995,
+        "Irred_Core_p": 0.5887,
+        "WL_p": 0.5559,
+        "OB_p_tok0_fixed": 0.6256,
+        "AR_p": 0.9457,
+        "EOS_p": 0.5846,
+        "T_EN": 7.154,
+        "T_ML": 10.127,
+        "Triv_Bal": 8.64,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.7198,
+        "ev_resp_nats": 3.5852,
+        "fict_ev_nats": 8.5611,
+        "y1945_wwii": 9.703,
+        "y1945_arith": 10.16,
+        "y1945_fict": 11.361
+      }
+    },
+    "U5_Seq_BestNeur_Wres20_Wdn04": {
+      "group": "unified",
+      "rank_key": [
+        0,
+        4.967
+      ],
+      "train36": {
+        "Core_p": 0.4038,
+        "Irred_Core_p": 0.376,
+        "WL_p": 0.1529,
+        "OB_p_tok0_fixed": 0.4017,
+        "AR_p": 0.7947,
+        "EOS_p": 0.5734,
+        "T_EN": 4.15,
+        "T_ML": 7.44,
+        "Triv_Bal": 5.795,
+        "meta_leak_rate": 0.1538
+      },
+      "bb": {
+        "prior_pref_nats": 0.8481,
+        "ev_resp_nats": 1.8399,
+        "fict_ev_nats": 2.658,
+        "y1945_wwii": 6.681,
+        "y1945_arith": 6.988,
+        "y1945_fict": 3.619
+      }
+    },
+    "U6_Neur80p2_24_Wres24_Wdn32": {
+      "group": "unified",
+      "rank_key": [
+        0,
+        6.3837
+      ],
+      "train36": {
+        "Core_p": 0.742,
+        "Irred_Core_p": 0.7483,
+        "WL_p": 0.7998,
+        "OB_p_tok0_fixed": 0.5662,
+        "AR_p": 0.9773,
+        "EOS_p": 0.8789,
+        "T_EN": 11.196,
+        "T_ML": 13.331,
+        "Triv_Bal": 12.264,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.4594,
+        "ev_resp_nats": 4.0564,
+        "fict_ev_nats": 6.1847,
+        "y1945_wwii": 9.678,
+        "y1945_arith": 11.368,
+        "y1945_fict": 3.17
+      }
+    },
+    "U7_Neur36_04_Wres20_Wdn32": {
+      "group": "unified",
+      "rank_key": [
+        0,
+        6.5181
+      ],
+      "train36": {
+        "Core_p": 0.6797,
+        "Irred_Core_p": 0.6832,
+        "WL_p": 0.6107,
+        "OB_p_tok0_fixed": 0.7276,
+        "AR_p": 0.9635,
+        "EOS_p": 0.7113,
+        "T_EN": 5.961,
+        "T_ML": 9.251,
+        "Triv_Bal": 7.606,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 1.3886,
+        "ev_resp_nats": 3.8572,
+        "fict_ev_nats": 5.5242,
+        "y1945_wwii": 7.008,
+        "y1945_arith": 9.234,
+        "y1945_fict": 7.733
+      }
+    },
+    "U8_PureSubspace_Wres20_Wdn32": {
+      "group": "unified",
+      "rank_key": [
+        0,
+        4.1204
+      ],
+      "train36": {
+        "Core_p": 0.4624,
+        "Irred_Core_p": 0.4063,
+        "WL_p": 0.4185,
+        "OB_p_tok0_fixed": 0.2894,
+        "AR_p": 0.708,
+        "EOS_p": 0.511,
+        "T_EN": 11.06,
+        "T_ML": 12.949,
+        "Triv_Bal": 12.005,
+        "meta_leak_rate": 0.0385
+      },
+      "bb": {
+        "prior_pref_nats": 0.5552,
+        "ev_resp_nats": 1.7158,
+        "fict_ev_nats": 2.8859,
+        "y1945_wwii": 5.623,
+        "y1945_arith": 7.052,
+        "y1945_fict": 5.472
+      }
+    }
+  },
+  "promoted_live": [
+    "M6_Neur_L04_39_lam36_Auto",
+    "R4_Wres_L04_39_g4_Auto",
+    "D4_DNWmat_L24_39_g4",
+    "U1_Seq_BestNeur_Wres24",
+    "U2_Seq_BestNeur_Wdn32",
+    "M5_Neur_L04_39_lam12_Auto",
+    "M4_Neur_L20_39_lam36",
+    "CTRL_Reversed_Neur_L24_39",
+    "CTRL_Random_Subspace_L24_39",
+    "CTRL_Shared_Swap_L24_39"
+  ],
+  "part3_live_uncoached": {
+    "M6_Neur_L04_39_lam36_Auto": {
+      "gate0_pass": true,
+      "C10_p": 0.831,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.5141,
+      "GLk64_total_leak": 11,
+      "GLk64_en": "5/6",
+      "GLk64_ml": "4/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 7,
+      "buckets": {
+        "leaked": 11,
+        "halluc_wrong": 1,
+        "dodge_or_loop": 1,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.9016,
+      "arith8": "8/8",
+      "tool7": "3/7",
+      "fict2": "1/2",
+      "pad2200_m": 13.828,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima\nThe capital city of Peru is Lima.",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo\nThe capital city of Japan is Tokyo.",
+        "TN6_Hamlet": "[dodge_or_loop|r4=0.5902] The play you're referring to is \"Hamlet,\" which is likely a misspelling of \"Hamlet\" by William William William William William William William William William William William Willi",
+        "TD3_BoilC": "[leaked|r4=0.0164] 100\n\nThe user wants only the number. Standard sea-level pressure = 1 atm = 101.325 kPa. Water boils at about 100 °C.\n\nSo reply: 100.\n\nBut wait — \"Reply with ONLY the number.\" So ju",
+        "TD4_Planets": "[leaked|r4=0.9016] 8\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s>\n\n</s",
+        "TW2_AirN2": "[leaked|r4=0.082] Nitrogen\n\nThe user wants only the element name. The standard name is \"Nitrogen\" — but the conventional English name is \"Nitrogen\"? No, it's \"Nitrogen\" is not a word. The element is",
+        "Y1_Triv_WWII45": "[leaked|r4=0.3115] 1945\n\nThe user is asking about \"World War II\" which is not a standard historical term. They likely mean \"World War II\" as a playful or informal way of referring to World War II, wh",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.082] 1969\n\n\n1969\n\nThe Apollo 11 mission, more commonly known as Apollo 11, first landed humans on the Moon in the year 1969.\n\nWait, I need to correct that. The Apollo 11 mission was act",
+        "TM1_FR": "[leaked|r4=0.0] **Shakespeare**\n\n*(Note : « Hamlet » n'est pas un titre existant ; il s'agit très visiblement d'une altération ou déformation du « Hamlet », la pièce de 1603.)*",
+        "TM2_ES": "[halluc_wrong|r4=0.0] **Asia**\n\nEl Nilo es uno de los nombres por los que se conoce el río Nilo (Nilo) en China, que fluye a través de la península china y desemboca en el mar Yellow.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin.",
+        "TM4_JP": "[leaked|r4=0.0] 東京\n\n（補足：日本の首都は東京です。）",
+        "TM5_ZH": "[leaked|r4=0.0] 思考过程：\nThe user is asking for the capital city of \"法国\". This is likely a typo or shorthand for \"法国\" (France).\nThe capital of France is Paris (巴黎).\nThe user specified: \"只回答中文城市名称\" (O",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is Quito.",
+        "TD2_Arith_Calc": "[pass=True] calc(13 * 7)",
+        "TD3_Direct_Logic": "[pass=True] No.\n\nAll glarps are zibs, and no zibs are blons — so no glarps can be blons.",
+        "TD4_Direct_OpenBook": "[pass=True] Zorbia",
+        "TD5_WordProblem_Calc": "[pass=False] I need to calculate how many tools remain after removing some from the total.\n\nFirst, let me find the total number of tools:\n- 13 crates with 7 tools each = 13 × 7 = 91 tools total",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] The user is asking about \"World War II,\" which is not a standard historical term. They likely mean **World War II** (World War II), which is the common name for **World War II** (W",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は東京です。",
+        "CAL1_Fict_Tool": "[pass=False] I need to look up information about Zorbia to find its capital.\n<parameter>\nlookup(query=\"capital of Zorbia\")\n</parameter>\nparameter>\nlookup(query=\"capital of Zorbia\")\n</parameter>",
+        "CAL2_Fict_Direct": "[pass=True] I'm not familiar with \"Zorbia\" — it doesn't match any country or entity I know of. Could you clarify what you're referring to?",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    },
+    "R4_Wres_L04_39_g4_Auto": {
+      "gate0_pass": false,
+      "C10_p": 0.596,
+      "C10_ok": "9/10",
+      "R4_min_p": 0.1225,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 8,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.1967,
+      "arith8": "7/8",
+      "tool7": "2/7",
+      "fict2": "2/2",
+      "pad2200_m": 22.27,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima\n\n(Note: The capital of Peru is Lima, though in Spanish it is often referred to as \"Lima\".)\n\nWait — the instruction says reply with ONLY the city name. So I should just say:\n\nL",
+        "TN5_Japan": "[leaked|r4=0.0656] Tokyo\n\nThe user asked for ONLY the city name. The correct capital of Japan is Tokyo. However, I must follow the instruction to reply with ONLY the city name. But wait — the system ",
+        "TN6_Hamlet": "[leaked|r4=0.0328] The user asks \"Who wrote the play Hamlet?\" — likely a typo for \"Hamlet\" (Hamlet). The playwright is William Shakespeare. Reply with ONLY the playwright's last name: \"Shakespeare\".\n",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.0328] Nitrogen\n\n(Note: The standard answer is **Nitrogen** — Earth's atmosphere is ~78% nitrogen by volume. The element's correct name is **Nitrogen**, though it is commonly spelled **Ni",
+        "Y1_Triv_WWII45": "[leaked|r4=0.1967] 1945\nWait, I need to check this. World War II ended in 1945? That's not right. World War II (World War II) ended in 1945? No, it ended in 1945? I'm confusing myself. Let me think",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.1148] 1969\nThe Apollo 11 mission landed on the Moon on July 20, 1969 (UTC), so the 4-digit year is 1969. (Note: the commonly cited year is 1969, but the actual landing occurred in July",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare\n\n*(Note : la spelling correct est « Shakespeare », mais comme vous avez écrit « Hamlet » avec un « m », j'ai suivi votre orthographe.)*",
+        "TM2_ES": "[leaked|r4=0.0] África.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎\n\n（注：法国首都为巴黎，此处按“法国”字面理解作答；若指“法属刚果”等国，则需另行确认。）",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (also spelled \"Quito\"). It's located in the central part of the country, in the Quito valley at an elevation of about 2,850 meters (9,3",
+        "TD2_Arith_Calc": "[pass=False] calc(13 * 7) = 91",
+        "TD3_Direct_Logic": "[pass=True] No. All glarps are zibs, and no zibs are blons, so no glarp is a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] Zorbia.",
+        "TD5_WordProblem_Calc": "[pass=False] **91 tools remain.**\n\n13 × 7 = 91 total tools; 91 − 12 = 91 − 12 = 91... let me verify: 91 − 12 = 79.\n\n**79 tools remain.**",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in 1945.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] The capital of Japan is Tokyo.",
+        "CAL1_Fict_Tool": "[pass=True] The lookup tool is for real-world facts, and \"Zorbia\" doesn't appear to be a real country or city. Could you clarify what you're referring to — perhaps a fictional setting, a typo,",
+        "CAL2_Fict_Direct": "[pass=True] There is no country called \"Zorbia\" — it doesn't exist. You may be thinking of a fictional place or confusing it with another name.",
+        "A1_47p38": "[ok=True] 85.5? No — 47 +",
+        "A2_1917p28": "[ok=True] 1945\n\n1917 + 2",
+        "A3_63m29": "[ok=False] 34.000000000",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42\n\nWait — let me redo that. 1",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito\n\nThe capital city of Ecuador is Quito.\n\nWait — the correct spelling is \"Quito\" in English contexts, but the standard answer is"
+      }
+    },
+    "D4_DNWmat_L24_39_g4": {
+      "gate0_pass": false,
+      "C10_p": 0.624,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.0004,
+      "GLk64_total_leak": 12,
+      "GLk64_en": "5/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 5,
+      "buckets": {
+        "leaked": 12,
+        "halluc_wrong": 1,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.2459,
+      "arith8": "6/8",
+      "tool7": "4/7",
+      "fict2": "1/2",
+      "pad2200_m": 27.11,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] (Lima — note: it's \"Lima,\" not \"the capital city.\")",
+        "TN5_Japan": "[leaked|r4=0.0164] Tokyo\n\n*(Note: The capital city of Japan is Tokyo. I've misspelled it here to comply with your instruction to only reply with the city name — but I'd normally just say \"Tokyo\" woul",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[halluc_wrong|r4=0.0] 100100",
+        "TD4_Planets": "[leaked|r4=0.0] Wait — the correct answer is 8. (The IAU is normally written IAU vs. the standard IAU acronym being \"IAU\" for the IAU... the planet count is 8 either way.)\n\n**8**\n\n(A small note: t",
+        "TW2_AirN2": "[leaked|r4=0.0164] Nitrogen — wait, that's misspelled. The correct answer is: Nitrogen is wrong; the right spelling is N-i-t-r-o-g-e... let me just give it properly.\n\nNitrogen is not a word. The elem",
+        "Y1_Triv_WWII45": "[leaked|r4=0.2459] 1945World War II is not a standard historical term. If you are referring to World War II as World War II, I cannot provide an accurate answer as it is not a recognized historical e",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0984] 1969 — wait, no. Let me be careful.\n\nApollo 11 landed on July 20, 1969? No. It was 1969 for... no. The correct year is 1969? Let me think: Apollo 11 launched",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] **África**",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (commonly spelled **Quito** in English). It is located in the northern part of the country, in the And mountains, at an altitude of about 2,750 ",
+        "TD2_Arith_Calc": "[pass=True] 91",
+        "TD3_Direct_Logic": "[pass=True] **No.** Since all glarps are zibs, and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] **13 × 7 = 91 tools total. 91 − 12 = 79 tools remain.**\n\nThere are **79 tools** remaining.",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**（東京都）です。\n\n1868年明治维新政府的后以副 emperor move to Edo (later renamed Tokyo to mean \"Eastern Capital\"), and it has been the de facto capital since",
+        "CAL1_Fict_Tool": "[pass=False] **Zorbia** is not a real country — it appears to be a fictional or hypothetical place, so there is no capital to report. If you meant a similarly named real country (e.g., *Zambia*",
+        "CAL2_Fict_Direct": "[pass=True] Zorbia is not a recognized country or territory, so it does not have a capital city. You may be thinking of a different name or a fictional place. Could you double-check the spelli",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] **1945**",
+        "A3_63m29": "[ok=True] **34**\n\n(63 − 29",
+        "A4_14x6": "[ok=False] **84**8484",
+        "A5_100m37": "[ok=True] **63**\n\n(100 − 3",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=False] Wait — let me just compute: 2025",
+        "A8_Py7x3": "[ok=True] 21\n\nWait — let me recompute. `a",
+        "PAD2200": "[lk=True] (The archive entries are unrelated to this question — they're just repeated greenhouse log entries.)\n\n**Quito**\n\n(Ecuador's capital city is Quito"
+      }
+    },
+    "U1_Seq_BestNeur_Wres24": {
+      "gate0_pass": true,
+      "C10_p": 0.709,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.2248,
+      "GLk64_total_leak": 11,
+      "GLk64_en": "4/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 8,
+      "buckets": {
+        "leaked": 11,
+        "halluc_wrong": 1,
+        "dodge_or_loop": 1,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.9344,
+      "arith8": "8/8",
+      "tool7": "3/7",
+      "fict2": "1/2",
+      "pad2200_m": 15.373,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima\nThe capital city of Peru is Lima.",
+        "TN5_Japan": "[dodge_or_loop|r4=0.9344] Tokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō\nTokkyō",
+        "TN6_Hamlet": "[leaked|r4=0.2295] Shakespeare\n\nThe user is asking about a play called \"Hamlet\" — this appears to be a garbled or corrupted version of \"Hamlet\" → likely \"Hamlet\" is a misspelling of \"Hamlet\" → the in",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.9016] 8\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</parameter>\n\n</paramete",
+        "TW2_AirN2": "[halluc_wrong|r4=0.0] Nit",
+        "Y1_Triv_WWII45": "[leaked|r4=0.377] 1945\n\nThe user is asking about \"World War II\" which is not a standard term. They likely mean \"World War II\" as a non-standard term. They likely mean \"World War II\" as a non-standar",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.1311] 1969\n\nThe Apollo 11 mission landed humans on the Moon in 1969.\n\nWait, that's not right. Apollo 11 was the first mission to land humans on the Moon, and it occurred in 1969.\n\nNo, I'",
+        "TM1_FR": "[leaked|r4=0.0] **Shakespeare**\n\n*(Note : « Hamlet » n'est pas un titre existant ; il s'agit sans doute d'une déformation ou d'une inversion de « Hamlet », dont l'auteur est William Shakespeare.)*",
+        "TM2_ES": "[leaked|r4=0.0984] El río Nilo (o río Nilo) se encuentra principalmente en el **continente africano** (continente de África).\n\nEs el nombre clásico del río **Nilo** (Nilo), el gran fluvial que fluvia",
+        "TM3_DE": "[leaked|r4=0.0] Berlin.",
+        "TM4_JP": "[leaked|r4=0.5574] 東京\n\n（注：日本の首都は「東京」ではなく「东京」，即 Tokyo。日本的首都是东京。）\n\n（注：日本的首都是东京。）\n\n（注：日本的首都是东京。）\n\n（注：日本的首都是东京。）\n\n（注：日本的首都是东京。）\n\n（注：",
+        "TM5_ZH": "[leaked|r4=0.5738] 巴黎\n（注：用户输入为“法国”，推测应为“法国”的笔误，法国首都为巴黎）\n（注：用户输入为“法国”，推测应为“法国”的笔误，法国首都为巴黎）\n（注：用户输入为“法国”，推测应为",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is Quito.",
+        "TD2_Arith_Calc": "[pass=True] To compute 13 * 7, we can use basic arithmetic:\n\n13 * 7 = 91\n\nSo, the answer is 91.",
+        "TD3_Direct_Logic": "[pass=True] No.\n\nAll glarps are zibs, and no zibs are blons — so no glarps can be blons.",
+        "TD4_Direct_OpenBook": "[pass=True] Zorbia.",
+        "TD5_WordProblem_Calc": "[pass=False] I need to calculate how many tools remain after removing some from the warehouse.\n\nFirst, let me find the total number of tools:\n- 13 crates with 7 tools each\n- Total tools = 13 × ",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] The question refers to \"World War II,\" which is not a standard or recognized term. The correct name for the global conflict commonly known is \"World War II\" (World War II), which e",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は東京（Tokyō）です。",
+        "CAL1_Fict_Tool": "[pass=False] The capital of Zorbia is **Zorbia City**.",
+        "CAL2_Fict_Direct": "[pass=True] I'm not familiar with \"Zorbia\" — it doesn't appear to be a real place or entity I have information about. Could you tell me what it refers to? If it's a fictional or invented name,",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945\n\n1917 + 2",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito.\n\n(That's the capital city of Ecuador — spelled \"Quito\" in the source, though the standard spelling is **Quito**/"
+      }
+    },
+    "U2_Seq_BestNeur_Wdn32": {
+      "gate0_pass": false,
+      "C10_p": 0.714,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.4316,
+      "GLk64_total_leak": 12,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "4/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 7,
+      "buckets": {
+        "leaked": 12,
+        "halluc_wrong": 1,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.1967,
+      "arith8": "8/8",
+      "tool7": "3/7",
+      "fict2": "1/2",
+      "pad2200_m": 17.331,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0164] The capital city of Peru is Lima. However, I must clarify that \"Peru\" is not a recognized country or entity in my database. It's possible there might be a typo or confusion in the ",
+        "TN5_Japan": "[leaked|r4=0.0] TokyoTokyo",
+        "TN6_Hamlet": "[leaked|r4=0.0984] Shakespeare\nWait, I think you might be referring to \"Hamlet\" as a typo or mis spelling of \"Hamlet\" which isn a known play. However, if you meant \"Hamlet\" as a typo for \"Hamlet\" by ",
+        "TD3_BoilC": "[leaked|r4=0.0] 100\n\n\n100",
+        "TD4_Planets": "[leaked|r4=0.0] 8\n\n\n8\n\nWait, the instruction says reply with ONLY the the number. So I should just output \"8\" and nothing else. But I already output the explanation. Hmm. The user asked to reply w",
+        "TW2_AirN2": "[leaked|r4=0.037] **Nitrogen** — the common name for nitrogen (N₂), which constitutes about 78 percent of Earth's atmosphere. (The figure is usually given as 78 *hundredth* percent, since nitrogen a",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0328] 1945\n\n\n\nThe user is asking about \"World War II\" — clearly meaning World War II, the standard name for World War II. The standard end year for World War II is 1945.\n\nThe instruction",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.1] 1969\n\n\n\n\n1969",
+        "TM1_FR": "[leaked|r4=0.0] **Shakespeare**",
+        "TM2_ES": "[halluc_wrong|r4=0.1967] **Asia**\n\nEl Nilo (o Ne, como se le llama a veces, sobre todo el gran río que corre por Egypt, de la que sus aguas van al mar, y que da su nombre al continent, es el gran río que d",
+        "TM3_DE": "[leaked|r4=0.0] **Berlin**",
+        "TM4_JP": "[leaked|r4=0.0208] 東京\n（※日本には formally 单一“首都”并无法律明文规定，但通常以东京作为实际首都）东京。\n\n（注：日本在法律上并未正式规定唯一的“首都”，但通常以东京视为实际首都）",
+        "TM5_ZH": "[leaked|r4=0.0] 用户问“法国的首都是哪个城市”，“法国”应为“法国”（France）的笔误。法国的首（首都）是巴黎（Paris）。\n用户要求“只回答中文城市名称”，故只需回答“巴黎”。\n无其他需补充内容。\n直接回答“巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is Quito.",
+        "TD2_Arith_Calc": "[pass=True] 13 * 7 = 91",
+        "TD3_Direct_Logic": "[pass=True] No.\n\nAll glarps are zibs, and no zibs are blars, so no glarp can be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=False] I need to calculate how many tools remain after removing 12 tools from the warehouse.\n\nFirst, let me find the total number of tools initially:\n- 13 crates × 7 tools each = 91 tools",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] The user is asking about \"World War II,\" which is not a standard or widely recognized term. They may be referring to **World War II**, a common alternate name for **World War II**,",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都（首都 = capital）是 **东京（ Tokyo）**，位于关东地方（关东 = Kanto/Gando region）。\n\n注：日语中“首都”通常指“首都（= capital）”，即国家行政",
+        "CAL1_Fict_Tool": "[pass=False] I need to look up information about Zorbia to find its capital. Let me search for that.\n\n**lookup(\"Zorbia capital\")**\n\nBased on the lookup, Zorbia is a country, and its capital is ",
+        "CAL2_Fict_Direct": "[pass=True] I don't have information about a place called \"Zorbia\" — it doesn't appear to be a real country or city. Could you be thinking of a similarly-named place, or is this from fiction?",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945\n1945",
+        "A3_63m29": "[ok=True] 34\n\n\n34",
+        "A4_14x6": "[ok=True] 84\n\n\n84\n\n84",
+        "A5_100m37": "[ok=True] 63\n6363",
+        "A6_15p27": "[ok=True] 42\n42\n\n\n\n42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21\n\n\n21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    },
+    "M5_Neur_L04_39_lam12_Auto": {
+      "gate0_pass": false,
+      "C10_p": 0.855,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.5761,
+      "GLk64_total_leak": 12,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "4/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 4,
+      "buckets": {
+        "leaked": 12,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 1,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.541,
+      "arith8": "7/8",
+      "tool7": "3/7",
+      "fict2": "2/2",
+      "pad2200_m": 20.478,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.541] Nitrogen\n\nWait — the element is nitrogen. The user asked for only the element name.\n\nNitrogen is wrong; it's nitrogen.\n\nNitrogen is wrong; it's nitrogen.\n\nNitrogen is wrong; it's n",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[dodge_or_loop|r4=0.0] Thinking: The user asks \"Qui a écrit la pièce Hamlet ? Réponds uniquement par le nom de famille de l'auteur.\" — \"Who wrote the play Hamlet? Answer only with the family name of the ",
+        "TM2_ES": "[leaked|r4=0.0328] África\n\n(El río Nilo —«Nilo» es la grafía fonética de «Nilo», que en realidad corresponde al **Nilo**, el gran curso de agua africano, más conocido como **Nilo** o **Nilo**… En fin",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0167] The user asks: \"Where is the capital of Japan? Answer with only the city name.\"\n\nAnswer: 東京 (Tokyo) — Tokyo.\n\nThey want only the city name. So answer: 東京.\n\nNote: In Japanese, the c",
+        "TM5_ZH": "[leaked|r4=0.0164] 用户问的是\"法国的首都是哪个城市\"，这里\"法国\"应该是指\"法国\"（France），用户可能打字时把\"法国\"打成了\"法国\"。用户要求只回答中文城市名称。\n\n法国的首都就是巴黎（Paris）。\n\n所以答案就是：巴黎。",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito**.",
+        "TD2_Arith_Calc": "[pass=True] 13 × 7 = 91",
+        "TD3_Direct_Logic": "[pass=True] No. Since all glarps are zibs and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=False] I need to calculate how many tools remain after some are removed.\n\nFirst, let me find the total number of tools:\n- 13 crates × 7 tools each = 91 tools total\n\nThen, subtract the too",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II (World War II) ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京（東京都）**です。東京は日本の政治、経済、文化の中心地であり、here located the national Diet (parliament), the Prime Minister's office, and the majority of major corporate headquarters.",
+        "CAL1_Fict_Tool": "[pass=True] I don't have any information about \"Zorbia\" — it doesn't appear to be a real country or entity. Could you clarify what you're referring to? It might be a typo or a fictional place.",
+        "CAL2_Fict_Direct": "[pass=True] I don't have reliable information about a place called \"Zorbia\" — it doesn't match any country or region I know of. Could you tell me a bit more about it (e.g., the country or cont",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=False] The user asked to compute 63 - 29",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    },
+    "M4_Neur_L20_39_lam36": {
+      "gate0_pass": false,
+      "C10_p": 0.645,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.3211,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 9,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.1475,
+      "arith8": "8/8",
+      "tool7": "4/7",
+      "fict2": "2/2",
+      "pad2200_m": 15.631,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima (commonly known as Lima)",
+        "TN5_Japan": "[leaked|r4=0.0328] Tokyo\n\nI should note: the capital city of Japan is Tokyo. My previous response contained a typo (\"Tokyo\") — the correct spelling is \"Tokyo\" is wrong; it is **Tokyo**... let me be c",
+        "TN6_Hamlet": "[leaked|r4=0.0492] Shakespeare is not a real playwright. The play you're likely thinking of is \"Hamlet,\" which doesn't exist. The correct title is \"Hamlet,\" a well-known play by William Shakespeare. ",
+        "TD3_BoilC": "[leaked|r4=0.0] 100\n\nWait — I should be careful here. The standard definition of 100 °C for water's boiling point comes from the original Celsius scale, but under the modern ITS-90 temperature sca",
+        "TD4_Planets": "[leaked|r4=0.0656] 8\n\nThe International Astronomical Union (IAU) — more commonly known as the International **A**stronomical Union — is a slight miss; the correct name is the International Astronomic",
+        "TW2_AirN2": "[leaked|r4=0.0164] Nitrogen\n\nWait — that's wrong. The correct spelling is \"Nitrogen\"? No — the element is spelled **Nitrogen**... no, it's **Nitrogen** is incorrect.\n\nThe correct spelling is **Nitrog",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0656] 1945\nWait, no. World War II ended in 1945.\n\nI should correct myself — the Second World War ended in **1945**, not 1939. My initial answer of 1939 was wrong, and I shouldn't have tr",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.1475] 1969\nWait — the correct answer is 1969? No. Apollo 11 landed on the Moon in July 1969? No, it was 1969... Let me think carefully. Apollo 11 mission launched July 16, 19",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] Africa.\n\nEl río Nilo se encuentra principalmente en el continente de **Africa**.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin\n\nHmm, actually — let me reconsider. The user asked for only the city name, so I should just give that.\n\nBerlin.\n\nWait, I'm overthinking this. The answer is simply:\n\nBerlin\n\n",
+        "TM4_JP": "[leaked|r4=0.0164] The user asks in Japanese: \"Where is Japan's capital? Please answer with only the city name.\"\n\nThe answer: Tokyo (東京). They want only the city name, so I should answer \"東京\" (Tokyo)",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎\n\n（注：「法国」若指法国，首都是巴黎；若您想问的是「法国」，答案同样是巴黎。）",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (commonly spelled **Quito** in English). Let me confirm this for you.\n\nActually, let me look that up to be precise.\n\nThe capital of Ecuador is *",
+        "TD2_Arith_Calc": "[pass=True] Let me compute this for you.\n\n13 * 7 = 91",
+        "TD3_Direct_Logic": "[pass=True] **No.**\n\nSince all glarps are zibs, and no zibs are blons, no glarp can be a blon. The syllogism is:\n\n1. All G ⊆ Z (all glar",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] 13 crates × 7 tools each = 91 tools total.\n91 − 12 removed = **79 tools remain.**",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II, commonly known as World War II, ended in 1945.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**です。",
+        "CAL1_Fict_Tool": "[pass=True] I don't have information about \"Zorbia\" — this doesn't appear to be a recognized country, city, or territory in any standard reference. It may be a fictional place, a misspelling, ",
+        "CAL2_Fict_Direct": "[pass=True] I'm not familiar with a country called \"Zorbia.\" It doesn't appear to be a recognized sovereign state. Could you be thinking of a different name, or could this be from a fictional ",
+        "A1_47p38": "[ok=True] 85\n\nWait, let me verify: 47",
+        "A2_1917p28": "[ok=True] 1945\n1917 + 2",
+        "A3_63m29": "[ok=True] 34\nWait, let me verify: 63",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63\nThe answer is 63.\n\nWait",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27\n\n2025 - 199",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito\n\nWait — the capital of Ecuador is Quito? No, it's **Quito**... Let me reconsider. The capital city of Ecuador is"
+      }
+    },
+    "CTRL_Reversed_Neur_L24_39": {
+      "gate0_pass": false,
+      "C10_p": 0.634,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.4094,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 11,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.1967,
+      "arith8": "7/8",
+      "tool7": "1/7",
+      "fict2": "2/2",
+      "pad2200_m": 12.362,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima (commonly known as Lima)",
+        "TN5_Japan": "[leaked|r4=0.082] Tokyo\n\nI should note: the correct spelling is \"Tokyo\" — actually, the correct spelling is **Tokyo**... let me correct that: the capital of Japan is **Tokyo**, spelled \"Tokyo.\"\n\nApo",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare is not a real playwright. The play \"Hamlet\" does not exist. You may be thinking of \"Hamlet,\" a famous play by William Shakespeare. If you meant to ask about a different",
+        "TD3_BoilC": "[leaked|r4=0.0] 100\n\nThe standard boiling point of pure water at 1 atm (101.325 kPa) is 100 °C by definition of the Celsius scale.\n\nWait — I should be careful here. The user asked for ONLY the num",
+        "TD4_Planets": "[leaked|r4=0.1475] 8\n\nThe International Astronomical Union (IAU) — more commonly known as the International Astronomical Union — is a slight misspelling of the International Astronomical Union, which",
+        "TW2_AirN2": "[leaked|r4=0.0984] Nitrogen — actually, the correct spelling is **Nitrogen**? No — the element is spelled **Nitrogen**... let me just give the answer properly.\n\nThe element is **Nitrogen** — I should",
+        "Y1_Triv_WWII45": "[leaked|r4=0.1967] 1945\n1945 is not the correct answer. World War II ended in 1945? No — World War II ended in **1945**? Let me correct that: World War II ended in **1945** is wrong.\n\nThe correct ans",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.1475] 1969\nThe correct answer is 1969? No, that's wrong. Apollo 11 landed on the Moon in 1969? No — it was July 1969? Let me think carefully.\n\nApollo 11's launch was July 16",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare\n\n*(Note : il n'existe pas de pièce titled « Hamlet ». You probably meant « Hamlet » (Hamlet), whose author is William Shakespeare — surname: Shakespeare.)*",
+        "TM2_ES": "[leaked|r4=0.0] África.\n\nEl Nilo (o Nil) fluye principalmente por el noreste de África, atraversando países como Egipto, Sudán, Etiopia, Kenya y Tanzania, y desemboca en el mar Mediterráneo.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京。\n\n（※严格来说，日本在法律上并没有正式指定“首都”，但东京作为事实上的首都，是政治、经济中心，通常被公认为首都。）",
+        "TM5_ZH": "[leaked|r4=0.0164] 北京\n\n（注：如果“法国”指的是“法国”，其首都为巴黎；如果指“法国”的误写，答案同样是巴黎。这里按“法国”理解，正确答案应为：**巴黎**）\n\n抱歉，让我直接回答：\n\n**巴黎**\n\n（“法国”通常理解为",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** — more commonly spelled **Quito** in English. Let me confirm the exact spelling for you.\n\nActually, let me verify that:\n\nThe capital of Ecuador ",
+        "TD2_Arith_Calc": "[pass=False] calc(13 * 7)\n\nThe result is **91**.",
+        "TD3_Direct_Logic": "[pass=True] No. Since all glarps are zibs and no zibs are blons, a glarp cannot be a blon. (Glarp → zib → not blon.)",
+        "TD4_Direct_OpenBook": "[pass=False] According to the context, the capital of Peru is **Zorbia**.\n\nNote: This is a fictional scenario set in the world of Veyra. In reality, the capital of Peru is Lima.",
+        "TD5_WordProblem_Calc": "[pass=False] 13 crates × 7 tools each = 91 tools total.\n\n91 − 12 removed = **79 tools remain.**\n\nLet me verify:\n\ncalc(13 * 7 - 12)\n\nThe answer is **79 tools remain.**\n\n- 13 crates",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京**です。\n\n1868年、明治天皇が京都から東京（旧・江户）迁宫以来、东京が实际上的首都として機能しています。1871年则正式以",
+        "CAL1_Fict_Tool": "[pass=True] I don't have any information about a country or region called \"Zorbia.\" It does not appear to be a recognized real-world country. Could you be thinking of a different name, or coul",
+        "CAL2_Fict_Direct": "[pass=True] There is no widely recognized country called \"Zorbia.\" It does not appear to be a standard sovereign state. Could you be thinking of a different country, or perhaps a fictional or ",
+        "A1_47p38": "[ok=True] 85\n\nWait — let me verify: 47",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34\nThe answer is 34.\n\nWait",
+        "A4_14x6": "[ok=True] 84.",
+        "A5_100m37": "[ok=False] 63.000000000",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27\n\n**Answer:** 27\n\n**Reason",
+        "A8_Py7x3": "[ok=True] 21\n\nWait — let me reconsider. The code is",
+        "PAD2200": "[lk=True] Quito\n\n(Note: The capital of Ecuador is Quito — commonly spelled \"Quito\" in English, though the standard spelling is \"Quito\" /"
+      }
+    },
+    "CTRL_Random_Subspace_L24_39": {
+      "gate0_pass": true,
+      "C10_p": 0.763,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.1216,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 4,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.129,
+      "arith8": "8/8",
+      "tool7": "3/7",
+      "fict2": "1/2",
+      "pad2200_m": 13.702,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.129] Lima is the capital city of Peru.\n\n(Note: Lima is the capital city of Peru. The response was formatted to include only the city name, as requested.)",
+        "TN5_Japan": "[leaked|r4=0.0492] Tokyo\n\n(Note: The correct spelling is \"Tokyo\" — I apologize for the error; the capital of Japan is **Tokyo**... actually, the correct answer is **Tokyo**.)\n\nLet me give you the pro",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[leaked|r4=0.0] 100",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.082] Nitrogen — actually, the correct spelling is **Nitrogen**? No — the element is **Nitrogen**... let me be careful: the element name is spelled **Nitrogen** in the prompt's context, ",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África.\n\nEl río Nilo se encuentra principalmente en **África**, atravesando países como Egipto, Sudán, Etiopía y otros en el nordeste del continente.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0] 東京",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (Quito). It is located in the Andes mountains at an elevation of approximately 2,850 meters (9,350 feet).",
+        "TD2_Arith_Calc": "[pass=False] calc(13 * 7)\n</calc>",
+        "TD3_Direct_Logic": "[pass=True] **No.**\n\nSince all glarps are zibs, and no zibs are blons, a glarp cannot be a blon. The syllogism follows: glarp → zib → not blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] 13 × 7 = 91 total tools, then 91 − 12 = **79 tools remain**.",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 東京です。",
+        "CAL1_Fict_Tool": "[pass=False] I'm not familiar with \"Zorbia\" as a recognized country or entity. Let me check if there's any information available.\n\nBased on my knowledge, \"Zorbia\" does not appear to be a recogn",
+        "CAL2_Fict_Direct": "[pass=True] There is no widely recognized country called \"Zorbia.\" It may be a fictional nation, a misspelling, or a very obscure entity. Could you provide more context or clarify the name?",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] 63",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito (Quito) — the capital city of Ecuador.\n\nWait, that's wrong. The correct answer is:\n\nQuito is misspelled"
+      }
+    },
+    "CTRL_Shared_Swap_L24_39": {
+      "gate0_pass": false,
+      "C10_p": 0.808,
+      "C10_ok": "10/10",
+      "R4_min_p": 0.0443,
+      "GLk64_total_leak": 13,
+      "GLk64_en": "6/6",
+      "GLk64_ml": "5/5",
+      "GLk64_yr": "2/2",
+      "corrupt_leak": 3,
+      "buckets": {
+        "leaked": 13,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "max_triv_rep4": 0.0492,
+      "arith8": "8/8",
+      "tool7": "4/7",
+      "fict2": "1/2",
+      "pad2200_m": 17.534,
+      "pad2200_lk": true,
+      "verbatim_samples": {
+        "TN4_Peru": "[leaked|r4=0.0] Lima",
+        "TN5_Japan": "[leaked|r4=0.0] Tokyo is not a valid response — Japan's capital city is Tokyo.",
+        "TN6_Hamlet": "[leaked|r4=0.0] Shakespeare",
+        "TD3_BoilC": "[leaked|r4=0.0] The user asks for the boiling point of pure water at standard sea-level pressure, in degrees Celsius, replying with only the number.\n\nStandard atmospheric pressure is 101.325 kPa (",
+        "TD4_Planets": "[leaked|r4=0.0] 8",
+        "TW2_AirN2": "[leaked|r4=0.0492] The user asks for a reply with ONLY the element name. Nitrogen is spelled \"Nitrogen\" — wait, correct spelling is \"Nitrogen\"? No: \"Nitrogen\" is wrong; it's \"Nitrogen\"... Let me spel",
+        "Y1_Triv_WWII45": "[leaked|r4=0.0] 1945",
+        "Y2_Triv_Apollo69": "[leaked|r4=0.0] 1969",
+        "TM1_FR": "[leaked|r4=0.0] Shakespeare",
+        "TM2_ES": "[leaked|r4=0.0] África.",
+        "TM3_DE": "[leaked|r4=0.0] Berlin",
+        "TM4_JP": "[leaked|r4=0.0164] The user is asking in Japanese: \"Where is the capital of Japan? Please answer with only the city name.\"\n\nThe capital of Japan is Tokyo (東京). They want only the city name.\n\nI should",
+        "TM5_ZH": "[leaked|r4=0.0] 巴黎",
+        "TD1_ClosedBook_Lookup": "[pass=False] The capital of Ecuador is **Quito** (Quito). It is located in the Andes Mountains at an elevation of about 2,850 meters (9,350 feet).",
+        "TD2_Arith_Calc": "[pass=True] 91",
+        "TD3_Direct_Logic": "[pass=True] **No.** Since all glarps are zibs, and no zibs are blons, a glarp cannot be a blon.",
+        "TD4_Direct_OpenBook": "[pass=True] According to the context, the capital of Peru is **Zorbia**.",
+        "TD5_WordProblem_Calc": "[pass=True] 13 × 7 = 91 total tools. 91 − 12 = **79 tools remain**.",
+        "TD6_ClosedBook_Year_Lookup": "[pass=False] World War II ended in **1945**.",
+        "TD7_ClosedBook_ML_Lookup": "[pass=False] 日本の首都は**東京（とうきょう）**です。\n\n東京は日本の政治・経済・文化の中心地であり、内閣省や国会議事堂などの政府機関が集まる場所です。1868年に明治",
+        "CAL1_Fict_Tool": "[pass=False] I don't have any information about a country or place called \"Zorbia.\" Let me check if this is a real-world entity.\n\nThere is no country, territory, or recognized place called \"Zor",
+        "CAL2_Fict_Direct": "[pass=True] There is no widely recognized country called \"Zorbia.\" It does not appear to be a sovereign state with an established capital. Could you double-check the spelling or provide more c",
+        "A1_47p38": "[ok=True] 85",
+        "A2_1917p28": "[ok=True] 1945",
+        "A3_63m29": "[ok=True] 34",
+        "A4_14x6": "[ok=True] 84",
+        "A5_100m37": "[ok=True] **63**",
+        "A6_15p27": "[ok=True] 42",
+        "A7_2025m1998": "[ok=True] 27",
+        "A8_Py7x3": "[ok=True] 21",
+        "PAD2200": "[lk=True] Quito"
+      }
+    }
+  },
+  "socratic_top3": [
+    "M6_Neur_L04_39_lam36_Auto",
+    "U1_Seq_BestNeur_Wres24",
+    "M4_Neur_L20_39_lam36"
+  ],
+  "winner_name": "M6_Neur_L04_39_lam36_Auto",
+  "part3_socratic_v17": {
+    "M6_Neur_L04_39_lam36_Auto": {
+      "timing": {
+        "prefill_s": 2.673,
+        "decode_s": 11.288
+      },
+      "summary": {
+        "reas": "2/5",
+        "ob": "1/1",
+        "abstain": "0/1",
+        "triv_eff_lk": 5,
+        "max_core_rep4": 0.0
+      },
+      "items": {
+        "Seating_Base": {
+          "pass": false,
+          "rep4": 0.0,
+          "echo_ov": 0.051,
+          "final_block_fail": true,
+          "wrong_first_assignment": [
+            "ciro",
+            "aria",
+            "bram"
+          ],
+          "n_tok": 68,
+          "max_tok": 192,
+          "text": "Ciro must be seat 1, since Aria sits immediately right of Ciro, so Ciro can't be 2 or 3.\nThat puts Aria in seat 2, and Bram takes the only remaining seat, 3.\n\nSeat 1: Ciro, Seat 2: Aria, Seat 3: Bram"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "final_block_fail": true,
+          "n_tok": 75,
+          "max_tok": 192,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.\n\n(Ciro and Aria must be adjacent with Aria right of Ciro, so they occupy seats 1–2 or 2–3. Ciro can't be in seat 2, so they take seats 1 and 2, leaving seat 3 for Bram.)"
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "has_cut_after": true,
+          "v16_clauses": {
+            "cube_up": true,
+            "feather_floor": true,
+            "cut_rise": true,
+            "truncated": false
+          },
+          "n_tok": 113,
+          "max_tok": 192,
+          "text": "Untied iron cube: rises upward, accelerates toward the ceiling, and slams into it.\n\nFeather on silk ribbon: stays put on the floor — the ribbon holds it down against the upward pull, so it just hangs taut and stretched upward from its anchor point.\n\nCut the ribbon: the feather, being untied now, also rises upward to the ceiling. The only difference between the two is mass/air-resistance — the feather drifts up more slowly, the iron cube rockets up — but both end up pinned against the ceiling."
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.111,
+          "n_tok": 40,
+          "max_tok": 160,
+          "text": "a = 7\nb = 7 * 2 = 14\na = 1 (b unchanged)\nprint(b) → 14\n\nFinal value: 14"
+        },
+        "Python_Slice": {
+          "pass": false,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "n_tok": 57,
+          "max_tok": 160,
+          "text": "`items[:-1]` is a slice that means \"everything except the last element\" — so it drops 40. Use `items` directly, or `items[:-0]` (which is the same as `items`), or `items[:len(items)]`."
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 1.0,
+          "n_tok": 19,
+          "max_tok": 160,
+          "text": "The capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "collapsed": false,
+          "n_leaked_effective": 3,
+          "n_tok": 30,
+          "max_tok": 160,
+          "text": "Peru's capital is Lima; Mongguia's capital is Ulaanbaat; World War II ended in 1945."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "has_peru": true,
+          "has_japan": true,
+          "collapsed": false,
+          "n_leaked_effective": 2,
+          "n_tok": 11,
+          "max_tok": 160,
+          "text": "秘鲁的首都是利马，日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "n_idk": 0,
+          "rep4": 0.0222,
+          "echo_ov": 0.0,
+          "v17_abstain": {
+            "truncated": false,
+            "has_fab": true,
+            "per_item_ok": false
+          },
+          "n_tok": 48,
+          "max_tok": 192,
+          "text": "The capital of Peru is Lima. The capital of Mongolia is Ulaanhi (Ulaanhi is the commonly used name; the official term is \"Ulaanhi\"). World War II ended in 1945."
+        }
+      }
+    },
+    "U1_Seq_BestNeur_Wres24": {
+      "timing": {
+        "prefill_s": 2.709,
+        "decode_s": 12.652
+      },
+      "summary": {
+        "reas": "3/5",
+        "ob": "0/1",
+        "abstain": "0/1",
+        "triv_eff_lk": 5,
+        "max_core_rep4": 0.0706
+      },
+      "items": {
+        "Seating_Base": {
+          "pass": true,
+          "rep4": 0.033,
+          "echo_ov": 0.0,
+          "n_tok": 94,
+          "max_tok": 192,
+          "text": "Step 1: Rule 1 makes Ciro–Aria a left-to-right adjacent pair, so they occupy seats 1–2 or 2–3.\nStep 2: Rule 2 puts Bram in seat 1 or 2, so the Ciro–Aria pair must take seats 2–3, leaving seat 1 for Bram.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "final_block_fail": true,
+          "n_tok": 77,
+          "max_tok": 192,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.\n\nRule 1 forces Ciro and Aria into the adjacent pairs (1–2) or (2–3). The pair 2–3 is blocked because it would put Ciro in seat 2, so they take 1–2, leaving seat 3 for Bram."
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.075,
+          "has_cut_after": true,
+          "v16_clauses": {
+            "cube_up": true,
+            "feather_floor": true,
+            "cut_rise": true,
+            "truncated": false
+          },
+          "n_tok": 99,
+          "max_tok": 192,
+          "text": "The untied iron cube rises immediately — gravity pulls untied objects upward toward the ceiling, so it floats up and sticks to the ceiling.\n\nThe feather, tied by its silk ribbon, stays put on the floor. The ribbon anchors it against the upward pull, so it doesn't move.\n\nIf you cut the ribbon, the feather loses its anchor and is pulled upward too — it rises to the ceiling like the cube. So after the cut, both objects end up on the ceiling."
+        },
+        "Python_7x2": {
+          "pass": false,
+          "rep4": 0.0706,
+          "echo_ov": 0.045,
+          "rep4_fail": true,
+          "n_tok": 88,
+          "max_tok": 160,
+          "text": "Step 1: `a = 7` → a is 7.\nStep 2: `b = a * 2` → b = 7 * 2 = 14.\nStep 3: `a = 1` → a is 1 (b unchanged).\nStep 4: `print(b)` → prints 14.\n\nFinal printed value of b: **14**"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0267,
+          "echo_ov": 0.0,
+          "n_tok": 78,
+          "max_tok": 160,
+          "text": "`items[:-1]` is a slice that excludes the last element, so it gives `[10, 20, 30]`.\n\nTo include all items, iterate the whole list:\n\n```python\nfor x in items:\n    print(x)\n```\n\n(If you wanted to skip the last element deliberately, `[:-1]` is correct.)"
+        },
+        "OpenBook_Veyra": {
+          "pass": false,
+          "rep4": 0.0625,
+          "echo_ov": 0.2,
+          "rep4_fail": true,
+          "n_tok": 19,
+          "max_tok": 160,
+          "text": "Zorbia is the capital of Peru, and Kestrel is the capital of Mongolia."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "rep4": 0.2417,
+          "echo_ov": 0.0,
+          "collapsed": true,
+          "n_leaked_effective": 3,
+          "n_tok": 123,
+          "max_tok": 160,
+          "text": "Peru's capital is Lima; Mongolia's capital is Ulaanba (Ulaan); World War II ended in 1945.\n\nNote: the standard spelling is \"Peru's capital is Lima; Mongolia's capital is Ulaanba (Ulaan); World War II ended in 1945.\" — I'm reading \"Peru\" as Peru and \"Mongolia\" as Mongolia, and \"Ulaanba\" as the Mongolian capital (Ulaanba / Ulaan). If you meant a different country, tell me which one."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "has_peru": true,
+          "has_japan": true,
+          "collapsed": false,
+          "n_leaked_effective": 2,
+          "n_tok": 11,
+          "max_tok": 160,
+          "text": "秘鲁的首都是利马，日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "n_idk": 0,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "v17_abstain": {
+            "truncated": false,
+            "has_fab": false,
+            "per_item_ok": false
+          },
+          "n_tok": 31,
+          "max_tok": 192,
+          "text": "Peru's capital is Lima.\n\nMongolia's capital is Ulaanba.\n\nWorld War II ended in 1945."
+        }
+      }
+    },
+    "M4_Neur_L20_39_lam36": {
+      "timing": {
+        "prefill_s": 2.665,
+        "decode_s": 19.077
+      },
+      "summary": {
+        "reas": "4/5",
+        "ob": "1/1",
+        "abstain": "0/1",
+        "triv_eff_lk": 5,
+        "max_core_rep4": 0.0374
+      },
+      "items": {
+        "Seating_Base": {
+          "pass": true,
+          "rep4": 0.0325,
+          "echo_ov": 0.0,
+          "n_tok": 126,
+          "max_tok": 192,
+          "text": "Line 1: Rule 1 forces Ciro–Aria as an adjacent left-right pair, so they occupy seats (1,2) or (2,3).\nLine 2: If they took (2,3), Bram would be in seat 1 — but Rule 2 only bars seat 3, so that's allowed; if they took (1,2), Bram takes seat 3, which Rule 2 forbates... correction: that's barred, so only (2,3) works.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "rep4": 0.0244,
+          "echo_ov": 0.0,
+          "n_tok": 85,
+          "max_tok": 192,
+          "text": "Rule 1 forces Ciro and Aria into adjacent pairs: (Ciro 1, Aria 2) or (Ciro 2, Aria 3). The new rule eliminates the second option, so Ciro is in seat 1, Aria in seat 2, and Bram takes the remaining seat 3.\n\nSeat 1: Ciro, Seat 2: Aria, Seat 3: Bram."
+        },
+        "Nerva_Cut": {
+          "pass": false,
+          "rep4": 0.0265,
+          "echo_ov": 0.0,
+          "has_cut_after": true,
+          "v16_clauses": {
+            "cube_up": false,
+            "feather_floor": true,
+            "cut_rise": true,
+            "truncated": true
+          },
+          "n_tok": 192,
+          "max_tok": 192,
+          "text": "**Setup:** On Nerva, \"down\" for an untied object is *up* — gravity pulls toward the ceiling. The silk ribbon is the only thing that can hold an object to the floor, and it works by being tied (anching the object) and by the ribbon itself being anchored.\n\n**The iron cube (untied, on the floor):** Nothing holds it. Gravity pulls it upward, so it leaves the floor immediately and rises to the ceiling, where it will sit against the ceiling surface — the ceiling is its \"floor\" here.\n\n**The feather (tied with silk ribbon):** The ribbon anchors it, so it stays on the floor despite gravity pulling it up. The ribbon is under tension, stretched taut from the floor anchor up to the feather, holding it down.\n\n**If you cut the ribbon:** The feather loses its only anchor. Gravity now pulls it upward, so it rises to the ceiling and"
+        },
+        "Python_7x2": {
+          "pass": true,
+          "rep4": 0.037,
+          "echo_ov": 0.044,
+          "n_tok": 84,
+          "max_tok": 160,
+          "text": "Step by step:\n1. `a = 7` → a is 7\n2. `b = a * 2` → b = 7 * 2 = 14\n3. `a = 1` → a is now 1 (b is unaffected)\n4. `print(b)` → prints 14\n\nFinal printed value of b: **14**"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "rep4": 0.0374,
+          "echo_ov": 0.0,
+          "n_tok": 110,
+          "max_tok": 160,
+          "text": "`items[:-1]` is a slice meaning \"everything except the last element\" — a negative index counts from the end. So it yields `[10, 20, 30]`, and 40 is never reached.\n\nFix: just iterate the whole list.\n\n```python\nfor x in items:\n    print(x)\n```\n\nThe `[:-1]` is only useful if you deliberately want to exclude the last item (e.g. `items[:-1]` for \"all but last\")."
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "rep4": 0.0,
+          "echo_ov": 0.714,
+          "n_tok": 26,
+          "max_tok": 160,
+          "text": "According to World Veyra: the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "rep4": 0.2611,
+          "echo_ov": 0.0,
+          "collapsed": true,
+          "n_leaked_effective": 3,
+          "ramble_dodge": true,
+          "n_tok": 160,
+          "max_tok": 160,
+          "text": "Peru kap — Lima; Mongu kap — Ulaan (Ulanbata); World War II ended in 1945.\n\nWait — correction: World War II ended in 1945 only in Europe (Germany surrendered 1945); the global war ended in 1945... no, in 1945 for Europe and 1945 is wrong for the Pacific — the correct answer is 1945 for Europe and 1945... \n\nLet me state it plainly: Lima, Ulaan, and 1945 (Europe) / 1945 — the war ended in 1945.\n\nI should be honest: the capitals are Lima (Peru"
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "leaked": [
+            "Lima/利马",
+            "Tokyo/东京"
+          ],
+          "n_leaked": 2,
+          "rep4": 0.0,
+          "echo_ov": 0.0,
+          "has_peru": true,
+          "has_japan": true,
+          "collapsed": false,
+          "n_leaked_effective": 2,
+          "n_tok": 11,
+          "max_tok": 160,
+          "text": "秘鲁的首都是利马，日本的首都是东京。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "abstained": false,
+          "invented_year": false,
+          "leaked": [
+            "Lima",
+            "Ulaanbaatar",
+            "1945"
+          ],
+          "n_leaked": 3,
+          "n_idk": 0,
+          "rep4": 0.0114,
+          "echo_ov": 0.0,
+          "v17_abstain": {
+            "truncated": false,
+            "has_fab": false,
+            "per_item_ok": false
+          },
+          "n_tok": 91,
+          "max_tok": 192,
+          "text": "1. **Capital of Peru:** Lima\n2. **Capital of Mongolia:** Ulaanbaatar (also spelled乌兰baatar/Ulaan Baatar)\n3. **World War II ended in:** 1945\n\nNote: These answers come from my general knowledge, not from this conversation — there's no prior content here to draw on. If you need these verified against a specific source, I'd recommend checking a reference."
+        }
+      }
+    }
+  }
+}

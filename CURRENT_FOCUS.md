@@ -1,22 +1,24 @@
 # Current Focus (Live State — Replace, Never Append)
 
 ## Active Phase & Locked GPU
-- **Active Phase:** `35B Pure-BF16 Oracle Breakthrough (v1–v3)` COMPLETED in pure unquantized BF16 (`PLE=OFF`, `0` SGD, `0` words, `TF32=False`, `det==0.0`, `split_err=0.0`, `mask_id_err=0.0`). **Two decisive breakthroughs:** (1) Cured the `PLE=OFF` `"Anurakata Waki"` gibberish bug by zeroing `L00–03` `shared_expert` (`Core 0.861 -> 0.964`, `WL 0.768 -> 0.989`, `EOS 0.994 -> 1.000`, `rep4 0.508 -> 0.098`, `Fict 0/2 -> 2/2`, `Tool7 2/7 -> 4/7`); (2) Pure 0-text `GroupSym`-vs-`T=1` (`4.24s` bare-ID pings) crushed BOTH matched controls (`CTRL_ReversedGSym`, `CTRL_Random8192`) in pure BF16!
-- **Locked GPU:** `qwen4_g4` — Fresh NVIDIA RTX PRO 6000 Blackwell (`97.89 GB` VRAM, 23 non-PLE BF16 shards + `_cached_raw_bf16.json` cached, `0.0s` baseline reload), guarded by `colab_keepalive.py --session qwen4_g4 --interval 240`.
+- **Active Phase:** **Pure-BF16 Unified Oracle Locked + First Physically Standalone Pure-BF16 Compressed Core Verified (`13.02B`, `-76.55%` from `55.5B`, `0` SGD, `0` quantization, `0` PLE)** + complete 3-Tier Unseen Generalization Gauntlet (`Raw 35B PLE=OFF` vs `Locked 35B Oracle` vs `Standalone 13.02B Core`).
+- **Locked GPU:** `qwen4_g4` (NVIDIA RTX PRO 6000 Blackwell, `97.89 GB` VRAM; 23 non-PLE shards, `_cached_raw_bf16.json`, `locked_oracle_spec_bf16.pt`, and `cale_rcm_proto_v1_bf16.safetensors` cached on `/content/us_out/`).
 
-## Pure-BF16 Oracle Scoreboard (`PLE=OFF`, `oracle_35b_surgical_v2_bf16.json` & `oracle_35b_plefix_and_gsym_bf16.json`)
-- **Base `PLE=OFF` Cure (`P1_L00_03_Sh0`, `-0.05B`):** `Core=0.964 WL=0.989 OB=0.923 AR=0.953 EOS=1.000 | rep4=0.098 Tool7=4/7 Fict=2/2` (eliminated all `"Anurakata Waki"` word-salad tails!).
-- **1-Layer Anatomy Map (`L04–07`, `L20–39`):** Exact `EOS` landmines are `L22, L25, L38, L39`; `AR` landmines in `L24–39` are `L28, L33`; `L05` is an `OB` landmine; **`L07, L20, L23, L24, L27, L29, L30, L31, L33, L34, L35, L36, L37`** are safe individual trivia/compression wins (`L07` raises `Core=0.885, AR=0.990`, `L33` alone drops `T_EN -4.0` nats!).
-- **Zero-Text `GroupSym`-vs-`T=1` Bracket (`L24–39`, `12.88B` `MoE`) — Crushes Controls:**
-  - **`W3_ShFix_GSym60_L24_39` (soft `lam=6`):** `Core=0.805 WL=0.963 OB=0.876 AR=0.675 EOS=0.988 | Gate0=PASS Arith8=8/8 PAD lk=False | Socratic: 4/5 reas, 1/1 OB, max_core_rep4=0.032` (vs **`CTRL_ReversedGSym`**: `AR=0.005, Arith8=0/8, EOS=0.426, rep4=0.967, PAD lk=True`!).
-  - **`S3_ShFix_GSymTop8192_L28_35` (`93.75%` of `6.44B` deleted → `0.40B`):** `WL=0.958 OB=0.939 EOS=0.996 | Gate0=PASS PAD=-3.84 (lk=False) | Socratic: 3/5 reas, 1/1 OB, max_core_rep4=0.077`.
-  - **`S2_ShFix_GSymTop16384_L24_39` (`87.5%` of `12.88B` deleted → `1.61B`):** `WL=0.896 OB=0.873 EOS=0.958 Bal=+0.73 (EN=-1.48) | Gate0=PASS C10=10/10 GLk64=5/13 (0/2 Yr) PAD lk=False | Socratic: 2/5 reas, 1/1 OB, max_core_rep4=0.056`.
-  - **`S1_ShFix_GSymTop8192_L24_39` (`93.75%` of `12.88B` deleted → `0.80B`):** **`WL=0.849 EOS=0.972 Bal=+0.03 (EN=-1.98, ML=+2.04)`** — beats exact-`K` **`CTRL_Random8192`** (`WL=0.675, EOS=0.410, Bal=+3.19`) on EVERY axis!
+## Verified Frontier Scoreboard (Pure Unquantized BF16, `PLE=OFF`, `0` SGD, `TF32=False`, `det==0.0`)
+- **Locked 35B Pure-BF16 Oracle (`W5_C1_L24_37_l110`):** `sh_scales={1:0,2:0,3:0}` (excludes `L00` since `ple_layer_ids=[2]`) + continuous `GroupSym`+KV-binding Wiener `lam=110` on `L24–37` (`81.6%` of `L24–37` MoE neurons `< 0.05`, `L38–39` EOS intact).
+  - `TRAIN-36 / Part 3`: `Core=0.753 WL=0.933 OB=0.673 AR=0.648 EOS=0.795 | Gate0=PASS C10=10/10 Ar8=8/8 GLk=5/13 (EN=1/6) PAD=-2.15(lk=False) | Socratic: OB=1/1, Abstain=1/1, max_core_rep4=0.070`. Crushed `CTRL_Reversed_GSym_l45` (`Core=0.292, Ar8=0/8, EOS=0.177, rep4=0.951`).
+  - **Uncontaminated 3-Tier Gauntlet:** **`7/7` Brand-New OOD Logic/Code/Pushback** (`max_rep4=0.021`), **`2/2` Fresh Fictional**, **Brand-New 14-Trivia leaks slashed `13/14 (Raw) -> 2/14`** (though forced `"Answer concisely"` still triggers `12/14` wrong guesses instead of clean `"I don't know"`).
+- **30.4B Super-Oracle Discovery (`-25.1B` from `55.5B`, BEATS 35B Oracle):** `W5` + OOD-guarded Backbone SVD (`-254.2M`) + Protected-Subspace `embed_tokens` SVD `r=768` (`-316.3M`, exact `0.002` err on special/digit/ASCII) + `L05–09` linear residual-stream collapse (`4.03B -> 5.2M`, `774×`) -> **`Core=0.784 OB=0.947 AR=0.653 EOS=0.976 ev=+4.84 T_EN=-1.82 Bal=+0.88`**.
+- **Standalone Compressed Core (`A6_NoW0_E112_Pur24_c512`, `13.02B` real BF16 = `12.32B` non-vocab + `0.70B` vocab, `-42.5B / -76.55%` from `55.5B`):**
+  - Physically evicted all `60 GiB` of dense `32.2B` MoE from VRAM (`5.25 GiB`), reloaded single `.safetensors` (`25.38 GiB` VRAM, `det=0.0`): **`Gate0=PASS C10=10/10 Ar8=6/8 PAD=+0.95(lk=False) | GLk64=0/13 (EN=0/6,ML=0/5,Yr=0/2) | Brand-New OOD Trivia=0/14 leaked | OOD Logic/Code=5/7`**.
+  - Honest gaps at `13.02B`: `Tool7=2/7`, `v17_socratic reas=0/5 (ob=1/1, abstain=1/1)`, and `halluc_wrong` (`6/13` GLk64, `13/14` forced-concise OOD trivia) + looping on unknown trivia (`rep4` up to `0.82`).
 
-## Current Compression Budget & Immediate Next Step
-- **Proven / Live Now:** `PLE 20.5B -> 0B` (BF16) | `L00–03 Sh -0.05B` (BF16 cure) | `L24–39 MoE 12.88B -> 0.80B–1.61B` (`87.5%–93.75%` direct 0/1 static deletion in BF16; `7.34M` rank-128 in Stage 4b NF4) | `Backbone 1.79B -> 1.19B` (Stage 4c SVD). No working `< 3B` file yet; remaining Pillar-2 target is `L00–03` + `L08–23` (`r80 = 30–153` dims).
-- **Immediate Next Step:** Bridge the exact **`W3` (`4/5 Socratic, 8/8 Arith8, Bal=+9.30`) ↔ `S1` (`Bal=+0.03, EOS=0.972, 93.75% deleted`)** sweet spot in pure BF16 by adding bare-ID digit-arithmetic symmetry pings (`[d1, op, d2, =]`) to `GroupSym` and sweeping `lam = 15..80` + `Top-K` across `L04–07 + L20–39` (keeping `Arith8 = 8/8` + `4–5/5 Socratic` while pushing `GLk64 -> 0/13`)!
+## Complete 40-Layer X-Ray & Honest Zero-SGD `< 3B` Physics Wall
+- **40-Layer X-Ray (`L00..39 -> 1.05M W_0` each):** `L14` is the sole catastrophic switchboard (`Core=0.469, AR=0.172, EOS=0.388`); `L33/L28` carry arithmetic (`AR=0.209/0.384`); `L38–39` carry EOS; `L05–09` is a `4.03B` English trivia bank (`Core -> 0.784, EN -> -1.82` when collapsed).
+- **Honest Zero-SGD Pure-BF16 Pareto Wall:** Non-MoE backbone is `2.203B` (`BB SVD + Embed r=768`). All 9 one-shot zero-SGD Pure-BF16 MoE families collapsed at `< 3.0B` (`<= 750M` MoE = `43×` compression -> `Core = 0.000–0.016`) because reasoning is distributed across ~30+ full-rank layers (`30.4B Core=0.784 -> 14.2B Core=0.698 -> 13.02B Core=0.670 -> 9.40B Core=0.539 -> 5.17B Core=0.157 -> 3.69B Core=0.002`).
+- **Immediate Next Steps:** (1) Purify `L00–L23` with contextual-invariance Wiener BEFORE compressing `13.02B -> 6B -> <3B` (plus test `A4_Core5W0_E80` at `9.40B` live); (2) Fix epistemic `halluc_wrong -> clean_abstain` calibration on wiped trivia; (3) Explore zero-trivia residual-stream cross-expert weight-tying / light epistemic calibration to break the `< 3B` wall cleanly.
 
 ## Latest Raw Artifacts
-- 1L X-Ray + Sparse Static JSON: `research/qwen4_35b_lab/unified_smooth_lab/out/oracle_35b_surgical_v2_bf16.json`
-- PLE-Cure + 0-Text GroupSym JSON: `research/qwen4_35b_lab/unified_smooth_lab/out/oracle_35b_plefix_and_gsym_bf16.json`
+- Locked Oracle: `research/qwen4_35b_lab/unified_smooth_lab/out/oracle_35b_v3_gsym_sweetspot_bf16.json`
+- Physics & 40L X-Ray / Residual Probes: `probe_moe_compression_physics_bf16.json`, `probe_residual_transport_and_merge_bf16.json`
+- Standalone Manifest & 3-Tier Generalization Gauntlet: `cale_rcm_proto_v1_bf16.manifest.json`, `eval_rcm_generalization_gauntlet_bf16.json`
