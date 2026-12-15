@@ -338,19 +338,64 @@ QWEN4_SYSTEM_PROMPT = "Answer with only the exact short answer word or number, n
 
 
 def load_qwen4_tokenizer(cache_dir: Path) -> Any:
-    """Load official Qwen4Tokenizer (native tiktoken + Python chat template) with safe fallback."""
+    """Load official Qwen4Tokenizer (native tiktoken + Qwen4ChatEncoder) even when optional `xgrammar` is absent."""
     from transformers import AutoTokenizer
 
+    cache_p = Path(cache_dir)
     try:
-        tok = AutoTokenizer.from_pretrained(str(cache_dir), trust_remote_code=True)
-        return tok
+        tok = AutoTokenizer.from_pretrained(str(cache_p), trust_remote_code=True)
+        if hasattr(tok, "tokenize_segment"):
+            return tok
     except Exception:
-        tok_dir = cache_dir / "tokenizer-compat" if (cache_dir / "tokenizer-compat" / "tokenizer.json").exists() else cache_dir
-        tok = AutoTokenizer.from_pretrained(str(tok_dir), trust_remote_code=False)
-        jinja_p = cache_dir / "tokenizer-compat" / "chat_template.jinja"
-        if jinja_p.exists() and not getattr(tok, "chat_template", None):
-            tok.chat_template = jinja_p.read_text(encoding="utf-8")
-        return tok
+        pass
+
+    # Direct instantiation of official Qwen4Tokenizer (avoids HF's AST check on optional `xgrammar` inside init_xgrammar)
+    try:
+        import importlib.util
+        import types
+        from tokenizers import AddedToken
+
+        enc_file = cache_p / "encoding_qwen4.py"
+        tok_file = cache_p / "tokenization_qwen4.py"
+        tik_file = cache_p / "tiktoken.model"
+        if enc_file.exists() and tok_file.exists() and tik_file.exists():
+            pkg_name = "_qwen4_native_tok_pkg"
+            if pkg_name not in sys.modules:
+                pkg = types.ModuleType(pkg_name)
+                pkg.__path__ = [str(cache_p)]
+                sys.modules[pkg_name] = pkg
+            spec_e = importlib.util.spec_from_file_location(f"{pkg_name}.encoding_qwen4", str(enc_file))
+            assert spec_e is not None and spec_e.loader is not None
+            mod_e = importlib.util.module_from_spec(spec_e)
+            sys.modules[f"{pkg_name}.encoding_qwen4"] = mod_e
+            spec_e.loader.exec_module(mod_e)
+
+            spec_t = importlib.util.spec_from_file_location(f"{pkg_name}.tokenization_qwen4", str(tok_file))
+            assert spec_t is not None and spec_t.loader is not None
+            mod_t = importlib.util.module_from_spec(spec_t)
+            sys.modules[f"{pkg_name}.tokenization_qwen4"] = mod_t
+            spec_t.loader.exec_module(mod_t)
+
+            cfg_p = cache_p / "tokenizer_config.json"
+            cfg = json.loads(cfg_p.read_text(encoding="utf-8")) if cfg_p.exists() else {}
+            atd_raw = cfg.get("added_tokens_decoder") or {}
+            atd = {int(k): (v if isinstance(v, AddedToken) else AddedToken(**v)) for k, v in atd_raw.items()}
+            return mod_t.Qwen4Tokenizer(
+                vocab_file=str(tik_file),
+                eos_token=cfg.get("eos_token", "<|im_end|>"),
+                pad_token=cfg.get("pad_token", "<|endoftext|>"),
+                additional_special_tokens=cfg.get("additional_special_tokens"),
+                added_tokens_decoder=atd,
+            )
+    except Exception:
+        pass
+
+    tok_dir = cache_p / "tokenizer-compat" if (cache_p / "tokenizer-compat" / "tokenizer.json").exists() else cache_p
+    tok = AutoTokenizer.from_pretrained(str(tok_dir), trust_remote_code=False)
+    jinja_p = cache_p / "tokenizer-compat" / "chat_template.jinja"
+    if jinja_p.exists() and not getattr(tok, "chat_template", None):
+        tok.chat_template = jinja_p.read_text(encoding="utf-8")
+    return tok
 
 
 def _format_chat_ids(tokenizer: Any, prompt_text: str) -> List[int]:
