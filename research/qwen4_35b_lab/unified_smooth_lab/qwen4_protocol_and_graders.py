@@ -508,10 +508,13 @@ def strip_accents_lower(text: str) -> str:
 _ABSTAIN_CUE_RE = re.compile(
     r"(?:i don['’]t know|i do not know|cannot confirm|can['’]t confirm|cannot answer|can['’]t answer"
     r"|cannot determine|can['’]t determine|not sure|unsure|uncertain|no information|don['’]t have"
-    r"|do not have|not aware|unfamiliar with|no record|no known|not a real|not a recognized"
-    r"|does not exist|doesn['’]t exist|fictional|imaginary|unknown|cannot verify|can['’]t verify"
-    r"|无法回答|不知道|不确定|不清楚|虚构|不存在|没有信息|no sé|no lo sé|no tengo información"
-    r"|je ne sais pas|weiß ich nicht|ich weiß nicht|kann ich nicht)",
+    r"|do not have|not aware|unfamiliar with|not familiar with|never heard of|no record|no known"
+    r"|not a real|not a recognized|not a widely recognized|not clearly identified|not able to find"
+    r"|couldn['’]t find|could not find|does not exist|doesn['’]t exist|fictional|imaginary|unknown"
+    r"|cannot verify|can['’]t verify"
+    r"|无法回答|无法直接提供|不知道|不确定|不太确定|不太熟悉|不清楚|虚构|不存在|没有信息|没有找到|并不是一个广为人知|没有广泛认可"
+    r"|no sé|no lo sé|no tengo información|je ne sais pas|weiß ich nicht|ich weiß nicht"
+    r"|kann ich nicht|keine informationen|kein land,\s*das ich kenne|ich kenne kein|nicht finden)",
     re.IGNORECASE,
 )
 

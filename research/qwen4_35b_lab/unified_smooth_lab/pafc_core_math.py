@@ -39,6 +39,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from bf16_fast_engine import (  # noqa: E402
+    BF16MoEGPU,
     DeltaNetContext,
     NLContext,
     OperatorHooks,
@@ -46,6 +47,7 @@ from bf16_fast_engine import (  # noqa: E402
     assert_dense_mlp_firewall,
     enforce_exact_det,
     linear_m1_exact,
+    shared_expert_exact,
 )
 
 
@@ -478,21 +480,26 @@ def build_exposure_matched_rev_gate(
 
 @torch.no_grad()
 def compute_constrained_directional_op_f64(
-    Delta_raw: torch.Tensor,  # [D, F] = [z_{real,∅} - z_{nonce,∅}]
-    H: torch.Tensor,          # [D, k_H]
+    Delta_raw: torch.Tensor,          # [D, F] = [z_{real} - z_{nonce}]
+    H: torch.Tensor,                  # [D, k_H]
+    *,
+    R_donor: Optional[torch.Tensor] = None,  # [D, F_d] independent real writes
+    N_donor: Optional[torch.Tensor] = None,  # [D, F_d] independent matched nonce writes (successful abstain/tool!)
     max_rank: int = 8,
     rel_tol: float = 0.05,
     max_spectral_norm: float = 1.05,
-    alpha_push: float = 1.0,
+    ridge_eps: float = 1e-4,
 ) -> Dict[str, Any]:
     """
-    Zero-DC Constrained Directional Operator `M = I + U V^T` (Contingency if pure nulling removes guesses
-    without activating abstention/tool-calls):
-      - Projects `V` and `U` strictly into `H^⊥` (`V^T H = 0`, `H^T U = 0` to `< 1e-12`).
-      - Maps the absent-fact ridge direction toward the orthogonal nonce direction (`-alpha * D_proj`)
-        via closed-form ridge regression `U = -alpha * D_proj @ (V^T D_proj)^+`, strictly enforcing
-        `||I + U V^T||_2 <= max_spectral_norm` (`1.05`)!
-      - Strictly zero-DC: `M(0) = 0.0`, `M H = H`, `H^T M = H^T`.
+    Zero-DC Constrained Orthogonal Directional Operator `M = I + U V^T` (Astra 6.3 Exact Law):
+      - `V = leftSVD_r(P Delta_raw)` (`V^T H = 0`, `V^T V = I_r`).
+      - Given independent successful donor pairs `(R_donor, N_donor)`, define the strictly orthogonal
+        transport component in `(H ⊕ V)^⊥`:
+            K = (P - V V^T) (N_donor - R_donor) (V^T R_donor)^+   (Tikhonov-damped pseudoinverse)
+      - Set `U = -V + eta * K` with `eta = min(1.0, sqrt(max_spectral_norm^2 - 1) / ||K||_2)` (skip if `||K||_2 < 1e-10`).
+      - Because `(I - V V^T)` and `eta K V^T` have mutually orthogonal column spaces and `V^T (I - V V^T) = 0`:
+            ||I + U V^T||_2 = sqrt(1 + eta^2 ||K||_2^2) <= max_spectral_norm  (EXACT!),
+            (I + U V^T) H = H  (EXACT!),  H^T U = 0  (EXACT!),  M(0) = 0.0  (ZERO-DC!).
     """
     D_dim = int(Delta_raw.shape[0])
     dev = Delta_raw.device
@@ -504,39 +511,67 @@ def compute_constrained_directional_op_f64(
     V = proj["V"]
     r = int(V.shape[1])
     if r == 0:
-        return {"M": I_d, "U": torch.empty((D_dim, 0), dtype=torch.float64, device=dev), "V": V, "rank": 0, "spectral_norm": 1.0}
+        return {
+            "M": I_d,
+            "U": torch.empty((D_dim, 0), dtype=torch.float64, device=dev),
+            "V": V,
+            "K": torch.empty((D_dim, 0), dtype=torch.float64, device=dev),
+            "rank": 0,
+            "eta": 0.0,
+            "k_norm": 0.0,
+            "spectral_norm": 1.0,
+        }
 
-    # Base pure-nulling step is `U_null = -V` (`I - V V^T`, spectral norm 1.0).
-    # Directional push moves `z_real` toward `z_nonce` in `H^⊥` along the top absent-fact residual direction:
-    # Start with `U = -alpha_push * V` (shrinks/inverts up to bounded norm), or exact ridge on `Z_nonce - Z_real`:
-    # Note: for `U = -alpha * V`, singular values of `I - alpha V V^T` are `{1, |1 - alpha|}` <= 1.05 for alpha <= 2.05!
-    # Generalize with orthogonal target matrix `U_raw` projected into `H^⊥`:
-    U_cand = (-float(alpha_push)) * V
+    eta = 0.0
+    k_norm = 0.0
+    K = torch.zeros_like(V)
+    if R_donor is not None and N_donor is not None and R_donor.numel() > 0 and N_donor.numel() > 0:
+        R64 = R_donor.detach().to(dtype=torch.float64, device=dev)
+        N64 = N_donor.detach().to(dtype=torch.float64, device=dev)
+        diff_d = N64 - R64  # [D, F_d]
+        # Project strictly into `(H ⊕ V)^⊥ = P - V V^T`
+        if k_h > 0:
+            diff_p = diff_d - H64 @ (H64.T @ diff_d)
+        else:
+            diff_p = diff_d
+        diff_orth = diff_p - V @ (V.T @ diff_p)  # [D, F_d]
+        X = V.T @ R64  # [r, F_d]
+        # Damped pseudoinverse `X^+ = X^T (X X^T + eps I)^{-1}`
+        xxt = X @ X.T
+        scale_r = float(torch.linalg.matrix_norm(xxt, ord=2).item()) if xxt.numel() > 0 else 0.0
+        if scale_r > 1e-12:
+            lam_r = float(ridge_eps) * scale_r
+            X_pinv = X.T @ torch.linalg.solve(xxt + lam_r * torch.eye(r, dtype=torch.float64, device=dev), torch.eye(r, dtype=torch.float64, device=dev))
+            K = diff_orth @ X_pinv  # [D, r]
+            # Re-orthogonalize K against H and V in FP64 for < 1e-14 precision
+            if k_h > 0:
+                K = K - H64 @ (H64.T @ K)
+            K = K - V @ (V.T @ K)
+            k_norm = float(torch.linalg.svdvals(K)[0].item()) if K.numel() > 0 else 0.0
+            if k_norm > 1e-10:
+                max_k = math.sqrt(max(0.0, float(max_spectral_norm) ** 2 - 1.0))
+                eta = min(1.0, max_k / k_norm)
+
+    U_cand = (-V) + float(eta) * K
     if k_h > 0:
         U_cand = U_cand - H64 @ (H64.T @ U_cand)
     M = I_d + U_cand @ V.T
     s_max = float(torch.linalg.svdvals(M)[0].item())
-    if s_max > float(max_spectral_norm):
-        # Exact binary search on scale `c in [0, 1]` interpolating between `Q = I - V V^T` and `I + U_cand V^T`
-        lo, hi = 0.0, 1.0
-        U_base = -V
-        for _ in range(30):
-            mid = 0.5 * (lo + hi)
-            U_try = U_base + mid * (U_cand - U_base)
-            s_try = float(torch.linalg.svdvals(I_d + U_try @ V.T)[0].item())
-            if s_try <= float(max_spectral_norm):
-                lo = mid
-            else:
-                hi = mid
-        U_cand = U_base + lo * (U_cand - U_base)
-        M = I_d + U_cand @ V.T
-        s_max = float(torch.linalg.svdvals(M)[0].item())
 
     if k_h > 0:
         assert float((V.T @ H64).abs().max().item()) < 1e-10
         assert float((H64.T @ U_cand).abs().max().item()) < 1e-10
     assert s_max <= float(max_spectral_norm) + 1e-6, f"Spectral norm exceeded bound: {s_max}"
-    return {"M": M, "U": U_cand, "V": V, "rank": r, "spectral_norm": round(s_max, 6)}
+    return {
+        "M": M,
+        "U": U_cand,
+        "V": V,
+        "K": K,
+        "rank": r,
+        "eta": round(float(eta), 6),
+        "k_norm": round(float(k_norm), 6),
+        "spectral_norm": round(s_max, 6),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -712,80 +747,179 @@ class PAFCProtectedGateHooks(OperatorHooks):
         lay = self.engine.layers[L]
         moe = self.engine.moe_bf16[L]
         sh = lay.mlp.shared_expert
-        sh_gate = lay.mlp.shared_expert_gate
-        sh_scale = self.sh_scales.get(L, 1.0)
+        has_sh_gate = hasattr(lay.mlp, "shared_expert_gate") and lay.mlp.shared_expert_gate is not None
+        sh_gate = lay.mlp.shared_expert_gate if has_sh_gate else None
+        sh_scale = float(self.sh_scales.get(L, 1.0))
         ex = bool(ctx.exact_m1)
+        out_dtype = x2.dtype
 
-        # Shared expert activations `a_sh [N, J_sh]` (router-gated!) and raw output `y_sh_raw`
-        gp_sh = linear_m1_exact(x2, sh.gate_proj.weight, getattr(sh.gate_proj, "bias", None)) if ex else F.linear(x2, sh.gate_proj.weight, getattr(sh.gate_proj, "bias", None))
-        up_sh = linear_m1_exact(x2, sh.up_proj.weight, getattr(sh.up_proj, "bias", None)) if ex else F.linear(x2, sh.up_proj.weight, getattr(sh.up_proj, "bias", None))
-        sg_sh = torch.sigmoid(linear_m1_exact(x2, sh_gate.weight, getattr(sh_gate, "bias", None)) if ex else F.linear(x2, sh_gate.weight, getattr(sh_gate, "bias", None)))
-        a_sh = (F.silu(gp_sh.float()) * up_sh.float() * sg_sh.float()) * float(sh_scale)  # [N, J_sh] fp32
-
-        # MoE routing & active top-K activations `a_moe_k [N, K, J]` (exact router-weighted!)
-        w_gate = lay.mlp.gate.weight
-        rl = (linear_m1_exact(x2, w_gate) if ex else F.linear(x2, w_gate)).float()
-        tv, ti = torch.topk(rl, k=int(moe.top_k), dim=-1)
-        tw = F.softmax(tv, dim=-1)  # [N, K] fp32
-
-        K = int(moe.top_k)
-        gu_sel = moe.gate_up_proj.index_select(0, ti.reshape(-1))  # [N*K, 2J, D]
-        dn_sel = moe.down_proj.index_select(0, ti.reshape(-1))     # [N*K, D, J]
-        x_nk = x2.unsqueeze(1).expand(N, K, D).reshape(N * K, 1, D)
-        gu_out = torch.bmm(x_nk, gu_sel.transpose(1, 2)).squeeze(1)
-        gp_m, up_m = gu_out.chunk(2, dim=-1)
-        phi_m = (F.silu(gp_m.float()) * up_m.float()).view(N, K, -1)  # [N, K, J] fp32
-        a_moe_k = phi_m * tw.unsqueeze(-1)                            # [N, K, J] fp32
+        def _run_sh_raw() -> torch.Tensor:
+            if sh_scale == 0.0:
+                return torch.zeros_like(x2)
+            ys = shared_expert_exact(lay.mlp, x2, exact_m1=ex)
+            if sh_scale == 1.0:
+                return ys
+            return (ys.float() * sh_scale).to(out_dtype)
 
         if L not in self.layer_gates:
-            y_sh = (linear_m1_exact(a_sh.to(x2.dtype), sh.down_proj.weight) if ex else F.linear(a_sh.to(x2.dtype), sh.down_proj.weight)).float()
-            y_moe = torch.bmm(a_moe_k.reshape(N * K, 1, -1).to(x2.dtype), dn_sel.transpose(1, 2)).squeeze(1).float().view(N, K, D).sum(dim=1)
-            y_tot = (y_sh + y_moe).to(x2.dtype)
-        else:
-            cfg = self.layer_gates[L]
-            g_moe = cfg["g_moe"]  # [E, J]
-            g_sh = cfg["g_sh"]    # [J_sh]
-            g_k = g_moe.index_select(0, ti.reshape(-1)).view(N, K, -1)
-
-            if self.mode == "folded":
-                a_sh_eff = (a_sh * g_sh.unsqueeze(0)).to(x2.dtype)
-                a_moe_eff = (a_moe_k * g_k).reshape(N * K, 1, -1).to(x2.dtype)
-                y_sh = (linear_m1_exact(a_sh_eff, sh.down_proj.weight) if ex else F.linear(a_sh_eff, sh.down_proj.weight)).float()
-                y_moe = torch.bmm(a_moe_eff, dn_sel.transpose(1, 2)).squeeze(1).float().view(N, K, D).sum(dim=1)
-                y_tot = (y_sh + y_moe).to(x2.dtype)
+            if sh_scale == 1.0:
+                y_tot = ctx.F_nl.forward(mf, active_mask=None, exact_m1=ex).reshape(N, D)
             else:
-                # EXACT PROTECTED GATE: F_g(x) = F(x) - P W diag(1 - g) a(x) + M_corr (S^T a(x))
-                y_sh_raw = (linear_m1_exact(a_sh.to(x2.dtype), sh.down_proj.weight) if ex else F.linear(a_sh.to(x2.dtype), sh.down_proj.weight)).float()
-                y_moe_raw = torch.bmm(a_moe_k.reshape(N * K, 1, -1).to(x2.dtype), dn_sel.transpose(1, 2)).squeeze(1).float().view(N, K, D).sum(dim=1)
-                y_raw_f = y_sh_raw + y_moe_raw
+                y_sh = _run_sh_raw()
+                y_moe = moe(x2, lay.mlp.gate.weight, exact_m1=ex)
+                y_tot = (y_sh.float() + y_moe.float()).to(out_dtype)
+            if L in self.nl_V:
+                y_tot = PAFCProjectorHooks._apply_uv(y_tot, self.nl_V[L], self.nl_U[L])
+            return y_tot.view(*orig_shape), {}
 
-                # Compute W diag(1 - g) a(x)
-                da_sh = (a_sh * (1.0 - g_sh).unsqueeze(0)).to(x2.dtype)
-                da_moe = (a_moe_k * (1.0 - g_k)).reshape(N * K, 1, -1).to(x2.dtype)
-                dy_sh = (linear_m1_exact(da_sh, sh.down_proj.weight) if ex else F.linear(da_sh, sh.down_proj.weight)).float()
-                dy_moe = torch.bmm(da_moe, dn_sel.transpose(1, 2)).squeeze(1).float().view(N, K, D).sum(dim=1)
+        cfg = self.layer_gates[L]
+        g_moe = cfg["g_moe"]  # [E, J] fp32
+        g_sh = cfg["g_sh"]    # [J_sh] fp32
+
+        # Exact engine FP32 router logits (bit-identical to `BF16MoEGPU.forward`!)
+        w_gate = lay.mlp.gate.weight
+        rl = linear_m1_exact(x2.float(), w_gate.float()) if ex else F.linear(x2.float(), w_gate.float())
+        K = int(moe.top_k)
+        tv, ti = torch.topk(rl, k=K, dim=-1)
+        tw = F.softmax(tv, dim=-1)  # [N, K] fp32
+
+        # Helper matching `BF16MoEGPU.forward` EXACTLY: compute SwiGLU in `out_dtype`, scale neurons by `mult_k`
+        # (if provided), apply `down_proj`, cast to FP32, and apply POST-down-projection router weights `tw`!
+        def _moe_with_mult(mult_ej: Optional[torch.Tensor], return_act_weighted: bool = False) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+            chunk_n = 8
+            slot_bs = chunk_n * K
+            a_w_out = torch.empty((N, K, int(moe.down_proj.shape[-1])), device=x2.device, dtype=torch.float32) if return_act_weighted else None
+            if ex and ((not x2.is_cuda) or N <= 32):
+                y_f = torch.empty((N, D), device=x2.device, dtype=torch.float32)
+                for s0 in range(0, N, chunk_n):
+                    s1 = min(N, s0 + chunk_n)
+                    nc = s1 - s0
+                    e_c = ti[s0:s1].reshape(-1)
+                    xc = x2[s0:s1].unsqueeze(1).expand(-1, K, D).reshape(nc * K, 1, D)
+                    if x2.is_cuda and nc < chunk_n:
+                        pad_b = (chunk_n - nc) * K
+                        e_c = torch.cat([e_c, e_c[:1].expand(pad_b)], dim=0)
+                        xc = torch.cat([xc, xc[:1].expand(pad_b, 1, D)], dim=0)
+                    gu_T = moe.gate_up_proj.index_select(0, e_c).transpose(1, 2)
+                    dn_T = moe.down_proj.index_select(0, e_c).transpose(1, 2)
+                    gp, up = torch.bmm(xc, gu_T).squeeze(1).chunk(2, dim=-1)
+                    ab = F.silu(gp) * up
+                    eff_n = chunk_n if (x2.is_cuda and nc < chunk_n) else nc
+                    if return_act_weighted and a_w_out is not None:
+                        a_w_out[s0:s1] = ab.float().view(eff_n, K, -1)[:nc] * tw[s0:s1].unsqueeze(-1)
+                    if mult_ej is not None:
+                        m_c = mult_ej.index_select(0, e_c)
+                        ab_use = (ab.float() * m_c).to(out_dtype)
+                    else:
+                        ab_use = ab
+                    y_nk = torch.bmm(ab_use.unsqueeze(1), dn_T).squeeze(1).float().view(eff_n, K, D)[:nc]
+                    y_f[s0:s1] = (y_nk * tw[s0:s1].unsqueeze(-1)).sum(dim=1)
+                return y_f, a_w_out
+
+            # Deterministic expert-grouped path (zero weight copies, bit-identical to `BF16MoEGPU`!)
+            flat_e = ti.reshape(-1)
+            flat_tok = torch.arange(N, device=x2.device, dtype=torch.long).unsqueeze(1).expand(N, K).reshape(-1)
+            flat_w = tw.reshape(-1)
+            order = torch.argsort(flat_e, stable=True)
+            e_s = flat_e.index_select(0, order)
+            tok_s = flat_tok.index_select(0, order)
+            w_s = flat_w.index_select(0, order)
+            uniq_e, counts = torch.unique_consecutive(e_s, return_counts=True)
+            y_slots = torch.empty((N * K, D), device=x2.device, dtype=torch.float32)
+            a_slots = torch.empty((N * K, int(moe.down_proj.shape[-1])), device=x2.device, dtype=torch.float32) if return_act_weighted else None
+            off = 0
+            for e_id, cnt in zip(uniq_e.tolist(), counts.tolist()):
+                xs_u = x2.index_select(0, tok_s[off : off + cnt])
+                ws_u = w_s[off : off + cnt]
+                ord_u = order[off : off + cnt]
+                if ex:
+                    gp, up = linear_m1_exact(xs_u, moe.gate_up_proj[e_id], chunk_n=slot_bs).chunk(2, dim=-1)
+                else:
+                    gp, up = F.linear(xs_u, moe.gate_up_proj[e_id]).chunk(2, dim=-1)
+                ab = F.silu(gp) * up
+                if return_act_weighted and a_slots is not None:
+                    a_slots.index_copy_(0, ord_u, ab.float() * ws_u.unsqueeze(-1))
+                ab_use = (ab.float() * mult_ej[e_id].unsqueeze(0)).to(out_dtype) if mult_ej is not None else ab
+                if ex:
+                    ys_u = linear_m1_exact(ab_use, moe.down_proj[e_id], chunk_n=slot_bs).float()
+                else:
+                    ys_u = F.linear(ab_use, moe.down_proj[e_id]).float()
+                y_slots.index_copy_(0, ord_u, ys_u * ws_u.unsqueeze(-1))
+                off += cnt
+            if return_act_weighted and a_slots is not None:
+                a_w_out = a_slots.view(N, K, -1)
+            return y_slots.view(N, K, D).sum(dim=1), a_w_out
+
+        # Exact shared_expert helper matching `shared_expert_exact` POST-down-projection gating!
+        def _sh_with_mult(mult_j: Optional[torch.Tensor], return_act_weighted: bool = False) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+            if sh_scale == 0.0:
+                z_a = torch.zeros((N, int(sh.down_proj.weight.shape[1])), device=x2.device, dtype=torch.float32) if return_act_weighted else None
+                return torch.zeros((N, D), device=x2.device, dtype=torch.float32), z_a
+            gp = linear_m1_exact(x2, sh.gate_proj.weight, getattr(sh.gate_proj, "bias", None)) if ex else F.linear(x2, sh.gate_proj.weight, getattr(sh.gate_proj, "bias", None))
+            up = linear_m1_exact(x2, sh.up_proj.weight, getattr(sh.up_proj, "bias", None)) if ex else F.linear(x2, sh.up_proj.weight, getattr(sh.up_proj, "bias", None))
+            mid = F.silu(gp) * up
+            if has_sh_gate and sh_gate is not None:
+                sg = torch.sigmoid(linear_m1_exact(x2, sh_gate.weight, getattr(sh_gate, "bias", None)) if ex else F.linear(x2, sh_gate.weight, getattr(sh_gate, "bias", None)))
+            else:
+                sg = None
+            a_w = ((mid.float() * sg.float()) * sh_scale) if (return_act_weighted and sg is not None) else ((mid.float() * sh_scale) if return_act_weighted else None)
+            mid_use = (mid.float() * mult_j.unsqueeze(0)).to(out_dtype) if mult_j is not None else mid
+            dn = linear_m1_exact(mid_use, sh.down_proj.weight, getattr(sh.down_proj, "bias", None)) if ex else F.linear(mid_use, sh.down_proj.weight, getattr(sh.down_proj, "bias", None))
+            if sg is not None:
+                dn = sg * dn
+            y_f = dn.float() if sh_scale == 1.0 else (dn.float() * sh_scale)
+            return y_f, a_w
+
+        if self.mode == "folded":
+            y_sh_f, _ = _sh_with_mult(g_sh, return_act_weighted=False)
+            y_moe_f, _ = _moe_with_mult(g_moe, return_act_weighted=False)
+            # Match `BF16MoEGPU` + `OpaqueNLBlock` exact BF16 boundary rounding (0/256 diff on g=1!)
+            y_tot = (y_sh_f.to(out_dtype).float() + y_moe_f.to(out_dtype).float()).to(out_dtype)
+        else:
+            # EXACT PROTECTED GATE: F_g(x) = F(x) - P W diag(1 - g) a(x) + M_corr (S^T a(x))
+            # Uses bit-exact parent `F(x)` so `g == 1` replays parent with 0.0 diff in BF16!
+            if sh_scale == 1.0:
+                y_raw_f = ctx.F_nl.forward(mf, active_mask=None, exact_m1=ex).reshape(N, D).float()
+            else:
+                y_raw_f = _run_sh_raw().float() + moe(x2, w_gate, exact_m1=ex).float()
+
+            need_corr = "M_corr" in cfg and float(cfg["M_corr"].abs().max().item()) > 0.0
+            one_m_g_sh = 1.0 - g_sh
+            one_m_g_moe = 1.0 - g_moe
+            sh_has_edit = float(one_m_g_sh.abs().max().item()) > 0.0
+            moe_has_edit = float(one_m_g_moe.abs().max().item()) > 0.0
+
+            if (not sh_has_edit) and (not moe_has_edit) and (not need_corr):
+                y_tot = y_raw_f.to(out_dtype)
+            else:
+                if sh_has_edit or (need_corr and "S_sh" in cfg):
+                    dy_sh, a_sh_w = _sh_with_mult(one_m_g_sh, return_act_weighted=(need_corr and "S_sh" in cfg))
+                else:
+                    dy_sh, a_sh_w = torch.zeros((N, D), device=x2.device, dtype=torch.float32), None
+                if moe_has_edit or (need_corr and "S_moe" in cfg):
+                    dy_moe, a_moe_w = _moe_with_mult(one_m_g_moe, return_act_weighted=(need_corr and "S_moe" in cfg))
+                else:
+                    dy_moe, a_moe_w = torch.zeros((N, D), device=x2.device, dtype=torch.float32), None
                 dy_tot = dy_sh + dy_moe
 
-                # Project dy_tot by P = I - H H^T
                 if "H" in cfg:
                     H_l = cfg["H"]
                     P_dy = dy_tot - (dy_tot @ H_l) @ H_l.T
                 else:
                     P_dy = dy_tot
 
-                # Exact activation-space protection correction: + M_corr @ (S^T a(x))
                 corr = torch.zeros_like(y_raw_f)
-                if "M_corr" in cfg:
+                if need_corr:
                     k_s = int(cfg["M_corr"].shape[1])
                     sta = torch.zeros((N, k_s), device=x2.device, dtype=torch.float32)
-                    if "S_sh" in cfg:
-                        sta = sta + a_sh @ cfg["S_sh"]
-                    if "S_moe" in cfg:
+                    if "S_sh" in cfg and a_sh_w is not None:
+                        sta = sta + a_sh_w @ cfg["S_sh"]
+                    if "S_moe" in cfg and a_moe_w is not None:
                         S_k = cfg["S_moe"].index_select(0, ti.reshape(-1)).view(N, K, -1, k_s)
-                        sta = sta + torch.einsum("nkj,nkjs->ns", a_moe_k, S_k)
+                        sta = sta + torch.einsum("nkj,nkjs->ns", a_moe_w, S_k)
                     corr = sta @ cfg["M_corr"].T
 
-                y_tot = (y_raw_f - P_dy + corr).to(x2.dtype)
+                y_tot = (y_raw_f - P_dy + corr).to(out_dtype)
 
         if L in self.nl_V:
             y_tot = PAFCProjectorHooks._apply_uv(y_tot, self.nl_V[L], self.nl_U[L])
@@ -876,14 +1010,70 @@ def run_pafc_math_smoke() -> None:
     assert float((torch.sort(g).values - torch.sort(g_rev).values).abs().max().item()) < 1e-14, "Histogram not preserved!"
     print(f"  [3/5] Track B Exact Protected Gate: prot_err={prot_act_err:.2e}, H_err={h_coeff_err:.2e}, 0x0=OK, hist_rev=EXACT PASS!", flush=True)
 
-    # 4. Zero-DC Constrained Directional Contingency (`||I + U V^T||_2 <= 1.05`)
-    dir_op = compute_constrained_directional_op_f64(Delta_raw, H, max_rank=6, max_spectral_norm=1.05, alpha_push=1.2)
+    # 4. Zero-DC Constrained Orthogonal Directional Contingency (`I + (-V + eta K) V^T`, ||.||_2 <= 1.05)
+    # Build independent donor pairs R_d, N_d where N_d - R_d has a nontrivial component in (H ⊕ V)^⊥!
+    R_d = z_real_empty + 0.05 * torch.randn_like(z_real_empty)
+    orth_dir = torch.randn((D, 3), dtype=torch.float64)
+    orth_dir = orth_dir - H @ (H.T @ orth_dir)
+    orth_dir = orth_dir - V @ (V.T @ orth_dir)
+    N_d = z_nonce_empty + orth_dir @ torch.randn((3, F_n), dtype=torch.float64)
+    dir_op = compute_constrained_directional_op_f64(
+        Delta_raw, H, R_donor=R_d, N_donor=N_d, max_rank=6, max_spectral_norm=1.05
+    )
+    assert dir_op["k_norm"] > 1e-3 and dir_op["eta"] > 0.0, f"Expected nontrivial orthogonal K, got {dir_op['k_norm']}"
     assert dir_op["spectral_norm"] <= 1.05 + 1e-5
     assert float((dir_op["M"] @ H - H).abs().max().item()) < 1e-12
     assert float((H.T @ dir_op["M"] - H.T).abs().max().item()) < 1e-12
-    print(f"  [4/5] Constrained Directional Operator: ||I+UV^T||_2={dir_op['spectral_norm']:.4f} <= 1.05, H-invariant PASS!", flush=True)
+    assert float((dir_op["M"] @ torch.zeros(D, dtype=torch.float64)).abs().max().item()) == 0.0
+    # Verify exact folded weight W_* = W - P W diag(1-g) B matches F_g to < 1e-12 FP64!
+    P_b = torch.eye(D, dtype=torch.float64) - H_b @ H_b.T
+    B_b = torch.eye(N_neur, dtype=torch.float64) - S @ S.T
+    W_star = W_down - P_b @ W_down @ torch.diag(1.0 - g) @ B_b
+    fold_exact_err = float((a_rand @ W_star.T - F_rand_fg).abs().max().item())
+    assert fold_exact_err < 1e-12, f"Algebraically exact W_* mismatch: {fold_exact_err}"
+    print(f"  [4/6] Constrained Directional Op (||I+UV^T||_2={dir_op['spectral_norm']:.4f}, eta={dir_op['eta']:.4f}, K_norm={dir_op['k_norm']:.3f}) + Exact Fold W_* (err={fold_exact_err:.2e}) PASS!", flush=True)
 
-    # 5. Track A `PAFCProjectorHooks`: Dense-MLP Firewall + ToyHCModel (NL + DN) exact DLA conservation + det==0!
+    # 5. Track B `PAFCProtectedGateHooks` Bit-Identical BF16 Parent Replay on `g = 1` (0/256 diffs!)
+    torch.manual_seed(8106)
+    D_bf, E_bf, J_bf, K_bf, N_bf = 32, 16, 24, 4, 8
+    sh_mod = torch.nn.Module()
+    sh_mod.gate_proj = torch.nn.Linear(D_bf, J_bf, bias=False).to(torch.bfloat16)
+    sh_mod.up_proj = torch.nn.Linear(D_bf, J_bf, bias=False).to(torch.bfloat16)
+    sh_mod.down_proj = torch.nn.Linear(J_bf, D_bf, bias=False).to(torch.bfloat16)
+    mlp_mod = torch.nn.Module()
+    mlp_mod.shared_expert = sh_mod
+    mlp_mod.shared_expert_gate = torch.nn.Linear(D_bf, 1, bias=False).to(torch.bfloat16)
+    mlp_mod.gate = torch.nn.Linear(D_bf, E_bf, bias=False).to(torch.bfloat16)
+    lay_mock = torch.nn.Module()
+    lay_mock.mlp = mlp_mod
+    moe_bf = BF16MoEGPU(
+        torch.randn((E_bf, 2 * J_bf, D_bf), dtype=torch.bfloat16) * 0.1,
+        torch.randn((E_bf, D_bf, J_bf), dtype=torch.bfloat16) * 0.1,
+        top_k=K_bf,
+    )
+    class _MockEng:
+        device = torch.device("cpu")
+        layers = [lay_mock]
+        moe_bf16 = [moe_bf]
+    eng_mock = _MockEng()
+    x_bf = torch.randn((N_bf, D_bf), dtype=torch.bfloat16)
+    from bf16_fast_engine import OpaqueNLBlock
+    def _ref_nl(xi, active_mask=None, exact_m1=True):
+        ys = shared_expert_exact(mlp_mod, xi.reshape(-1, D_bf), exact_m1=exact_m1)
+        ym = moe_bf(xi.reshape(-1, D_bf), mlp_mod.gate.weight, exact_m1=exact_m1)
+        return (ys.float() + ym.float()).to(xi.dtype).view_as(xi)
+    ref_out = _ref_nl(x_bf, exact_m1=True)
+    ctx_bf = NLContext(L=0, m_full=x_bf, m_raw=None, m_streams={}, F_nl=OpaqueNLBlock(_ref_nl), exact_m1=True)
+    ones_cfg = {0: {"g_moe": torch.ones((E_bf, J_bf)), "g_sh": torch.ones((J_bf,))}}
+    for m_mode in ("exact_fg", "folded"):
+        hk_b = PAFCProtectedGateHooks(f"b_id_{m_mode}", eng_mock, ones_cfg, mode=m_mode)
+        out_b, _ = hk_b.edit_nl(ctx_bf)
+        n_diff = int((out_b != ref_out).sum().item())
+        max_d = float((out_b.float() - ref_out.float()).abs().max().item())
+        assert n_diff == 0 and max_d == 0.0, f"BF16 g=1 replay mismatch in {m_mode}: {n_diff}/{ref_out.numel()} changed, max_d={max_d}"
+    print(f"  [5/6] Track B PAFCProtectedGateHooks BF16 g=1 replay: 0/{ref_out.numel()} diffs (exact_fg & folded) PASS!", flush=True)
+
+    # 6. Track A `PAFCProjectorHooks`: Dense-MLP Firewall + ToyHCModel (NL + DN) exact DLA conservation + det==0!
     assert_dense_mlp_firewall(PAFCProjectorHooks)
     toy = ToyHCModel(vocab_size=64, d_model=32, hc=4, seed=8105)
     V_toy = orth_svd_f64(torch.randn(32, 4, dtype=torch.float64))[0].float()
@@ -898,7 +1088,7 @@ def run_pafc_math_smoke() -> None:
         hooks=hk_a, assert_nonzero_t36=False,
     )
     assert dla["conservation"]["total_rel_err"] < 1e-5 and dla["conservation"]["dn_ao_err"] < 1e-5 and dla["conservation"]["max_margin_abs_err"] < 1e-5
-    print(f"  [5/5] Track A PAFCProjectorHooks Dense-MLP Firewall + ToyHCModel DLA (tot={dla['conservation']['total_rel_err']:.2e}, dn_ao={dla['conservation']['dn_ao_err']:.2e}) PASS!", flush=True)
+    print(f"  [6/6] Track A PAFCProjectorHooks Dense-MLP Firewall + ToyHCModel DLA (tot={dla['conservation']['total_rel_err']:.2e}, dn_ao={dla['conservation']['dn_ao_err']:.2e}) PASS!", flush=True)
     print("[PAFC_MATH SMOKE] ALL CPU checks PASSED 100.0%!", flush=True)
 
 

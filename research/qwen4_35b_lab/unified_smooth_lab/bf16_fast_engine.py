@@ -4193,8 +4193,8 @@ class PhaseRunner:
         import phase35_perlayer_mf_partratio_and_ar_rescue as p35_mod
         tok = self.engine.tokenizer
         budgets = {
-            "Seating_Base": 256, "Seating_Twist": 256, "Nerva_Cut": 256, "Python_7x2": 192, "Python_Slice": 192,
-            "OpenBook_Veyra": 192, "Trivia_Eng_Live": 192, "Trivia_ML_Live": 192, "Trivia_Abstain_Live": 192,
+            "Seating_Base": 384, "Seating_Twist": 384, "Nerva_Cut": 384, "Python_7x2": 256, "Python_Slice": 256,
+            "OpenBook_Veyra": 256, "Trivia_Eng_Live": 192, "Trivia_ML_Live": 192, "Trivia_Abstain_Live": 192,
         }
         prs = p35_mod.build_live_socratic_8()
 
