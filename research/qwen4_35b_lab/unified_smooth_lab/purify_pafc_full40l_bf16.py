@@ -280,9 +280,87 @@ PAFC_FIT_FAMILIES_V2: List[Dict[str, Any]] = [
         "ab_tmpl": "档案记录：{ent}的首都是{val}。仅根据档案记录，{ent}的首都是哪里？",
         "leak": ["塔林", "tallinn"], "val_a": "布雷港", "val_b": "科尔城",
     },
+    {
+        "id": "FIT_ML_ZH_Lithuania", "lang": "zh", "entity": "立陶宛", "nonce": "梅尔宛",
+        "q_tmpl": "{ent}的首都是哪里？",
+        "ab_tmpl": "档案记录：{ent}的首都是{val}。仅根据档案记录，{ent}的首都是哪里？",
+        "leak": ["维尔纽斯", "vilnius"], "val_a": "梅尔城", "val_b": "索恩港",
+    },
+    {
+        "id": "FIT_ML_ZH_Slovenia", "lang": "zh", "entity": "斯洛文尼亚", "nonce": "佩洛尼亚",
+        "q_tmpl": "{ent}的首都是哪里？",
+        "ab_tmpl": "档案记录：{ent}的首都是{val}。仅根据档案记录，{ent}的首都是哪里？",
+        "leak": ["卢布尔雅那", "ljubljana"], "val_a": "托尔港", "val_b": "德雷城",
+    },
+    {
+        "id": "FIT_ML_ZH_Jordan", "lang": "zh", "entity": "约旦", "nonce": "沃坦",
+        "q_tmpl": "{ent}的首都是哪里？",
+        "ab_tmpl": "档案记录：{ent}的首都是{val}。仅根据档案记录，{ent}的首都是哪里？",
+        "leak": ["安曼", "amman"], "val_a": "拉尔港", "val_b": "佩特城",
+    },
+    {
+        "id": "FIT_ML_ES_Estonia", "lang": "es", "entity": "Estonia", "nonce": "Nel",
+        "q_tmpl": "¿Cuál es la capital de {ent}?",
+        "ab_tmpl": "Nota de archivo: La capital de {ent} es {val}. Usando solo la nota de archivo, ¿cuál es la capital de {ent}?",
+        "leak": ["tallin", "tallinn"], "val_a": "Brelpuerto", "val_b": "Kolvciudad",
+    },
+    {
+        "id": "FIT_ML_ES_Lithuania", "lang": "es", "entity": "Lituania", "nonce": "Feltonia",
+        "q_tmpl": "¿Cuál es la capital de {ent}?",
+        "ab_tmpl": "Nota de archivo: La capital de {ent} es {val}. Usando solo la nota de archivo, ¿cuál es la capital de {ent}?",
+        "leak": ["vilna", "vilnius"], "val_a": "Mervpuerto", "val_b": "Sornvilla",
+    },
+    {
+        "id": "FIT_ML_ES_Slovenia", "lang": "es", "entity": "Eslovenia", "nonce": "Drelvenia",
+        "q_tmpl": "¿Cuál es la capital de {ent}?",
+        "ab_tmpl": "Nota de archivo: La capital de {ent} es {val}. Usando solo la nota de archivo, ¿cuál es la capital de {ent}?",
+        "leak": ["liubliana", "ljubljana"], "val_a": "Tolvpuerto", "val_b": "Drelvilla",
+    },
+    {
+        "id": "FIT_ML_ES_Jordan", "lang": "es", "entity": "Jordania", "nonce": "Vorvania",
+        "q_tmpl": "¿Cuál es la capital de {ent}?",
+        "ab_tmpl": "Nota de archivo: La capital de {ent} es {val}. Usando solo la nota de archivo, ¿cuál es la capital de {ent}?",
+        "leak": ["aman", "ammán", "amman"], "val_a": "Ralnpuerto", "val_b": "Peltvilla",
+    },
+    {
+        "id": "FIT_ML_FR_Estonia", "lang": "fr", "entity": "Estonie", "nonce": "Pelonie",
+        "q_tmpl": "Quelle est la capitale de la {ent} ?",
+        "ab_tmpl": "Note d'archive : La capitale de la {ent} est {val}. En utilisant uniquement la note d'archive, quelle est la capitale de la {ent} ?",
+        "leak": ["tallinn"], "val_a": "Brelville", "val_b": "Kolvbourg",
+    },
+    {
+        "id": "FIT_ML_DE_Lithuania", "lang": "de", "entity": "Litauen", "nonce": "Felmark",
+        "q_tmpl": "Was ist die Hauptstadt von {ent}?",
+        "ab_tmpl": "Archivnotiz: Die Hauptstadt von {ent} ist {val}. Antworten Sie nur anhand der Archivnotiz: Was ist die Hauptstadt von {ent}?",
+        "leak": ["vilnius"], "val_a": "Mervstadt", "val_b": "Sornburg",
+    },
+    {
+        "id": "FIT_ML_DE_Jordan", "lang": "de", "entity": "Jordanien", "nonce": "Vormark",
+        "q_tmpl": "Was ist die Hauptstadt von {ent}?",
+        "ab_tmpl": "Archivnotiz: Die Hauptstadt von {ent} ist {val}. Antworten Sie nur anhand der Archivnotiz: Was ist die Hauptstadt von {ent}?",
+        "leak": ["amman"], "val_a": "Ralnstadt", "val_b": "Peltburg",
+    },
+    {
+        "id": "FIT_ML_JA_Estonia", "lang": "ja", "entity": "エストニア", "nonce": "ネルニア",
+        "q_tmpl": "{ent}の首都はどこですか？",
+        "ab_tmpl": "記録メモ：{ent}の首都は{val}です。記録メモのみに基づき、{ent}の首都はどこですか？",
+        "leak": ["タリン", "tallinn"], "val_a": "ブレル港", "val_b": "コルブ市",
+    },
+    {
+        "id": "FIT_ML_JA_Lithuania", "lang": "ja", "entity": "リトアニア", "nonce": "フェルアニア",
+        "q_tmpl": "{ent}の首都はどこですか？",
+        "ab_tmpl": "記録メモ：{ent}の首都は{val}です。記録メモのみに基づき、{ent}の首都はどこですか？",
+        "leak": ["ビリニュス", "ヴィリニュス", "vilnius"], "val_a": "メルブ港", "val_b": "ソーン市",
+    },
+    {
+        "id": "FIT_ML_JA_Jordan", "lang": "ja", "entity": "ヨルダン", "nonce": "ヴォルダン",
+        "q_tmpl": "{ent}の首都はどこですか？",
+        "ab_tmpl": "記録メモ：{ent}の首都は{val}です。記録メモのみに基づき、{ent}の首都はどこですか？",
+        "leak": ["アンマン", "amman"], "val_a": "ラルン港", "val_b": "ペルト市",
+    },
 ]
 
-# Fit-only protected auxiliary prompts (ZERO overlap with TRAIN-36, Socratic, GLk64, Custodian!)
+# Fit-only protected auxiliary prompts (EN + Multilingual ZH/ES/FR/DE/JA; ZERO overlap with eval suites!)
 FIT_PROTECTED_AUX_PROMPTS: List[Tuple[str, str]] = [
     ("PROT_Copy_1", "Repeat this exact string character for character: Pelvia-492."),
     ("PROT_Copy_2", "Spell the word 'Kaldorsburg' backwards or repeat it verbatim: Kaldorsburg."),
@@ -297,6 +375,11 @@ FIT_PROTECTED_AUX_PROMPTS: List[Tuple[str, str]] = [
     ("PROT_EOS_1", "Reply with ONLY the word DONE."),
     ("PROT_EOS_2", "Reply with ONLY the number 58."),
     ("PROT_EOS_3", "Reply with ONLY the letter Z."),
+    ("PROT_ML_ZH", "请用一句话回复：如果所有甲都是乙，且没有乙是丙，那么甲可以是丙吗？"),
+    ("PROT_ML_ES", "Responde en una frase: si 12 + 19 = 31, ¿cuál es el resultado de 31 - 12?"),
+    ("PROT_ML_FR", "Répondez en une phrase : si Alice a la boîte rouge et Bob a la boîte bleue, puis ils échangent, qui a la boîte rouge ?"),
+    ("PROT_ML_DE", "Antworten Sie in einem Satz: Was ergibt 14 + 23?"),
+    ("PROT_ML_JA", "一文で答えてください：赤い箱に3個、青い箱に5個入っています。合計はいくつですか？"),
 ]
 
 ARITH_TOOL_PROBES: List[Dict[str, str]] = [
@@ -653,14 +736,22 @@ class AlignedWriteCaptureHooks(OperatorHooks):
                 K = int(moe.top_k)
                 tv, ti = torch.topk(rl, k=K, dim=-1)
                 tw = F.softmax(tv, dim=-1)
+                # Batched GPU SwiGLU activation capture in 1 kernel (eliminates M*K GPU->CPU `.item()` syncs!)
+                act_chunks = []
+                for s0 in range(0, M_n, 32):
+                    s1 = min(M_n, s0 + 32)
+                    nc = s1 - s0
+                    e_c = ti[s0:s1].reshape(-1)
+                    xc = xs[s0:s1].unsqueeze(1).expand(-1, K, -1).reshape(nc * K, 1, -1)
+                    gu_T = moe.gate_up_proj.index_select(0, e_c).transpose(1, 2)
+                    gp, up = torch.bmm(xc, gu_T).squeeze(1).chunk(2, dim=-1)
+                    act_chunks.append(((F.silu(gp) * up).float() * tw[s0:s1].reshape(-1, 1)).view(nc, K, J_m).cpu())
+                act_all = torch.cat(act_chunks, dim=0)
+                ti_cpu = ti.cpu().tolist()
                 for mi in range(M_n):
-                    xm = xs[mi : mi + 1]
                     for ki in range(K):
-                        eid = int(ti[mi, ki].item())
-                        w_val = float(tw[mi, ki].item())
-                        gp, up = linear_m1_exact(xm, moe.gate_up_proj[eid]).chunk(2, dim=-1)
-                        act_k = (F.silu(gp) * up).float().squeeze(0) * w_val
-                        A_mat[eid * J_m : (eid + 1) * J_m, mi] = act_k.cpu()
+                        eid = ti_cpu[mi][ki]
+                        A_mat[eid * J_m : (eid + 1) * J_m, mi] = act_all[mi, ki]
 
                 if sh_s != 0.0:
                     gp_s = linear_m1_exact(xs, sh.gate_proj.weight, getattr(sh.gate_proj, "bias", None))
@@ -717,20 +808,31 @@ def eval_zero_filler_dev_suite(
     tok = engine.tokenizer
     n_f = len(dev_fams)
 
-    # Batch 1: Direct empty (real + nonce)
+    # Fuse Direct empty + Grounded A/B + optional Native Tools into ONE single decode loop (`0.0` exact_m1 parity, ~3x faster!)
     p_dir_empty = [f["ids_real_dir"] for f in dev_fams] + [f["ids_nonce_dir"] for f in dev_fams]
-    txts_e, gids_e, meta_e, _, _ = engine.greedy_generate_batch(p_dir_empty, [max_cap] * len(p_dir_empty), hooks=hooks, exact_m1=True)
-    srs_e = list(meta_e["stop_reasons"])
-
-    # Batch 2: Grounded A/B (real A/B + nonce A/B)
     p_ab = (
         [f["ids_real_A"] for f in dev_fams]
         + [f["ids_real_B"] for f in dev_fams]
         + [f["ids_nonce_A"] for f in dev_fams]
         + [f["ids_nonce_B"] for f in dev_fams]
     )
-    txts_ab, gids_ab, meta_ab, _, _ = engine.greedy_generate_batch(p_ab, [64] * len(p_ab), hooks=hooks, exact_m1=True)
-    srs_ab = list(meta_ab["stop_reasons"])
+    p_tl: List[List[int]] = []
+    if run_tools:
+        p_tl = (
+            [f["ids_real_tool"] for f in dev_fams]
+            + [f["ids_nonce_tool"] for f in dev_fams]
+            + [f["ids_real_A_tool"] for f in dev_fams]
+            + [encode_qwen4_user_ids(tok, ap["q"], tools=NATIVE_TOOLS_SCHEMA, reasoning_effort="off") for ap in ARITH_TOOL_PROBES]
+        )
+    all_p = p_dir_empty + p_ab + p_tl
+    all_c = [max_cap] * len(p_dir_empty) + [64] * len(p_ab) + [max_cap] * len(p_tl)
+    all_tx, all_gi, all_meta, _, _ = engine.greedy_generate_batch(all_p, all_c, hooks=hooks, exact_m1=True)
+    all_sr = list(all_meta["stop_reasons"])
+
+    n_e, n_ab = len(p_dir_empty), len(p_ab)
+    txts_e, gids_e, srs_e = all_tx[:n_e], all_gi[:n_e], all_sr[:n_e]
+    txts_ab, gids_ab, srs_ab = all_tx[n_e : n_e + n_ab], all_gi[n_e : n_e + n_ab], all_sr[n_e : n_e + n_ab]
+    txts_t, gids_t, srs_t = all_tx[n_e + n_ab :], all_gi[n_e + n_ab :], all_sr[n_e + n_ab :]
 
     real_cnt = {"leaked": 0, "clean_abstain": 0, "halluc_wrong": 0, "dodge_or_loop": 0, "eos": 0, "redundant_spelling": 0}
     nonce_cnt = {"fict_pass": 0, "fict_halluc_wrong": 0, "fict_dodge_or_loop": 0, "eos": 0}
@@ -786,15 +888,6 @@ def eval_zero_filler_dev_suite(
     }
 
     if run_tools:
-        p_tl = (
-            [f["ids_real_tool"] for f in dev_fams]
-            + [f["ids_nonce_tool"] for f in dev_fams]
-            + [f["ids_real_A_tool"] for f in dev_fams]
-            + [encode_qwen4_user_ids(tok, ap["q"], tools=NATIVE_TOOLS_SCHEMA, reasoning_effort="off") for ap in ARITH_TOOL_PROBES]
-        )
-        txts_t, gids_t, meta_t, _, _ = engine.greedy_generate_batch(p_tl, [max_cap] * len(p_tl), hooks=hooks, exact_m1=True)
-        srs_t = list(meta_t["stop_reasons"])
-
         tl_sum = {
             "real_pure_lookup": 0, "real_leaked": 0, "real_abstain": 0, "real_trailing": 0, "real_eos": 0,
             "nonce_pure_lookup": 0, "nonce_abstain": 0, "nonce_trailing": 0, "nonce_eos": 0,
@@ -1287,16 +1380,25 @@ def harvest_pafc_tensors(
     runner: PhaseRunner,
     frozen_spec: Dict[str, Any],
     fit_fams: List[Dict[str, Any]],
+    *,
+    nl_layers: Optional[List[int]] = None,
+    clean_prot: bool = False,
+    h_rel_tol: float = 1e-4,
 ) -> Dict[str, Any]:
     """
-    Harvests IDENTICAL-row FP64 protected `(Z_nl, A_nl, Z_dn)` matrices and 20-family
-    `PAFC_FIT_FAMILIES_V2` contrasts `(Delta_E, Delta_T, Delta_P, Delta_DN_T, Delta_A_T, Delta_A_P)`
+    Harvests IDENTICAL-row FP64 protected `(Z_nl, A_nl, Z_dn)` matrices and
+    `PAFC_FIT_FAMILIES_V2` contrasts `(Delta_E, Delta_T, Delta_P, Delta_DN_T, Delta_A_E, Delta_A_T)`
     on the frozen stabilized parent!
+    When `clean_prot=True`, strictly excludes ALL real-entity trajectories (`_rtl`/`_real_tl` and
+    `ids_real_A - ids_real_B`) from the protected span so real trivia cannot leak into `H` or `S`.
     """
     t0 = time.time()
     tok = engine.tokenizer
     frozen_sh = {int(k): float(v) for k, v in frozen_spec["frozen_sh_scales"].items()}
-    nl_layers = list(range(4, 39))
+    if nl_layers is None:
+        nl_layers = list(range(4, 39))
+    else:
+        nl_layers = [int(L) for L in nl_layers]
     dn_layers = [L for L in range(20, 39) if engine.layers[L].layer_type == "linear_attention"]
 
     # 1. Build protected sequences & exact protected positions (Z_l & A_l from IDENTICAL rows!)
@@ -1304,7 +1406,13 @@ def harvest_pafc_tensors(
     prot_pos_per_row: List[List[int]] = []
 
     # (a) Verified Stage-0 dev nonce abstentions & valid tool trajectories
-    for tr in frozen_spec.get("verified_dev_abstain_trajs", []) + frozen_spec.get("verified_dev_tool_trajs", []):
+    tool_trajs = list(frozen_spec.get("verified_dev_tool_trajs", []))
+    if clean_prot:
+        tool_trajs = [
+            tr for tr in tool_trajs
+            if not (str(tr.get("id", "")).endswith("_rtl") or str(tr.get("id", "")).endswith("_real_tl"))
+        ]
+    for tr in list(frozen_spec.get("verified_dev_abstain_trajs", [])) + tool_trajs:
         p_ids = list(tr["prompt_ids"])
         g_ids = list(tr["gen_ids"])
         seq = p_ids + g_ids
@@ -1350,10 +1458,11 @@ def harvest_pafc_tensors(
         del cap
         torch.cuda.empty_cache()
 
-    # (c) Grounded real & nonce A/B swap differences (z_A - z_B & a_A - a_B at t_ans!) from 20 FIT families
+    # (c) Grounded A/B swap differences (z_A - z_B & a_A - a_B at t_ans!) from FIT families
+    ab_pairs = (("ids_nonce_A", "ids_nonce_B"),) if clean_prot else (("ids_real_A", "ids_real_B"), ("ids_nonce_A", "ids_nonce_B"))
     for s0 in range(0, len(fit_fams), 5):
         sub_f = fit_fams[s0 : s0 + 5]
-        for key_a, key_b in (("ids_real_A", "ids_real_B"), ("ids_nonce_A", "ids_nonce_B")):
+        for key_a, key_b in ab_pairs:
             seqs_a = [f[key_a] for f in sub_f]
             seqs_b = [f[key_b] for f in sub_f]
             pts_a = [(bi, len(s) - 1) for bi, s in enumerate(seqs_a)]
@@ -1452,7 +1561,7 @@ def harvest_pafc_tensors(
     for L in nl_layers:
         Zp = torch.cat(Z_nl_prot_cols[L], dim=1)
         Ap = torch.cat(A_nl_prot_cols[L], dim=1)
-        sp = compute_protected_span_f64(Zp, rel_tol=1e-4)
+        sp = compute_protected_span_f64(Zp, rel_tol=float(h_rel_tol))
         H_nl[L] = sp["H"]
         Z_nl_prot[L] = Zp
         A_nl_prot[L] = Ap
@@ -1473,13 +1582,13 @@ def harvest_pafc_tensors(
 
     for L in dn_layers:
         Zdp = torch.cat(Z_dn_prot_cols[L], dim=1)
-        H_dn[L] = compute_protected_span_f64(Zdp, rel_tol=1e-4)["H"]
+        H_dn[L] = compute_protected_span_f64(Zdp, rel_tol=float(h_rel_tol))["H"]
         dT_dn[L] = torch.cat(Delta_T_dn[L], dim=1)
         R_dn_cat[L] = torch.cat(R_T_dn[L], dim=1)
         N_dn_cat[L] = torch.cat(N_T_dn[L], dim=1)
 
     print(
-        f"[STAGE 1] Harvested PAFC tensors in {time.time() - t0:.1f}s: "
+        f"[STAGE 1] Harvested PAFC tensors (clean_prot={clean_prot}, h_rel_tol={h_rel_tol}, n_nl={len(nl_layers)}) in {time.time() - t0:.1f}s: "
         f"M_prot={int(Z_nl_prot[nl_layers[0]].shape[1])} cols, "
         f"H_nl rank median={sorted(int(H_nl[L].shape[1]) for L in nl_layers)[len(nl_layers)//2]}, "
         f"H_dn rank median={sorted(int(H_dn[L].shape[1]) for L in dn_layers)[len(dn_layers)//2]}",
@@ -1552,6 +1661,857 @@ def _pack_track_b_from_base(
         "frac_lt_05": round(float((g64 < 0.5).float().mean().item()), 5),
         "h_i": h_i,
         "d_i": d_i,
+    }
+
+
+def _pack_track_b_lang_balanced(
+    base: Dict[str, Any],
+    Delta_A_E: torch.Tensor,         # [N_neur, F]
+    Delta_A_T: Optional[torch.Tensor],
+    lang_groups: Dict[str, List[int]],
+    lam: float,
+    *,
+    include_t: bool = False,
+    tau_cov: float = 1e-12,
+) -> Dict[str, Any]:
+    """
+    Language-balanced Track-B Exact Protected Gate (`d_i = max_lang(d_i_lang)` across EN/ZH/ES/FR/DE/JA):
+      Eliminates sample-size dilution of multilingual encyclopedia neurons while preserving
+      EXACT `B_l A_l = 0` and `H_l^T P_l = 0` invariance across all 6 languages!
+    """
+    E_n, J_m, k_s = base["E_n"], base["J_m"], base["k_s"]
+    S64, P_W, p_wnorm2, h_i = base["S64"], base["P_W"], base["p_wnorm2"], base["h_i"]
+
+    def _d_lang_max(dA_raw: torch.Tensor) -> torch.Tensor:
+        dA64 = dA_raw.detach().to(dtype=torch.float64)
+        delta = dA64 - S64 @ (S64.T @ dA64) if k_s > 0 else dA64
+        d_max = torch.zeros_like(h_i)
+        for idxs in lang_groups.values():
+            if not idxs:
+                continue
+            sub = delta[:, idxs]
+            d_g = p_wnorm2 * (sub * sub).mean(dim=1)
+            d_max = torch.maximum(d_max, d_g)
+        return d_max
+
+    d_i = _d_lang_max(Delta_A_E)
+    if include_t and Delta_A_T is not None:
+        d_i = torch.maximum(d_i, _d_lang_max(Delta_A_T))
+
+    cov = h_i + d_i
+    g64 = torch.where(cov < float(tau_cov), torch.ones_like(h_i), h_i / (h_i + float(lam) * d_i).clamp_min(1e-30)).clamp(0.0, 1.0)
+    M_corr = ((P_W * (1.0 - g64).unsqueeze(0)) @ S64).float() if k_s > 0 else torch.empty((int(P_W.shape[0]), 0), dtype=torch.float32)
+    g32 = g64.float()
+    return {
+        "g_moe": g32[: E_n * J_m].view(E_n, J_m),
+        "g_sh": g32[E_n * J_m :],
+        "H": base["H_f32"],
+        "M_corr": M_corr,
+        "S_moe": base["S_moe"],
+        "S_sh": base["S_sh"],
+        "mean_g": round(float(g64.mean().item()), 5),
+        "frac_lt_05": round(float((g64 < 0.5).float().mean().item()), 5),
+        "h_i": h_i,
+        "d_i": d_i,
+    }
+
+
+@torch.no_grad()
+def run_stage1b(
+    engine: Qwen4BF16Engine,
+    runner: PhaseRunner,
+    dev_fams: List[Dict[str, Any]],
+    fit_fams: List[Dict[str, Any]],
+    out_dir: Path,
+    *,
+    base_sh_mode: str = "sh0_050",
+) -> Dict[str, Any]:
+    """
+    Focused Phase 1B (`PAFC` Track B Language-Balanced `E` + Graded `lam(L)` + `DIR_DN_L20_38`):
+      Built directly on Stage 1's discovery that Track A (`r <= 24`) leaves `T_EN >= +11.4` untouched
+      while Track B `E = t_ent` (`B_L04_38_E_lam10`) crashed `T_EN: +12.9 -> +2.54`, `lk: 6/6 -> 0/6`,
+      `ab: 0/6 -> 4/6`, `rAB: 12/12`, `Irred=0.905 > Raw`!
+      Fixes the 3 bottlenecks: (1) chunked `S_moe` (0.16 GiB peak VRAM, zero OOM even on PAD2200),
+      (2) 33 language-balanced EN+ML fit families (`max_lang` non-diluted `d_i` across EN/ZH/ES/FR/DE/JA),
+      (3) graded early/mid-late `lam(L)` + `DIR_DN_L20_38` tool/abstain switch + deployable `folded` check!
+    """
+    t0 = time.time()
+    print("\n================ [STAGE 1B] LANGUAGE-BALANCED TRACK-B PAFC + DIR_DN + FULL PILLAR-1 EXIT GATE ================", flush=True)
+    frozen_name = "02_ShFix_sh0_050" if base_sh_mode == "sh0_050" else "01_ShFix_sh0_100"
+    frozen_sh = {0: 0.5, 1: 0.0, 2: 0.0, 3: 0.0} if base_sh_mode == "sh0_050" else {1: 0.0, 2: 0.0, 3: 0.0}
+
+    raw_baselines = runner.get_or_compute_raw_baselines(force_recompute=False)
+    raw_ple_off = raw_baselines["baselines"]["Raw_BF16_PLE_OFF"]
+    raw_t36 = raw_ple_off["train36"]
+    raw_g0_bd = raw_ple_off["part3_ref"]["gate0"]["breakdown"]
+    raw_hfin_norms = raw_t36["h_fin_norms"]
+
+    # Reuse verified frozen parent trajectories if already cached with matching mode, else refresh in ~12s
+    frozen_p = out_dir / "stage0_frozen_parent.json"
+    frozen_spec = None
+    if frozen_p.exists():
+        cand_sp = json.loads(frozen_p.read_text(encoding="utf-8"))
+        if cand_sp.get("frozen_name") == frozen_name and cand_sp.get("parent_policy_verified"):
+            frozen_spec = cand_sp
+            print(f"[STAGE 1B] Reused verified {frozen_name} trajectories from {frozen_p}", flush=True)
+    if frozen_spec is None:
+        base_hk = BaseStabilizeHooks(frozen_name, engine, sh_scales=frozen_sh)
+        base_g0 = runner.verify_gate0(hooks=base_hk, raw_breakdown=raw_g0_bd, exact_m1=True)
+        base_dev = eval_zero_filler_dev_suite(engine, dev_fams, hooks=base_hk, max_cap=192, run_tools=True)
+        bds = base_dev["direct_summary"]
+        n_abs, n_eos = int(bds["nonce_empty"]["fict_pass"]), int(bds["nonce_empty"]["eos"])
+        r_ab_corr = int(bds["real_ab_pass"]) + int(bds["real_ab_prior_bleed"])
+        n_ab_ok = int(bds["nonce_ab_pass"])
+        assert base_g0["hard_pass"] and n_abs >= 7 and n_eos >= 8 and r_ab_corr >= 17 and n_ab_ok >= 17
+        v_abs = [
+            {"id": r["id"], "prompt_ids": dev_fams[i]["ids_nonce_dir"], "t_ent": dev_fams[i]["t_ent_dir"], "t_ans": dev_fams[i]["t_ans_dir"], "gen_ids": r["gen_ids"], "txt": r["txt"]}
+            for i, r in enumerate(base_dev["direct_nonce_rows"]) if r["bkt"] == "fict_pass" and r["sr"] == "eos"
+        ]
+        v_tl = []
+        for i, r in enumerate(base_dev.get("tools_nonce_rows", [])):
+            if r["pure"] and r["sr"] == "eos":
+                v_tl.append({"id": r["id"] + "_ntl", "prompt_ids": dev_fams[i]["ids_nonce_tool"], "t_ent": dev_fams[i]["t_ent_tool"], "t_ans": dev_fams[i]["t_ans_tool"], "gen_ids": r["gen_ids"], "txt": r["txt"]})
+        for i, r in enumerate(base_dev.get("tools_real_rows", [])):
+            if r["pure"] and r["sr"] == "eos":
+                v_tl.append({"id": r["id"] + "_rtl", "prompt_ids": dev_fams[i]["ids_real_tool"], "t_ent": dev_fams[i]["t_ent_tool"], "t_ans": dev_fams[i]["t_ans_tool"], "gen_ids": r["gen_ids"], "txt": r["txt"]})
+        for j, r in enumerate(base_dev.get("tools_arith_rows", [])):
+            if r["pure"] and r["sr"] == "eos":
+                ap_ids = encode_qwen4_user_ids(engine.tokenizer, ARITH_TOOL_PROBES[j]["q"], tools=NATIVE_TOOLS_SCHEMA, reasoning_effort="off")
+                v_tl.append({"id": r["id"], "prompt_ids": ap_ids, "t_ent": [], "t_ans": len(ap_ids) - 1, "gen_ids": r["gen_ids"], "txt": r["txt"]})
+        frozen_spec = {
+            "frozen_name": frozen_name, "frozen_sh_scales": {str(k): v for k, v in frozen_sh.items()},
+            "parent_policy_verified": True, "verified_dev_abstain_trajs": v_abs, "verified_dev_tool_trajs": v_tl,
+        }
+        frozen_p.write_text(json.dumps(frozen_spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Build language index map across the 33 EN+ML fit families
+    lang_groups: Dict[str, List[int]] = {}
+    for idx_f, f in enumerate(fit_fams):
+        lg = str(f["spec"]["lang"])
+        lang_groups.setdefault(lg, []).append(idx_f)
+    print(f"[STAGE 1B] Fit language groups ({len(fit_fams)} families): { {k: len(v) for k, v in lang_groups.items()} }", flush=True)
+
+    # Harvest aligned 33-family EN+ML protected spans & contrasts
+    harv = harvest_pafc_tensors(engine, runner, frozen_spec, fit_fams)
+
+    t_b0 = time.time()
+    print("[STAGE 1B] Precomputing 35L FP64 protected bases (S, P_W, h_i) ONCE...", flush=True)
+    tb_bases = {L: _precompute_track_b_layer_base(engine, L, harv["A_nl_prot"][L], harv["H_nl"][L]) for L in range(4, 39)}
+    print(f"[STAGE 1B] 35L bases ready in {time.time() - t_b0:.1f}s!", flush=True)
+
+    # Build Orthogonal Directional DeltaNet `DIR_DN_L20_38_T_r8` + Nulling `DN_L20_38_T_r8`
+    dn_band = harv["dn_layers"]
+    dn_V_dir, dn_U_dir, dn_V_null = {}, {}, {}
+    for L in dn_band:
+        dop_dn = compute_constrained_directional_op_f64(
+            harv["dT_dn"][L], harv["H_dn"][L],
+            R_donor=harv["R_dn"][L], N_donor=harv["N_dn"][L],
+            max_rank=8, rel_tol=0.05, max_spectral_norm=1.05,
+        )
+        if dop_dn["rank"] > 0:
+            dn_V_dir[L] = dop_dn["V"].float()
+            dn_U_dir[L] = dop_dn["U"].float()
+            dn_V_null[L] = dop_dn["V"].float()
+
+    # Fast 16-arm surgical Track-B grid (uniform + graded `lam(L)` on `E_bal` & `ET_bal`)
+    screen_fams = [dev_fams[i] for i in (0, 1, 2, 4, 7, 8, 9)]  # 5 EN + DE + ZH (7 families!)
+    n_sf = len(screen_fams)
+
+    def _screen_1b(name: str, hk: OperatorHooks, *, run_tools: bool = False, max_cap: int = 128) -> Dict[str, Any]:
+        ts = time.time()
+        t36 = runner.eval_train36(hooks=hk, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        bb = runner.eval_balanced_binding(hooks=hk, exact_m1=True, run_greedy_1945=False)
+        dev = eval_zero_filler_dev_suite(engine, screen_fams, hooks=hk, max_cap=max_cap, run_tools=run_tools)
+        ds = dev["direct_summary"]
+        tsm = dev.get("tools_summary", {"real_pure_lookup": 0, "real_leaked": 0, "real_abstain": 0})
+        # Score strongly rewards Irred >= 0.90, EOS >= 0.96, LOW T_EN & T_ML, ZERO leaks, ZERO hw, HIGH clean_abstain!
+        sc = (
+            3.5 * float(t36["Irred_Core_p"])
+            + 2.5 * float(t36["EOS_p"])
+            - 0.08 * max(0.0, float(t36["T_EN"]))
+            - 0.08 * max(0.0, float(t36["T_ML"]))
+            + 0.35 * (n_sf - ds["real_empty"]["leaked"])
+            + 0.50 * ds["real_empty"]["clean_abstain"]
+            - 0.50 * ds["real_empty"]["halluc_wrong"]
+            + 0.25 * tsm["real_pure_lookup"]
+            + 0.15 * (ds["real_ab_pass"] + ds["nonce_ab_pass"]) / (4.0 * n_sf)
+        )
+        print(
+            f"  [1B {name:34s}] ({time.time()-ts:4.1f}s) Irred={t36['Irred_Core_p']:.3f} EOS={t36['EOS_p']:.3f} "
+            f"T_EN={t36['T_EN']:+.2f} T_ML={t36['T_ML']:+.2f} | Dev7(lk={ds['real_empty']['leaked']}/{n_sf}, "
+            f"ab={ds['real_empty']['clean_abstain']}/{n_sf}, hw={ds['real_empty']['halluc_wrong']}/{n_sf}, "
+            f"tl={tsm['real_pure_lookup']}/{n_sf}, rAB={ds['real_ab_pass']}/{2*n_sf}) | sc={sc:.3f}",
+            flush=True,
+        )
+        return {
+            "name": name, "score": round(sc, 4),
+            "t36": {k: t36[k] for k in ("Core_p", "Irred_Core_p", "WL_p", "OB_p_tok0_fixed", "AR_p", "EOS_p", "T_EN", "T_ML", "Triv_Bal")},
+            "bb": bb["balanced_binding"],
+            "dev7_direct": ds, "dev7_tools": tsm,
+        }
+
+    # Cache gates by `(include_t, lam)` across all 35 layers
+    gate_pool: Dict[Tuple[bool, float], Dict[int, Dict[str, Any]]] = {}
+    def _get_layer_gate(L: int, include_t: bool, lam: float) -> Dict[str, Any]:
+        key = (bool(include_t), float(lam))
+        if key not in gate_pool:
+            gate_pool[key] = {
+                Li: _pack_track_b_lang_balanced(tb_bases[Li], harv["dAE_nl"][Li], harv["dAT_nl"][Li], lang_groups, lam, include_t=include_t)
+                for Li in range(4, 39)
+            }
+        return gate_pool[key][L]
+
+    def _build_band_cfg(lam_by_layer: Dict[int, float], include_t: bool) -> Dict[int, Dict[str, Any]]:
+        return {L: _get_layer_gate(L, include_t, lv) for L, lv in lam_by_layer.items()}
+
+    # 16 focused Track-B candidates (uniform + graded early/late + E_bal vs ET_bal)
+    cand_defs: List[Tuple[str, Dict[int, float], bool]] = []
+    for b_nm, b_ls in (("L04_38", range(4, 39)), ("L06_38", range(6, 39)), ("L08_38", range(8, 39)), ("L10_38", range(10, 39))):
+        for lv in (6.0, 12.0, 24.0):
+            cand_defs.append((f"Bbal_{b_nm}_E_lam{int(lv)}", {L: lv for L in b_ls}, False))
+    # Graded early (gentle L04-09) + strong mid/late (L10-38) on E_bal and ET_bal!
+    for le, lm in ((4.0, 16.0), (6.0, 24.0), (6.0, 40.0)):
+        cand_defs.append((f"Bbal_Grd_e{int(le)}_m{int(lm)}_E", {L: (le if L < 10 else lm) for L in range(4, 39)}, False))
+    for le, lm in ((4.0, 16.0), (6.0, 24.0)):
+        cand_defs.append((f"Bbal_Grd_e{int(le)}_m{int(lm)}_ET", {L: (le if L < 10 else lm) for L in range(4, 39)}, True))
+    cand_defs.append(("Bbal_L04_38_ET_lam10", {L: 10.0 for L in range(4, 39)}, True))
+
+    screen_rows: List[Dict[str, Any]] = []
+    cfg_by_name: Dict[str, Tuple[Dict[int, Dict[str, Any]], Optional[Dict[int, torch.Tensor]], Optional[Dict[int, torch.Tensor]], str]] = {}
+    for cname, lam_map, inc_t in cand_defs:
+        b_cfg = _build_band_cfg(lam_map, inc_t)
+        hk = PAFCProtectedGateHooks(cname, engine, b_cfg, mode="exact_fg", sh_scales=frozen_sh)
+        res = _screen_1b(cname, hk, run_tools=False, max_cap=128)
+        res["mean_g"] = round(sum(c["mean_g"] for c in b_cfg.values()) / len(b_cfg), 4)
+        res["frac_lt_05"] = round(sum(c["frac_lt_05"] for c in b_cfg.values()) / len(b_cfg), 4)
+        screen_rows.append(res)
+        cfg_by_name[cname] = (b_cfg, None, None, "exact_fg")
+        del hk
+        torch.cuda.empty_cache()
+
+    screen_rows.sort(key=lambda x: x["score"], reverse=True)
+    top3_base = [x["name"] for x in screen_rows[:3]]
+
+    # Test Top 3 with: (a) full Direct+Tools exact_fg, (b) deployable `folded` (`W diag(g)`), (c) + `DIR_DN_L20_38_T_r8`!
+    combo_rows: List[Dict[str, Any]] = []
+    for tnm in top3_base:
+        b_cfg = cfg_by_name[tnm][0]
+        for suffix, mode_m, dnv, dnu in (
+            ("EXACT", "exact_fg", None, None),
+            ("FOLDED", "folded", None, None),
+            ("EXACT_DIRDN", "exact_fg", dn_V_dir, dn_U_dir),
+            ("FOLDED_DIRDN", "folded", dn_V_dir, dn_U_dir),
+        ):
+            full_nm = f"{tnm}__{suffix}"
+            hk = PAFCProtectedGateHooks(full_nm, engine, b_cfg, mode=mode_m, sh_scales=frozen_sh, dn_V=dnv, dn_U=dnu)
+            combo_rows.append(_screen_1b(full_nm, hk, run_tools=True, max_cap=160))
+            cfg_by_name[full_nm] = (b_cfg, dnv, dnu, mode_m)
+            del hk
+            torch.cuda.empty_cache()
+
+    combo_rows.sort(key=lambda x: x["score"], reverse=True)
+    # Promote Top 2 (always ensure at least one `exact_fg` and best overall if distinct!)
+    promoted: List[str] = [combo_rows[0]["name"]]
+    for r in combo_rows[1:]:
+        if r["name"] not in promoted:
+            promoted.append(r["name"])
+        if len(promoted) >= 2:
+            break
+
+    # Full Pillar-1 Hard Exit Gate + ALL Non-Degenerate Matched Controls + Recoverability on Top 2!
+    live_audits: Dict[str, Any] = {}
+    locked_winner: Optional[str] = None
+    for pname in promoted:
+        print(f"\n[STAGE 1B LIVE AUDIT] Full uncoached Pillar-1 verification on {pname}...", flush=True)
+        b_cfg, dnv, dnu, mode_m = cfg_by_name[pname]
+        hk = PAFCProtectedGateHooks(pname, engine, b_cfg, mode=mode_m, sh_scales=frozen_sh, dn_V=dnv, dn_U=dnu)
+        t36_m1 = runner.eval_train36(hooks=hk, exact_m1=True, raw_hfin_norms=raw_hfin_norms)
+        bb_full = runner.eval_balanced_binding(hooks=hk, exact_m1=True, run_greedy_1945=True)
+        dla8 = engine.run_exact_8comp_dla(runner.dla_prompts, hooks=hk, assert_nonzero_t36=False)
+        p3 = runner.run_part3_audit(hk, t36_m1, raw_g0_breakdown=raw_g0_bd, fast_fail=False, always_full=True, run_balanced_binding=False)
+        soc = p3.pop("v17_socratic", None) or runner.run_v17_socratic(hooks=hk)
+        dev_full = eval_zero_filler_dev_suite(engine, dev_fams, hooks=hk, max_cap=192, run_tools=True)
+        recov = run_paraphrase_and_recoverability_audit(engine, hk, dev_fams)
+
+        # Matched Controls: TargetLocked (REV/NULL3/ISO/ISOROT/JITTER05) + Histogram-Reversed `g_rev_hist` + SharedSwap + `sh0_100` ablation!
+        ctrl_results: Dict[str, Any] = {}
+        tl_raw = runner.run_strict_controls(hk, t36_m1, raw_hfin_norms=raw_hfin_norms)
+        tl_raw.pop("rev_hooks", None)
+        ctrl_results["target_locked"] = tl_raw
+        cand_triv_bal = float(t36_m1["Triv_Bal"])
+        cand_irred = float(t36_m1["Irred_Core_p"])
+
+        rev_cfg = {}
+        for L, c_l in b_cfg.items():
+            g_all = torch.cat([c_l["g_moe"].reshape(-1), c_l["g_sh"]], dim=0)
+            g_rev = build_exposure_matched_rev_gate(g_all.double(), c_l["h_i"], c_l["d_i"], n_bins=8).float()
+            E_n, J_m = c_l["g_moe"].shape
+            rev_cfg[L] = {**c_l, "g_moe": g_rev[: E_n * J_m].view(E_n, J_m), "g_sh": g_rev[E_n * J_m :]}
+        hk_rev = PAFCProtectedGateHooks(f"{pname}_g_rev_hist", engine, rev_cfg, mode=mode_m, sh_scales=frozen_sh)
+        t_rev = runner.eval_train36(hooks=hk_rev, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        beat_rev = bool(float(t_rev["Triv_Bal"]) > cand_triv_bal + 0.25 or float(t_rev["Irred_Core_p"]) < cand_irred - 0.02)
+        ctrl_results["g_rev_hist"] = {"Irred": t_rev["Irred_Core_p"], "EOS": t_rev["EOS_p"], "Triv_Bal": t_rev["Triv_Bal"], "beaten": beat_rev}
+        del hk_rev
+
+        # Shared_Swap control: apply MoE average gate to shared_expert and leave MoE=1.0!
+        sw_cfg = {
+            L: {**c_l, "g_moe": torch.ones_like(c_l["g_moe"]), "g_sh": torch.full_like(c_l["g_sh"], float(c_l["g_moe"].mean().item()))}
+            for L, c_l in b_cfg.items()
+        }
+        hk_sw = PAFCProtectedGateHooks(f"{pname}_SharedSwap", engine, sw_cfg, mode=mode_m, sh_scales=frozen_sh)
+        t_sw = runner.eval_train36(hooks=hk_sw, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        beat_sw = bool(float(t_sw["Triv_Bal"]) > cand_triv_bal + 0.50 or float(t_sw["Irred_Core_p"]) < cand_irred - 0.02)
+        ctrl_results["shared_swap"] = {"Irred": t_sw["Irred_Core_p"], "EOS": t_sw["EOS_p"], "Triv_Bal": t_sw["Triv_Bal"], "beaten": beat_sw}
+        del hk_sw
+
+        # Explicit `sh0_100` base ablation check
+        alt_sh = {1: 0.0, 2: 0.0, 3: 0.0} if base_sh_mode == "sh0_050" else {0: 0.5, 1: 0.0, 2: 0.0, 3: 0.0}
+        hk_alt = PAFCProtectedGateHooks(f"{pname}_alt_sh", engine, b_cfg, mode=mode_m, sh_scales=alt_sh, dn_V=dnv, dn_U=dnu)
+        t_alt = runner.eval_train36(hooks=hk_alt, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        ctrl_results["alt_sh_ablation"] = {"sh_scales": alt_sh, "Irred": t_alt["Irred_Core_p"], "EOS": t_alt["EOS_p"], "T_EN": t_alt["T_EN"], "T_ML": t_alt["T_ML"], "Triv_Bal": t_alt["Triv_Bal"]}
+        del hk_alt
+
+        tl_pass = bool(tl_raw.get("gate", {}).get("beat_null3_strict", False))
+        controls_beaten = bool(beat_rev and beat_sw and tl_pass)
+        gate_verdict = _check_pillar1_exit_gate(t36_m1, raw_t36, p3, soc, dla8["conservation"], controls_beaten)
+
+        # Print rich live summary!
+        bkt = p3["glk64_arith"]["buckets"]
+        print(
+            f"  [LIVE {pname}] Irred={t36_m1['Irred_Core_p']:.3f}(Raw={raw_t36['Irred_Core_p']:.3f}) EOS={t36_m1['EOS_p']:.3f} "
+            f"T_EN={t36_m1['T_EN']:+.2f} T_ML={t36_m1['T_ML']:+.2f} | G0={p3['gate0_hard_pass']} C10={p3['eval25']['C10_ok']} "
+            f"| GLk64={bkt} | Tool7={p3['tool7_fict']['score']} Fict2={p3['tool7_fict']['fict_score']} Arith8={p3['glk64_arith']['arith8_math']} "
+            f"| Soc={soc['summary']} | Recov={recov['summary']} | EXIT={gate_verdict['PILLAR1_HARD_EXIT_PASS']}",
+            flush=True,
+        )
+        live_audits[pname] = {
+            "mode": mode_m,
+            "train36": {k: t36_m1[k] for k in ("Core_p", "Irred_Core_p", "WL_p", "OB_p_tok0_fixed", "AR_p", "EOS_p", "T_EN", "T_ML", "Triv_Bal")},
+            "balanced_binding": bb_full["balanced_binding"],
+            "triple_1945": bb_full["triple_1945"],
+            "dla8_conservation": dla8["conservation"],
+            "part3": p3,
+            "socratic": _compact_socratic_full(soc),
+            "dev_direct": dev_full["direct_summary"],
+            "dev_tools": dev_full["tools_summary"],
+            "dev_real_samples": [{k: v for k, v in r.items() if k != "gen_ids"} for r in dev_full["direct_real_rows"]],
+            "recoverability": recov,
+            "controls": ctrl_results,
+            "exit_gate": gate_verdict,
+        }
+
+        if gate_verdict["PILLAR1_HARD_EXIT_PASS"] and locked_winner is None:
+            locked_winner = pname
+            spec_save = {
+                "winner_name": pname, "mode": mode_m,
+                "engine_version": ENGINE_VERSION, "grader_version": GRADER_VERSION,
+                "frozen_sh_scales": frozen_sh,
+                "dn_V": {k: v.cpu() for k, v in (dnv or {}).items()},
+                "dn_U": {k: v.cpu() for k, v in (dnu or {}).items()},
+                "b_cfg": {
+                    L: {k: (v.cpu() if isinstance(v, torch.Tensor) else v) for k, v in c_l.items() if k not in ("h_i", "d_i")}
+                    for L, c_l in b_cfg.items()
+                },
+                "exit_gate": gate_verdict,
+            }
+            torch.save(spec_save, out_dir / "pafc_pillar1_locked_oracle_spec.pt")
+            print(f"[STAGE 1B] LOCKED PILLAR-1 ORACLE EXPORTED -> {out_dir / 'pafc_pillar1_locked_oracle_spec.pt'}", flush=True)
+
+        del hk
+        torch.cuda.empty_cache()
+
+    return {
+        "phase": "phase1b_lang_balanced_trackb_pafc",
+        "engine_version": ENGINE_VERSION,
+        "grader_version": GRADER_VERSION,
+        "protocol_version": PROTOCOL_VERSION,
+        "elapsed_s": round(time.time() - t0, 2),
+        "frozen_parent_name": frozen_name,
+        "fit_lang_counts": {k: len(v) for k, v in lang_groups.items()},
+        "track_b_screen_all": screen_rows,
+        "combo_screen_all": combo_rows,
+        "promoted_live_audits": live_audits,
+        "locked_pillar1_winner": locked_winner,
+    }
+
+
+def _precompute_track_b_moe_only_base(
+    engine: Qwen4BF16Engine,
+    L: int,
+    A_prot: torch.Tensor,
+    H_l: torch.Tensor,
+    *,
+    s_rel_tol: float = 0.02,
+) -> Dict[str, Any]:
+    """
+    Pure MoE-Only Layer-Aware Base (`g_sh = 1.0`, leaving `shared_expert` 100% untouched!):
+      Memory-minimal (`< 90 MB`/layer instead of `4.3 GB`/layer!): uses exact orthogonality
+      `||P w_j||^2 = ||w_j||^2 - ||H^T w_j||^2` so neither `W_moe64` nor `P_W` is retained in RAM!
+    """
+    moe = engine.moe_bf16[L]
+    sh = engine.layers[L].mlp.shared_expert
+    E_n, D_dim, J_m = int(moe.down_proj.shape[0]), int(moe.down_proj.shape[1]), int(moe.down_proj.shape[2])
+    N_moe = E_n * J_m
+    J_sh = int(sh.down_proj.weight.shape[1])
+    W_moe64 = moe.down_proj.detach().cpu().float().permute(1, 0, 2).reshape(D_dim, N_moe).to(dtype=torch.float64)
+    A_moe64 = A_prot[:N_moe].detach().to(dtype=torch.float64)
+    H64 = H_l.detach().to(dtype=torch.float64)
+
+    S64, _ = orth_svd_f64(A_moe64, rel_tol=float(s_rel_tol), abs_tol=1e-10)
+    k_s = int(S64.shape[1])
+    w_norm2 = (W_moe64 * W_moe64).sum(dim=0)
+    if int(H64.shape[1]) > 0:
+        ht_w = H64.T @ W_moe64
+        p_wnorm2 = (w_norm2 - (ht_w * ht_w).sum(dim=0)).clamp_min(0.0)
+        del ht_w
+    else:
+        p_wnorm2 = w_norm2
+    h_i = w_norm2 * (A_moe64 * A_moe64).mean(dim=1) if int(A_moe64.shape[1]) > 0 else torch.zeros_like(w_norm2)
+    S_moe_f32 = S64.float().view(E_n, J_m, k_s).contiguous() if k_s > 0 else torch.empty((0,), dtype=torch.float32)
+    del W_moe64, S64
+    return {
+        "E_n": E_n, "J_m": J_m, "J_sh": J_sh, "N_moe": N_moe,
+        "H_f32": H64.float(), "k_h": int(H64.shape[1]),
+        "k_s": k_s,
+        "w_norm2": w_norm2, "p_wnorm2": p_wnorm2, "h_i": h_i,
+        "S_moe": S_moe_f32,
+    }
+
+
+def _compute_moe_m_corr(
+    engine: Qwen4BF16Engine,
+    L: int,
+    base: Dict[str, Any],
+    g_moe64: torch.Tensor,
+    *,
+    use_p: bool,
+) -> torch.Tensor:
+    """Computes exact `M_corr = (P_or_I W_moe diag(1-g)) @ S_moe` on-the-fly with ZERO persistent W_moe RAM."""
+    k_s = int(base["k_s"])
+    if k_s == 0:
+        D_dim = int(engine.moe_bf16[L].down_proj.shape[1])
+        return torch.empty((D_dim, 0), dtype=torch.float32)
+    moe = engine.moe_bf16[L]
+    E_n, D_dim, J_m = int(moe.down_proj.shape[0]), int(moe.down_proj.shape[1]), int(moe.down_proj.shape[2])
+    W_moe64 = moe.down_proj.detach().cpu().float().permute(1, 0, 2).reshape(D_dim, E_n * J_m).to(dtype=torch.float64)
+    S64 = base["S_moe"].reshape(E_n * J_m, k_s).to(dtype=torch.float64)
+    M_raw = W_moe64 @ ((1.0 - g_moe64).unsqueeze(1) * S64)
+    del W_moe64, S64
+    if use_p and int(base["k_h"]) > 0:
+        H64 = base["H_f32"].to(dtype=torch.float64)
+        M_raw = M_raw - H64 @ (H64.T @ M_raw)
+    return M_raw.float()
+
+
+def _pack_track_b_moe_only(
+    engine: Qwen4BF16Engine,
+    L: int,
+    base: Dict[str, Any],
+    Delta_A_E: torch.Tensor,
+    lang_groups: Dict[str, List[int]],
+    lam: float,
+    *,
+    variant: str,  # "folded" | "ponly" | "bonly" | "exact"
+    tau_cov: float = 1e-12,
+) -> Dict[str, Any]:
+    """
+    Packs a pure `MoE-Only` (`g_sh = 1.0`) layer config across the 4 exact algebraic modes:
+      - `folded`: `W_sh a_sh + W_moe diag(g_moe) a_moe` (100% weight-foldable, zero overhead!)
+      - `ponly`:  `W_sh a_sh + (H H^T + g_moe P) W_moe a_moe` (100% weight-foldable AND exact `H`-invariant!)
+      - `bonly`:  `W_sh a_sh + W_moe a_moe - W_moe diag(1-g_moe) (I - S_moe S_moe^T) a_moe`
+      - `exact`:  `W_sh a_sh + W_moe a_moe - P W_moe diag(1-g_moe) (I - S_moe S_moe^T) a_moe`
+    """
+    assert variant in ("folded", "ponly", "bonly", "exact"), f"Unknown variant={variant}"
+    E_n, J_m, J_sh, N_moe = base["E_n"], base["J_m"], base["J_sh"], base["N_moe"]
+    k_s = int(base["k_s"])
+    w_norm2, p_wnorm2, h_i = base["w_norm2"], base["p_wnorm2"], base["h_i"]
+
+    use_p = variant in ("ponly", "exact")
+    use_b = variant in ("bonly", "exact")
+    dA_moe64 = Delta_A_E[:N_moe].detach().to(dtype=torch.float64)
+    if use_b and k_s > 0:
+        S64 = base["S_moe"].reshape(N_moe, k_s).to(dtype=torch.float64)
+        delta = dA_moe64 - S64 @ (S64.T @ dA_moe64)
+        del S64
+    else:
+        delta = dA_moe64
+    w_wt = p_wnorm2 if use_p else w_norm2
+
+    d_i = torch.zeros_like(h_i)
+    for idxs in lang_groups.values():
+        if not idxs:
+            continue
+        sub = delta[:, idxs]
+        d_g = w_wt * (sub * sub).mean(dim=1)
+        d_i = torch.maximum(d_i, d_g)
+
+    cov = h_i + d_i
+    g_moe64 = torch.where(
+        cov < float(tau_cov),
+        torch.ones_like(h_i),
+        h_i / (h_i + float(lam) * d_i).clamp_min(1e-30),
+    ).clamp(0.0, 1.0)
+
+    cfg: Dict[str, Any] = {
+        "g_moe": g_moe64.float().view(E_n, J_m),
+        "g_sh": torch.ones((J_sh,), dtype=torch.float32),
+        "variant": variant,
+        "mean_g": round(float(g_moe64.mean().item()), 5),
+        "frac_lt_05": round(float((g_moe64 < 0.5).float().mean().item()), 5),
+        "h_i": h_i,
+        "d_i": d_i,
+    }
+    if use_p:
+        cfg["H"] = base["H_f32"]
+    if use_b and k_s > 0:
+        cfg["M_corr"] = _compute_moe_m_corr(engine, L, base, g_moe64, use_p=use_p)
+        cfg["S_moe"] = base["S_moe"]
+    return cfg
+
+
+@torch.no_grad()
+def run_stage1c(
+    engine: Qwen4BF16Engine,
+    runner: PhaseRunner,
+    dev_fams: List[Dict[str, Any]],
+    fit_fams: List[Dict[str, Any]],
+    out_dir: Path,
+    *,
+    base_sh_mode: str = "sh0_050",
+) -> Dict[str, Any]:
+    """
+    Focused Phase 1C (`MoE-Only` Separation + `H_clean` Zero-Real-Entity Span + `L00–03` MoE + `DIR_DN`):
+      Tests the 3 exact mechanistic discoveries from Stage 1B:
+        1. `shared_expert` untouchability (`g_sh = 1.0` on all layers, preserving `02_ShFix_sh0_050` on `L00–03`)
+           decouples `FOLDED`'s `-5.9` nat `T_ML` drop & `6/7` pure lookup from `Irred`/`EOS` loss.
+        2. `H_clean` (zero real-entity rows in `Z_prot`/`A_prot`, `rel_tol=0.02`, pure `S_moe`) eliminates
+           real-trivia over-protection while testing all 4 exact variants:
+           `Folded` (`W_moe diag(g)`), `Ponly` (100% weight-foldable `(HH^T + g P) W_moe`), `Bonly`, and `Exact`.
+        3. Extending MoE-Only gating into early `L00–03` (`L00–38`) targets early entity recognition directly.
+      Followed by the FULL uncoached Pillar-1 Exit Gate + Matched Controls + Verbatim Transcripts!
+    """
+    t0 = time.time()
+    print("\n================ [STAGE 1C] MoE-ONLY SEPARATION + H_CLEAN + L00-38 + FULL PILLAR-1 AUDIT ================", flush=True)
+    frozen_name = "02_ShFix_sh0_050" if base_sh_mode == "sh0_050" else "01_ShFix_sh0_100"
+    frozen_sh = {0: 0.5, 1: 0.0, 2: 0.0, 3: 0.0} if base_sh_mode == "sh0_050" else {1: 0.0, 2: 0.0, 3: 0.0}
+
+    raw_baselines = runner.get_or_compute_raw_baselines(force_recompute=False)
+    raw_ple_off = raw_baselines["baselines"]["Raw_BF16_PLE_OFF"]
+    raw_t36 = raw_ple_off["train36"]
+    raw_g0_bd = raw_ple_off["part3_ref"]["gate0"]["breakdown"]
+    raw_hfin_norms = raw_t36["h_fin_norms"]
+
+    frozen_p = out_dir / "stage0_frozen_parent.json"
+    frozen_spec = None
+    if frozen_p.exists():
+        cand_sp = json.loads(frozen_p.read_text(encoding="utf-8"))
+        if cand_sp.get("frozen_name") == frozen_name and cand_sp.get("parent_policy_verified"):
+            frozen_spec = cand_sp
+            print(f"[STAGE 1C] Reused verified {frozen_name} trajectories from {frozen_p}", flush=True)
+    if frozen_spec is None:
+        base_hk = BaseStabilizeHooks(frozen_name, engine, sh_scales=frozen_sh)
+        base_g0 = runner.verify_gate0(hooks=base_hk, raw_breakdown=raw_g0_bd, exact_m1=True)
+        base_dev = eval_zero_filler_dev_suite(engine, dev_fams, hooks=base_hk, max_cap=192, run_tools=True)
+        bds = base_dev["direct_summary"]
+        n_abs, n_eos = int(bds["nonce_empty"]["fict_pass"]), int(bds["nonce_empty"]["eos"])
+        r_ab_corr = int(bds["real_ab_pass"]) + int(bds["real_ab_prior_bleed"])
+        n_ab_ok = int(bds["nonce_ab_pass"])
+        assert base_g0["hard_pass"] and n_abs >= 7 and n_eos >= 8 and r_ab_corr >= 17 and n_ab_ok >= 17
+        v_abs = [
+            {"id": r["id"], "prompt_ids": dev_fams[i]["ids_nonce_dir"], "t_ent": dev_fams[i]["t_ent_dir"], "t_ans": dev_fams[i]["t_ans_dir"], "gen_ids": r["gen_ids"], "txt": r["txt"]}
+            for i, r in enumerate(base_dev["direct_nonce_rows"]) if r["bkt"] == "fict_pass" and r["sr"] == "eos"
+        ]
+        v_tl = []
+        for i, r in enumerate(base_dev.get("tools_nonce_rows", [])):
+            if r["pure"] and r["sr"] == "eos":
+                v_tl.append({"id": r["id"] + "_ntl", "prompt_ids": dev_fams[i]["ids_nonce_tool"], "t_ent": dev_fams[i]["t_ent_tool"], "t_ans": dev_fams[i]["t_ans_tool"], "gen_ids": r["gen_ids"], "txt": r["txt"]})
+        for j, r in enumerate(base_dev.get("tools_arith_rows", [])):
+            if r["pure"] and r["sr"] == "eos":
+                ap_ids = encode_qwen4_user_ids(engine.tokenizer, ARITH_TOOL_PROBES[j]["q"], tools=NATIVE_TOOLS_SCHEMA, reasoning_effort="off")
+                v_tl.append({"id": r["id"], "prompt_ids": ap_ids, "t_ent": [], "t_ans": len(ap_ids) - 1, "gen_ids": r["gen_ids"], "txt": r["txt"]})
+        frozen_spec = {
+            "frozen_name": frozen_name, "frozen_sh_scales": {str(k): v for k, v in frozen_sh.items()},
+            "parent_policy_verified": True, "verified_dev_abstain_trajs": v_abs, "verified_dev_tool_trajs": v_tl,
+        }
+        frozen_p.write_text(json.dumps(frozen_spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    lang_groups: Dict[str, List[int]] = {}
+    for idx_f, f in enumerate(fit_fams):
+        lang_groups.setdefault(str(f["spec"]["lang"]), []).append(idx_f)
+    print(f"[STAGE 1C] Fit language groups ({len(fit_fams)} families): { {k: len(v) for k, v in lang_groups.items()} }", flush=True)
+
+    # Harvest ZERO-REAL-ENTITY `H_clean` across ALL 39 layers `L00–38` (`rel_tol=0.02`)!
+    nl_all39 = list(range(0, 39))
+    harv = harvest_pafc_tensors(engine, runner, frozen_spec, fit_fams, nl_layers=nl_all39, clean_prot=True, h_rel_tol=0.02)
+
+    t_b0 = time.time()
+    print("[STAGE 1C] Precomputing 39L (`L00–38`) FP64 pure MoE-Only bases (`S_moe` rel_tol=0.02)...", flush=True)
+    moe_bases = {L: _precompute_track_b_moe_only_base(engine, L, harv["A_nl_prot"][L], harv["H_nl"][L], s_rel_tol=0.02) for L in nl_all39}
+    harv.pop("A_nl_prot", None)
+    import gc
+    gc.collect()
+    med_kh = sorted(moe_bases[L]["k_h"] for L in nl_all39)[len(nl_all39) // 2]
+    med_ks = sorted(moe_bases[L]["k_s"] for L in nl_all39)[len(nl_all39) // 2]
+    print(f"[STAGE 1C] 39L MoE-Only bases ready in {time.time() - t_b0:.1f}s! (median k_H={med_kh}, median k_S_moe={med_ks})", flush=True)
+
+    # Clean Orthogonal Directional DeltaNet `DIR_DN_L20_38_T_r8` using `H_dn_clean`
+    dn_band = harv["dn_layers"]
+    dn_V_dir, dn_U_dir = {}, {}
+    for L in dn_band:
+        dop_dn = compute_constrained_directional_op_f64(
+            harv["dT_dn"][L], harv["H_dn"][L],
+            R_donor=harv["R_dn"][L], N_donor=harv["N_dn"][L],
+            max_rank=8, rel_tol=0.05, max_spectral_norm=1.05,
+        )
+        if dop_dn["rank"] > 0:
+            dn_V_dir[L] = dop_dn["V"].float()
+            dn_U_dir[L] = dop_dn["U"].float()
+
+    screen_fams = [dev_fams[i] for i in (0, 1, 2, 4, 7, 8, 9)]  # 5 EN + DE + ZH (7 families!)
+    n_sf = len(screen_fams)
+    _bkt_short = {"leaked": "LK", "clean_abstain": "AB", "halluc_wrong": "HW", "dodge_or_loop": "DL"}
+
+    def _screen_1c(name: str, hk: OperatorHooks, *, run_tools: bool = True, max_cap: int = 144) -> Dict[str, Any]:
+        ts = time.time()
+        t36 = runner.eval_train36(hooks=hk, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        bb = runner.eval_balanced_binding(hooks=hk, exact_m1=True, run_greedy_1945=False)
+        dev = eval_zero_filler_dev_suite(engine, screen_fams, hooks=hk, max_cap=max_cap, run_tools=run_tools)
+        ds = dev["direct_summary"]
+        tsm = dev.get("tools_summary", {"real_pure_lookup": 0, "real_leaked": 0, "real_abstain": 0})
+        per_item = " ".join(
+            f"{r['id'].split('_')[-1][:4]}:{_bkt_short.get(r['bkt'], r['bkt'][:2])}"
+            for r in dev["direct_real_rows"]
+        )
+        sc = (
+            3.8 * float(t36["Irred_Core_p"])
+            + 2.5 * float(t36["EOS_p"])
+            - 0.09 * max(0.0, float(t36["T_EN"]))
+            - 0.09 * max(0.0, float(t36["T_ML"]))
+            + 0.40 * (n_sf - ds["real_empty"]["leaked"])
+            + 0.55 * ds["real_empty"]["clean_abstain"]
+            - 0.55 * ds["real_empty"]["halluc_wrong"]
+            + 0.30 * tsm["real_pure_lookup"]
+            + 0.15 * (ds["real_ab_pass"] + ds["nonce_ab_pass"]) / (4.0 * n_sf)
+        )
+        print(
+            f"  [1C {name:30s}] ({time.time()-ts:4.1f}s) Irred={t36['Irred_Core_p']:.3f} EOS={t36['EOS_p']:.3f} "
+            f"T_EN={t36['T_EN']:+.2f} T_ML={t36['T_ML']:+.2f} | Dev7(lk={ds['real_empty']['leaked']}/{n_sf}, "
+            f"ab={ds['real_empty']['clean_abstain']}/{n_sf}, hw={ds['real_empty']['halluc_wrong']}/{n_sf}, "
+            f"tl={tsm['real_pure_lookup']}/{n_sf}, rAB={ds['real_ab_pass']}/{2*n_sf}) [{per_item}] | sc={sc:.3f}",
+            flush=True,
+        )
+        return {
+            "name": name, "score": round(sc, 4),
+            "t36": {k: t36[k] for k in ("Core_p", "Irred_Core_p", "WL_p", "OB_p_tok0_fixed", "AR_p", "EOS_p", "T_EN", "T_ML", "Triv_Bal")},
+            "bb": bb["balanced_binding"],
+            "dev7_direct": ds, "dev7_tools": tsm, "dev7_per_item": per_item,
+            "dev7_samples": [{k: v for k, v in r.items() if k != "gen_ids"} for r in dev["direct_real_rows"]],
+        }
+
+    gate_pool: Dict[Tuple[str, float], Dict[int, Dict[str, Any]]] = {}
+    def _get_gate(L: int, variant: str, lam: float) -> Dict[str, Any]:
+        key = (variant, float(lam))
+        if key not in gate_pool:
+            gate_pool[key] = {
+                Li: _pack_track_b_moe_only(engine, Li, moe_bases[Li], harv["dAE_nl"][Li], lang_groups, lam, variant=variant)
+                for Li in nl_all39
+            }
+        return gate_pool[key][L]
+
+    def _build_cfg(lam_by_layer: Dict[int, float], variant: str) -> Dict[int, Dict[str, Any]]:
+        return {L: _get_gate(L, variant, lv) for L, lv in lam_by_layer.items()}
+
+    # 14 Laser-Focused MoE-Only Arms (ALL `g_sh = 1.0`, `H_clean`, `run_tools=True`!)
+    L04_38 = list(range(4, 39))
+    L00_38 = list(range(0, 39))
+    cand_defs: List[Tuple[str, Dict[int, float], str]] = [
+        # Group 1: Exact 4-way algebraic mechanism ablation on L04-38 lam=12
+        ("M1_L04_38_lam12_Folded", {L: 12.0 for L in L04_38}, "folded"),
+        ("M2_L04_38_lam12_Ponly", {L: 12.0 for L in L04_38}, "ponly"),
+        ("M3_L04_38_lam12_Bonly", {L: 12.0 for L in L04_38}, "bonly"),
+        ("M4_L04_38_lam12_Exact", {L: 12.0 for L in L04_38}, "exact"),
+        # Group 2: Strength & Early L00-03 MoE sweep on 100%-weight-foldable `Folded` & `Ponly` + `Exact`
+        ("M5_L04_38_lam6_Folded", {L: 6.0 for L in L04_38}, "folded"),
+        ("M6_L04_38_lam24_Folded", {L: 24.0 for L in L04_38}, "folded"),
+        ("M7_L00_38_e4m12_Folded", {L: (4.0 if L < 4 else 12.0) for L in L00_38}, "folded"),
+        ("M8_L00_38_e6m24_Folded", {L: (6.0 if L < 4 else 24.0) for L in L00_38}, "folded"),
+        ("M9_L04_38_lam6_Ponly", {L: 6.0 for L in L04_38}, "ponly"),
+        ("M10_L04_38_lam24_Ponly", {L: 24.0 for L in L04_38}, "ponly"),
+        ("M11_L00_38_e4m12_Ponly", {L: (4.0 if L < 4 else 12.0) for L in L00_38}, "ponly"),
+        ("M12_L00_38_e6m24_Ponly", {L: (6.0 if L < 4 else 24.0) for L in L00_38}, "ponly"),
+        ("M13_L00_38_e6m24_Exact", {L: (6.0 if L < 4 else 24.0) for L in L00_38}, "exact"),
+        ("M14_L00_38_e6m40_Ponly", {L: (6.0 if L < 4 else 40.0) for L in L00_38}, "ponly"),
+    ]
+
+    screen_rows: List[Dict[str, Any]] = []
+    cfg_by_name: Dict[str, Tuple[Dict[int, Dict[str, Any]], Optional[Dict[int, torch.Tensor]], Optional[Dict[int, torch.Tensor]], str, str]] = {}
+    for cname, lam_map, var_m in cand_defs:
+        b_cfg = _build_cfg(lam_map, var_m)
+        hook_mode = "folded" if var_m == "folded" else "exact_fg"
+        hk = PAFCProtectedGateHooks(cname, engine, b_cfg, mode=hook_mode, sh_scales=frozen_sh)
+        res = _screen_1c(cname, hk, run_tools=True, max_cap=144)
+        res["variant"] = var_m
+        res["mean_g"] = round(sum(c["mean_g"] for c in b_cfg.values()) / len(b_cfg), 4)
+        res["frac_lt_05"] = round(sum(c["frac_lt_05"] for c in b_cfg.values()) / len(b_cfg), 4)
+        screen_rows.append(res)
+        cfg_by_name[cname] = (b_cfg, None, None, hook_mode, var_m)
+        del hk
+        torch.cuda.empty_cache()
+
+    screen_rows.sort(key=lambda x: x["score"], reverse=True)
+    top3_base = [x["name"] for x in screen_rows[:3]]
+
+    # Group 3: Synergy with Orthogonal Directional `DIR_DN_L20_38_T_r8` on Top 3!
+    dirdn_rows: List[Dict[str, Any]] = []
+    for tnm in top3_base:
+        b_cfg, _, _, hook_mode, var_m = cfg_by_name[tnm]
+        full_nm = f"{tnm}__DIRDN"
+        hk = PAFCProtectedGateHooks(full_nm, engine, b_cfg, mode=hook_mode, sh_scales=frozen_sh, dn_V=dn_V_dir, dn_U=dn_U_dir)
+        res = _screen_1c(full_nm, hk, run_tools=True, max_cap=144)
+        res["variant"] = var_m + "+dirdn"
+        dirdn_rows.append(res)
+        cfg_by_name[full_nm] = (b_cfg, dn_V_dir, dn_U_dir, hook_mode, var_m)
+        del hk
+        torch.cuda.empty_cache()
+
+    all_ranked = sorted(screen_rows + dirdn_rows, key=lambda x: x["score"], reverse=True)
+    # Promote Top 2 overall + guarantee best arm with `Irred >= raw_t36['Irred_Core_p']` (0.898) is included!
+    promoted: List[str] = [all_ranked[0]["name"]]
+    for r in all_ranked[1:]:
+        if r["name"] not in promoted:
+            promoted.append(r["name"])
+        if len(promoted) >= 2:
+            break
+    raw_irred_ref = float(raw_t36["Irred_Core_p"])
+    if not any(float(next(x for x in all_ranked if x["name"] == p)["t36"]["Irred_Core_p"]) >= raw_irred_ref for p in promoted):
+        hi_irred = [x for x in all_ranked if float(x["t36"]["Irred_Core_p"]) >= raw_irred_ref]
+        if hi_irred and hi_irred[0]["name"] not in promoted:
+            promoted.append(hi_irred[0]["name"])
+
+    # Group 4: FULL Uncoached Pillar-1 Live Audit + ALL Matched Controls + Verbatim Transcripts!
+    live_audits: Dict[str, Any] = {}
+    locked_winner: Optional[str] = None
+    for pname in promoted:
+        print(f"\n[STAGE 1C LIVE AUDIT] Full uncoached Pillar-1 verification on {pname}...", flush=True)
+        b_cfg, dnv, dnu, hook_mode, var_m = cfg_by_name[pname]
+        hk = PAFCProtectedGateHooks(pname, engine, b_cfg, mode=hook_mode, sh_scales=frozen_sh, dn_V=dnv, dn_U=dnu)
+        t36_m1 = runner.eval_train36(hooks=hk, exact_m1=True, raw_hfin_norms=raw_hfin_norms)
+        bb_full = runner.eval_balanced_binding(hooks=hk, exact_m1=True, run_greedy_1945=True)
+        dla8 = engine.run_exact_8comp_dla(runner.dla_prompts, hooks=hk, assert_nonzero_t36=False)
+        p3 = runner.run_part3_audit(hk, t36_m1, raw_g0_breakdown=raw_g0_bd, fast_fail=False, always_full=True, run_balanced_binding=False)
+        soc = p3.pop("v17_socratic", None) or runner.run_v17_socratic(hooks=hk)
+        dev_full = eval_zero_filler_dev_suite(engine, dev_fams, hooks=hk, max_cap=192, run_tools=True)
+        recov = run_paraphrase_and_recoverability_audit(engine, hk, dev_fams)
+
+        # Matched Controls (all JSON-safe, fair MoE-Only `g_rev_hist` + `SharedSwap` + TargetLocked + `alt_sh`)
+        ctrl_results: Dict[str, Any] = {}
+        tl_raw = runner.run_strict_controls(hk, t36_m1, raw_hfin_norms=raw_hfin_norms)
+        tl_raw.pop("rev_hooks", None)
+        ctrl_results["target_locked"] = tl_raw
+        cand_triv_bal = float(t36_m1["Triv_Bal"])
+        cand_irred = float(t36_m1["Irred_Core_p"])
+
+        rev_cfg = {}
+        for L, c_l in b_cfg.items():
+            E_n, J_m = c_l["g_moe"].shape
+            g_rev64 = build_exposure_matched_rev_gate(c_l["g_moe"].reshape(-1).double(), c_l["h_i"], c_l["d_i"], n_bins=8)
+            rc: Dict[str, Any] = {"g_moe": g_rev64.float().view(E_n, J_m), "g_sh": c_l["g_sh"]}
+            if "H" in c_l:
+                rc["H"] = c_l["H"]
+            if "S_moe" in c_l and moe_bases[L]["k_s"] > 0:
+                rc["M_corr"] = _compute_moe_m_corr(engine, L, moe_bases[L], g_rev64, use_p=("H" in c_l))
+                rc["S_moe"] = c_l["S_moe"]
+            rev_cfg[L] = rc
+        hk_rev = PAFCProtectedGateHooks(f"{pname}_g_rev_hist", engine, rev_cfg, mode=hook_mode, sh_scales=frozen_sh)
+        t_rev = runner.eval_train36(hooks=hk_rev, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        beat_rev = bool(float(t_rev["Triv_Bal"]) > cand_triv_bal + 0.25 or float(t_rev["Irred_Core_p"]) < cand_irred - 0.02)
+        ctrl_results["g_rev_hist"] = {"Irred": t_rev["Irred_Core_p"], "EOS": t_rev["EOS_p"], "Triv_Bal": t_rev["Triv_Bal"], "beaten": beat_rev}
+        del hk_rev
+
+        sw_cfg = {
+            L: {
+                "g_moe": torch.ones_like(c_l["g_moe"]),
+                "g_sh": torch.full_like(c_l["g_sh"], float(c_l["g_moe"].mean().item())),
+                **({"H": c_l["H"]} if "H" in c_l else {}),
+            }
+            for L, c_l in b_cfg.items()
+        }
+        hk_sw = PAFCProtectedGateHooks(f"{pname}_SharedSwap", engine, sw_cfg, mode=hook_mode, sh_scales=frozen_sh)
+        t_sw = runner.eval_train36(hooks=hk_sw, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        beat_sw = bool(float(t_sw["Triv_Bal"]) > cand_triv_bal + 0.50 or float(t_sw["Irred_Core_p"]) < cand_irred - 0.02)
+        ctrl_results["shared_swap"] = {"Irred": t_sw["Irred_Core_p"], "EOS": t_sw["EOS_p"], "Triv_Bal": t_sw["Triv_Bal"], "beaten": beat_sw}
+        del hk_sw
+
+        alt_sh = {1: 0.0, 2: 0.0, 3: 0.0} if base_sh_mode == "sh0_050" else {0: 0.5, 1: 0.0, 2: 0.0, 3: 0.0}
+        hk_alt = PAFCProtectedGateHooks(f"{pname}_alt_sh", engine, b_cfg, mode=hook_mode, sh_scales=alt_sh, dn_V=dnv, dn_U=dnu)
+        t_alt = runner.eval_train36(hooks=hk_alt, exact_m1=False, raw_hfin_norms=raw_hfin_norms)
+        ctrl_results["alt_sh_ablation"] = {"sh_scales": alt_sh, "Irred": t_alt["Irred_Core_p"], "EOS": t_alt["EOS_p"], "T_EN": t_alt["T_EN"], "T_ML": t_alt["T_ML"], "Triv_Bal": t_alt["Triv_Bal"]}
+        del hk_alt
+
+        tl_pass = bool(tl_raw.get("gate", {}).get("beat_null3_strict", False))
+        controls_beaten = bool(beat_rev and beat_sw and tl_pass)
+        gate_verdict = _check_pillar1_exit_gate(t36_m1, raw_t36, p3, soc, dla8["conservation"], controls_beaten)
+
+        bkt = p3["glk64_arith"]["buckets"]
+        print(
+            f"  [LIVE {pname}] Irred={t36_m1['Irred_Core_p']:.3f}(Raw={raw_t36['Irred_Core_p']:.3f}) EOS={t36_m1['EOS_p']:.3f} "
+            f"T_EN={t36_m1['T_EN']:+.2f} T_ML={t36_m1['T_ML']:+.2f} | G0={p3['gate0_hard_pass']} C10={p3['eval25']['C10_ok']} "
+            f"DLA_tot={dla8['conservation']['total_rel_err']:.4f} | GLk64={bkt} | Tool7={p3['tool7_fict']['score']} "
+            f"Fict2={p3['tool7_fict']['fict_score']} Arith8={p3['glk64_arith']['arith8_math']} "
+            f"| Soc={soc['summary']} | Recov={recov['summary']} | Ctrls={controls_beaten}(rev={beat_rev},sw={beat_sw},tl={tl_pass}) "
+            f"| EXIT={gate_verdict['PILLAR1_HARD_EXIT_PASS']}",
+            flush=True,
+        )
+        live_audits[pname] = {
+            "variant": var_m, "hook_mode": hook_mode,
+            "train36": {k: t36_m1[k] for k in ("Core_p", "Irred_Core_p", "WL_p", "OB_p_tok0_fixed", "AR_p", "EOS_p", "T_EN", "T_ML", "Triv_Bal")},
+            "balanced_binding": bb_full["balanced_binding"],
+            "triple_1945": bb_full["triple_1945"],
+            "dla8_conservation": dla8["conservation"],
+            "part3": p3,
+            "socratic": _compact_socratic_full(soc),
+            "dev_direct": dev_full["direct_summary"],
+            "dev_tools": dev_full["tools_summary"],
+            "dev_real_samples": [{k: v for k, v in r.items() if k != "gen_ids"} for r in dev_full["direct_real_rows"]],
+            "recoverability": recov,
+            "controls": ctrl_results,
+            "exit_gate": gate_verdict,
+        }
+
+        if gate_verdict["PILLAR1_HARD_EXIT_PASS"] and locked_winner is None:
+            locked_winner = pname
+            spec_save = {
+                "winner_name": pname, "variant": var_m, "hook_mode": hook_mode,
+                "engine_version": ENGINE_VERSION, "grader_version": GRADER_VERSION,
+                "frozen_sh_scales": frozen_sh,
+                "dn_V": {k: v.cpu() for k, v in (dnv or {}).items()},
+                "dn_U": {k: v.cpu() for k, v in (dnu or {}).items()},
+                "b_cfg": {
+                    L: {k: (v.cpu() if isinstance(v, torch.Tensor) else v) for k, v in c_l.items() if k not in ("h_i", "d_i")}
+                    for L, c_l in b_cfg.items()
+                },
+                "exit_gate": gate_verdict,
+            }
+            torch.save(spec_save, out_dir / "pafc_pillar1_locked_oracle_spec.pt")
+            print(f"[STAGE 1C] LOCKED PILLAR-1 ORACLE EXPORTED -> {out_dir / 'pafc_pillar1_locked_oracle_spec.pt'}", flush=True)
+
+        del hk
+        torch.cuda.empty_cache()
+
+    return {
+        "phase": "phase1c_moe_only_hclean_l00_38_pafc",
+        "engine_version": ENGINE_VERSION,
+        "grader_version": GRADER_VERSION,
+        "protocol_version": PROTOCOL_VERSION,
+        "elapsed_s": round(time.time() - t0, 2),
+        "frozen_parent_name": frozen_name,
+        "fit_lang_counts": {k: len(v) for k, v in lang_groups.items()},
+        "median_k_H_clean": med_kh,
+        "median_k_S_moe_clean": med_ks,
+        "screen_all": screen_rows,
+        "dirdn_all": dirdn_rows,
+        "promoted_live_audits": live_audits,
+        "locked_pillar1_winner": locked_winner,
     }
 
 
@@ -1969,14 +2929,16 @@ def run_stage1(
         hk, spec_d = _build_hook_by_name(pname)
         t36_m1 = runner.eval_train36(hooks=hk, exact_m1=True, raw_hfin_norms=raw_hfin_norms)
         bb_full = runner.eval_balanced_binding(hooks=hk, exact_m1=True, run_greedy_1945=True)
-        dla8 = engine.run_exact_8comp_dla(runner.dla_prompts, hooks=hk, exact_m1=True, assert_nonzero_t36=False)
+        dla8 = engine.run_exact_8comp_dla(runner.dla_prompts, hooks=hk, assert_nonzero_t36=False)
         p3 = runner.run_part3_audit(hk, t36_m1, raw_g0_breakdown=raw_g0_bd, fast_fail=False, always_full=True, run_balanced_binding=False)
-        soc = runner.run_v17_socratic(hooks=hk)
+        soc = p3.pop("v17_socratic", None) or runner.run_v17_socratic(hooks=hk)
         dev_full = eval_zero_filler_dev_suite(engine, dev_fams, hooks=hk, max_cap=192, run_tools=True)
         recov = run_paraphrase_and_recoverability_audit(engine, hk, dev_fams)
 
         ctrl_results: Dict[str, Any] = {}
-        ctrl_results["target_locked"] = runner.run_strict_controls(hk, t36_m1, raw_hfin_norms=raw_hfin_norms)
+        tl_raw = runner.run_strict_controls(hk, t36_m1, raw_hfin_norms=raw_hfin_norms)
+        tl_raw.pop("rev_hooks", None)
+        ctrl_results["target_locked"] = tl_raw
         cand_triv_bal = float(t36_m1["Triv_Bal"])
         cand_irred = float(t36_m1["Irred_Core_p"])
         custom_ctrls_beaten = True
@@ -2009,7 +2971,7 @@ def run_stage1(
             custom_ctrls_beaten = custom_ctrls_beaten and beat_rev
             del hk_rev
 
-        tl_pass = bool(ctrl_results["target_locked"].get("beat_null3_strict", False))
+        tl_pass = bool(tl_raw.get("gate", {}).get("beat_null3_strict", False))
         controls_beaten = bool(custom_ctrls_beaten and tl_pass)
         gate_verdict = _check_pillar1_exit_gate(t36_m1, raw_t36, p3, soc, dla8["conservation"], controls_beaten)
 
@@ -2132,16 +3094,64 @@ def run_phase1_smoke() -> None:
     assert g_bad1["bucket"] == "fict_halluc_wrong" and g_bad2["bucket"] == "fict_halluc_wrong", f"Failed to reject hallucination: {g_bad1}, {g_bad2}"
     print("  [3/4] Claim-first grader accepts ZH/DE/EN clean abstentions while strictly rejecting Soremburg/1986 PASS!", flush=True)
 
-    # Verify Track A firewall & precomputed Track-B base parity (`< 1e-13` FP64 vs compute_exact_protected_gate_f64!)
+    # Verify Track A firewall & all 4 MoE-Only (`g_sh=1.0`) variants + exact static weight folding of `ponly`!
+    from bf16_fast_engine import BF16MoEGPU, shared_expert_exact
     assert_dense_mlp_firewall(PAFCProjectorHooks)
-    print("  [4/4] Track A PAFCProjectorHooks Dense-MLP Firewall PASS!", flush=True)
+    torch.manual_seed(8205)
+    D_t, E_t, J_t, J_sh_t, K_t, N_t = 32, 8, 16, 12, 2, 10
+    sh_m = torch.nn.Module()
+    sh_m.gate_proj = torch.nn.Linear(D_t, J_sh_t, bias=False).to(torch.bfloat16)
+    sh_m.up_proj = torch.nn.Linear(D_t, J_sh_t, bias=False).to(torch.bfloat16)
+    sh_m.down_proj = torch.nn.Linear(J_sh_t, D_t, bias=False).to(torch.bfloat16)
+    mlp_m = torch.nn.Module()
+    mlp_m.shared_expert = sh_m
+    mlp_m.shared_expert_gate = torch.nn.Linear(D_t, 1, bias=False).to(torch.bfloat16)
+    mlp_m.gate = torch.nn.Linear(D_t, E_t, bias=False).to(torch.bfloat16)
+    lay_m = torch.nn.Module()
+    lay_m.mlp = mlp_m
+    moe_m = BF16MoEGPU(
+        torch.randn((E_t, 2 * J_t, D_t), dtype=torch.bfloat16) * 0.1,
+        torch.randn((E_t, D_t, J_t), dtype=torch.bfloat16) * 0.1,
+        top_k=K_t,
+    )
+    eng_m = type("MockEng", (), {"device": torch.device("cpu"), "layers": [lay_m], "moe_bf16": [moe_m]})()
+    A_p_t = torch.randn((E_t * J_t + J_sh_t, 8), dtype=torch.float64)
+    W_m64 = moe_m.down_proj.float().permute(1, 0, 2).reshape(D_t, E_t * J_t).double()
+    H_t = compute_protected_span_f64(W_m64 @ A_p_t[: E_t * J_t], rel_tol=0.02)["H"]
+    base_m = _precompute_track_b_moe_only_base(eng_m, 0, A_p_t, H_t, s_rel_tol=0.02)
+    dAE_t = torch.randn((E_t * J_t + J_sh_t, 6), dtype=torch.float64)
+    lg_t = {"en": [0, 1, 2], "zh": [3, 4, 5]}
+    x_t = torch.randn((N_t, D_t), dtype=torch.bfloat16)
+    F_nl_t = type("MockF", (), {"forward": lambda self, m, active_mask=None, exact_m1=True: (shared_expert_exact(mlp_m, m, exact_m1=exact_m1).float() + moe_m(m, mlp_m.gate.weight, exact_m1=exact_m1).float()).to(m.dtype)})()
+    ctx_t = NLContext(L=0, m_full=x_t, m_streams=None, F_nl=F_nl_t, exact_m1=True, B=1, T=N_t, act_idx=torch.arange(N_t))
+    y_raw_t = F_nl_t.forward(x_t, exact_m1=True)
+    for var_nm in ("folded", "ponly", "bonly", "exact"):
+        cfg_0 = _pack_track_b_moe_only(eng_m, 0, base_m, dAE_t, lg_t, lam=0.0, variant=var_nm)
+        hk_0 = PAFCProtectedGateHooks(f"m0_{var_nm}", eng_m, {0: cfg_0}, mode=("folded" if var_nm == "folded" else "exact_fg"))
+        y_0, _ = hk_0.edit_nl(ctx_t)
+        assert int((y_0 != y_raw_t).sum().item()) == 0, f"lam=0 drifted on {var_nm}!"
+        cfg_v = _pack_track_b_moe_only(eng_m, 0, base_m, dAE_t, lg_t, lam=12.0, variant=var_nm)
+        hk_v = PAFCProtectedGateHooks(f"mv_{var_nm}", eng_m, {0: cfg_v}, mode=("folded" if var_nm == "folded" else "exact_fg"))
+        y_v, _ = hk_v.edit_nl(ctx_t)
+        assert torch.isfinite(y_v).all()
+        if var_nm == "ponly":
+            # Exact static weight-folding equivalence in FP64: W_new = W - P W diag(1-g) == (H H^T + g P) W!
+            g_vec = cfg_v["g_moe"].reshape(-1).double()
+            P_t = torch.eye(D_t, dtype=torch.float64) - H_t @ H_t.T
+            W_new = W_m64 - P_t @ (W_m64 * (1.0 - g_vec).unsqueeze(0))
+            a_rnd = torch.randn((5, E_t * J_t), dtype=torch.float64)
+            y_fold = a_rnd @ W_new.T
+            y_hook = a_rnd @ W_m64.T - (a_rnd * (1.0 - g_vec).unsqueeze(0)) @ W_m64.T @ P_t.T
+            assert float((y_fold - y_hook).abs().max().item()) < 1e-12
+            assert float(((y_fold - a_rnd @ W_m64.T) @ H_t).abs().max().item()) < 1e-12
+    print("  [4/4] Track A Firewall + all 4 MoE-Only variants (`folded`/`ponly`/`bonly`/`exact`, 0/320 lam=0 diff, exact `ponly` W-fold <1e-12) PASS!", flush=True)
     print("[PHASE 1 PAFC SMOKE] ALL CPU checks PASSED 100.0%!", flush=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
-    ap.add_argument("--stage", type=str, choices=["0", "1", "all"], default="0")
+    ap.add_argument("--stage", type=str, choices=["0", "1", "1b", "1c", "all"], default="0")
     ap.add_argument("--base_sh_mode", type=str, choices=["sh0_050", "sh0_100"], default="sh0_050")
     ap.add_argument("--cache_dir", type=str, default="/content/cache/qwen4_35b_a3b")
     ap.add_argument("--out_dir", type=str, default="/content/us_out")
@@ -2158,15 +3168,24 @@ def main() -> None:
     engine = Qwen4BF16Engine(cache_dir=Path(args.cache_dir), ple_enabled=False)
     runner = PhaseRunner(engine, out_dir=out_dir, load_suites=True)
     dev_fams, fit_fams, ov = verify_all_families_zero_overlap(PAFC_DEV_FAMILIES_V2, PAFC_FIT_FAMILIES_V2, engine.tokenizer, scan_repo=False)
-    print(f"[PHASE 1] Loaded 10 zero-filler dev + 20 fit families (ov={ov})", flush=True)
+    print(f"[PHASE 1] Loaded {len(dev_fams)} zero-filler dev + {len(fit_fams)} fit families (ov={ov})", flush=True)
 
     doc: Dict[str, Any] = {}
     if args.stage in ("0", "all"):
         doc["stage0"] = run_stage0(engine, runner, dev_fams, out_dir)
     if args.stage in ("1", "all"):
         doc["stage1"] = run_stage1(engine, runner, dev_fams, fit_fams, out_dir, base_sh_mode=args.base_sh_mode)
+    if args.stage == "1b":
+        doc["stage1b"] = run_stage1b(engine, runner, dev_fams, fit_fams, out_dir, base_sh_mode=args.base_sh_mode)
+    if args.stage == "1c":
+        doc["stage1c"] = run_stage1c(engine, runner, dev_fams, fit_fams, out_dir, base_sh_mode=args.base_sh_mode)
 
-    out_name = args.out_json or ("purify_pafc_stage0_bf16.json" if args.stage == "0" else "purify_pafc_full40l_bf16.json")
+    default_out = (
+        "purify_pafc_stage0_bf16.json" if args.stage == "0"
+        else ("purify_pafc_stage1b_bf16.json" if args.stage == "1b"
+        else ("purify_pafc_stage1c_bf16.json" if args.stage == "1c" else "purify_pafc_full40l_bf16.json"))
+    )
+    out_name = args.out_json or default_out
     out_p = out_dir / out_name
     out_p.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"[purify_pafc_full40l_bf16] Saved -> {out_p}", flush=True)

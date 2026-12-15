@@ -915,8 +915,12 @@ class PAFCProtectedGateHooks(OperatorHooks):
                     if "S_sh" in cfg and a_sh_w is not None:
                         sta = sta + a_sh_w @ cfg["S_sh"]
                     if "S_moe" in cfg and a_moe_w is not None:
-                        S_k = cfg["S_moe"].index_select(0, ti.reshape(-1)).view(N, K, -1, k_s)
-                        sta = sta + torch.einsum("nkj,nkjs->ns", a_moe_w, S_k)
+                        S_moe_t = cfg["S_moe"]
+                        for s0 in range(0, N, 64):
+                            s1 = min(N, s0 + 64)
+                            S_c = S_moe_t.index_select(0, ti[s0:s1].reshape(-1)).view(s1 - s0, K, -1, k_s)
+                            sta[s0:s1] = sta[s0:s1] + torch.einsum("nkj,nkjs->ns", a_moe_w[s0:s1], S_c)
+                            del S_c
                     corr = sta @ cfg["M_corr"].T
 
                 y_tot = (y_raw_f - P_dy + corr).to(out_dtype)

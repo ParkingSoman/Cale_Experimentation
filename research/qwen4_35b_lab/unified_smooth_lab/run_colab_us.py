@@ -259,10 +259,144 @@ def _wait_for_detached(session: str, out_filename: str, poll_s: int = 8) -> None
         time.sleep(poll_s)
 
 
+def _build_daemon_submit(script_rel: str, script_args: List[str], out_filename: str) -> str:
+    return f"""
+import hashlib, json, os, signal, subprocess, sys, tarfile, time
+from pathlib import Path
+
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+out_dir = Path("/content/us_out")
+out_dir.mkdir(parents=True, exist_ok=True)
+ws = Path("/content/us_workspace")
+ws.mkdir(parents=True, exist_ok=True)
+with tarfile.open("/content/us_workspace.tar.gz", "r:gz") as tf:
+    tf.extractall(ws)
+
+ws_us = ws / "unified_smooth_lab"
+log_f = out_dir / "_us_run.log"
+rc_f = out_dir / "_us_run.rc"
+ready_f = out_dir / "_daemon_ready.json"
+req_f = out_dir / "_daemon_req.json"
+dpid_f = out_dir / "_daemon.pid"
+dlog_f = out_dir / "_daemon.log"
+
+def _sha(p: Path) -> str:
+    if not p.exists():
+        return ""
+    h = hashlib.sha256()
+    h.update(p.read_bytes())
+    return h.hexdigest()
+
+core_files = ("bf16_fast_engine.py", "triton_blackwell_kernels.py", "us_worker_daemon.py")
+cur_hashes = {{fn: _sha(ws_us / fn) for fn in core_files}}
+
+daemon_alive = False
+daemon_pid = -1
+if dpid_f.exists():
+    try:
+        daemon_pid = int(dpid_f.read_text().strip())
+        os.kill(daemon_pid, 0)
+        daemon_alive = True
+    except Exception:
+        daemon_alive = False
+
+need_boot = not daemon_alive
+if daemon_alive and ready_f.exists():
+    try:
+        rinfo = json.loads(ready_f.read_text(encoding="utf-8"))
+        if rinfo.get("boot_hashes") != cur_hashes:
+            print("[remote_us] Core engine changed -> restarting persistent GPU daemon...", flush=True)
+            os.kill(daemon_pid, signal.SIGTERM)
+            for _ in range(40):
+                try:
+                    os.kill(daemon_pid, 0)
+                    time.sleep(0.25)
+                except OSError:
+                    break
+            need_boot = True
+    except Exception:
+        need_boot = True
+elif daemon_alive:
+    need_boot = False  # still booting
+
+if need_boot:
+    procs = subprocess.check_output(['nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv,noheader']).decode().strip()
+    foreign_procs = [ln for ln in procs.splitlines() if ln.strip() and not ln.strip().startswith(f"{{os.getpid()}},")]
+    if foreign_procs:
+        raise RuntimeError(f"GPU COLLISION GUARD: active foreign GPU process detected before daemon boot: {{foreign_procs}}")
+    for p in (ready_f, req_f, dpid_f):
+        if p.exists():
+            p.unlink()
+    env = os.environ.copy()
+    env["PYTHONPATH"] = "/content/us_workspace/unified_smooth_lab:/content/us_workspace/vector_purify_lab:/content/us_workspace/zero_text_stream:/content/us_workspace/local_mac_lab:/content/us_workspace/geometry_canvas:/content/us_workspace/geometry_canvas/boundary"
+    env["PYTHONUNBUFFERED"] = "1"
+    env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+    cmd = [sys.executable, str(ws_us / "us_worker_daemon.py"), "--cache_dir", "/content/cache/qwen4_35b_a3b", "--ws_dir", str(ws), "--out_dir", str(out_dir)]
+    lf = dlog_f.open("w", encoding="utf-8", buffering=1)
+    proc = subprocess.Popen(cmd, env=env, start_new_session=True, stdout=lf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    print(f"[remote_us] Booting persistent daemon PID={{proc.pid}} (one-time ~50s model load)...", flush=True)
+    t_wait = time.time()
+    while not ready_f.exists():
+        if proc.poll() is not None:
+            tail = dlog_f.read_text(encoding="utf-8", errors="replace")[-1200:]
+            raise RuntimeError(f"Daemon failed to boot (rc={{proc.returncode}}): {{tail}}")
+        if time.time() - t_wait > 240:
+            raise RuntimeError("Daemon boot timed out after 240s")
+        time.sleep(1.0)
+    daemon_pid = int(dpid_f.read_text().strip())
+    print(f"[remote_us] Daemon READY (PID={{daemon_pid}}) in {{time.time() - t_wait:.1f}}s!", flush=True)
+else:
+    print(f"[remote_us] Reusing LIVE persistent daemon (PID={{daemon_pid}}) -> 0.0s model load!", flush=True)
+
+for old_f in (log_f, rc_f, out_dir / {out_filename!r}):
+    if old_f.exists():
+        old_f.unlink()
+
+(out_dir / "_us_run.pid").write_text(str(daemon_pid), encoding="utf-8")
+req_tmp = out_dir / "_daemon_req.tmp"
+req_tmp.write_text(json.dumps({{
+    "script_path": str(ws_us / {script_rel!r}),
+    "argv": {repr(script_args)},
+    "log_file": str(log_f),
+    "rc_file": str(rc_f),
+}}), encoding="utf-8")
+req_tmp.rename(req_f)
+print(f"[remote_us] DETACHED_PID={{daemon_pid}} (daemon job queued) log={{log_f}}", flush=True)
+"""
+
+
+def _stop_daemon(session: str) -> None:
+    code = """
+import os, signal, time
+from pathlib import Path
+od = Path('/content/us_out')
+dpid_f = od / '_daemon.pid'
+(od / '_daemon_stop').write_text('1', encoding='utf-8')
+if dpid_f.exists():
+    try:
+        pid = int(dpid_f.read_text().strip())
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(30):
+            try:
+                os.kill(pid, 0)
+                time.sleep(0.25)
+            except OSError:
+                break
+        print(f'[remote_us] Stopped daemon PID={pid}')
+    except Exception as e:
+        print(f'[remote_us] Daemon stop note: {e}')
+else:
+    print('[remote_us] No active daemon PID file.')
+"""
+    print(_colab_exec_capture(session, code, timeout_s=45), end="", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--check_gpu", action="store_true")
+    ap.add_argument("--daemon", action="store_true", help="Reuse persistent GPU daemon (0.0s reload between runs)")
+    ap.add_argument("--stop_daemon", action="store_true", help="Cleanly stop persistent GPU daemon")
     ap.add_argument("--session", type=str, default="qwen4_g4")
     ap.add_argument("--script", type=str, default="")
     ap.add_argument("--out", type=str, default="")
@@ -282,13 +416,20 @@ def main() -> None:
                 "unified_smooth_lab/bf16_fast_engine.py",
                 "unified_smooth_lab/balanced_binding_eval.py",
                 "unified_smooth_lab/geom_attn_harness.py",
+                "unified_smooth_lab/us_worker_daemon.py",
             ):
                 assert req in names, f"Missing required helper module in packed workspace: {req}"
-        print("[run_colab_us SMOKE PASS] Isolated unified_smooth_lab tar pack + core helpers verified!")
+            ds = _build_daemon_submit("dummy.py", ["--foo"], "dummy.json")
+            assert "DETACHED_PID=" in ds and "_daemon_req.json" in ds
+        print("[run_colab_us SMOKE PASS] Isolated unified_smooth_lab tar pack + daemon submit verified!")
         return
 
     if args.check_gpu:
         _check_gpu(args.session)
+        return
+
+    if args.stop_daemon:
+        _stop_daemon(args.session)
         return
 
     assert args.script and args.out, "Must pass --script <file.py> --out <out.json>"
@@ -304,8 +445,12 @@ def main() -> None:
         _colab_cmd(["upload", "-s", args.session, str(tar_p), "/content/us_workspace.tar.gz"], timeout_s=120)
 
         run_py = td_p / "launch_us.py"
-        run_py.write_text(_build_remote_bootstrap(args.script, extra_args, args.out), encoding="utf-8")
-        res = _colab_exec_capture(args.session, run_py.read_text(encoding="utf-8"), timeout_s=90)
+        if args.daemon:
+            run_py.write_text(_build_daemon_submit(args.script, extra_args, args.out), encoding="utf-8")
+            res = _colab_exec_capture(args.session, run_py.read_text(encoding="utf-8"), timeout_s=280)
+        else:
+            run_py.write_text(_build_remote_bootstrap(args.script, extra_args, args.out), encoding="utf-8")
+            res = _colab_exec_capture(args.session, run_py.read_text(encoding="utf-8"), timeout_s=90)
         print(res, end="", flush=True)
         if "DETACHED_PID=" not in res:
             raise RuntimeError(f"Launch failed: {res[-300:]!r}")

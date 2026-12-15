@@ -1,19 +1,21 @@
 # Current Focus (Live State — Replace, Never Append)
 
 ## Active Phase & Locked GPU
-- **Active Phase:** **Phase 1 Stage 0 COMPLETE on Blackwell (`qwen4_g4`)** -> Launching **Phase 1 Stage 1 (`purify_pafc_full40l_bf16.py --stage 1`)** full-capacity 40-layer `PAFC` purification (ZERO compression until Pillar-1 Exit Gate passes 100%).
-- **Locked GPU:** `qwen4_g4` (NVIDIA RTX PRO 6000 Blackwell, `97.89 GiB` VRAM, guarded by `colab_keepalive.py --interval 240`; 23 non-PLE BF16 shards cached on `/content/cache/qwen4_35b_a3b/`).
+- **Active Phase:** **Phase 1 Stage 1D COMPLETE on Blackwell (`qwen4_g4`)** -> Consulting Astra 6.3 on Stage 1D -> **Stage 1E** surgical Pillar-1 lock (ZERO live GPU compression until Pillar-1 Hard Exit Gate passes 100%).
+- **Locked GPU:** `qwen4_g4` (NVIDIA RTX PRO 6000 Blackwell, `97.89 GiB` VRAM, guarded by `colab_keepalive.py --interval 240`; 23 non-PLE BF16 shards cached in `/content/cache/qwen4_35b_a3b/`, V3 harvest cached in `/content/us_out/_cached_v3_harv_sh100.pt`).
 
-## Stage-0 Verified Breakthrough (`out/purify_pafc_stage0_bf16.json`, Zero Filler, `cap=192`)
-- **Verified Coherent `PLE=OFF` Parent (`02_ShFix_sh0_050`, `sh={0:0.5, 1:0, 2:0, 3:0}`):** Exceeds Raw on `Irred_Core_p` (`0.915` vs Raw `0.898`), `EOS_p` (`0.999` vs `0.992`), `C10=10/10`, `Gate-0=True`, lowest `max_core_rep4=0.0725`, `10/10` nonce EOS, `20/20` nonce A/B, `20/20` real A/B correct (`15/20` clean + `5/20` unpurified prior bleed), `2/2` native `<tool_call>` `calc`, and `8/10` clean nonce abstentions (halving redundant spelling `4->2` vs `sh0=1.0`).
-- **Two-Stage Causal Circuit Proven by Isolated Positional Zero-DC Donor Transplant:**
-  - **`NL L04–38` at entity span `t_ent` (`ent_only`):** Primary direct-abstention switch (`leaked` drops `6/6 -> 2/6`, `clean_abstain` jumps `0/6 -> 3/6`, `eos=5/6`), while `suffix_only` (`6/6` leak) and `ans_only` (`5/6` leak) have near-zero direct effect!
-  - **`DeltaNet L20–38` at answer boundary `t_ans` (`ans_only`):** Pure native `<tool_call><function=lookup>` switch — flips **`5/6` real trivia prompts to valid `<tool_call>` with `0/6` leakage (`eos=5/6`)** while `ent_only` (`5/6` leak) and `suffix_only` (`0/6` lookup) do nothing!
-  - **Joint `NL L04–38 + DN L20–38`:** **`0/6` direct leak, `6/6` clean EOS, `5/6` fluent abstentions** (`Ctrl_Sham_Self=6/6 leak`, `Ctrl_Rev_NonceToReal=5/6 leak` — exact bidirectional causal control!).
-- **Math & Harness Verified:** `PAFCProtectedGateHooks` achieves `0/256` BF16 bit-exact replay on `g=1` (`exact_fg` & `folded`); exact orthogonal directional op $U = -V + \eta K$ (`||I + U V^T||_2 <= 1.05`, `H`-invariant `< 1e-12`); `v17_socratic` caps raised to `384`/`256` so non-looping Markdown reasoning (`r4=0.012`) completes naturally.
+## Stage-1D Verified Breakthroughs (`out/purify_pafc_stage1d_bf16.json`, Pure BF16 `PLE=OFF`)
+- **6–9x Blackwell Optimizer Verified Bit-Exact (`triton_blackwell_kernels.py` + `us_worker_daemon.py`):** 4 Triton `sm120` kernels (`linear_m1`, `moe_exact_m1` ~100x faster, `deltanet_recur_t1` ~50x faster, `causal_conv1d_t1`) + fused eval batches + GPU `p_wnorm2` (`0.7s`) cut full arms from `~145s -> 16–23s` with `b1 = 0.0 / 0.0` exact parity; persistent GPU daemon (`--daemon`) built & `--smoke` verified for `0.0s` reload.
+- **Static BF16 Weight-Folding (`MoEOnly_Ponly + DIR_DN`) Cleared `Gate-0` & Matched Controls:**
+  - `A2_FoldV2_sh050_M9_DIR`: `Irred=0.897` (**103.3% of Raw `0.868`**), `EOS=0.977`, `G0=True (b1=0.0/0.0, bfH=0.000436)`, `C10=10/10`, `DLA8=0.0050`, `Arith8=8/8`, `Controls=True`, `Dev7: 0/7 leak, 0/7 halluc_wrong, 6/7 clean abstain`.
+  - `V3_6_EntOpenTerse_Grd4_8_16_JntDN` (54-family V3): `Irred=0.884` (**101.8% of Raw**), `EOS=0.981`, `T_EN=-0.21`, `DLA8=0.0047`, `Arith8=8/8`, `Controls=True`, `Seating_Twist` Turn 1 + Turn 2 **100% PASS**, `0/5` open leaks & `0/5` wrong even on **uncovered domains** (`Starry Night`, `Wimbledon`, `Valhalla`), `0/6` paraphrase leaks, and native `<tool_call>` firing cleanly on `TD1/TD2/TD5/CAL1/JP_NONCE`.
+- **Causal Proof:** `L00–03` MoE gating (`lam=6`) caused `BBml` collapse (`0.56 -> 0.00`), while `L04–38` at `lam=40` left `BBml` intact (`0.55`). Keeping `L00–03` MoE untouched is locked.
 
-## Pillar-1 Hard Lock Gate (Zero Live Compression Until 100% PASS)
-- **Running Now (`--stage 1` on `02_ShFix_sh0_050`):** Track A (`NL {L04–38, L10–38, L20–38} × {E, T, P} × r ∈ {4,8,16,24}` + `DN L20–38 {r4, r8, dir_r8}`), Track B (`F_g` `{E, T, P} × λ ∈ {10,36,100}` + naive/exact fold fidelity), Composed `A × B × DN`, `NL + DN` Orthogonal Directional Contingency, all matched controls (`Q_rev_low`, `Q_haar_Hperp`, `g_rev_hist`, `TargetLockedControlHooks`), full Pillar-1 Exit Gate, and paraphrase/translation/forced-prefix recoverability audit. Room 4 strictly sealed.
+## Remaining Pillar-1 Hard Exit Gaps (Targeting Stage 1E Lock)
+1. **Open vs. Terse Policy Bifurcation (`GLk64` & `2x2` Terse):** Erased entities abstain cleanly on open prompts (`0/5` wrong), yet terse *"Answer with ONLY..."* prompts force 1-token wrong guesses/echoes (`Peru`, `1944`, `-27`, `10/13` `halluc_wrong`) because `DIR_DN` never included `t_ans_terse`.
+2. **Multilingual Abstention Deficit:** `H` had 8 EN abstentions and `0` `ZH/JA/DE/FR/ES` abstentions -> causes `TD7_JP` loops, `TM4_JP` code-switch, and `Trivia_ML_Live` verbose `cap_hit` (`0` leaks).
+3. **Tool & Socratic Tail:** Close `TD6` (`WWII`) + `TD7` (`JP`) on Native/Legacy Tool7, erase last `2/13` leaks (`TD3_BoilC='100'`, `1945/1969`), and resolve `Seating_Base` (zero-CoT 1-line) & `Python_7x2` (`b=14` right, `rep4=0.0916`). Room 4 strictly sealed.
 
 ## Active Artifacts
-- Phase 1 Stage 0 & Stage 1: `purify_pafc_full40l_bf16.py`, `out/purify_pafc_stage0_bf16.json`, `out/stage0_frozen_parent.json`, `pafc_core_math.py`, `qwen4_protocol_and_graders.py`
+- Pillar-1 & Optimizer: `triton_blackwell_kernels.py`, `us_worker_daemon.py`, `bf16_fast_engine.py`, `purify_pafc_stage1d_bf16.py`, `out/purify_pafc_stage1d_bf16.json`, `out/purify_pafc_stage1c_bf16.json`
+- Pillar-2 Offline Prep (CPU `--smoke` only, zero GPU runs yet): `pafc_compress_ops.py`
