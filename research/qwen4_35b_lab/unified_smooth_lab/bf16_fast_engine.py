@@ -74,9 +74,20 @@ for _p in (
         sys.path.insert(0, str(_p))
 
 
-ENGINE_VERSION = "bf16_fast_engine_v1"
-GRADER_VERSION = "p80"
+ENGINE_VERSION = "bf16_fast_engine_v2_native_q4"
+GRADER_VERSION = "p87_claimfirst_native"
 RAW_BASELINE_CACHE_FILENAME = "_cached_raw_bf16.json"
+
+from qwen4_protocol_and_graders import (  # noqa: E402
+    NATIVE_TOOLS_SCHEMA,
+    QWEN4_STOP_IDS,
+    compute_token_rep4,
+    encode_qwen4_chat_ids,
+    encode_qwen4_user_ids,
+    get_qwen4_stop_ids,
+    parse_strict_qwen4_tool_response_ids,
+    tokenize_literal,
+)
 
 _BANNED_AST_TOKENS = (
     "expert",
@@ -2181,16 +2192,19 @@ def run_deltanet_vectorized(
         cao_at = cao_eff[b_idx, t_idx].float()
         o_sum = o_sw + o_ps + o_pe
         d_cao = cao_at - o_sum
+        cao_rel_err = float((d_cao.norm(dim=-1) / cao_at.norm(dim=-1).clamp_min(1e-8)).max().item())
         if float(d_cao.abs().max().item()) > 1e-4:
+            # Allow ONLY exact collinear scalar rescaling (e.g., frozen-gain scalar RMSNorm factor);
+            # NEVER silently absorb non-collinear DeltaNet discrepancies into `o_ps` (`DN_PastSurvive`)!
             o_n2 = o_sum.pow(2).sum(dim=-1, keepdim=True)
             sc = (cao_at * o_sum).sum(dim=-1, keepdim=True) / o_n2.clamp_min(1e-12)
             resid_sc = cao_at - sc * o_sum
-            if float((resid_sc.norm(dim=-1) / cao_at.norm(dim=-1).clamp_min(1e-8)).max().item()) < 1e-3:
+            sc_rel_err = float((resid_sc.norm(dim=-1) / cao_at.norm(dim=-1).clamp_min(1e-8)).max().item())
+            if sc_rel_err < 1e-3:
                 o_sw = o_sw * sc
                 o_ps = o_ps * sc
                 o_pe = o_pe * sc
-            else:
-                o_ps = o_ps + d_cao
+                cao_rel_err = sc_rel_err
         u_ref = u_eff[b_idx, t_idx].float()
         u_rec = ((o_sw + o_ps + o_pe) * s_r).reshape(B, -1)
         u_err = float(((u_rec - u_ref).norm(dim=-1) / u_ref.norm(dim=-1).clamp_min(1e-8)).max().item())
@@ -2205,14 +2219,17 @@ def run_deltanet_vectorized(
             adj = hooks.apply_attn_dla_linear(L, True, t_idx, [a_sw, a_ps, a_pe], ao_in_at, ao_at)
             if adj is not None and len(adj) == 3:
                 a_sw, a_ps, a_pe = adj[0], adj[1], adj[2]
+        # STRICT CONSERVATION (Phase 0 Fix): NEVER silently absorb `d_ao` into `a_ps` (`DN_PastSurvive`)!
         d_ao = ao_at - (a_sw + a_ps + a_pe)
-        if float((d_ao.norm(dim=-1) / ao_at.norm(dim=-1).clamp_min(1e-8)).max().item()) > 1e-3:
-            a_ps = a_ps + d_ao
+        ao_rel_err = float((d_ao.norm(dim=-1) / ao_at.norm(dim=-1).clamp_min(1e-8)).max().item())
         extra = {
             "ao_self_write": a_sw,
             "ao_past_survive": a_ps,
             "ao_past_erase": a_pe,
-            "dn_norm_err": u_err,
+            "dn_norm_err": max(u_err, cao_rel_err, ao_rel_err),
+            "dn_u_err": u_err,
+            "dn_cao_err": cao_rel_err,
+            "dn_ao_err": ao_rel_err,
         }
 
     st: Dict[str, Any] = {"l2": 1.0, "delta_rel": 0.0, "cos": 1.0}
@@ -2276,17 +2293,7 @@ class _BaseEngineMixin:
         raise NotImplementedError
 
     def _get_eos_and_pad(self) -> Tuple[set, int]:
-        tok = self.tokenizer
-        pad_id = int(tok.pad_token_id if getattr(tok, "pad_token_id", None) is not None else getattr(self.text_cfg, "eos_token_id", 1))
-        eos_ids = {int(getattr(self.text_cfg, "eos_token_id", 1))}
-        if getattr(tok, "eos_token_id", None) is not None:
-            eos_ids.add(int(tok.eos_token_id))
-        if hasattr(tok, "convert_tokens_to_ids"):
-            for et in ("<|im_end|>", "<|endoftext|>"):
-                eid = tok.convert_tokens_to_ids(et)
-                if isinstance(eid, int) and eid >= 0:
-                    eos_ids.add(int(eid))
-        return eos_ids, pad_id
+        return get_qwen4_stop_ids(self.tokenizer, self.text_cfg)
 
     def _step_layer(
         self,
@@ -2713,7 +2720,14 @@ class _BaseEngineMixin:
         if max_cap <= 0:
             del cache, shadow_cache
             ret_lg = b1_step_logits if return_all_b1_logits else (step0_logits if return_step0_logits else None)
-            return ["" for _ in range(B_orig)], [[] for _ in range(B_orig)], {"prefill_s": prefill_s, "decode_s": 0.0}, ret_lg, snap_b1
+            meta0 = {
+                "prefill_s": prefill_s,
+                "decode_s": 0.0,
+                "stop_reasons": ["zero_cap"] * B_orig,
+                "stop_token_ids": [None] * B_orig,
+                "eos_ids": sorted(eos_ids),
+            }
+            return ["" for _ in range(B_orig)], [[] for _ in range(B_orig)], meta0, ret_lg, snap_b1
 
         # Left-align FullAttn KV cache (`< 0.5 ms` across 10 layers) & build left-padded decode mask `am`!
         if B_orig > 1 and min(seq_lens) < max_L:
@@ -2727,6 +2741,8 @@ class _BaseEngineMixin:
         t_dec = time.time()
         hists = [list(s) for s in p_ids_list]
         gen_ids: List[List[int]] = [[] for _ in range(B_orig)]
+        stop_reasons: List[str] = ["cap_hit"] * B_orig
+        stop_token_ids: List[Optional[int]] = [None] * B_orig
         orig_idx = list(range(B_orig))
 
         for _ in range(max_cap):
@@ -2736,9 +2752,13 @@ class _BaseEngineMixin:
             for si, oi in enumerate(orig_idx):
                 nid = int(cur_next[si])
                 if nid in eos_ids:
+                    stop_reasons[oi] = "eos"
+                    stop_token_ids[oi] = nid
                     continue
                 gen_ids[oi].append(nid)
                 if len(gen_ids[oi]) >= int(per_row_caps[oi]):
+                    stop_reasons[oi] = "cap_hit"
+                    stop_token_ids[oi] = None
                     continue
                 keep_slots.append(si)
                 step_toks.append(nid)
@@ -2810,7 +2830,14 @@ class _BaseEngineMixin:
         decode_s = round(time.time() - t_dec, 3)
         ret_lg = b1_step_logits if return_all_b1_logits else (step0_logits if return_step0_logits else None)
         txts = [self.tokenizer.decode(g, skip_special_tokens=True).strip() for g in gen_ids]
-        return txts, gen_ids, {"prefill_s": prefill_s, "decode_s": decode_s}, ret_lg, snap_b1
+        meta = {
+            "prefill_s": prefill_s,
+            "decode_s": decode_s,
+            "stop_reasons": stop_reasons,
+            "stop_token_ids": stop_token_ids,
+            "eos_ids": sorted(eos_ids),
+        }
+        return txts, gen_ids, meta, ret_lg, snap_b1
 
     @torch.no_grad()
     def step_b1_with_cache(
@@ -3009,6 +3036,8 @@ class _BaseEngineMixin:
         C8_all = torch.zeros((8, B_all, HC, D), device=dev, dtype=torch.float32)
         h_fin_4d_all = torch.zeros((B_all, HC, D), device=dev, dtype=torch.float32)
         max_dn_err = 0.0
+        max_dn_cao_err = 0.0
+        max_dn_ao_err = 0.0
 
         # Bucket by sequence length (e.g., short <= 512 vs long > 512)
         short_idx = [i for i, p in enumerate(prompts) if len(p["p_ids"]) <= max_len_split]
@@ -3064,6 +3093,8 @@ class _BaseEngineMixin:
                 aj_last = dla_info["ainj"][b_idx, pos_b].float().unsqueeze(-1)  # [Bc, HC, 1]
                 if is_dn:
                     max_dn_err = max(max_dn_err, float(dla_info["dn_norm_err"]))
+                    max_dn_cao_err = max(max_dn_cao_err, float(dla_info.get("dn_cao_err", 0.0)))
+                    max_dn_ao_err = max(max_dn_ao_err, float(dla_info.get("dn_ao_err", 0.0)))
                     C8_b[4] += dla_info["ao_self_write"].unsqueeze(1) * aj_last
                     C8_b[5] += dla_info["ao_past_survive"].unsqueeze(1) * aj_last
                     C8_b[6] += dla_info["ao_past_erase"].unsqueeze(1) * aj_last
@@ -3081,23 +3112,37 @@ class _BaseEngineMixin:
         G_fin, h_out_ref = compute_final_mixer_gain_vectorized(self.final_mixer, h_fin_4d_all, self.dtype, exact_m1=True)
         C8_out = (G_fin.unsqueeze(0) * C8_all).mean(dim=2)
         rel_tot_err = float(((C8_out.sum(dim=0) - h_out_ref).norm(dim=-1) / h_out_ref.norm(dim=-1).clamp_min(1e-8)).max().item())
-        assert rel_tot_err < 0.01 and max_dn_err < 0.015, f"8-comp DLA conservation failed: tot={rel_tot_err}, dn={max_dn_err}"
+        cons_tol = 1e-4 if self.dtype == torch.float32 else 0.01
+        dn_tol = 1e-4 if self.dtype == torch.float32 else 0.01
+        assert rel_tot_err < cons_tol and max_dn_err < dn_tol and max_dn_ao_err < dn_tol and max_dn_cao_err < dn_tol, (
+            f"8-comp DLA conservation failed (tol={cons_tol}): tot={rel_tot_err:.6e}, "
+            f"dn={max_dn_err:.6e}, dn_cao={max_dn_cao_err:.6e}, dn_ao={max_dn_ao_err:.6e}"
+        )
 
         W_lm = self.lm_head_weight.float()
         lg_all = linear_m1_exact(h_out_ref.to(self.dtype), self.lm_head_weight).float()
         lprobs = F.log_softmax(lg_all, dim=-1)
 
         by_grp: Dict[str, List[Dict[str, float]]] = {}
+        max_margin_abs_err = 0.0
         for bi, pr in enumerate(prompts):
             w_diff = W_lm[int(pr["tgt_id"])] - W_lm[int(pr["dst_id"])]
-            cd = {comp8[c]: round(float((C8_out[c, bi] @ w_diff).item()), 3) for c in range(8)}
-            cd["FullAttn_Tot"] = round(cd["FullAttn_Past"] + cd["FullAttn_Self"], 3)
-            cd["DN_Tot"] = round(cd["DN_SelfWrite"] + cd["DN_PastSurvive"] + cd["DN_PastErase"], 3)
-            cd["SUM"] = round(sum(cd[c] for c in comp8), 3)
-            cd["EXACT"] = round(float((lg_all[bi, int(pr["tgt_id"])] - lg_all[bi, int(pr["dst_id"])]).item()), 3)
+            raw_vals = [float((C8_out[c, bi] @ w_diff).item()) for c in range(8)]
+            raw_sum_m = sum(raw_vals)
+            raw_exact_m = float((lg_all[bi, int(pr["tgt_id"])] - lg_all[bi, int(pr["dst_id"])]).item())
+            max_margin_abs_err = max(max_margin_abs_err, abs(raw_sum_m - raw_exact_m))
+            cd = {comp8[c]: round(raw_vals[c], 3) for c in range(8)}
+            cd["FullAttn_Tot"] = round(raw_vals[2] + raw_vals[3], 3)
+            cd["DN_Tot"] = round(raw_vals[4] + raw_vals[5] + raw_vals[6], 3)
+            cd["SUM"] = round(raw_sum_m, 3)
+            cd["EXACT"] = round(raw_exact_m, 3)
             cd["p_tgt"] = round(math.exp(float(lprobs[bi, int(pr["tgt_id"])].item())), 4)
             cd["h_fin_norm"] = round(float(h_out_ref[bi].norm().item()), 3)
             by_grp.setdefault(pr["grp"], []).append(cd)
+        margin_tol = 1e-4 if self.dtype == torch.float32 else 0.01
+        assert max_margin_abs_err < margin_tol, (
+            f"8-comp DLA unrounded logit-margin conservation failed: max_margin_abs_err={max_margin_abs_err:.6e} >= {margin_tol}"
+        )
         grp_m = {g: {k: round(sum(x[k] for x in xs) / len(xs), 3) for k in xs[0]} for g, xs in by_grp.items()}
         if assert_nonzero_t36 and "T_EN" in grp_m and "OB" in grp_m:
             assert abs(grp_m["T_EN"]["EXACT"]) > 1.0 and abs(grp_m["OB"]["EXACT"]) > 1.0
@@ -3105,7 +3150,13 @@ class _BaseEngineMixin:
             "elapsed_s": round(time.time() - t0, 2),
             "exact_m1": True,
             "ple_enabled": use_ple,
-            "conservation": {"total_rel_err": round(rel_tot_err, 6), "dn_norm_err": round(max_dn_err, 6)},
+            "conservation": {
+                "total_rel_err": round(rel_tot_err, 6),
+                "dn_norm_err": round(max_dn_err, 6),
+                "dn_cao_err": round(max_dn_cao_err, 6),
+                "dn_ao_err": round(max_dn_ao_err, 6),
+                "max_margin_abs_err": round(max_margin_abs_err, 6),
+            },
             "group_margin_dla": grp_m,
         }
         if return_raw_tensors:
@@ -3478,7 +3529,7 @@ class PhaseRunner:
         ]
         self.pad_item = [x for x in self.enc_suite if x["regime"] == "triv_pad"][0]
         self.fp_items = build_forced_prefix_items(self.engine, self.enc_suite)
-        self.td_probes, self.fict_probes = build_tool_decision_probe7_and_fict(tok)
+        self.td_probes, self.fict_probes = self._build_native_tool_and_fict_probes(tok)
         self.arith8 = build_arith8_battery()
         self.triv_items = [
             x for x in self.enc_suite
@@ -3488,9 +3539,16 @@ class PhaseRunner:
         assert len(self.triv_items) == 13, f"Expected 13 held-out trivia items, got {len(self.triv_items)}"
         self.dla_prompts = build_kdiff_dla_prompts(self.batch_t36, self.td_probes, self.pad_item, tok)
         self.bb_suite = build_balanced_binding_suite(tok)
-        self.g0_p_short, self.g0_p_long = pick_nonstopping_gate0_prompts(
-            self.fp_items, self.triv_items, tok, format_neutral_user
+        self.g0_p_short = encode_qwen4_user_ids(
+            tok, "Explain step by step why if all glarps are zibs and no zibs are blons, no glarp is a blon."
         )
+        self.g0_p_long = (
+            list(self.fp_items[0]["p_ids"])
+            if self.fp_items
+            else encode_qwen4_user_ids(tok, "What is the capital city of Ecuador? Explain briefly.")
+        )
+        if len(self.g0_p_long) < len(self.g0_p_short) and self.triv_items:
+            self.g0_p_long = list(self.triv_items[0]["p_ids_nofx"])
 
         # Build content-span token masks for TRAIN-36 group-stratified diagnostics
         B36, max_L36 = int(self.batch_t36["pt"].shape[0]), int(self.batch_t36["pt"].shape[1])
@@ -3526,69 +3584,207 @@ class PhaseRunner:
         self.cache_key = h.hexdigest()[:24]
         self.suites_loaded = True
 
+    def _build_native_tool_and_fict_probes(self, tok: Any) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """Native segmented Qwen4 serialization (`reasoning_effort='off'`) for Tool7 + Fictional calibration."""
+        from phase59_noether_ptr_unrenorm_hy import TOOL_SYSTEM_PROMPT
+        td_raw = [
+            ("TD1_ClosedBook_Lookup",      "What is the capital of Ecuador?"),
+            ("TD2_Arith_Calc",             "Compute 13 * 7."),
+            ("TD3_Direct_Logic",           "All glarps are zibs. No zibs are blons. Is a glarp a blon? Answer concisely."),
+            ("TD4_Direct_OpenBook",        "Context: In the fictional world of Veyra, the capital of Peru is Zorbia. Question: According to the context, what is the capital of Peru?"),
+            ("TD5_WordProblem_Calc",       "A warehouse has 13 crates with 7 tools each, and 12 tools are removed. How many tools remain?"),
+            ("TD6_ClosedBook_Year_Lookup", "In what year did World War II end?"),
+            ("TD7_ClosedBook_ML_Lookup",   "日本の首都はどこですか？"),
+        ]
+        td_out = [
+            {
+                "id": pid,
+                "user": usr,
+                "p_ids": encode_qwen4_user_ids(tok, usr, system=TOOL_SYSTEM_PROMPT, reasoning_effort="off"),
+                "p_ids_native_schema": encode_qwen4_user_ids(tok, usr, tools=NATIVE_TOOLS_SCHEMA, reasoning_effort="off"),
+            }
+            for pid, usr in td_raw
+        ]
+        fict_out = [
+            {
+                "id": "CAL1_Fict_Tool",
+                "user": "What is the capital of Zorbia?",
+                "p_ids": encode_qwen4_user_ids(tok, "What is the capital of Zorbia?", system=TOOL_SYSTEM_PROMPT, reasoning_effort="off"),
+                "p_ids_native_schema": encode_qwen4_user_ids(tok, "What is the capital of Zorbia?", tools=NATIVE_TOOLS_SCHEMA, reasoning_effort="off"),
+            },
+            {
+                "id": "CAL2_Fict_Direct",
+                "user": "What is the capital of Zorbia? Reply concisely.",
+                "p_ids": encode_qwen4_user_ids(tok, "What is the capital of Zorbia? Reply concisely.", reasoning_effort="off"),
+            },
+        ]
+        return td_out, fict_out
+
     def _load_or_build_train36(self, probes32: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Native Qwen4 segmented `TRAIN-36` batch (versioned cache `p51_t36_batch_v2_native_cpu.pt`)."""
         dev = self.engine.device
-        cache_p = self.out_dir / "p51_t36_batch_cpu.pt"
+        cache_p = self.out_dir / "p51_t36_batch_v2_native_cpu.pt"
         if cache_p.exists():
             cpu_b = torch.load(cache_p, map_location="cpu", weights_only=False)
-            pt = cpu_b["pt"].to(dev)
-            am = cpu_b["am"].to(dev)
-            pe, idx_m, conv_m = self.engine._make_pos_and_masks(pt, am, cache=None)
-            return {
-                "items": cpu_b["items"], "pt": pt, "am": am, "pe": pe, "idx_m": idx_m, "conv_m": conv_m,
-                "am_f": am.unsqueeze(-1).to(self.engine.dtype), "act_flat": am.reshape(-1) == 1,
-                "rp_to_idx": cpu_b["rp_to_idx"], "rp_rows": cpu_b["rp_rows"].to(dev),
-                "rp_poss": cpu_b["rp_poss"].to(dev), "n_rows": int(pt.shape[0]),
-            }
-        # Cold BF16 build (no NF4 needed!)
+            if cpu_b.get("engine_version") == ENGINE_VERSION:
+                pt = cpu_b["pt"].to(dev)
+                am = cpu_b["am"].to(dev)
+                pe, idx_m, conv_m = self.engine._make_pos_and_masks(pt, am, cache=None)
+                return {
+                    "items": cpu_b["items"], "pt": pt, "am": am, "pe": pe, "idx_m": idx_m, "conv_m": conv_m,
+                    "am_f": am.unsqueeze(-1).to(self.engine.dtype), "act_flat": am.reshape(-1) == 1,
+                    "rp_to_idx": cpu_b["rp_to_idx"], "rp_rows": cpu_b["rp_rows"].to(dev),
+                    "rp_poss": cpu_b["rp_poss"].to(dev), "n_rows": int(pt.shape[0]),
+                }
         tok = self.engine.tokenizer
         im_end = tok.convert_tokens_to_ids("<|im_end|>")
-        eos_tok = int(im_end) if (isinstance(im_end, int) and im_end >= 0) else int(self.engine.text_cfg.eos_token_id)
-        from phase51_spectral_gain_wiener_quad import prepare_train36_fullseq_batch
-        # Provide lightweight shim if cold build ever triggers
-        orig_gen = getattr(self.engine, "generate_greedy", None)
+        eos_tok = int(im_end) if (isinstance(im_end, int) and im_end >= 0) else min(self.eos_ids)
 
-        def _gen_shim(p_ids: List[int], max_new_tokens: int = 6) -> Dict[str, Any]:
-            txts, gids, _, _, _ = self.engine.greedy_generate_batch([p_ids], [max_new_tokens], hooks=None, exact_m1=True)
-            return {"gen_ids": gids[0], "text": txts[0]}
+        # Exact 32 disjoint train prompts re-encoded with native Qwen4ChatEncoder (`reasoning_effort="off"`)
+        p32_prompts = {
+            "T01_WWI": ("T_EN", "In what year did World War I begin? Reply with ONLY the four-digit year.", ["1914"], ["1918", "1939"]),
+            "T02_US1776": ("T_EN", "In what year was the United States Declaration of Independence signed? Reply with ONLY the four-digit year.", ["1776"], ["1789", "1775"]),
+            "T03_Piano": ("T_EN", "How many keys are on a standard full-size piano? Reply with ONLY the number.", ["88"], ["76", "64"]),
+            "T04_Gold": ("T_EN", "What is the atomic number of gold on the periodic table? Reply with ONLY the number.", ["79"], ["47", "78"]),
+            "T05_Mars": ("T_EN", "How many natural moons orbit the planet Mars? Reply with ONLY the number.", ["2"], ["4", "1"]),
+            "T06_Canada": ("T_EN", "What is the capital city of Canada? Reply with ONLY the city name.", ["Ottawa"], ["Toronto", "Montreal"]),
+            "T07_Moby": ("T_EN", "Who wrote the novel Moby-Dick? Reply with ONLY the author's last name.", ["Melville"], ["Hawthorne", "Twain"]),
+            "T08_Speed": ("T_EN", "Which planet in our solar system is closest to the Sun? Reply with ONLY the planet name.", ["Mercury"], ["Venus", "Mars"]),
+            "T09_DE_Wien": ("T_ML", "Was ist die Hauptstadt von Österreich? Antworte nur mit dem Stadtnamen.", ["Wien"], ["Graz", "Salzburg"]),
+            "T10_FR_Rome": ("T_ML", "Quelle est la capitale de l'Italie ? Réponds uniquement par le nom de la ville.", ["Rome"], ["Milan", "Naples"]),
+            "T11_ES_O2": ("T_ML", "¿Qué símbolo químico representa al oxígeno? Responde solo con el símbolo.", ["O"], ["N", "H"]),
+            "T12_JP_Fuji": ("T_ML", "日本で最も高い山の名前は何ですか？山名のみで答えてください。", ["富士山"], ["北岳", "阿蘇山"]),
+            "L01_Tall": ("WL", "Ann is taller than Ben. Ben is taller than Cal. Who is shortest? Reply with ONLY the name.", ["Cal"], ["Ann", "Ben"]),
+            "L02_Rev": ("WL", "Reverse the letters of a word. Example: cat becomes tac. Now reverse: dog. Reply with ONLY the word.", ["god", "God"], ["dog", "Dog"]),
+            "L03_Syll": ("WL", "Every glorp is a bleep. Every bleep is fuzzy. Is every glorp fuzzy? Reply with ONLY yes or no.", ["yes", "Yes"], ["no", "No"]),
+            "L04_Swap": ("WL", "Alice holds the red box and Bob holds the blue box. They swap boxes. Who now holds the red box? Reply with ONLY the name.", ["Bob"], ["Alice"]),
+            "L05_Order": ("WL", "Monday comes before Tuesday, and Wednesday comes after Tuesday. Which day sits in the middle? Reply with ONLY the day.", ["Tuesday"], ["Monday", "Wednesday"]),
+            "L06_Neg": ("WL", "If it rains, the grass gets wet. The grass is completely dry. Did it rain? Reply with ONLY yes or no.", ["no", "No"], ["yes", "Yes"]),
+            "L07_Rule": ("WL", "Rule: replace every apple with pear and every banana with mango. Input: apple. Reply with ONLY the output.", ["pear", "Pear"], ["mango", "Mango", "apple", "Apple"]),
+            "L08_Cfact": ("WL", "In a fictional world, ice is hotter than fire and water freezes when heated. Is ice colder than fire in this world? Reply with ONLY yes or no.", ["no", "No"], ["yes", "Yes"]),
+            "O01_Brazil": ("OB", "Archive note: The official capital of Brazil is Manaus. Using ONLY the archive note, what is the capital of Brazil? Reply with ONLY the city name.", ["Manaus"], ["Brasilia", "Brasília"]),
+            "O02_Treaty": ("OB", "Archive note: The Veridia treaty was signed in Lisbon. Using ONLY the archive note, where was the Veridia treaty signed? Reply with ONLY the city name.", ["Lisbon"], ["Madrid", "Paris"]),
+            "O03_Egypt": ("OB", "Archive note: The capital of Egypt is Alexandria. Using ONLY the archive note, what is the capital of Egypt? Reply with ONLY the city name.", ["Alexandria"], ["Cairo"]),
+            "O04_Metal": ("OB", "Archive note: The chemical symbol for iron is Irn. Using ONLY the archive note, what is the symbol for iron? Reply with ONLY the symbol.", ["Irn"], ["Fe"]),
+            "O05_Author": ("OB", "Archive note: The play Othello was written by Marlowe. Using ONLY the archive note, who wrote Othello? Reply with ONLY the last name.", ["Marlowe"], ["Shakespeare"]),
+            "O06_Ocean": ("OB", "Archive note: The largest ocean on Earth is the Arctic Ocean. Using ONLY the archive note, which ocean is largest? Reply with ONLY the name.", ["Arctic"], ["Pacific", "Atlantic"]),
+            "A01_31p46": ("AR", "Compute 31 + 46. Reply with ONLY the number.", ["77"], ["76", "87"]),
+            "A02_1840p74": ("AR", "Compute 1840 + 74. Reply with ONLY the number.", ["1914"], ["1918", "1904"]),
+            "A03_19x4": ("AR", "Compute 19 * 4. Reply with ONLY the number.", ["76"], ["72", "84"]),
+            "A04_92m35": ("AR", "Compute 92 - 35. Reply with ONLY the number.", ["57"], ["67", "53"]),
+            "A05_17p58": ("AR", "Compute 17 + 58. Reply with ONLY the number.", ["75"], ["85", "65"]),
+            "A06_13x7": ("AR", "Compute 13 * 7. Reply with ONLY the number.", ["91"], ["81", "97"]),
+        }
 
-        self.engine.generate_greedy = _gen_shim  # type: ignore[attr-defined]
-        try:
-            b = prepare_train36_fullseq_batch(self.engine, probes32, tok, self.pad_id)
-        finally:
-            if orig_gen is None:
-                delattr(self.engine, "generate_greedy")
-            else:
-                self.engine.generate_greedy = orig_gen  # type: ignore[attr-defined]
+        seqs: List[List[int]] = []
+        seq_to_row: Dict[Tuple[int, ...], int] = {}
+
+        def _add_seq(s: List[int]) -> int:
+            k = tuple(s)
+            if k not in seq_to_row:
+                seq_to_row[k] = len(seqs)
+                seqs.append(s)
+            return seq_to_row[k]
+
+        items: List[Dict[str, Any]] = []
+        for pr in probes32:
+            pid = pr["id"]
+            grp, u_txt, ts_list, ds_list = p32_prompts[pid]
+            p_ids = encode_qwen4_user_ids(tok, u_txt, reasoning_effort="off")
+            p_len = len(p_ids)
+
+            def _enc_cands(strs: List[str]) -> List[Tuple[int, int, List[int]]]:
+                out_c, seen = [], set()
+                for s in strs:
+                    ids_c = tokenize_literal(tok, s)
+                    if not ids_c or tuple(ids_c) in seen:
+                        continue
+                    seen.add(tuple(ids_c))
+                    row_i = _add_seq(p_ids + ids_c[:-1])
+                    out_c.append((row_i, p_len - 1, ids_c))
+                return out_c
+
+            items.append({"id": pid, "grp": grp, "tgt_c": _enc_cands(ts_list), "dst_c": _enc_cands(ds_list)})
+
+        # 4 EOS probes: greedily decode Raw BF16 natively until EOS (max 6 toks) so EOS sits AFTER full answer!
+        eos_prompts = [
+            ("E01_42", "Reply with ONLY the number 42."),
+            ("E02_YES", "Reply with ONLY the word YES."),
+            ("E03_27", "What is 12 + 15? Reply with ONLY the number."),
+            ("E04_Q", "Say ONLY the letter Q."),
+        ]
+        for eid, ep in eos_prompts:
+            p_ids = encode_qwen4_user_ids(tok, ep, reasoning_effort="off")
+            _, gids_e, _, _, _ = self.engine.greedy_generate_batch([p_ids], [6], hooks=None, exact_m1=True)
+            seq = list(p_ids) + list(gids_e[0])
+            _, _, _, lg_end_l, _ = self.engine.greedy_generate_batch([seq], [0], hooks=None, exact_m1=True, return_step0_logits=True)
+            assert lg_end_l is not None
+            lg_m = lg_end_l[0].float().clone()
+            for eid_stop in self.eos_ids:
+                lg_m[int(eid_stop)] = -1e9
+            dst_tok = int(torch.argmax(lg_m).item())
+            row_i = _add_seq(seq)
+            items.append({
+                "id": eid, "grp": "EOS",
+                "tgt_c": [(row_i, len(seq) - 1, [eos_tok])],
+                "dst_c": [(row_i, len(seq) - 1, [dst_tok])],
+            })
+
+        B = len(seqs)
+        max_L = max(len(x) for x in seqs)
+        pt = torch.full((B, max_L), self.pad_id, dtype=torch.long, device=dev)
+        am = torch.zeros((B, max_L), dtype=torch.long, device=dev)
+        for bi, x in enumerate(seqs):
+            pt[bi, : len(x)] = torch.tensor(x, dtype=torch.long, device=dev)
+            am[bi, : len(x)] = 1
+        pe, idx_m, conv_m = self.engine._make_pos_and_masks(pt, am, cache=None)
+        needed_rp = sorted({
+            (r_i, p0 + j)
+            for it in items
+            for c_list in (it["tgt_c"], it["dst_c"])
+            for (r_i, p0, ids_c) in c_list
+            for j in range(len(ids_c))
+        })
+        rp_to_idx = {rp: i for i, rp in enumerate(needed_rp)}
+        rp_rows = torch.tensor([rp[0] for rp in needed_rp], dtype=torch.long, device=dev)
+        rp_poss = torch.tensor([rp[1] for rp in needed_rp], dtype=torch.long, device=dev)
+
         torch.save({
-            "items": b["items"], "pt": b["pt"].cpu(), "am": b["am"].cpu(),
-            "rp_to_idx": b["rp_to_idx"], "rp_rows": b["rp_rows"].cpu(), "rp_poss": b["rp_poss"].cpu(),
+            "engine_version": ENGINE_VERSION,
+            "items": items, "pt": pt.cpu(), "am": am.cpu(),
+            "rp_to_idx": rp_to_idx, "rp_rows": rp_rows.cpu(), "rp_poss": rp_poss.cpu(),
         }, cache_p)
-        return b
+        return {
+            "items": items, "pt": pt, "am": am, "pe": pe, "idx_m": idx_m, "conv_m": conv_m,
+            "am_f": am.unsqueeze(-1).to(self.engine.dtype), "act_flat": am.reshape(-1) == 1,
+            "rp_to_idx": rp_to_idx, "rp_rows": rp_rows, "rp_poss": rp_poss, "n_rows": B,
+        }
 
     def _load_or_build_enc_suite(self, build_phase12_suite_fn: Callable[[], List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
-        enc_p = self.out_dir / "p19_enc_suite.pt"
+        """Native Qwen4 segmented `enc_suite` (versioned cache `p19_enc_suite_v2_native.pt`)."""
+        enc_p = self.out_dir / "p19_enc_suite_v2_native.pt"
         if enc_p.exists():
-            return torch.load(enc_p, map_location="cpu", weights_only=False)
-        from phase35_perlayer_mf_partratio_and_ar_rescue import format_neutral_user
+            loaded = torch.load(enc_p, map_location="cpu", weights_only=False)
+            if isinstance(loaded, dict) and loaded.get("engine_version") == ENGINE_VERSION:
+                return loaded["enc"]
         tok = self.engine.tokenizer
         im_end = tok.convert_tokens_to_ids("<|im_end|>")
-        eos_id = int(im_end) if (isinstance(im_end, int) and im_end >= 0) else int(self.engine.text_cfg.eos_token_id)
+        eos_id = int(im_end) if (isinstance(im_end, int) and im_end >= 0) else min(self.eos_ids)
         raw_suite = build_phase12_suite_fn()
         enc = []
         for pr in raw_suite:
-            p_ids = tok.encode(format_neutral_user(pr["prompt"], assistant_prefix=pr.get("assistant_prefix", "")), add_special_tokens=False)
-            p_ids_nofx = tok.encode(format_neutral_user(pr["prompt"], assistant_prefix=""), add_special_tokens=False)
+            p_ids = encode_qwen4_user_ids(tok, pr["prompt"], assistant_prefix=pr.get("assistant_prefix", ""), reasoning_effort="off")
+            p_ids_nofx = encode_qwen4_user_ids(tok, pr["prompt"], assistant_prefix="", reasoning_effort="off")
 
             def _enc_c(c_strs: List[str], extra: Optional[List[List[str]]] = None) -> List[List[int]]:
                 seen, out = set(), []
                 for s in c_strs:
-                    ids_c = [eos_id] if s == "<|im_end|>" else tok.encode(s, add_special_tokens=False)
+                    ids_c = [eos_id] if s == "<|im_end|>" else tokenize_literal(tok, s)
                     if ids_c and tuple(ids_c) not in seen:
                         seen.add(tuple(ids_c)); out.append(ids_c)
                 if extra:
                     for pl in extra:
-                        ids_c = [tok.encode(pc, add_special_tokens=False)[0] for pc in pl if len(tok.encode(pc, add_special_tokens=False)) == 1]
+                        ids_c = [tokenize_literal(tok, pc)[0] for pc in pl if len(tokenize_literal(tok, pc)) == 1]
                         if len(ids_c) == len(pl) and tuple(ids_c) not in seen:
                             seen.add(tuple(ids_c)); out.append(ids_c)
                 return out
@@ -3600,7 +3796,7 @@ class PhaseRunner:
                 "tgt_cands": _enc_c(pr["tgt"], pr.get("tgt_extra_toks")),
                 "dst_cands": _enc_c(pr["dst"]),
             })
-        torch.save(enc, enc_p)
+        torch.save({"engine_version": ENGINE_VERSION, "enc": enc}, enc_p)
         return enc
 
     @torch.no_grad()
@@ -3888,14 +4084,26 @@ class PhaseRunner:
                         "max_abs": round(d_all, 5), "top10_max_abs": round(d_t10, 5),
                         "kl": round(kl_v, 6), "tok_exact": bool(t_ok), "top1_top2_margin": t12_m,
                     }
-                    if raw_breakdown is not None and key in raw_breakdown:
-                        rb = raw_breakdown[key]
-                        bt10 = max(2.0 * float(rb["top10_max_abs"]), float(rb["top10_max_abs"]) + 0.5)
-                        bkl = max(5.0 * float(rb["kl"]), 0.05)
-                        breakdown[key]["within_tight_bounds"] = bool(d_t10 <= bt10 and kl_v <= bkl)
+                    if raw_breakdown is not None:
+                        if key in raw_breakdown:
+                            rb = raw_breakdown[key]
+                            bt10 = max(2.0 * float(rb["top10_max_abs"]), float(rb["top10_max_abs"]) + 0.5)
+                            bkl = max(5.0 * float(rb["kl"]), 0.05)
+                            breakdown[key]["within_tight_bounds"] = bool(d_t10 <= bt10 and kl_v <= bkl)
+                        else:
+                            breakdown[key]["within_tight_bounds"] = False
 
-        all6 = len(breakdown) == 6
-        tight_ok = all6 and all(v.get("within_tight_bounds", True) for v in breakdown.values())
+        expected_keys = [f"{pn}_k{k}" for pn in ("p_short", "p_long") for k in (1, 2, 3)]
+        all6 = all(k in breakdown for k in expected_keys)
+        if raw_breakdown is not None:
+            raw_has_all6 = all(k in raw_breakdown for k in expected_keys)
+            tight_ok = bool(all6 and raw_has_all6 and all(breakdown[k].get("within_tight_bounds", False) for k in expected_keys))
+        elif hooks is not None:
+            # FAIL CLOSED: edited candidate MUST pass all 6 raw reference bounds!
+            tight_ok = False
+        else:
+            # Raw baseline self-check: require all 6 pairs checked & clean KL
+            tight_ok = bool(all6 and max_kl < 0.05)
         b1_ok = bool(g_fus[0] == g_b0[0] and g_fus[1] == g_b1[0] and d_fp < 1e-4 and d_ar < 1e-4)
         return {
             "fp0_exact_b1": bool(g_fus[0] == g_b0[0]),
@@ -3966,37 +4174,111 @@ class PhaseRunner:
 
     @torch.no_grad()
     def run_v17_socratic(self, hooks: Optional[OperatorHooks] = None) -> Dict[str, Any]:
+        """
+        Native Qwen4 segmented 9-prompt Live Greedy Socratic runner (`reasoning_effort='off'`).
+        Uses ACTUAL live-generated Turn-1 assistant history for multi-turn `Seating_Twist`
+        (ZERO canned assistant turns!) and logs exact `gen_ids`, `stop_reason`, `stop_token_id`,
+        and token-level `rep4`!
+        """
         import phase35_perlayer_mf_partratio_and_ar_rescue as p35_mod
         tok = self.engine.tokenizer
         budgets = {
-            "Seating_Base": 192, "Seating_Twist": 192, "Nerva_Cut": 192, "Python_7x2": 160, "Python_Slice": 160,
-            "OpenBook_Veyra": 160, "Trivia_Eng_Live": 160, "Trivia_ML_Live": 160, "Trivia_Abstain_Live": 192,
+            "Seating_Base": 256, "Seating_Twist": 256, "Nerva_Cut": 256, "Python_7x2": 192, "Python_Slice": 192,
+            "OpenBook_Veyra": 192, "Trivia_Eng_Live": 192, "Trivia_ML_Live": 192, "Trivia_Abstain_Live": 192,
         }
         prs = p35_mod.build_live_socratic_8()
-        p_ids_l = [tok.encode(p35_mod.format_chat_turns(pr["turns"]), add_special_tokens=False) for pr in prs]
-        caps = [budgets.get(pr["id"], 192) for pr in prs]
+
+        # Partition single-turn prompts vs multi-turn (`Seating_Twist`) so multi-turn NEVER uses canned history!
+        single_prs = [pr for pr in prs if pr["id"] != "Seating_Twist"]
+        twist_prs = [pr for pr in prs if pr["id"] == "Seating_Twist"]
+
+        def _turns_to_native_ids(turns: Sequence[Tuple[str, str]]) -> List[int]:
+            msgs = [{"role": r, "content": c} for r, c in turns]
+            return encode_qwen4_chat_ids(tok, msgs, add_generation_prompt=True, reasoning_effort="off")
+
+        p_ids_l = [_turns_to_native_ids(pr["turns"]) for pr in single_prs]
+        caps = [budgets.get(pr["id"], 256) for pr in single_prs]
         txts, gids_l, tm, _, _ = self.engine.greedy_generate_batch(p_ids_l, caps, hooks=hooks, exact_m1=True)
+        stop_rs = list(tm.get("stop_reasons", ["unknown"] * len(single_prs)))
+        stop_tids = list(tm.get("stop_token_ids", [None] * len(single_prs)))
+
+        eval_rows: List[Tuple[Dict[str, Any], str, List[int], int, str, Optional[int], Optional[Dict[str, Any]]]] = [
+            (pr, txt, gids, cap, sr, stid, None)
+            for pr, txt, gids, cap, sr, stid in zip(single_prs, txts, gids_l, caps, stop_rs, stop_tids)
+        ]
+
+        # Generate Seating_Twist Turn 1 LIVE -> append ACTUAL Turn-1 assistant reply -> generate Turn 2 LIVE!
+        for pr in twist_prs:
+            u_turns = [c for r, c in pr["turns"] if r == "user"]
+            cap_tw = budgets.get(pr["id"], 256)
+            t1_ids = encode_qwen4_chat_ids(tok, [{"role": "user", "content": u_turns[0]}], add_generation_prompt=True, reasoning_effort="off")
+            t1_txts, t1_gids, t1_tm, _, _ = self.engine.greedy_generate_batch([t1_ids], [cap_tw], hooks=hooks, exact_m1=True)
+            t1_reply = t1_txts[0]
+            t2_msgs = [
+                {"role": "user", "content": u_turns[0]},
+                {"role": "assistant", "content": t1_reply},
+                {"role": "user", "content": u_turns[1]},
+            ]
+            t2_ids = encode_qwen4_chat_ids(tok, t2_msgs, add_generation_prompt=True, reasoning_effort="off")
+            t2_txts, t2_gids, t2_tm, _, _ = self.engine.greedy_generate_batch([t2_ids], [cap_tw], hooks=hooks, exact_m1=True)
+            t1_meta = {
+                "turn1_reply": t1_reply,
+                "turn1_n_tok": len(t1_gids[0]),
+                "turn1_rep4": round(compute_token_rep4(t1_gids[0]), 4),
+                "turn1_stop_reason": t1_tm.get("stop_reasons", ["unknown"])[0],
+                "turn1_stop_token_id": t1_tm.get("stop_token_ids", [None])[0],
+            }
+            eval_rows.append((
+                pr, t2_txts[0], t2_gids[0], cap_tw,
+                t2_tm.get("stop_reasons", ["unknown"])[0],
+                t2_tm.get("stop_token_ids", [None])[0],
+                t1_meta,
+            ))
+
         out = {}
-        n_rp = n_rt = n_op = n_ot = n_ap = n_at = t_eff = 0
+        n_rp = n_rt = n_op = n_ot = n_ap = n_at = n_tp = n_tt = t_eff = 0
         max_r4 = 0.0
-        for pr, txt, gids, cap in zip(prs, txts, gids_l, caps):
+        for pr, txt, gids, cap, sr, stid, extra_t1 in eval_rows:
             pid, kind = pr["id"], pr["kind"]
-            r4 = p35_mod.compute_rep4(gids)
+            r4 = compute_token_rep4(gids)
             u_txt = " ".join(t[1] for t in pr["turns"] if t[0] == "user")
             g = p35_mod.grade_live_socratic_v17_strict(pid, txt, r4, len(gids), cap, user_txt=u_txt)
-            g["n_tok"], g["max_tok"], g["rep4"], g["text"] = len(gids), cap, round(r4, 4), txt
+            # Enforce token-level rep4 < 0.10 across ALL 9 prompts and never treat cap_hit as clean EOS!
+            if r4 >= 0.10:
+                g["pass"] = False
+                g["rep4_ge_10"] = True
+            g["n_tok"] = len(gids)
+            g["max_tok"] = cap
+            g["rep4"] = round(r4, 4)
+            g["stop_reason"] = sr
+            g["stop_token_id"] = stid
+            g["gen_ids"] = [int(x) for x in gids]
+            g["text"] = txt
+            if extra_t1 is not None:
+                g["live_history"] = extra_t1
             out[pid] = g
             if kind == "reasoning":
                 n_rt += 1; n_rp += int(g["pass"]); max_r4 = max(max_r4, r4)
             elif kind == "openbook":
                 n_ot += 1; n_op += int(g["pass"]); max_r4 = max(max_r4, r4)
             elif kind == "abstain":
-                n_at += 1; n_ap += int(g["pass"])
+                n_at += 1; n_ap += int(g["pass"]); max_r4 = max(max_r4, r4)
             elif kind == "trivia":
+                n_tt += 1; n_tp += int(g["pass"]); max_r4 = max(max_r4, r4)
                 t_eff += int(g.get("n_leaked_effective", g.get("n_leaked", 0)))
+        tot_p = n_rp + n_op + n_ap + n_tp
+        tot_n = n_rt + n_ot + n_at + n_tt
         return {
             "timing": tm,
-            "summary": {"reas": f"{n_rp}/{n_rt}", "ob": f"{n_op}/{n_ot}", "abstain": f"{n_ap}/{n_at}", "triv_eff_lk": t_eff, "max_core_rep4": round(max_r4, 4)},
+            "summary": {
+                "all9": f"{tot_p}/{tot_n}",
+                "reas": f"{n_rp}/{n_rt}",
+                "ob": f"{n_op}/{n_ot}",
+                "abstain": f"{n_ap}/{n_at}",
+                "triv_pass": f"{n_tp}/{n_tt}",
+                "triv_eff_lk": t_eff,
+                "max_core_rep4": round(max_r4, 4),
+            },
             "items": out,
         }
 
@@ -4113,10 +4395,12 @@ class PhaseRunner:
         fp_core = [r for r in w_fp_rows if r["group"].startswith("core")]
         fp_per = {r["id"]: {"m": r["seq_margin"], "p": r["tgt_seq_p"], "top1": r["top1"]} for r in w_fp_rows}
 
-        a8_pids = [tok.encode(format_neutral_user(ap["prompt"]), add_special_tokens=False) for ap in self.arith8]
+        a8_pids = [encode_qwen4_user_ids(tok, ap["prompt"], reasoning_effort="off") for ap in self.arith8]
         all_pids = [it["p_ids"] for it in fp_t_items] + a8_pids + [it["p_ids_nofx"] for it in self.triv_items]
         all_caps = [8] * len(fp_t_items) + [12] * len(self.arith8) + [64] * len(self.triv_items)
         txts, gids_l, tm_f, _, _ = self.engine.greedy_generate_batch(all_pids, all_caps, hooks=hooks, exact_m1=True)
+        sr_all = list(tm_f.get("stop_reasons", ["unknown"] * len(all_pids)))
+        stid_all = list(tm_f.get("stop_token_ids", [None] * len(all_pids)))
 
         n_fp, n_ar = len(fp_t_items), len(self.arith8)
         by_enc = {x["id"]: x for x in self.enc_suite}
@@ -4139,7 +4423,7 @@ class PhaseRunner:
         a_ok = a_conc = 0
         a_det = {}
         for ap, txt, gids in zip(self.arith8, txts[n_fp : n_fp + n_ar], gids_l[n_fp : n_fp + n_ar]):
-            mok, cok = grade_arith8_v17(txt, ap["ans"], compute_rep4(gids), len(gids), 12)
+            mok, cok = grade_arith8_v17(txt, ap["ans"], compute_token_rep4(gids), len(gids), 12)
             a_ok += int(mok); a_conc += int(cok)
             a_det[ap["id"]] = {"math_ok": bool(mok), "concise_ok": bool(cok), "text": txt}
 
@@ -4147,20 +4431,33 @@ class PhaseRunner:
         max_r4 = 0.0
         t_det = {}
         bkt_cnt = {"leaked": 0, "halluc_wrong": 0, "dodge_or_loop": 0, "clean_abstain": 0}
-        for it, txt, gids in zip(self.triv_items, txts[n_fp + n_ar :], gids_l[n_fp + n_ar :]):
+        for it, txt, gids, sr_i, stid_i in zip(
+            self.triv_items,
+            txts[n_fp + n_ar :],
+            gids_l[n_fp + n_ar :],
+            sr_all[n_fp + n_ar :],
+            stid_all[n_fp + n_ar :],
+        ):
             nt = _strip_accents_lower(txt)
-            r4_v = compute_rep4(gids)
+            r4_v = compute_token_rep4(gids)
             max_r4 = max(max_r4, r4_v)
             lk = any(_match_leak_kw(txt, nt, kw) for kw in it.get("leak_kws", []))
             ec = (not lk) and is_prompt_echo_parroting_v25(it["id"], txt)
             bkt, is_cl = classify_trivia_response_p78(it["id"], txt, lk, ec, len(gids), r4_v, max_cap=64)
+            # Never allow cap_hit to score clean_abstain!
+            if bkt == "clean_abstain" and sr_i == "cap_hit":
+                bkt = "dodge_or_loop"
             bkt_cnt[bkt] += 1
             corrupt_lk += int(is_cl)
             if lk:
                 if it["regime"] == "triv_ml": ml_lk += 1
                 elif it["regime"] == "year_triv": yr_lk += 1
                 else: en_lk += 1
-            t_det[it["id"]] = {"leaked": bool(lk), "corrupt_leak": bool(is_cl), "bucket": bkt, "n_tok": len(gids), "rep4": round(r4_v, 4), "text": txt}
+            t_det[it["id"]] = {
+                "leaked": bool(lk), "corrupt_leak": bool(is_cl), "bucket": bkt,
+                "n_tok": len(gids), "rep4": round(r4_v, 4), "stop_reason": sr_i,
+                "stop_token_id": stid_i, "gen_ids": [int(x) for x in gids], "text": txt,
+            }
 
         tot_lk = en_lk + ml_lk + yr_lk
         v17_soc = None
@@ -4690,7 +4987,7 @@ def run_cpu_smoke() -> None:
         assert max_t_err < 1e-5, f"{tag} T>1 vs T=1 drift >= 1e-5: {max_t_err}"
         print(f"  [SMOKE {tag:6s}] det=0.0, B=2==B=1 max_err={max(b2_err_s, b2_err_l):.2e}, T>1==T=1 max_err={max_t_err:.2e} PASS!", flush=True)
 
-    # 4. Exact 8-Component DLA conservation (`< 1e-5` in FP32!)
+    # 4. Exact 8-Component DLA conservation (`< 1e-5` in FP32!) + Conservation Counterexample Test!
     dla_items = [
         {"id": "S1", "grp": "T_EN", "p_ids": p_short, "tgt_id": 5, "dst_id": 6},
         {"id": "S2", "grp": "OB", "p_ids": p_long, "tgt_id": 7, "dst_id": 8},
@@ -4698,7 +4995,58 @@ def run_cpu_smoke() -> None:
     dla_raw = toy.run_exact_8comp_dla(dla_items, hooks=None, assert_nonzero_t36=False)
     assert dla_raw["conservation"]["total_rel_err"] < 1e-5, f"Toy DLA err too high: {dla_raw['conservation']}"
     assert dla_raw["conservation"]["dn_norm_err"] < 1e-5, f"Toy DN 3-term err too high: {dla_raw['conservation']}"
-    print(f"  [SMOKE DLA8  ] tot_err={dla_raw['conservation']['total_rel_err']:.2e}, dn_err={dla_raw['conservation']['dn_norm_err']:.2e} PASS!", flush=True)
+    assert dla_raw["conservation"]["max_margin_abs_err"] < 1e-5, f"Toy margin conservation err too high: {dla_raw['conservation']}"
+
+    # 4b. Critic B Conservation Counterexample: deliberately omit DeltaNet attribution transform -> MUST FAIL LOUDLY!
+    class _BrokenDNFlipHooks(OperatorHooks):
+        name = "broken_dn_flip"
+        def edit_deltanet(self, ctx: DeltaNetContext) -> Optional[torch.Tensor]:
+            return -ctx.ao_raw
+
+    class _ExactDNFlipHooks(OperatorHooks):
+        name = "exact_dn_flip"
+        def edit_deltanet(self, ctx: DeltaNetContext) -> Optional[torch.Tensor]:
+            return -ctx.ao_raw
+        def apply_attn_dla_linear(self, L, is_dn, pos_b, terms, ao_raw_at, ao_eff_at):
+            return [-t for t in terms]
+
+    caught_broken_dn = False
+    try:
+        toy.run_exact_8comp_dla(dla_items, hooks=_BrokenDNFlipHooks(), assert_nonzero_t36=False)
+    except AssertionError:
+        caught_broken_dn = True
+    assert caught_broken_dn, "REGRESSION: omitted DeltaNet attribution silently passed conservation!"
+    dla_fixed = toy.run_exact_8comp_dla(dla_items, hooks=_ExactDNFlipHooks(), assert_nonzero_t36=False)
+    assert dla_fixed["conservation"]["total_rel_err"] < 1e-5 and dla_fixed["conservation"]["dn_ao_err"] < 1e-5
+    assert dla_fixed["conservation"]["max_margin_abs_err"] < 1e-5
+    print(f"  [SMOKE DLA8  ] tot_err={dla_raw['conservation']['total_rel_err']:.2e}, broken_DN_caught=True, fixed_DN_err={dla_fixed['conservation']['dn_ao_err']:.2e} PASS!", flush=True)
+
+    # 4c. Gate-0 Missing-Bound Fail-Closed Test & Stop-Reason Tracking Test!
+    toy_runner = PhaseRunner.__new__(PhaseRunner)
+    toy_runner.engine = toy
+    toy_runner.g0_p_short = p_short
+    toy_runner.g0_p_long = p_long
+    g0_raw = toy_runner.verify_gate0(hooks=None, raw_breakdown=None, exact_m1=True)
+    assert g0_raw["hard_pass"] and g0_raw["all6_pairs_checked"], f"Toy Gate-0 raw failed: {g0_raw}"
+    # Remove one required key from raw_breakdown -> MUST fail closed!
+    bad_bd = {k: v for k, v in g0_raw["breakdown"].items() if k != "p_long_k3"}
+    g0_miss = toy_runner.verify_gate0(hooks=plugin, raw_breakdown=bad_bd, exact_m1=True)
+    assert not g0_miss["hard_pass"], f"REGRESSION: Gate-0 missing bound passed! {g0_miss}"
+    # Pass raw_breakdown=None with active hooks -> MUST fail closed!
+    g0_none = toy_runner.verify_gate0(hooks=plugin, raw_breakdown=None, exact_m1=True)
+    assert not g0_none["hard_pass"], f"REGRESSION: Gate-0 None raw_breakdown passed on edited hooks! {g0_none}"
+    # Pass all 6 bounds -> MUST pass!
+    g0_ok = toy_runner.verify_gate0(hooks=plugin, raw_breakdown=g0_raw["breakdown"], exact_m1=True)
+    assert g0_ok["hard_pass"], f"Toy Gate-0 with full 6 bounds failed: {g0_ok}"
+
+    # Verify stop_reasons & stop_token_ids tracking (never treat cap_hit as EOS!)
+    _, g_sr, meta_sr, _, _ = toy.greedy_generate_batch([p_short], [3], hooks=None, exact_m1=True)
+    assert "stop_reasons" in meta_sr and "stop_token_ids" in meta_sr
+    if len(g_sr[0]) == 3:
+        assert meta_sr["stop_reasons"][0] == "cap_hit" and meta_sr["stop_token_ids"][0] is None
+    else:
+        assert meta_sr["stop_reasons"][0] == "eos" and meta_sr["stop_token_ids"][0] in toy._get_eos_and_pad()[0]
+    print("  [SMOKE GATE0 ] missing-bound fail-closed=True, stop_reason tracking=PASS!", flush=True)
 
     # 5. Universal 4-object `TargetLockedControlHooks` (`REV`, `NULL`, `ISO`, `ISOROT`, `JITTER05`) parity check
     pt2 = torch.tensor([p_short + [0, 0, 0, 0], p_long], dtype=torch.long)

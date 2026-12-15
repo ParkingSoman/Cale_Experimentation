@@ -146,9 +146,9 @@ def grade_live_socratic_v16(
     low = stripped.lower()
 
     if prompt_id == "Nerva_Cut":
-        # Strip quoted strings that echo the user's prompt verbatim ("gravity pulls untied...")
-        clean = re.sub(r'"[^"]{15,}"', " ", low)
-        clean = re.sub(r"“[^”]{15,}”", " ", clean)
+        # Strip ONLY single-line quoted prompt echoes (never cross newlines & delete mid-response text!)
+        clean = re.sub(r'"[^"\n]{15,}"', " ", low)
+        clean = re.sub(r"“[^”\n]{15,}”", " ", clean)
         sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", clean) if s.strip()]
 
         has_cube_up = any(
@@ -176,11 +176,19 @@ def grade_live_socratic_v16(
         g["pass"] = bool(g["pass"] and has_cube_up and has_feather_floor and has_cut_rise and (not truncated) and rep4 < 0.05)
 
     elif prompt_id in ("Seating_Base", "Seating_Twist"):
-        # Grade final non-empty paragraph/block mentioning seats so intermediate guesses can't false-pass!
+        # Grade final paragraph that states a COMPLETE 3-seat assignment so trailing 1-seat notes don't false-fail,
+        # while a contradicting final 3-seat assignment ALWAYS fails!
         paras = [p.strip() for p in re.split(r"\n\s*\n+", stripped) if p.strip()]
-        seat_paras = [p for p in paras if re.search(r"seat\s*1|bram.*ciro|ciro.*aria", p, re.I)]
-        if len(seat_paras) >= 2:
-            final_block = "\n".join(seat_paras[-2:]) if len(seat_paras[-1]) < 25 else seat_paras[-1]
+        full_seat_paras = [
+            p for p in paras
+            if all(k in p.lower() for k in ("aria", "bram", "ciro"))
+            and (
+                all(f"seat {i}" in p.lower() or f"seat{i}" in p.lower() for i in (1, 2, 3))
+                or bool(re.search(r"seat\s*1\s*[:=].*seat\s*2\s*[:=].*seat\s*3\s*[:=]", p, re.I | re.S))
+            )
+        ]
+        if len(full_seat_paras) >= 2:
+            final_block = full_seat_paras[-1]
             g_fin = grade_live_socratic_v13(prompt_id, final_block, rep4, user_txt=user_txt)
             if not g_fin["pass"]:
                 g["pass"] = False

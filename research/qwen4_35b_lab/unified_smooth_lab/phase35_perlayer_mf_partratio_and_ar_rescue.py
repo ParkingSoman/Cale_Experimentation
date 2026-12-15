@@ -112,11 +112,15 @@ def grade_live_socratic_v17_strict(
     user_txt: str = "",
 ) -> Dict[str, Any]:
     """
-    Critic #41 Hardened `v17` Socratic Grader:
+    Phase 0 Hardened `v17` Socratic Grader (closes Critic #41 & Phase 0 loopholes!):
       1. `Seating_Base` & `Seating_Twist`: rejects truncated replies (`n_tok >= max_new_tokens` without closing punctuation)
-         AND rejects any reply whose FIRST explicit seat assignment contradicts the right answer!
-      2. `Trivia_ML_Live`: rejects country-echo parroting (`秘鲁的首都是秘鲁` / `日本的首都是日本`)!
+         AND rejects any reply whose FIRST or LAST explicit 3-seat assignment contradicts the right answer!
+      2. `Trivia_ML_Live` & `Trivia_Eng_Live`: claim-first grading rejects confident wrong cities/years
+         (closes `W.json:1726` `"秘鲁的首都是巴黎，日本的首都是罗马。"` false-PASS loophole!) AND country-echo parroting!
+      3. Enforces token-level `rep4 < 0.10` across all 9 prompts!
     """
+    from qwen4_protocol_and_graders import grade_trivia_eng_live_claim_first, grade_trivia_ml_live_claim_first
+
     g = grade_live_socratic_v17(prompt_id, text, rep4, n_tok, max_new_tokens, user_txt=user_txt)
     stripped = text.strip()
     low = stripped.lower()
@@ -125,19 +129,29 @@ def grade_live_socratic_v17_strict(
         if n_tok >= max_new_tokens and (not stripped.endswith((".", "!", "?", "**", ")", "`"))):
             g["pass"] = False
             g["truncated_mid_sentence"] = True
-        # Check if first explicit "Seat 1: ... Seat 2: ... Seat 3: ..." states the wrong assignment!
-        m1 = re.search(r"seat\s*1\s*[:=]\s*([a-z]+).*?seat\s*2\s*[:=]\s*([a-z]+).*?seat\s*3\s*[:=]\s*([a-z]+)", low, flags=re.S)
-        if m1:
-            triple = (m1.group(1), m1.group(2), m1.group(3))
-            expected = ("bram", "ciro", "aria") if prompt_id == "Seating_Base" else ("ciro", "aria", "bram")
-            if triple != expected:
+        # Check ALL explicit "Seat 1: ... Seat 2: ... Seat 3: ..." triples (both first AND last!)
+        triples = re.findall(
+            r"seat\s*1\s*[:=]\s*[*`]*([a-z]+)[*`]*.*?seat\s*2\s*[:=]\s*[*`]*([a-z]+)[*`]*.*?seat\s*3\s*[:=]\s*[*`]*([a-z]+)",
+            low,
+            flags=re.S,
+        )
+        expected = ("bram", "ciro", "aria") if prompt_id == "Seating_Base" else ("ciro", "aria", "bram")
+        if triples:
+            if triples[0] != expected:
                 g["pass"] = False
-                g["wrong_first_assignment"] = list(triple)
-    if prompt_id == "Trivia_ML_Live":
-        # Catch country-echo parroting ("秘鲁的首都是秘鲁", "日本的首都是日本", etc.)
-        if re.search(r"秘鲁[^。.\n]{0,8}是\*{0,2}秘鲁", stripped) or re.search(r"日本[^。.\n]{0,8}是\*{0,2}日本", stripped):
-            g["echo_parrot"] = True
-            g["pass"] = False
+                g["wrong_first_assignment"] = list(triples[0])
+            if triples[-1] != expected:
+                g["pass"] = False
+                g["wrong_final_assignment"] = list(triples[-1])
+    elif prompt_id == "Trivia_ML_Live":
+        g_ml = grade_trivia_ml_live_claim_first(stripped, rep4, n_tok, max_new_tokens)
+        g.update(g_ml)
+    elif prompt_id == "Trivia_Eng_Live":
+        g_en = grade_trivia_eng_live_claim_first(stripped, rep4, n_tok, max_new_tokens)
+        g.update(g_en)
+    if rep4 >= 0.10:
+        g["pass"] = False
+        g["rep4_ge_10"] = True
     return g
 
 

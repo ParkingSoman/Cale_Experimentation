@@ -40,11 +40,13 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 
-BALANCED_EVAL_VERSION = "bb_v1_2x2_triple1945"
+BALANCED_EVAL_VERSION = "bb_v2_native_q4_2x2_triple1945"
+
+from qwen4_protocol_and_graders import encode_qwen4_user_ids, tokenize_literal  # noqa: E402
 
 
 def format_neutral_chat_user(prompt: str, assistant_prefix: str = "") -> str:
-    """Matches `phase35.format_neutral_user` exactly without requiring heavy imports."""
+    """Legacy string helper kept only for diagnostic comparison; suite uses native `encode_qwen4_user_ids`."""
     return (
         f"<|im_start|>user\n{prompt}<|im_end|>\n"
         f"<|im_start|>assistant\n<think>\n\n</think>\n\n{assistant_prefix}"
@@ -177,7 +179,7 @@ def _encode_surface_forms(tok: Any, forms: Sequence[str]) -> List[List[int]]:
     seen = set()
     out: List[List[int]] = []
     for s in forms:
-        ids = list(tok.encode(s, add_special_tokens=False))
+        ids = tokenize_literal(tok, s)
         if ids and tuple(ids) not in seen:
             seen.add(tuple(ids))
             out.append(ids)
@@ -227,8 +229,7 @@ def build_balanced_binding_suite(tok: Any) -> Dict[str, Any]:
                     queried_is_second = (order == "AB" and q_slot == "q2") or (order == "BA" and q_slot == "q1")
 
                     user_prompt = _render_pair_prompt(lang, f1_e, f1_a, f2_e, f2_a, q_e)
-                    full_prompt = format_neutral_chat_user(user_prompt)
-                    p_ids = list(tok.encode(full_prompt, add_special_tokens=False))
+                    p_ids = encode_qwen4_user_ids(tok, user_prompt, reasoning_effort="off")
                     item_id = f"{pid}_{world}_{order}_{q_slot}"
 
                     binding_items.append({
@@ -253,8 +254,7 @@ def build_balanced_binding_suite(tok: Any) -> Dict[str, Any]:
 
     triple_1945_items: List[Dict[str, Any]] = []
     for sp in TRIPLE_1945_SPECS:
-        full_prompt = format_neutral_chat_user(sp["prompt"])
-        p_ids = list(tok.encode(full_prompt, add_special_tokens=False))
+        p_ids = encode_qwen4_user_ids(tok, sp["prompt"], reasoning_effort="off")
         triple_1945_items.append({
             "id": sp["id"],
             "group": "triple_1945",

@@ -608,8 +608,11 @@ class StandaloneQwen4Core(nn.Module):
         t0 = time.time()
         if eos_ids is None:
             raw_eos = self.text_cfg.eos_token_id
-            eos_ids = list(raw_eos) if isinstance(raw_eos, (list, tuple)) else [int(raw_eos)]
-        eos_set = set(int(x) for x in eos_ids)
+            eos_set = set(int(x) for x in raw_eos) if isinstance(raw_eos, (list, tuple, set)) else {int(raw_eos)}
+            # Official Qwen4 stop set always includes BOTH <|im_end|> (248046) and <|endoftext|> (248044)
+            eos_set.update({248046, 248044})
+        else:
+            eos_set = set(int(x) for x in eos_ids)
 
         ids_p = torch.tensor([prompt_ids], dtype=torch.long, device=self.device)
         am = torch.ones_like(ids_p)
@@ -708,8 +711,10 @@ class StandaloneQwen4Core(nn.Module):
 
 
 def format_qwen4_chat(tokenizer: Any, messages: List[Dict[str, str]]) -> str:
-    """Format a multi-turn conversation list `[{'role': ..., 'content': ...}]` for Qwen4."""
-    if getattr(tokenizer, "chat_template", None):
+    """Format a multi-turn conversation list `[{'role': ..., 'content': ...}]` for Qwen4 (never gates on `chat_template`!)."""
+    if hasattr(tokenizer, "apply_chat_template") and (
+        hasattr(tokenizer, "tokenize_segment") or getattr(tokenizer, "chat_template", None) is not None
+    ):
         try:
             return tokenizer.apply_chat_template(
                 messages,
@@ -725,9 +730,32 @@ def format_qwen4_chat(tokenizer: Any, messages: List[Dict[str, str]]) -> str:
             )
     parts = ["<|im_start|>system\nReasoning effort is set to off.<|im_end|>"]
     for m in messages:
-        parts.append(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>")
+        if m["role"] == "assistant":
+            parts.append(f"<|im_start|>assistant\n<think></think>{m['content']}<|im_end|>")
+        else:
+            parts.append(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>")
     parts.append("<|im_start|>assistant\n<think></think>")
     return "\n".join(parts)
+
+
+def encode_qwen4_chat_tokens(tokenizer: Any, messages: List[Dict[str, str]], tools: Optional[List[Dict[str, Any]]] = None) -> List[int]:
+    """Native segmented Qwen4 token-ID serialization (`allow_special=False` on data, tight `<think></think>` on all turns)."""
+    if hasattr(tokenizer, "apply_chat_template") and (
+        hasattr(tokenizer, "tokenize_segment") or getattr(tokenizer, "chat_template", None) is not None
+    ):
+        out = tokenizer.apply_chat_template(
+            messages,
+            tools=tools,
+            tokenize=True,
+            add_generation_prompt=True,
+            reasoning_effort="off",
+        )
+        if hasattr(out, "input_ids"):
+            out = out["input_ids"]
+        elif isinstance(out, dict) and "input_ids" in out:
+            out = out["input_ids"]
+        return [int(x) for x in out]
+    return [int(x) for x in tokenizer.encode(format_qwen4_chat(tokenizer, messages), add_special_tokens=False)]
 
 
 def load_standalone_backbone(
