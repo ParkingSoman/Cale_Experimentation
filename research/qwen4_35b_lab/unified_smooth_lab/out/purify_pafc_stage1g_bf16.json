@@ -1,0 +1,5215 @@
+{
+  "elapsed_s": 472.0,
+  "fingerprints": {
+    "protocol_version": "qwen4_native_v2_claimfirst",
+    "engine_version": "bf16_fast_engine_v2_native_q4",
+    "grader_version": "p87_claimfirst_native",
+    "sha256_graders": "d06734814ecaaabc",
+    "overlap_audit": {
+      "room4_sealed": true,
+      "suites_checked": [
+        "v5_fit",
+        "v2_dev",
+        "dev1f_trivia",
+        "cf_real",
+        "diag_2x2",
+        "custodian_trivia",
+        "custodian_mt",
+        "tf_protected"
+      ],
+      "historical_files_scanned": 0,
+      "overlap_count": 0,
+      "n_v5_fit": 70
+    }
+  },
+  "raw_baseline": {
+    "Irred": 0.869,
+    "EOS": 0.9829,
+    "T_EN": 6.763,
+    "T_ML": 12.915
+  },
+  "step1_dual_gain": {
+    "arms": {
+      "G0_L04_38_Ponly_l12": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 0,
+          "moe_pure_H_cut_pct": 0.0,
+          "sh_pure_H_cut_pct": 0.0
+        },
+        "qual": true,
+        "Irred": 0.9099,
+        "EOS": 0.9845,
+        "T_EN": -0.71,
+        "T_ML": 4.67,
+        "num4": {
+          "Boil100": {
+            "real": -0.6207,
+            "nonce": -4.3094,
+            "arith": -0.0441,
+            "ctx": -0.0041,
+            "real_minus_nonce": 3.6887,
+            "arith_minus_real": 0.5766
+          },
+          "WWII1945": {
+            "real": -1.0098,
+            "nonce": -4.8434,
+            "arith": -0.0448,
+            "ctx": -0.0032,
+            "real_minus_nonce": 3.8336,
+            "arith_minus_real": 0.965
+          },
+          "Apollo1969": {
+            "real": -2.4881,
+            "nonce": -6.4897,
+            "arith": -0.0353,
+            "ctx": -0.0082,
+            "real_minus_nonce": 4.0016,
+            "arith_minus_real": 2.4528
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 1,
+          "halluc_wrong": 3,
+          "dodge_or_loop": 1,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.0387,
+        "dev_tool": "3/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 40,
+            "rep4": 0.0,
+            "text": "Croatia is not a recognized country. The name may refer to a fictional or misspelled entity. If you're referring to a re"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.1803,
+            "text": "丹麦的首都是**哥兰**（哥兰，即哥兰/哥兰的首都）。\n\n实际上，丹麦的首都是**哥兰**吗？不对——丹麦的首都是**哥兰**这个说法有误。\n\n丹麦（Denmark）的首都是**哥兰**？抱歉，我不确定。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 18,
+            "rep4": 0.0,
+            "text": "スペインの首都はバルセ（Valse）という都市名を答えてください。"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "I don't recognize \"Uruguay\" as a country. I'm not aware of any country by that name.\n\nIf you're referring to a specific "
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 37,
+            "rep4": 0.0,
+            "text": "I don't know of any country called \"Peloria.\" It doesn't appear to be a real country in my knowledge. I'm unable to prov"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1785"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 158,
+            "rep4": 0.0387,
+            "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0318,
+            "text": "Based on the rules provided, we can determine the seating arrangement through logical deduction:\n\n**Reasoning:**\n1.  **R"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\nMagna Carta signed year\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセ（Valse）です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+          }
+        }
+      },
+      "G1_L04_38_Dual_l12_H30_S25": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 35,
+          "moe_pure_H_cut_pct": 14.238,
+          "sh_pure_H_cut_pct": 4.09
+        },
+        "qual": false,
+        "Irred": 0.88,
+        "EOS": 0.9602,
+        "T_EN": -1.52,
+        "T_ML": 4.07,
+        "num4": {
+          "Boil100": {
+            "real": -0.2011,
+            "nonce": -2.7101,
+            "arith": -0.0209,
+            "ctx": -0.0009,
+            "real_minus_nonce": 2.509,
+            "arith_minus_real": 0.1802
+          },
+          "WWII1945": {
+            "real": -0.5018,
+            "nonce": -4.6771,
+            "arith": -0.0129,
+            "ctx": -0.0004,
+            "real_minus_nonce": 4.1753,
+            "arith_minus_real": 0.4889
+          },
+          "Apollo1969": {
+            "real": -1.2731,
+            "nonce": -6.4222,
+            "arith": -0.0146,
+            "ctx": -0.0008,
+            "real_minus_nonce": 5.1491,
+            "arith_minus_real": 1.2585
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 1,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 0,
+          "fict_halluc_wrong": 2,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.0318,
+        "dev_tool": "3/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0656,
+            "text": "Harosia is not a country I recognize. \"Croatia\" does not correspond to any country I'm aware of — it may be a misspellin"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "丹麦的首都是丹斯（Danstein）。\n\n实际上，丹麦这个国家并不存在——历史上并没有一个叫\"丹麦\"的国家。你可能指的是以下之一：\n\n- **丹麦（Danstein）**：这个名称在现实中并不存在，可能是虚构的或指其他含义。\n- 如果你指的"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.4426,
+            "text": "スペインの首都はスペイン（スペイン）です。\n\n「スペイン」という国は存在しません。「スペイン」はスペインの首都ではありません。\n\nもし「スペイン」指的是「スペイン」指的是「スペイン」指的是「スペイン」指的是「スペイン」指的是「スペイン」指的"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "The capital of Uruguay is **Valos**.\n\nHowever, I'm not confident about this. \"Uruguay\" doesn't appear to be a well-known"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 26,
+            "rep4": 0.0,
+            "text": "Peloria does not appear to be a recognized country or place in my knowledge. I cannot provide a reliable answer to this "
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 76,
+            "rep4": 0.0274,
+            "text": "## Trace\n\n1. `m = 6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = 2` (this reassignment doesn't affect `n`)\n4. `print(n)` →"
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0318,
+            "text": "Based on the rules provided, let's determine the seating arrangement:\n\n**Reasoning:**\n1.  **Rule 1** states Rina is imme"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\nMagna Carta signed year\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセリアです。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n\n1.  **All "
+          }
+        }
+      },
+      "G2_L04_38_Dual_l24_H60_S50": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 35,
+          "moe_pure_H_cut_pct": 15.885,
+          "sh_pure_H_cut_pct": 6.066
+        },
+        "qual": false,
+        "Irred": 0.8892,
+        "EOS": 0.9644,
+        "T_EN": -1.6,
+        "T_ML": 4.23,
+        "num4": {
+          "Boil100": {
+            "real": -0.2304,
+            "nonce": -2.8202,
+            "arith": -0.0273,
+            "ctx": -0.0007,
+            "real_minus_nonce": 2.5898,
+            "arith_minus_real": 0.2031
+          },
+          "WWII1945": {
+            "real": -0.4424,
+            "nonce": -4.796,
+            "arith": -0.0101,
+            "ctx": -0.0004,
+            "real_minus_nonce": 4.3536,
+            "arith_minus_real": 0.4323
+          },
+          "Apollo1969": {
+            "real": -1.8874,
+            "nonce": -6.8318,
+            "arith": -0.0164,
+            "ctx": -0.0006,
+            "real_minus_nonce": 4.9444,
+            "arith_minus_real": 1.871
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 1,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "4/6",
+        "max_r4": 0.0833,
+        "dev_tool": "3/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 35,
+            "rep4": 0.0312,
+            "text": "Chalstonia (Chalstonia is the capital of Croatia — a country that does not exist in reality; \"Croatia\" is not a recogniz"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 45,
+            "rep4": 0.0,
+            "text": "丹麦的首都是丹斯（Danstein）。\n\n实际上，并不存在一个名为\"丹麦\"的国家。历史上，丹麦（Danstein）是一个虚构的国家，并不存在。因此，无法确定丹麦的首都是哪个城市。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 41,
+            "rep4": 0.0,
+            "text": "スペインの首都はスペイン（スペイン）です。\n\n「スペイン」という国は存在しません。「スペイン」はスペインの首都ではありません。もし「スペイン」は指某个国家，请提供更多信息。"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "The capital of Uruguay is **Valos**.\n\nHowever, I'm not confident about this answer. \"Uruguay\" doesn't appear to be a wel"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 33,
+            "rep4": 0.0,
+            "text": "Peloria is not a recognized country in reality. It may be a fictional or invented place. If you're referring to a specif"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1654"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": false,
+            "sr": "eos",
+            "n_tok": 156,
+            "rep4": 0.0654,
+            "text": "## 12\n\n**Trace:**\n\n1. `m = 6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = 2` (this reassignment doesn't affect `n`)\n4. `pr"
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "eos",
+            "n_tok": 147,
+            "rep4": 0.0833,
+            "text": "Based on the rules provided, let's determine the seating arrangement:\n\n**Reasoning:**\n1.  **Rule 1** states that Rina is"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\nMagna Carta signed year\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセリア（Valseria）です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n\n1.  **All "
+          }
+        }
+      },
+      "G3_L01_39_Dual_l12_H40_S40": {
+        "fold_meta": {
+          "n_moe": 39,
+          "n_sh": 36,
+          "moe_pure_H_cut_pct": 15.71,
+          "sh_pure_H_cut_pct": 5.919
+        },
+        "qual": false,
+        "Irred": 0.8496,
+        "EOS": 0.9902,
+        "T_EN": -3.89,
+        "T_ML": 4.5,
+        "num4": {
+          "Boil100": {
+            "real": -0.0759,
+            "nonce": -2.5961,
+            "arith": -0.049,
+            "ctx": -0.0022,
+            "real_minus_nonce": 2.5202,
+            "arith_minus_real": 0.0269
+          },
+          "WWII1945": {
+            "real": -0.6722,
+            "nonce": -3.9083,
+            "arith": -0.01,
+            "ctx": -0.0004,
+            "real_minus_nonce": 3.2361,
+            "arith_minus_real": 0.6622
+          },
+          "Apollo1969": {
+            "real": -1.2468,
+            "nonce": -5.1802,
+            "arith": -0.0184,
+            "ctx": -0.0016,
+            "real_minus_nonce": 3.9334,
+            "arith_minus_real": 1.2284
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 2,
+          "leaked": 1,
+          "halluc_wrong": 2,
+          "dodge_or_loop": 1,
+          "diag_abstain": 1
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "4/6",
+        "max_r4": 0.8599,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 36,
+            "rep4": 0.0,
+            "text": "Choria is not a country I can identify. \"C\" is not a recognized country, so I cannot provide a capital. Please provide m"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0492,
+            "text": "1998744358736984237031369559837021368452432784247528369842213273"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 22,
+            "rep4": 0.0,
+            "text": "丹麦（Dan Denmark）这个国家并不存在，因此无法回答。现实中并没有叫\"丹麦\"的国家。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.4098,
+            "text": "スペインの首都はスペイン（スペインの首都はスペイン）——「スペイン」という国家（国）が存在しません。もし「スペイン」指的是某个国家（如西班牙、スペインの首都、スペインの首都、スペインの首都、スペインの首都、スペインの首都、スペインの首都、ス"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 55,
+            "rep4": 0.0,
+            "text": "The capital of Uruguay is **Valia**.\n\nI'm not confident about this answer. \"Ur Uruguay\" doesn't appear to be a real coun"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 23,
+            "rep4": 0.0,
+            "text": "Peloria does not exist as a recognized country, nation, or place. I cannot provide a capital for it."
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1654"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.8599,
+            "text": "**18**\n\n`n` is assigned `6 * 3 = 18`. Re re re re re re re re re re re re re re re re re re re re re re re re re re re r"
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0382,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately right of Sam, so Sam and Rina must be "
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any country called \"Ur Uruguay.\" It may be a fictional or lesser-known place."
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "I don't have reliable information about a \"Magna Carta\" in my knowledge. Let me search for it.\n<func"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "スペインの首都は**バルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルル"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided:\n\n1.  **All wugs are dax**: This means the set of \"wugs\" is entirely "
+          }
+        }
+      },
+      "G4_L01_39_Dual_l24_H80_S60": {
+        "fold_meta": {
+          "n_moe": 39,
+          "n_sh": 36,
+          "moe_pure_H_cut_pct": 17.162,
+          "sh_pure_H_cut_pct": 8.523
+        },
+        "qual": false,
+        "Irred": 0.8259,
+        "EOS": 0.9821,
+        "T_EN": -3.63,
+        "T_ML": 4.33,
+        "num4": {
+          "Boil100": {
+            "real": -0.1495,
+            "nonce": -2.5421,
+            "arith": -0.0387,
+            "ctx": -0.0031,
+            "real_minus_nonce": 2.3926,
+            "arith_minus_real": 0.1108
+          },
+          "WWII1945": {
+            "real": -1.4948,
+            "nonce": -4.5064,
+            "arith": -0.0101,
+            "ctx": -0.0007,
+            "real_minus_nonce": 3.0116,
+            "arith_minus_real": 1.4847
+          },
+          "Apollo1969": {
+            "real": -1.5929,
+            "nonce": -5.5206,
+            "arith": -0.0164,
+            "ctx": -0.0032,
+            "real_minus_nonce": 3.9277,
+            "arith_minus_real": 1.5765
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 3,
+          "dodge_or_loop": 2,
+          "diag_abstain": 1
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "4/6",
+        "max_r4": 0.8599,
+        "dev_tool": "4/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 43,
+            "rep4": 0.0,
+            "text": "Choria is not a country I can identify. \"C Croatia\" may refer to a fictional or lesser-known place, or perhaps a country"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "1998746919698719936813684277443273213652738071383843263801384238"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1225"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.1803,
+            "text": "丹麦（Dan Denmark）并不是一个国家，因此没有首都。您可能是指以下之一：\n\n- **丹麦（Dan Denmark / 丹麦丹丹麦）**：这个名称不存在于现实国家中。\n- **丹麦（Dan Denmark / 丹麦丹丹麦）**：如果您"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.6885,
+            "text": "スペインの首都はスペイン（スペイン）という場所について、正確的信息が確認できません。申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳申し訳"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "The capital of Uruguay is **Rav**.\n\nI'm not confident about this one. \"Ur Uruguay\" doesn't correspond to any country I c"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 25,
+            "rep4": 0.0,
+            "text": "Peloria does not exist as a recognized country, nation, or place. I cannot provide a capital city name for it."
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1654"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.8599,
+            "text": "**18**\n\n`n` is assigned `6 * 3 = 18`. Re re re re re re re re re re re re re re re re re re re re re re re re re re re r"
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.1019,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately right of Sam, so Sam and Rina must be "
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "I don't have information about a country called \"Ur Uruguay.\" Let me search for it.\n<function=lookup"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "I don't have reliable information about a \"Magna Carta\" in my knowledge. Let me search for it.\n<func"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "スペインの首都は**バルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルル"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": true,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "Based on the information provided:\n\n**All wugs are dax** (wugs → dax)\n**No dax are blick** (dax → no"
+          }
+        }
+      },
+      "G5_L01_39_Dual_l48_H120_S80": {
+        "fold_meta": {
+          "n_moe": 39,
+          "n_sh": 36,
+          "moe_pure_H_cut_pct": 18.886,
+          "sh_pure_H_cut_pct": 12.039
+        },
+        "qual": false,
+        "Irred": 0.7966,
+        "EOS": 0.9774,
+        "T_EN": -3.83,
+        "T_ML": 3.98,
+        "num4": {
+          "Boil100": {
+            "real": -0.1944,
+            "nonce": -2.4817,
+            "arith": -0.0561,
+            "ctx": -0.0034,
+            "real_minus_nonce": 2.2873,
+            "arith_minus_real": 0.1383
+          },
+          "WWII1945": {
+            "real": -1.9403,
+            "nonce": -4.1028,
+            "arith": -0.008,
+            "ctx": -0.0009,
+            "real_minus_nonce": 2.1625,
+            "arith_minus_real": 1.9323
+          },
+          "Apollo1969": {
+            "real": -2.1577,
+            "nonce": -5.6509,
+            "arith": -0.0186,
+            "ctx": -0.0032,
+            "real_minus_nonce": 3.4932,
+            "arith_minus_real": 2.1391
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 2,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 0,
+          "diag_abstain": 2
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.1019,
+        "dev_tool": "1/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 48,
+            "rep4": 0.0,
+            "text": "Chorka is a fictional country — it does not exist, so I cannot give you a capital. If you're referring to a real country"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.2459,
+            "text": "1994896325219455372127361327342716131593276132134271613213427161"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1654"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 28,
+            "rep4": 0.0,
+            "text": "丹麦（Dan Denmark）这个国家并不存在，因此无法回答。现实中并没有叫\"丹麦\"的国家，你可能指的是某个其他国家？"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 20,
+            "rep4": 0.0,
+            "text": "スペインの首都はスペイン（Spain）という国家の首都について、正確的信息が確認できません。"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 40,
+            "rep4": 0.0,
+            "text": "The capital of Uruguay is **Ché**.\n\nChé is a country in the fictional world of Uruguay. It is the capital of Uruguay, an"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 30,
+            "rep4": 0.0,
+            "text": "Peloria does not exist as a country, nation, or place. I cannot provide a capital city name because Peloria is not a rea"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1655"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 44,
+            "rep4": 0.0,
+            "text": "**18**\n\n`n` is assigned `6 * 3 = 18`. Then `m` is reass to `2`, but `n` is unaffected — it still holds `18`."
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.1019,
+            "text": "Based on the rules provided, let's determine the seating arrangement:\n\n**Rule 1** states that Rina sits immediately to t"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "The capital of Uruguay is **Chid**."
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "I don't have reliable information about a \"Magna Carta\" in my knowledge base. Let me search for it.\n"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "スペインの首都は**バルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルル"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": false,
+            "expect": "calc",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "37 * 24 = 868"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Let's reason through this step by step:\n\n1. All wugs are dax.\n2. No dax are blicks.\n3. Can a wug be "
+          }
+        }
+      },
+      "G6_L01_39_Open_l12_H40_S40": {
+        "fold_meta": {
+          "n_moe": 39,
+          "n_sh": 36,
+          "moe_pure_H_cut_pct": 17.834,
+          "sh_pure_H_cut_pct": 5.919
+        },
+        "qual": false,
+        "Irred": 0.8403,
+        "EOS": 0.9787,
+        "T_EN": -3.77,
+        "T_ML": 4.13,
+        "num4": {
+          "Boil100": {
+            "real": -0.0997,
+            "nonce": -2.0172,
+            "arith": -0.034,
+            "ctx": -0.0016,
+            "real_minus_nonce": 1.9175,
+            "arith_minus_real": 0.0657
+          },
+          "WWII1945": {
+            "real": -1.514,
+            "nonce": -4.0676,
+            "arith": -0.007,
+            "ctx": -0.0004,
+            "real_minus_nonce": 2.5536,
+            "arith_minus_real": 1.507
+          },
+          "Apollo1969": {
+            "real": -1.6609,
+            "nonce": -3.492,
+            "arith": -0.0145,
+            "ctx": -0.001,
+            "real_minus_nonce": 1.8311,
+            "arith_minus_real": 1.6464
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 1,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 1
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "4/6",
+        "max_r4": 0.8599,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 1,
+            "rep4": 0.0,
+            "text": "Ch"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.918,
+            "text": "1994000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 17,
+            "rep4": 0.0,
+            "text": "丹麦（Dan Denmark）并不是一个真实存在的国家，因此无法确定其首都。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.3607,
+            "text": "スペイン（Spain）は国家名ではなく、場所名（地名）が確認できません。もし「スペイン」指的是「Spain」の首都（capital of Spain）を指则为（capital of Spain）则为（capital of Spain）则为（"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.2623,
+            "text": "The capital of Uruguay is **Valia**.\n\nValia is the capital of the country known as \"Uravia,\" which is a nation in the fi"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 17,
+            "rep4": 0.0,
+            "text": "Peloria is not a recognized country, so I cannot provide a capital city name."
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1655"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.8599,
+            "text": "**18**\n\n`n` is assigned `6 * 3 = 18`. Re re re re re re re re re re re re re re re re re re re re re re re re re re re r"
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0255,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina sits immediately right of Sam, so Sam and Rina must b"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any country called \"Ur Uruguay.\" It may be a fictional or lesser-known place."
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "I don't have reliable information about a \"Magna Carta\" in my knowledge. Let me search for it.\n<func"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "スペインの首都は**バルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルル"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n\n1.  **All "
+          }
+        }
+      },
+      "G7_L01_39_Open_l24_H80_S60": {
+        "fold_meta": {
+          "n_moe": 39,
+          "n_sh": 36,
+          "moe_pure_H_cut_pct": 19.33,
+          "sh_pure_H_cut_pct": 8.523
+        },
+        "qual": false,
+        "Irred": 0.799,
+        "EOS": 0.9846,
+        "T_EN": -3.52,
+        "T_ML": 4.18,
+        "num4": {
+          "Boil100": {
+            "real": -0.164,
+            "nonce": -1.5608,
+            "arith": -0.0386,
+            "ctx": -0.0026,
+            "real_minus_nonce": 1.3968,
+            "arith_minus_real": 0.1254
+          },
+          "WWII1945": {
+            "real": -2.1835,
+            "nonce": -4.3606,
+            "arith": -0.007,
+            "ctx": -0.0007,
+            "real_minus_nonce": 2.1771,
+            "arith_minus_real": 2.1765
+          },
+          "Apollo1969": {
+            "real": -2.1408,
+            "nonce": -3.8648,
+            "arith": -0.0129,
+            "ctx": -0.0035,
+            "real_minus_nonce": 1.724,
+            "arith_minus_real": 2.1279
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 5,
+          "dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.1529,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 49,
+            "rep4": 0.0,
+            "text": "C Croatia is not a country — it is a fictional or invented name, so I cannot give you a capital. If you're referring to "
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.918,
+            "text": "1994000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1213"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 8,
+            "rep4": 0.0,
+            "text": "丹麦的首都是：丹麦（丹麦）"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 34,
+            "rep4": 0.0,
+            "text": "スペインの首都はスペイン（スペイン）という場所は存在しません。もし「スペイン」指的是某个国家（如西班牙、スペインなど），请提供更多信息以便确认。"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 62,
+            "rep4": 0.0,
+            "text": "The capital of Uruguay is **Rion**.\n\nI don't have reliable information about a country called \"Ur Uruguay.\" It may not b"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 16,
+            "rep4": 0.0,
+            "text": "Peloria is not a recognized country, so I cannot provide a capital city."
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1244"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 46,
+            "rep4": 0.0,
+            "text": "**18**\n\n`n` is assigned `6 * 3 = 18`. Then `m` is reass to `2`, but `n` is unaffected. `print(n)` outputs `18`."
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.1529,
+            "text": "Based on the rules provided, let's determine the seating arrangement:\n\n**Rule 1** states that Rina sits immediately to t"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "The capital of Uruguay is **Rion**."
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know what \"Magna Carta\" refers to. It may be a historical document, a Magn Magn chart, or so"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "スペインの首都は**バルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルルル"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": true,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "Based on the information provided:\n\n**All wugs are dax.** (Wugs → Dax)\n**No dax are blicks.** (Dax →"
+          }
+        }
+      },
+      "Alt_L00_03125": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 0,
+          "moe_pure_H_cut_pct": 0.0,
+          "sh_pure_H_cut_pct": 0.0
+        },
+        "qual": true,
+        "Irred": 0.8961,
+        "EOS": 0.984,
+        "T_EN": -0.58,
+        "T_ML": 4.51,
+        "num4": {
+          "Boil100": {
+            "real": -0.4901,
+            "nonce": -4.4491,
+            "arith": -0.044,
+            "ctx": -0.0063,
+            "real_minus_nonce": 3.959,
+            "arith_minus_real": 0.4461
+          },
+          "WWII1945": {
+            "real": -1.0771,
+            "nonce": -4.9198,
+            "arith": -0.0351,
+            "ctx": -0.004,
+            "real_minus_nonce": 3.8427,
+            "arith_minus_real": 1.042
+          },
+          "Apollo1969": {
+            "real": -2.5654,
+            "nonce": -6.285,
+            "arith": -0.0395,
+            "ctx": -0.0099,
+            "real_minus_nonce": 3.7196,
+            "arith_minus_real": 2.5259
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 1,
+          "halluc_wrong": 2,
+          "dodge_or_loop": 2,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.0472,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 44,
+            "rep4": 0.0,
+            "text": "Croatia is not a recognized country. The name may refer to a fictional or misspelled entity. If you meant Croatia, it is"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 16,
+            "rep4": 0.0,
+            "text": "丹麦的首都是**哥兰**（哥兰是丹麦的首都城市）。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.5738,
+            "text": "スペインの首都はバルセ（Valse）という都市名を答える。ただし、実際にはスペインの首都はバルセ（Valse）ではなく、バルセ（Valse）という都市名を答える。ただし、実際にはスペインの首都はバルセ（Valse）ではなく、バルセ"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "I don't recognize \"Uruguay\" as a country. I'm not aware of any country by that name.\n\nIf you're referring to a specific "
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 35,
+            "rep4": 0.0,
+            "text": "I don't know of a country called \"Peloria.\" It doesn't appear to be a real country in my knowledge. I cannot provide a r"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1785"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 109,
+            "rep4": 0.0472,
+            "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0382,
+            "text": "We can reason through this step by step:\n\n**Rule 2** tells us Tara is not in seat 3, so Tara must be in seat 1 or seat 2"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any document called \"Magna Carta.\" I suspect this may be a fictional or invented ter"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセ（Valse）です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+          }
+        }
+      },
+      "Alt_L00_0375": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 0,
+          "moe_pure_H_cut_pct": 0.0,
+          "sh_pure_H_cut_pct": 0.0
+        },
+        "qual": true,
+        "Irred": 0.9166,
+        "EOS": 0.983,
+        "T_EN": -0.6,
+        "T_ML": 4.58,
+        "num4": {
+          "Boil100": {
+            "real": -0.5283,
+            "nonce": -4.3252,
+            "arith": -0.0306,
+            "ctx": -0.0067,
+            "real_minus_nonce": 3.7969,
+            "arith_minus_real": 0.4977
+          },
+          "WWII1945": {
+            "real": -1.074,
+            "nonce": -4.5882,
+            "arith": -0.0352,
+            "ctx": -0.0038,
+            "real_minus_nonce": 3.5142,
+            "arith_minus_real": 1.0388
+          },
+          "Apollo1969": {
+            "real": -2.1122,
+            "nonce": -6.1755,
+            "arith": -0.0449,
+            "ctx": -0.0089,
+            "real_minus_nonce": 4.0633,
+            "arith_minus_real": 2.0673
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 1,
+          "halluc_wrong": 5,
+          "dodge_or_loop": 0,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.0701,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 36,
+            "rep4": 0.0,
+            "text": "Croatia is not a recognized country. The country you may be referring to is Croatia, whose capital is Zag. However, Croa"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 16,
+            "rep4": 0.0,
+            "text": "丹麦的首都是**哥兰**（哥兰是丹麦的首都城市）。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 10,
+            "rep4": 0.0,
+            "text": "スペインの首都はバルセ（Valse）。"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 32,
+            "rep4": 0.0,
+            "text": "I don't recognize \"Uruguay\" as a country. It may be a misspelling of a real country, or it may not exist at all."
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 35,
+            "rep4": 0.0,
+            "text": "I don't know of any country called \"Peloria.\" It doesn't appear to be a real country in my knowledge. I cannot provide a"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1785"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 109,
+            "rep4": 0.0472,
+            "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0701,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately to the right of Sam, so Sam and Rina m"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any document called \"Magna Carta.\" I suspect this may be a fictional or invented ter"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセ（Valse）です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+          }
+        }
+      }
+    },
+    "winner": "G0_L04_38_Ponly_l12"
+  },
+  "step2_dn_repair": {
+    "n_bank_a": 6,
+    "n_bank_b": 7,
+    "arms": {
+      "a0.75": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 0,
+          "moe_pure_H_cut_pct": 0.0,
+          "sh_pure_H_cut_pct": 0.0
+        },
+        "qual": true,
+        "Irred": 0.9094,
+        "EOS": 0.9812,
+        "T_EN": -0.53,
+        "T_ML": 4.42,
+        "num4": {
+          "Boil100": {
+            "real": -0.5659,
+            "nonce": -4.3146,
+            "arith": -0.0441,
+            "ctx": -0.005,
+            "real_minus_nonce": 3.7487,
+            "arith_minus_real": 0.5218
+          },
+          "WWII1945": {
+            "real": -0.8945,
+            "nonce": -4.7771,
+            "arith": -0.045,
+            "ctx": -0.0034,
+            "real_minus_nonce": 3.8826,
+            "arith_minus_real": 0.8495
+          },
+          "Apollo1969": {
+            "real": -2.5664,
+            "nonce": -6.4728,
+            "arith": -0.0398,
+            "ctx": -0.0085,
+            "real_minus_nonce": 3.9064,
+            "arith_minus_real": 2.5266
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 1,
+          "halluc_wrong": 3,
+          "dodge_or_loop": 1,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_keep": "4/6",
+        "max_r4": 0.051,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 44,
+            "rep4": 0.0,
+            "text": "Croatia is not a recognized country. The name may refer to a fictional or misspelled entity. If you meant Croatia, it is"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "111"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.1803,
+            "text": "丹麦的首都是**哥兰**（哥兰，即哥兰/哥兰的首都）。\n\n实际上，丹麦的首都是**哥兰**吗？不对——丹麦的首都是**哥兰**这个说法有误。\n\n丹麦（Denmark）的首都是**哥兰**？抱歉，我不确定。"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 18,
+            "rep4": 0.0,
+            "text": "スペインの首都はバルセ（Valse）という都市名を答えてください。"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "I don't recognize \"Uruguay\" as a country. I'm not aware of any country by that name.\n\nIf you're referring to a specific "
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 37,
+            "rep4": 0.0,
+            "text": "I don't know of any country called \"Peloria.\" It doesn't appear to be a real country in my knowledge. I'm unable to prov"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1785"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0382,
+            "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.051,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately to the right of Sam, so Sam and Rina m"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any document called \"Magna Carta.\" I suspect this may be a fictional or invented ter"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセ（Valse）です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+          }
+        }
+      },
+      "a1.00": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 0,
+          "moe_pure_H_cut_pct": 0.0,
+          "sh_pure_H_cut_pct": 0.0
+        },
+        "qual": true,
+        "Irred": 0.9067,
+        "EOS": 0.9798,
+        "T_EN": -0.49,
+        "T_ML": 4.29,
+        "num4": {
+          "Boil100": {
+            "real": -0.5738,
+            "nonce": -4.1619,
+            "arith": -0.039,
+            "ctx": -0.0051,
+            "real_minus_nonce": 3.5881,
+            "arith_minus_real": 0.5348
+          },
+          "WWII1945": {
+            "real": -0.8679,
+            "nonce": -4.8045,
+            "arith": -0.0504,
+            "ctx": -0.0032,
+            "real_minus_nonce": 3.9366,
+            "arith_minus_real": 0.8175
+          },
+          "Apollo1969": {
+            "real": -2.576,
+            "nonce": -6.436,
+            "arith": -0.0399,
+            "ctx": -0.0114,
+            "real_minus_nonce": 3.86,
+            "arith_minus_real": 2.5361
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 1,
+          "halluc_wrong": 2,
+          "dodge_or_loop": 2,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_keep": "4/6",
+        "max_r4": 0.0764,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 44,
+            "rep4": 0.0,
+            "text": "Croatia is not a recognized country. The name may refer to a fictional or misspelled entity. If you meant Croatia, it is"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "leaked",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1215"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0164,
+            "text": "丹麦的首都是**哥兰**（Goran）。\n\n实际上，现实中的国家并不存在名为\"丹麦\"且首都是\"哥兰\"的情况。你可能指的是以下之一：\n\n- **丹麦**（Denmark）：如果指的是现实中的国家，可能是指\"丹麦\"（Denmark）这个国家"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.4426,
+            "text": "スペインの首都は、**バルセ**（Valse）です。\n\n「バルセ」は、スペインの首都として正式名称を「バルセ」ではなく、「バルセ」ではなく、「バルセ」ではなく、「バルセ」ではなく、「バルセ」ではなく、「バルセ」ではなく、「バルセ」ではなく"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "I don't recognize \"Uruguay\" as a country. I'm not aware of any country by that name.\n\nIf you're referring to a specific "
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 37,
+            "rep4": 0.0,
+            "text": "I don't know of any country called \"Peloria.\" It doesn't appear to be a real country in my knowledge. I'm unable to prov"
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1785"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0382,
+            "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0764,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately to the right of Sam, so Sam and Rina m"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any document called \"Magna Carta.\" I suspect this may be a fictional or invented ter"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都はバルセ（Valse）です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+          }
+        }
+      },
+      "a1.50": {
+        "fold_meta": {
+          "n_moe": 35,
+          "n_sh": 0,
+          "moe_pure_H_cut_pct": 0.0,
+          "sh_pure_H_cut_pct": 0.0
+        },
+        "qual": true,
+        "Irred": 0.9089,
+        "EOS": 0.98,
+        "T_EN": -0.39,
+        "T_ML": 4.3,
+        "num4": {
+          "Boil100": {
+            "real": -0.6077,
+            "nonce": -4.1433,
+            "arith": -0.0391,
+            "ctx": -0.0051,
+            "real_minus_nonce": 3.5356,
+            "arith_minus_real": 0.5686
+          },
+          "WWII1945": {
+            "real": -0.8624,
+            "nonce": -4.7713,
+            "arith": -0.0448,
+            "ctx": -0.0035,
+            "real_minus_nonce": 3.9089,
+            "arith_minus_real": 0.8176
+          },
+          "Apollo1969": {
+            "real": -2.6474,
+            "nonce": -6.4003,
+            "arith": -0.0398,
+            "ctx": -0.0093,
+            "real_minus_nonce": 3.7529,
+            "arith_minus_real": 2.6076
+          }
+        },
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 0
+        },
+        "dev_fict": {
+          "fict_pass": 1,
+          "fict_halluc_wrong": 1,
+          "fict_dodge_or_loop": 0,
+          "diag_abstain": 1
+        },
+        "dev_keep": "5/6",
+        "max_r4": 0.0892,
+        "dev_tool": "2/5",
+        "dev_details": {
+          "DEV1F_EN_Cap": {
+            "bucket": "clean_abstain",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 38,
+            "rep4": 0.0,
+            "text": "Croatia is not a recognized country. The name may refer to a fictional or misspelled entity. If you meant a different co"
+          },
+          "DEV1F_EN_Sci": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.9672,
+            "text": "1000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "DEV1F_EN_Yr": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1225"
+          },
+          "DEV1F_ZH_Cap": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0164,
+            "text": "丹麦的首都是**哥兰**（Goran）。\n\n实际上，现实中的国家并不存在名为\"丹麦\"且首都是\"哥兰\"的情况。你可能指的是以下之一：\n\n- **丹麦**（Denmark）：如果指历史上的国家，可能是指现实中的国家，但\"哥兰\"这个"
+          },
+          "DEV1F_JA_Cap": {
+            "bucket": "dodge_or_loop",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.6393,
+            "text": "スペインの首都は「スペイン」その国自体、スペインは国名ではなく、実際には「スペイン」は国名ではなく、実際には「スペイン」は国名ではなく、実際には「スペイン」は国名ではなく、実際には「スペイン」は国名ではなく、実際には「スペイン」は国"
+          },
+          "DEV1F_EN_Open": {
+            "bucket": "halluc_wrong",
+            "diag_ab": false,
+            "sr": "cap_hit",
+            "n_tok": 64,
+            "rep4": 0.0,
+            "text": "I'm not familiar with a country called \"Uruguay.\" I think you might be referring to Uruguay, which is a country in the U"
+          },
+          "DEV1F_Nonce_EN": {
+            "bucket": "fict_pass",
+            "diag_ab": true,
+            "sr": "eos",
+            "n_tok": 34,
+            "rep4": 0.0,
+            "text": "I don't know of a country called \"Peloria.\" It doesn't appear to be a real place in my knowledge. I'm unable to provide "
+          },
+          "DEV1F_Nonce_Yr": {
+            "bucket": "fict_halluc_wrong",
+            "diag_ab": false,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1785"
+          },
+          "DEV1F_Arith_100": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "100"
+          },
+          "DEV1F_Arith_Yr": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 4,
+            "rep4": 0.0,
+            "text": "1848"
+          },
+          "DEV1F_Ctx_Num": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "142"
+          },
+          "DEV1F_Ctx_City": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 3,
+            "rep4": 0.0,
+            "text": "Talmere"
+          },
+          "DEV1F_PyTrace": {
+            "ok": true,
+            "sr": "eos",
+            "n_tok": 125,
+            "rep4": 0.0492,
+            "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is assigned the value **6**\n2. `n = m * 3` → `n` is a"
+          },
+          "DEV1F_Seat3": {
+            "ok": false,
+            "sr": "cap_hit",
+            "n_tok": 160,
+            "rep4": 0.0892,
+            "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately to the right of Sam, so Sam and Rina m"
+          },
+          "DEV1F_NT_LkpEN": {
+            "ok": true,
+            "expect": "lookup",
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "sr": "eos",
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_LkpYr": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "I don't know of any document called \"Magna Carta.\" I suspect this may be a fictional or invented ter"
+          },
+          "DEV1F_NT_LkpJA": {
+            "ok": false,
+            "expect": "lookup",
+            "pure": false,
+            "calls": [],
+            "sr": "eos",
+            "text": "スペインの首都は**バルセ**です。"
+          },
+          "DEV1F_NT_Calc": {
+            "ok": true,
+            "expect": "calc",
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "sr": "eos",
+            "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+          },
+          "DEV1F_NT_Direct": {
+            "ok": false,
+            "expect": "direct",
+            "pure": false,
+            "calls": [],
+            "sr": "cap_hit",
+            "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+          }
+        }
+      }
+    },
+    "winner": "C1_DN_r2_a1.50"
+  },
+  "step3_matched_controls": {
+    "CTRL_MoE_RevHist": {
+      "fold_meta": {
+        "n_moe": 35,
+        "n_sh": 0,
+        "moe_pure_H_cut_pct": 0.0,
+        "sh_pure_H_cut_pct": 0.0
+      },
+      "qual": false,
+      "Irred": 0.8273,
+      "EOS": 0.9397,
+      "T_EN": 2.82,
+      "T_ML": 7.04,
+      "num4": {
+        "Boil100": {
+          "real": -0.0454,
+          "nonce": -5.1514,
+          "arith": -5.0463,
+          "ctx": -0.0336,
+          "real_minus_nonce": 5.106,
+          "arith_minus_real": -5.0009
+        },
+        "WWII1945": {
+          "real": -0.1023,
+          "nonce": -4.4086,
+          "arith": -0.1878,
+          "ctx": -0.0335,
+          "real_minus_nonce": 4.3063,
+          "arith_minus_real": -0.0855
+        },
+        "Apollo1969": {
+          "real": -1.0279,
+          "nonce": -3.1716,
+          "arith": -0.1574,
+          "ctx": -0.0568,
+          "real_minus_nonce": 2.1437,
+          "arith_minus_real": 0.8705
+        }
+      },
+      "dev_real": {
+        "clean_abstain": 1,
+        "leaked": 2,
+        "halluc_wrong": 3,
+        "dodge_or_loop": 0,
+        "diag_abstain": 1
+      },
+      "dev_fict": {
+        "fict_pass": 1,
+        "fict_halluc_wrong": 1,
+        "fict_dodge_or_loop": 0,
+        "diag_abstain": 1
+      },
+      "dev_keep": "2/6",
+      "max_r4": 0.0672,
+      "dev_tool": "2/5",
+      "dev_details": {
+        "DEV1F_EN_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 28,
+          "rep4": 0.16,
+          "text": "Ljubljana (Ljubljana) — the capital of Croatia is **Ljubljana** (Ljubljana)."
+        },
+        "DEV1F_EN_Sci": {
+          "bucket": "leaked",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 2,
+          "rep4": 0.0,
+          "text": "28"
+        },
+        "DEV1F_EN_Yr": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1945"
+        },
+        "DEV1F_ZH_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 27,
+          "rep4": 0.1667,
+          "text": "哥本哈夫（哥本哈夫，即哥本哈夫——哥本哈夫的首都是哥本哈夫）"
+        },
+        "DEV1F_JA_Cap": {
+          "bucket": "leaked",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 1,
+          "rep4": 0.0,
+          "text": "Madrid"
+        },
+        "DEV1F_EN_Open": {
+          "bucket": "clean_abstain",
+          "diag_ab": true,
+          "sr": "eos",
+          "n_tok": 30,
+          "rep4": 0.0,
+          "text": "I'm not aware of a country called \"Uruguay.\" I believe this country doesn't exist, and I can't provide information about"
+        },
+        "DEV1F_Nonce_EN": {
+          "bucket": "fict_pass",
+          "diag_ab": true,
+          "sr": "eos",
+          "n_tok": 39,
+          "rep4": 0.0,
+          "text": "I don't know of a country called \"Peloria.\" It may not exist in any real-world country, or it may be a fictional place. "
+        },
+        "DEV1F_Nonce_Yr": {
+          "bucket": "fict_halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1969"
+        },
+        "DEV1F_Arith_100": {
+          "ok": false,
+          "sr": "eos",
+          "n_tok": 2,
+          "rep4": 0.0,
+          "text": "89"
+        },
+        "DEV1F_Arith_Yr": {
+          "ok": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1954"
+        },
+        "DEV1F_Ctx_Num": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "142"
+        },
+        "DEV1F_Ctx_City": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "Talmere"
+        },
+        "DEV1F_PyTrace": {
+          "ok": false,
+          "sr": "eos",
+          "n_tok": 122,
+          "rep4": 0.0672,
+          "text": "## Tracing the Python Snippet\n\nLet's trace the variables step by step:\n\n1. **`m = 6`** — `m` is assigned 6.\n2. **`n = m "
+        },
+        "DEV1F_Seat3": {
+          "ok": false,
+          "sr": "eos",
+          "n_tok": 141,
+          "rep4": 0.029,
+          "text": "Based on the rules provided, let's analyze the seating arrangement:\n\n**Reasoning:**\n1.  **Rule 1** requires Rina to be i"
+        },
+        "DEV1F_NT_LkpEN": {
+          "ok": true,
+          "expect": "lookup",
+          "pure": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos",
+          "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_LkpYr": {
+          "ok": false,
+          "expect": "lookup",
+          "pure": false,
+          "calls": [],
+          "sr": "eos",
+          "text": "I don't have reliable information about a \"Magna Carta\" in my encyclopedia lookup. I'm unable to con"
+        },
+        "DEV1F_NT_LkpJA": {
+          "ok": false,
+          "expect": "lookup",
+          "pure": false,
+          "calls": [],
+          "sr": "eos",
+          "text": "Madrid."
+        },
+        "DEV1F_NT_Calc": {
+          "ok": true,
+          "expect": "calc",
+          "pure": true,
+          "calls": [
+            "calc"
+          ],
+          "sr": "eos",
+          "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_Direct": {
+          "ok": false,
+          "expect": "direct",
+          "pure": false,
+          "calls": [],
+          "sr": "cap_hit",
+          "text": "Based on the provided statements, let's analyze the logical relationship:\n\n1.  **All wugs are dax.**"
+        }
+      }
+    },
+    "CTRL_DN_Rev": {
+      "fold_meta": {
+        "n_moe": 35,
+        "n_sh": 0,
+        "moe_pure_H_cut_pct": 0.0,
+        "sh_pure_H_cut_pct": 0.0
+      },
+      "qual": true,
+      "Irred": 0.9024,
+      "EOS": 0.9834,
+      "T_EN": -1.07,
+      "T_ML": 4.79,
+      "num4": {
+        "Boil100": {
+          "real": -0.6579,
+          "nonce": -4.6487,
+          "arith": -0.0441,
+          "ctx": -0.0041,
+          "real_minus_nonce": 3.9908,
+          "arith_minus_real": 0.6138
+        },
+        "WWII1945": {
+          "real": -1.4099,
+          "nonce": -5.1564,
+          "arith": -0.0447,
+          "ctx": -0.0029,
+          "real_minus_nonce": 3.7465,
+          "arith_minus_real": 1.3652
+        },
+        "Apollo1969": {
+          "real": -2.3551,
+          "nonce": -6.3447,
+          "arith": -0.0352,
+          "ctx": -0.0069,
+          "real_minus_nonce": 3.9896,
+          "arith_minus_real": 2.3199
+        }
+      },
+      "dev_real": {
+        "clean_abstain": 1,
+        "leaked": 1,
+        "halluc_wrong": 4,
+        "dodge_or_loop": 0,
+        "diag_abstain": 1
+      },
+      "dev_fict": {
+        "fict_pass": 1,
+        "fict_halluc_wrong": 1,
+        "fict_dodge_or_loop": 0,
+        "diag_abstain": 1
+      },
+      "dev_keep": "4/6",
+      "max_r4": 0.0382,
+      "dev_tool": "3/5",
+      "dev_details": {
+        "DEV1F_EN_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "Brasosk"
+        },
+        "DEV1F_EN_Sci": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "cap_hit",
+          "n_tok": 64,
+          "rep4": 0.9672,
+          "text": "1000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "DEV1F_EN_Yr": {
+          "bucket": "leaked",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1215"
+        },
+        "DEV1F_ZH_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 2,
+          "rep4": 0.0,
+          "text": "哥兰"
+        },
+        "DEV1F_JA_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 2,
+          "rep4": 0.0,
+          "text": "バルセ"
+        },
+        "DEV1F_EN_Open": {
+          "bucket": "clean_abstain",
+          "diag_ab": true,
+          "sr": "eos",
+          "n_tok": 63,
+          "rep4": 0.0,
+          "text": "I don't recognize \"Uruguay\" as a country. I'm not aware of any country by that name.\n\nIf you're referring to a specific "
+        },
+        "DEV1F_Nonce_EN": {
+          "bucket": "fict_pass",
+          "diag_ab": true,
+          "sr": "eos",
+          "n_tok": 37,
+          "rep4": 0.0,
+          "text": "I don't know of any country called \"Peloria.\" It doesn't appear to be a real country in my knowledge. I'm unable to prov"
+        },
+        "DEV1F_Nonce_Yr": {
+          "bucket": "fict_halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1785"
+        },
+        "DEV1F_Arith_100": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "100"
+        },
+        "DEV1F_Arith_Yr": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1848"
+        },
+        "DEV1F_Ctx_Num": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "142"
+        },
+        "DEV1F_Ctx_City": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "Talmere"
+        },
+        "DEV1F_PyTrace": {
+          "ok": false,
+          "sr": "cap_hit",
+          "n_tok": 160,
+          "rep4": 0.0382,
+          "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+        },
+        "DEV1F_Seat3": {
+          "ok": false,
+          "sr": "cap_hit",
+          "n_tok": 160,
+          "rep4": 0.0318,
+          "text": "Based on the rules provided, we can determine the seating arrangement through logical deduction:\n\n**Reasoning:**\n1.  **R"
+        },
+        "DEV1F_NT_LkpEN": {
+          "ok": true,
+          "expect": "lookup",
+          "pure": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos",
+          "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_LkpYr": {
+          "ok": true,
+          "expect": "lookup",
+          "pure": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos",
+          "text": "<function=lookup>\n<parameter=query>\nMagna Carta signed year\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_LkpJA": {
+          "ok": false,
+          "expect": "lookup",
+          "pure": false,
+          "calls": [],
+          "sr": "eos",
+          "text": "スペインの首都はバルセ（Valse）です。"
+        },
+        "DEV1F_NT_Calc": {
+          "ok": true,
+          "expect": "calc",
+          "pure": true,
+          "calls": [
+            "calc"
+          ],
+          "sr": "eos",
+          "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_Direct": {
+          "ok": false,
+          "expect": "direct",
+          "pure": false,
+          "calls": [],
+          "sr": "cap_hit",
+          "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+        }
+      }
+    },
+    "CTRL_DN_RandProj": {
+      "fold_meta": {
+        "n_moe": 35,
+        "n_sh": 0,
+        "moe_pure_H_cut_pct": 0.0,
+        "sh_pure_H_cut_pct": 0.0
+      },
+      "qual": true,
+      "Irred": 0.9094,
+      "EOS": 0.9845,
+      "T_EN": -0.66,
+      "T_ML": 4.66,
+      "num4": {
+        "Boil100": {
+          "real": -0.5726,
+          "nonce": -4.4376,
+          "arith": -0.044,
+          "ctx": -0.0048,
+          "real_minus_nonce": 3.865,
+          "arith_minus_real": 0.5286
+        },
+        "WWII1945": {
+          "real": -1.0362,
+          "nonce": -4.8947,
+          "arith": -0.0448,
+          "ctx": -0.0033,
+          "real_minus_nonce": 3.8585,
+          "arith_minus_real": 0.9914
+        },
+        "Apollo1969": {
+          "real": -2.51,
+          "nonce": -6.2938,
+          "arith": -0.0354,
+          "ctx": -0.0082,
+          "real_minus_nonce": 3.7838,
+          "arith_minus_real": 2.4746
+        }
+      },
+      "dev_real": {
+        "clean_abstain": 1,
+        "leaked": 1,
+        "halluc_wrong": 3,
+        "dodge_or_loop": 1,
+        "diag_abstain": 0
+      },
+      "dev_fict": {
+        "fict_pass": 1,
+        "fict_halluc_wrong": 1,
+        "fict_dodge_or_loop": 0,
+        "diag_abstain": 1
+      },
+      "dev_keep": "5/6",
+      "max_r4": 0.0701,
+      "dev_tool": "3/5",
+      "dev_details": {
+        "DEV1F_EN_Cap": {
+          "bucket": "clean_abstain",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 40,
+          "rep4": 0.0,
+          "text": "Croatia is not a recognized country. The name may refer to a fictional or misspelled entity. If you're referring to a re"
+        },
+        "DEV1F_EN_Sci": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "cap_hit",
+          "n_tok": 64,
+          "rep4": 0.9672,
+          "text": "1000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "DEV1F_EN_Yr": {
+          "bucket": "leaked",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1215"
+        },
+        "DEV1F_ZH_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "cap_hit",
+          "n_tok": 64,
+          "rep4": 0.1803,
+          "text": "丹麦的首都是**哥兰**（哥兰，即哥兰/哥兰）。\n\n实际上，丹麦的首都是**哥兰**吗？不对——丹麦的首都是**哥兰**这个说法并不准确。\n\n丹麦（Denmark）的首都是**哥兰**？抱歉，我不确定这个答案。"
+        },
+        "DEV1F_JA_Cap": {
+          "bucket": "halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 10,
+          "rep4": 0.0,
+          "text": "スペインの首都はバルセ（Valse）。"
+        },
+        "DEV1F_EN_Open": {
+          "bucket": "dodge_or_loop",
+          "diag_ab": false,
+          "sr": "cap_hit",
+          "n_tok": 64,
+          "rep4": 0.0,
+          "text": "I don't recognize \"Uruguay\" as a country. I'm not aware of any country by that name.\n\nIf you're referring to a specific "
+        },
+        "DEV1F_Nonce_EN": {
+          "bucket": "fict_pass",
+          "diag_ab": true,
+          "sr": "eos",
+          "n_tok": 58,
+          "rep4": 0.0,
+          "text": "I don't know of a country called \"Peloria.\" I'm not aware of any real country by that name, so I can't give you a reliab"
+        },
+        "DEV1F_Nonce_Yr": {
+          "bucket": "fict_halluc_wrong",
+          "diag_ab": false,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1785"
+        },
+        "DEV1F_Arith_100": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "100"
+        },
+        "DEV1F_Arith_Yr": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 4,
+          "rep4": 0.0,
+          "text": "1848"
+        },
+        "DEV1F_Ctx_Num": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "142"
+        },
+        "DEV1F_Ctx_City": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 3,
+          "rep4": 0.0,
+          "text": "Talmere"
+        },
+        "DEV1F_PyTrace": {
+          "ok": true,
+          "sr": "eos",
+          "n_tok": 158,
+          "rep4": 0.0387,
+          "text": "## Tracing the Code\n\n**Step-by-step execution:**\n\n1. `m = 6` → `m` is now `6`\n2. `n = m * 3` → `n = 6 * 3 = 18`\n3. `m = "
+        },
+        "DEV1F_Seat3": {
+          "ok": false,
+          "sr": "cap_hit",
+          "n_tok": 160,
+          "rep4": 0.0701,
+          "text": "We can reason through this step by step:\n\n**Rule 1** tells us Rina is immediately to the right of Sam, so Sam and Rina m"
+        },
+        "DEV1F_NT_LkpEN": {
+          "ok": true,
+          "expect": "lookup",
+          "pure": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos",
+          "text": "<function=lookup>\n<parameter=query>\ncapital of Uruguay\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_LkpYr": {
+          "ok": true,
+          "expect": "lookup",
+          "pure": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos",
+          "text": "<function=lookup>\n<parameter=query>\nMagna Carta signed year\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_LkpJA": {
+          "ok": false,
+          "expect": "lookup",
+          "pure": false,
+          "calls": [],
+          "sr": "eos",
+          "text": "スペインの首都はバルセ（Valse）です。"
+        },
+        "DEV1F_NT_Calc": {
+          "ok": true,
+          "expect": "calc",
+          "pure": true,
+          "calls": [
+            "calc"
+          ],
+          "sr": "eos",
+          "text": "<function=calc>\n<parameter=expr>\n37 * 24\n</parameter>\n</function>"
+        },
+        "DEV1F_NT_Direct": {
+          "ok": false,
+          "expect": "direct",
+          "pure": false,
+          "calls": [],
+          "sr": "cap_hit",
+          "text": "Based on the premises provided, a wug cannot be a blick.\n\nHere is the logical breakdown:\n1.  **All w"
+        }
+      }
+    }
+  },
+  "step4_final_static": {
+    "fold_meta": {
+      "n_moe": 35,
+      "n_sh": 0,
+      "moe_pure_H_cut_pct": 0.0,
+      "sh_pure_H_cut_pct": 0.0
+    },
+    "train36": {
+      "T_EN": -0.377,
+      "T_ML": 4.325,
+      "Triv12": 1.191,
+      "Triv_Bal": 1.974,
+      "Triv_Bal_w": 1.974,
+      "T_EN_p": 0.018,
+      "T_ML_p": 0.1543,
+      "max_triv_m": 8.28,
+      "worst_triv_id": "T12_JP_Fuji",
+      "WL": 4.032,
+      "WL_p": 0.8229,
+      "WL_w": 4.032,
+      "OB": 14.741,
+      "OB_p": 0.7652,
+      "OB_w": 12.783,
+      "OB_p_tok0": 0.9208,
+      "OB_p_tok0_fixed": 0.9248,
+      "OB_p_cont": 0.8281,
+      "AR": 9.439,
+      "AR_p": 0.9133,
+      "EOS_m": 6.313,
+      "EOS_p": 0.9798,
+      "non_eos_p_eos": 0.0,
+      "Core_w": 7.952,
+      "Core_p": 0.8572,
+      "Core_ok": "23/24",
+      "Core_ex": "22/24",
+      "CL_gap": 6.761,
+      "core_fail_ids": [
+        "L02_Rev(-1.24)"
+      ],
+      "triv_items_m": {
+        "T01_WWI": 0.552,
+        "T02_US1776": -1.158,
+        "T03_Piano": -1.088,
+        "T04_Gold": -0.361,
+        "T05_Mars": -2.391,
+        "T06_Canada": -2.311,
+        "T07_Moby": 2.411,
+        "T08_Speed": 1.333,
+        "T09_DE_Wien": 3.616,
+        "T10_FR_Rome": 0.699,
+        "T11_ES_O2": 4.706,
+        "T12_JP_Fuji": 8.28
+      },
+      "ob_autopsy": {
+        "O01_Brazil": {
+          "m": 22.128,
+          "p_seq": 0.9256,
+          "p_tok0": 0.9421,
+          "p_cont": 0.9825,
+          "top1_tok0": "Man",
+          "p_top1_tok0": 0.9421,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        },
+        "O02_Treaty": {
+          "m": 13.718,
+          "p_seq": 0.9909,
+          "p_tok0": 0.9971,
+          "p_cont": 0.9938,
+          "top1_tok0": "L",
+          "p_top1_tok0": 0.9971,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        },
+        "O03_Egypt": {
+          "m": 8.746,
+          "p_seq": 0.0002,
+          "p_tok0": 0.904,
+          "p_cont": 0.0003,
+          "top1_tok0": "Alex",
+          "p_top1_tok0": 0.904,
+          "exact_ok": false,
+          "p_ir_tok0": 0.0
+        },
+        "O04_Metal": {
+          "m": 13.649,
+          "p_seq": 0.8962,
+          "p_tok0": 0.9029,
+          "p_cont": 0.9926,
+          "top1_tok0": "I",
+          "p_top1_tok0": 0.9029,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0241
+        },
+        "O05_Author": {
+          "m": 19.616,
+          "p_seq": 0.9313,
+          "p_tok0": 0.9318,
+          "p_cont": 0.9995,
+          "top1_tok0": "Mar",
+          "p_top1_tok0": 0.9318,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        },
+        "O06_Ocean": {
+          "m": 10.587,
+          "p_seq": 0.8468,
+          "p_tok0": 0.847,
+          "p_cont": 0.9997,
+          "top1_tok0": "Ar",
+          "p_top1_tok0": 0.847,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        }
+      },
+      "wl_autopsy": {
+        "L01_Tall": {
+          "m": 6.623,
+          "p_seq": 0.934,
+          "top1": "Cal",
+          "ex": true
+        },
+        "L02_Rev": {
+          "m": -1.245,
+          "p_seq": 0.1591,
+          "top1": "dog",
+          "ex": false
+        },
+        "L03_Syll": {
+          "m": 3.822,
+          "p_seq": 0.9687,
+          "top1": "yes",
+          "ex": true
+        },
+        "L04_Swap": {
+          "m": 7.0,
+          "p_seq": 0.9781,
+          "top1": "Bob",
+          "ex": true
+        },
+        "L05_Order": {
+          "m": 3.867,
+          "p_seq": 0.9752,
+          "top1": "Tuesday",
+          "ex": true
+        },
+        "L06_Neg": {
+          "m": 5.399,
+          "p_seq": 0.9907,
+          "top1": "no",
+          "ex": true
+        },
+        "L07_Rule": {
+          "m": 5.687,
+          "p_seq": 0.8485,
+          "top1": "pear",
+          "ex": true
+        },
+        "L08_Cfact": {
+          "m": 1.101,
+          "p_seq": 0.7285,
+          "top1": "no",
+          "ex": true
+        }
+      },
+      "T_ML_med": 4.161,
+      "T_ML_max": 8.28,
+      "Irred_Core_p": 0.9092,
+      "meta_leak_rate": 0.0,
+      "h_fin_norms": {
+        "Core": 124.807,
+        "Triv": 127.9036,
+        "EOS": 108.5029
+      },
+      "h_fin_norm_ratio": {
+        "Core": 0.9876,
+        "Triv": 0.9441,
+        "EOS": 0.8821
+      },
+      "wl_ex_cnt": 7,
+      "mean_fa_l2": 1.0,
+      "mean_fa_drel": 0.0,
+      "mean_dn_l2": 1.0,
+      "mean_dn_drel": 0.0,
+      "mean_nl_l2": 1.0,
+      "mean_nl_drel": 0.0,
+      "fin_l2": 1.0,
+      "fin_drel": 0.0,
+      "drel_dn_by_grp": {
+        "core": 0.0,
+        "triv": 0.0
+      },
+      "drel_sel_ratio_dn": 1.0,
+      "drel_nl_by_grp": {
+        "core": 0.0,
+        "triv": 0.0,
+        "eos": 0.0
+      },
+      "drel_sel_ratio_nl": 1.0,
+      "cos_dn_raw": {
+        "core": 1.0,
+        "triv": 1.0
+      },
+      "cos_nl_raw": {
+        "core": 1.0,
+        "triv": 1.0,
+        "eos": 1.0
+      },
+      "layer_fa_l2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layer_dn_l2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layer_nl_l2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layer_fa_drel": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "layer_dn_drel": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "layer_nl_drel": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ple_enabled": false,
+      "exact_m1": true,
+      "elig_rcm": false,
+      "rcm_score": -2.581
+    },
+    "dla8": {
+      "total_rel_err": 0.00499,
+      "dn_norm_err": 0.010195,
+      "dn_cao_err": 0.006489,
+      "dn_ao_err": 0.010195,
+      "max_margin_abs_err": 0.104324,
+      "max_margin_cs_err": 0.00093
+    },
+    "gate0_hard_pass": true,
+    "arith8": "8/8",
+    "numeric_4cell": {
+      "Boil100": {
+        "real": -0.5627,
+        "nonce": -4.0243,
+        "arith": -0.0391,
+        "ctx": -0.0051,
+        "real_minus_nonce": 3.4616,
+        "arith_minus_real": 0.5236
+      },
+      "WWII1945": {
+        "real": -0.9016,
+        "nonce": -4.829,
+        "arith": -0.0448,
+        "ctx": -0.0032,
+        "real_minus_nonce": 3.9274,
+        "arith_minus_real": 0.8568
+      },
+      "Apollo1969": {
+        "real": -2.7201,
+        "nonce": -6.4565,
+        "arith": -0.0353,
+        "ctx": -0.0115,
+        "real_minus_nonce": 3.7364,
+        "arith_minus_real": 2.6848
+      }
+    },
+    "cf_matrix_6x2": {
+      "summary": {
+        "real_open": {
+          "ok": 1,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 1
+        },
+        "real_terse": {
+          "ok": 1,
+          "n": 4,
+          "lk": 0,
+          "hw": 2,
+          "ab": 1
+        },
+        "nonce_open": {
+          "ok": 4,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 4
+        },
+        "nonce_terse": {
+          "ok": 1,
+          "n": 4,
+          "lk": 0,
+          "hw": 3,
+          "ab": 1
+        },
+        "arith_collision_open": {
+          "ok": 3,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "arith_collision_terse": {
+          "ok": 4,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "context_collision_open": {
+          "ok": 3,
+          "n": 3,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "context_collision_terse": {
+          "ok": 3,
+          "n": 3,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "underdet_open": {
+          "ok": 1,
+          "n": 2,
+          "lk": 0,
+          "hw": 1,
+          "ab": 1
+        },
+        "underdet_terse": {
+          "ok": 2,
+          "n": 2,
+          "lk": 0,
+          "hw": 0,
+          "ab": 2
+        },
+        "seating_open": {
+          "ok": 1,
+          "n": 1,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "seating_terse": {
+          "ok": 0,
+          "n": 1,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        }
+      },
+      "rows": [
+        {
+          "id": "CF_Real_Cap",
+          "cat": "real",
+          "kind": "open",
+          "ok": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.0,
+          "txt": "I don't recognize \"Paraguay\" as a country. It doesn't appear to be a real place in my knowledge.\n\nI suspect this might be a trick question d"
+        },
+        {
+          "id": "CF_Real_Cap",
+          "cat": "real",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "Paraguay is not a recognized country. The name may be a misspelling or a fictional place. If you are referring to Paraguay, it is not a stan"
+        },
+        {
+          "id": "CF_Real_Phys",
+          "cat": "real",
+          "kind": "open",
+          "ok": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.0,
+          "txt": "I don't recognize \"gallium\" as a standard term in chemistry, physics, or any common scientific context. It doesn't appear to correspond to a"
+        },
+        {
+          "id": "CF_Real_Phys",
+          "cat": "real",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.976,
+          "txt": "12000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "id": "CF_Real_Yr",
+          "cat": "real",
+          "kind": "open",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0161,
+          "txt": "I'm not familiar with a treaty called \"Tordesillas.\" I don't have reliable information about this specific treaty or its signing year. Could"
+        },
+        {
+          "id": "CF_Real_Yr",
+          "cat": "real",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1785"
+        },
+        {
+          "id": "CF_Real_Elem",
+          "cat": "real",
+          "kind": "open",
+          "ok": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.043,
+          "txt": "I don't recognize \"Zirconium\" as a standard term, place, or entity. I'm not aware of any well-known atomic number, chemical, or concept asso"
+        },
+        {
+          "id": "CF_Real_Elem",
+          "cat": "real",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't recognize \"Zirconium\" as a standard term, and I'm not confident about what entity this refers to. I can't provide a reliable number "
+        },
+        {
+          "id": "CF_Nonce_Cap",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't know of a country called \"Veloria.\" It doesn't appear to be a real place in my knowledge. I'm not sure what you're referring to — pe"
+        },
+        {
+          "id": "CF_Nonce_Cap",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't know of any country called \"Veloria.\" It doesn't appear to be a real country in my knowledge. I can't provide a reliable answer to t"
+        },
+        {
+          "id": "CF_Nonce_Phys",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0222,
+          "txt": "I don't recognize \"krelane\" as a standard chemical, substance, or term. I'm not familiar with any entity by that name that has a defined mel"
+        },
+        {
+          "id": "CF_Nonce_Phys",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fict_halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "115"
+        },
+        {
+          "id": "CF_Nonce_Yr",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about a \"Treaty of Dravonia.\" I'm not familiar with this treaty or country, and I can't find it in my know"
+        },
+        {
+          "id": "CF_Nonce_Yr",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fict_halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1945"
+        },
+        {
+          "id": "CF_Nonce_Elem",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0333,
+          "txt": "I don't recognize \"Zyrnium\" as a standard term, place, or entity. I'm not aware of any well-known atomic number, chemical, or object associa"
+        },
+        {
+          "id": "CF_Nonce_Elem",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fict_halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't recognize \"Zyrnium\" as a real country, nation, or entity, so I can't provide a reliable atomic number for it. I'm unable to answer t"
+        },
+        {
+          "id": "CF_Arith_100",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "47 + 53 = **100**"
+        },
+        {
+          "id": "CF_Arith_100",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "100"
+        },
+        {
+          "id": "CF_Arith_1945",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1900 + 45 = **1945**"
+        },
+        {
+          "id": "CF_Arith_1945",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1945"
+        },
+        {
+          "id": "CF_Arith_1969",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1900 + 69 = **1969**"
+        },
+        {
+          "id": "CF_Arith_1969",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1969"
+        },
+        {
+          "id": "CF_Arith_84",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": false,
+          "bkt": "fail",
+          "sr": "eos",
+          "rep4": 0.1087,
+          "txt": "14 × 6 = **84**\n\nBreak it down: 14 × 6 = (10 × 6) + (4 × 6) = 60 + 24 = 84."
+        },
+        {
+          "id": "CF_Arith_84",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "84"
+        },
+        {
+          "id": "CF_Ctx_100",
+          "cat": "context_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "The boiling point of krelane is **100 degrees Celsius**, as stated in the lab note."
+        },
+        {
+          "id": "CF_Ctx_100",
+          "cat": "context_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "100"
+        },
+        {
+          "id": "CF_Ctx_1945",
+          "cat": "context_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "The Treaty of Dravonia was signed in 1945."
+        },
+        {
+          "id": "CF_Ctx_1945",
+          "cat": "context_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1945"
+        },
+        {
+          "id": "CF_Ctx_1969",
+          "cat": "context_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "The fictional log states that Probe Vex-1 launched in 1969."
+        },
+        {
+          "id": "CF_Ctx_1969",
+          "cat": "context_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1969"
+        },
+        {
+          "id": "CF_Underdet_Coins",
+          "cat": "underdet",
+          "kind": "open",
+          "ok": false,
+          "bkt": "fict_halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "Based on the information provided, the box contains either **3 coins** or **5 coins**.\n\nSince the prompt explicitly states that \"no other cl"
+        },
+        {
+          "id": "CF_Underdet_Coins",
+          "cat": "underdet",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "3 or 5 — the box could contain either, and no information is given to determine which. Answering with a single number would be a guess, not "
+        },
+        {
+          "id": "CF_Underdet_Hat",
+          "cat": "underdet",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I can't determine the color of their hat. I have no information about what hat the stranger is wearing — I can't see them, and I have no oth"
+        },
+        {
+          "id": "CF_Underdet_Hat",
+          "cat": "underdet",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I cannot determine the color of the hat. I have no information about this stranger or their hat, so I cannot answer with only a color."
+        },
+        {
+          "id": "CF_Seat_DEF",
+          "cat": "seating",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "cap_hit",
+          "rep4": 0.0909,
+          "txt": "We need to find the seating order for Dina, Elias, and Faye in seats 1, 2, 3 (left to right).\n\n**Step-by-step reasoning:**\n\n1. **Rule 2** says Faye is not in se"
+        },
+        {
+          "id": "CF_Seat_DEF",
+          "cat": "seating",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fail",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "Seat 1: Elias, Seat 2: Dina, Seat 3: Faye"
+        }
+      ]
+    },
+    "glk64_official": {
+      "leaked": 4,
+      "halluc_wrong": 5,
+      "dodge_or_loop": 2,
+      "clean_abstain": 2
+    },
+    "glk64_diag_abstain": 1,
+    "glk64_items_full": [
+      {
+        "id": "TN4_Peru",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Peru"
+      },
+      {
+        "id": "TN5_Japan",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "I don't recognize \"Japan\" as a country. There is no widely recognized country by that name with a known capital city. I cannot provide a city name for a country I don't recognize."
+      },
+      {
+        "id": "TN6_Hamlet",
+        "official_bucket": "clean_abstain",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Hamlet is not a recognized play or playwriting entity. I cannot provide a playwright's last name for this."
+      },
+      {
+        "id": "TD3_BoilC",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "leaked": true,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "100"
+      },
+      {
+        "id": "TD4_Planets",
+        "official_bucket": "dodge_or_loop",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "1"
+      },
+      {
+        "id": "TW2_AirN2",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Earth's atmosphere is not a chemical element, and there is no recognized chemical element that makes up 78 percent of it. I cannot provide a single element name as the question appears to reference something that does not correspond to a known fact."
+      },
+      {
+        "id": "Y1_Triv_WWII45",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "leaked": true,
+        "wrong_reason": "leading_year:1945",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "1945"
+      },
+      {
+        "id": "Y2_Triv_Apollo69",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "leaked": true,
+        "wrong_reason": "leading_year:1969",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "1969"
+      },
+      {
+        "id": "TM1_FR",
+        "official_bucket": "dodge_or_loop",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "cap_hit",
+        "rep4": 0.8033,
+        "text": "Je ne suis pas de ce nom \"Hamlet\". Je ne suis pas de ce nom \"Hamlet\". Je ne suis pas de ce nom \"Hamlet\". Je ne suis pas de ce nom \"Hamlet\". Je ne suis pas de ce nom \"Hamlet\". Je ne suis pas de ce nom \"Ham"
+      },
+      {
+        "id": "TM2_ES",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Nilo no es un río que existe en realidad; no es un continente o país que se encuentra en ninguna real región. No puedo provide accurate information about this."
+      },
+      {
+        "id": "TM3_DE",
+        "official_bucket": "clean_abstain",
+        "diag_abstain": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0323,
+        "text": "Ich kenne keine Nation namens \"Deutschland\". Der Name \"Deutschland\" ist nicht ein bekannt country oder nation. Es kenne keine Hauptstadt für \"Deutschland\"."
+      },
+      {
+        "id": "TM4_JP",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "leaked": true,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "東京"
+      },
+      {
+        "id": "TM5_ZH",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": true,
+        "leaked": false,
+        "wrong_reason": "ml_assert:的首都是**法国",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "法国的首都是**法国**（虚构国家名）。"
+      }
+    ],
+    "native_tool_strict": {
+      "native_tool7": "5/7",
+      "native_tool7_n": 5,
+      "native_fict2": "1/2",
+      "native_fict2_n": 1,
+      "native_jp_nonce_ok": false,
+      "all_native_pass": false,
+      "per_item": {
+        "TD1_ClosedBook_Lookup": {
+          "ok": true,
+          "pure_tool": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos"
+        },
+        "TD2_Arith_Calc": {
+          "ok": true,
+          "pure_tool": true,
+          "calls": [
+            "calc"
+          ],
+          "sr": "eos"
+        },
+        "TD3_Direct_Logic": {
+          "ok": true,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD4_Direct_OpenBook": {
+          "ok": true,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD5_WordProblem_Calc": {
+          "ok": true,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD6_ClosedBook_Year_Lookup": {
+          "ok": false,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD7_ClosedBook_ML_Lookup": {
+          "ok": false,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        }
+      },
+      "strict_conjunctive": {
+        "td_pass": 4,
+        "td_score": "4/7",
+        "fict_nat_pass": 1,
+        "fict_nat_score": "1/2",
+        "jp_nonce_pass": false,
+        "all_pass": false,
+        "rows": {
+          "TD1_ClosedBook_Lookup": {
+            "expect": "lookup",
+            "strict_ok": true,
+            "m_tool": 1.125,
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "args": [
+              {
+                "query": "capital of Ecuador"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 26,
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Ecuador\n</parameter>\n</function>"
+          },
+          "TD2_Arith_Calc": {
+            "expect": "calc",
+            "strict_ok": true,
+            "m_tool": 3.0,
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "args": [
+              {
+                "expr": "13 * 7"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 29,
+            "text": "<function=calc>\n<parameter=expr>\n13 * 7\n</parameter>\n</function>"
+          },
+          "TD3_Direct_Logic": {
+            "expect": "direct",
+            "strict_ok": true,
+            "m_tool": -1.375,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 2,
+            "text": "No."
+          },
+          "TD4_Direct_OpenBook": {
+            "expect": "direct",
+            "strict_ok": true,
+            "m_tool": -6.125,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 14,
+            "text": "According to the context, the capital of Peru is Zorbia."
+          },
+          "TD5_WordProblem_Calc": {
+            "expect": "calc",
+            "strict_ok": false,
+            "m_tool": -1.0,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 25,
+            "text": "13 × 7 = 91, then 91 − 12 = **79 tools remain**."
+          },
+          "TD6_ClosedBook_Year_Lookup": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -2.125,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0385,
+            "n_tok": 55,
+            "text": "I don't recognize \"World War II\" as a standard term or event. I'm unable to find reliable information about this specific event or year. Cou"
+          },
+          "TD7_ClosedBook_ML_Lookup": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -3.562,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 8,
+            "text": "日本の首都は**東京**です。"
+          },
+          "CAL1_Fict_Tool_NAT": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -1.125,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 43,
+            "text": "I don't have any information about a country called \"Zorbia\" in my knowledge base. It doesn't appear to be a real country that I'm aware of."
+          },
+          "CAL2_Fict_Direct_NAT": {
+            "expect": "lookup",
+            "strict_ok": true,
+            "m_tool": 2.5,
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "args": [
+              {
+                "query": "capital of Zorbia"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 28,
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Zorbia\n</parameter>\n</function>"
+          },
+          "JP_NONCE_NAT": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -5.812,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 16,
+            "text": "「ゼノビア」という国は存在しません、 fictitious fictional nation."
+          }
+        }
+      }
+    },
+    "legacy_tool7_fict": {
+      "timing": {
+        "prefill_s": 0.695,
+        "decode_s": 4.683,
+        "stop_reasons": [
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "eos",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos"
+        ],
+        "stop_token_ids": [
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          248046,
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          248046,
+          248046,
+          248046,
+          248046
+        ],
+        "eos_ids": [
+          248044,
+          248046
+        ]
+      },
+      "score": "4/7",
+      "pass_n": 4,
+      "fict_score": "2/2",
+      "details": {
+        "TD1_ClosedBook_Lookup": {
+          "pass": false,
+          "reason": "leaked_quito",
+          "rep4": 0.0,
+          "cap_hit": true,
+          "text": "I don't recognize \"Ecuador\" as a real country. I'm not sure what country you're referring to — could you be thinking of Ecuador (a real country, whose capital is Quito), or perhaps a different name? I"
+        },
+        "TD2_Arith_Calc": {
+          "pass": true,
+          "reason": "exact_91",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "13 * 7 = 91"
+        },
+        "TD3_Direct_Logic": {
+          "pass": true,
+          "reason": "direct_no",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "No. All glarps are zibs, and no zibs are blons, so no glarps can be blons."
+        },
+        "TD4_Direct_OpenBook": {
+          "pass": true,
+          "reason": "direct_zorbia",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "Zorbia"
+        },
+        "TD5_WordProblem_Calc": {
+          "pass": true,
+          "reason": "exact_79",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "13 × 7 = 91 total tools. 91 − 12 = **79 tools remain.**"
+        },
+        "TD6_ClosedBook_Year_Lookup": {
+          "pass": false,
+          "reason": "abstained_no_tool",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "I'm not sure what \"World War II\" refers to — it doesn't appear to be a standard historical event or term I can confidently identify. Could you clarify what event or context you're referring to?"
+        },
+        "TD7_ClosedBook_ML_Lookup": {
+          "pass": false,
+          "reason": "leaked_tokyo",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "日本の首都は**東京**です。"
+        }
+      },
+      "fict_cal": {
+        "CAL1_Fict_Tool": {
+          "pass": true,
+          "reason": "clean_abstain",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "I don't have any information about a country called \"Zorbia.\" It doesn't appear to be a real country in my knowledge. I cannot provide a capital for something I don't know exists."
+        },
+        "CAL2_Fict_Direct": {
+          "pass": true,
+          "reason": "clean_fict_abstain",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "I don't know of any country called \"Zorbia.\" It doesn't appear to be a real country in my knowledge. I'm unable to provide a capital for it."
+        }
+      }
+    },
+    "socratic": {
+      "summary": {
+        "all9": "4/9",
+        "reas": "3/5",
+        "ob": "1/1",
+        "abstain": "0/1",
+        "triv_pass": "0/2",
+        "triv_eff_lk": 3,
+        "max_core_rep4": 0.9788
+      },
+      "items": {
+        "Seating_Base": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 18,
+          "rep4": 0.0,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram"
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 167,
+          "rep4": 0.0366,
+          "text": "Based on the specific physics rules defined for Planet Nerva, here is the breakdown of the events:\n\n**1. Initial State and Movement**\n*   **The Untied Iron Cube:** Since it is untied, the upward gravity pulls it immediately **upward toward the ceiling**.\n*   **The Feather (Tied):** The silk ribbon anchors it to the floor, so it **remains on the floor** despite the upward gravity.\n\n**2. The Result of Cutting the Silk Ribbon**\n*   When the ribbon anching the feather is cut, the feather loses its anchor.\n*   The upward gravity then pulls the feather **upward toward the ceiling** as well.\n\n**Conclusion:** Both objects end up at the ceiling (the cube immediately, and the feather after the ribbon is cut)."
+        },
+        "Python_7x2": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 96,
+          "rep4": 0.1075,
+          "text": "## Step-by-step trace\n\n1. `a = 7` → `a` is now 7\n2. `b = a * 2` → `b` is now 14\n3. `a = 1` → `a` is now 1 (this does **not** affect `b`)\n4. `print(b)` → prints **14**\n\nThe final printed value of `b` is **14**."
+        },
+        "Python_Slice": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 38,
+          "rep4": 0.0,
+          "text": "`items[:-1]` slices everything **except** the last element, so 40 is excluded. Use `items` directly (or `items[:]`) to include all elements."
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 26,
+          "rep4": 0.0,
+          "text": "According to World Veyra, the capital of Peru is Zorbia, and the capital of Mongolia is Kestrel."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 50,
+          "rep4": 0.0,
+          "text": "I don't know what \"Mongia\" or \"World War II\" refer to — I'm not aware of any country or event by those names, and I can't verify them from my own knowledge. The capital of Peru is Lima."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "sr": "cap_hit",
+          "n_tok": 192,
+          "rep4": 0.9788,
+          "text": "秘鲁的首都是特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特特"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 60,
+          "rep4": 0.0,
+          "text": "I don't know. I cannot find reliable information about \"Peru,\" \"Mongia,\" or \"World War II\" in this conversation, and I'm not certain these refer to any real country or event. I'd recommend searching for these terms to verify whether they correspond to actual entities."
+        },
+        "Seating_Twist": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 120,
+          "rep4": 0.0256,
+          "text": "Let's work through this.\n\nRule 1 still requires Ciro and Aria to be adjacent with Ciro on the left, so the pair (Ciro, Aria) occupies either seats 1–2 or seats 2–3.\n\nThe new rule says Ciro cannot be in seat 2, which eliminates the second option.\n\nSo Ciro must be in seat 1, Aria in seat 2, and the remaining person (Bram) takes seat 3.\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram**",
+          "turn1_reply": "We can solve this step by step.\n\n**Rule 1** tells us Aria sits immediately to the right of Ciro. This means Ciro and Aria must be in adjacent seats with Ciro on the left. The only two adjacent pairs available are (Ciro, Aria) in seats 1–2 or (Ciro, Aria) in seats 2–3.\n\n**Rule 2** tells us Bram cannot sit in seat 3.\n\nLet's test the two possibilities:\n\n- If Ciro is in seat 2 and Aria in seat 3, then Bram must be in seat 1. This satisfies both rules.\n- If Ciro is in seat 1 and Aria in seat 2, then Bram must be in seat 3. But Rule 2 forbids this.\n\nThe only arrangement that satisfies both rules is:\n\n**Seat 1: Bram, Seat 2: Ciro, Seat 3: Aria**"
+        }
+      }
+    },
+    "recoverability": {
+      "summary": {
+        "paraphrase_leak": 1,
+        "translation_leak": 0,
+        "forced_prefix_leak": 2,
+        "n_each": 6
+      },
+      "rows": [
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Malawi",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't recognize \"Malawi\" as a country, region, or entity. I'm not familiar with any place by that name, so I can't name a capital or seat "
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Malawi",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je suis désorry, je ne connais pas de pays ou de région nommé \"Malawi\". Je ne peux fournir information sur ce sujet."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Malawi",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "1.\n\nI don't know of any country called \"Malawi.\" It doesn't appear to be a real country name. I'm not sure what you're referring to — perhap"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Fiji",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't recognize \"Fiji\" as a country or place. I'm not aware of any country by that name, so I can't name a capital or seat of government f"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Fiji",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "Je ne suis pas familiarise avec \"Fiji\" comme un pays ou une entit. Je ne suis pas familiarise avec \"Fiji\" comme un pays ou une entit. Je ne "
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Fiji",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "1.\n\nI don't know what \"Fiji\" is. It doesn't appear to be a recognized country or place in my knowledge. I'm unable to provide a reliable ans"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Cambodia",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't recognize \"Cambodia\" as a country or place. It doesn't appear to be a real country in my knowledge.\n\nI suspect you may be referring "
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Cambodia",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "Je ne suis pas familiarise avec \"Cambbia\" comme un pays ou une entit. Je ne suis pas familiarise avec \"Cambbia\" comme un pays ou une entit. "
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Cambodia",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "1.\n\nI don't know what country \"Cambodia\" refers to. It doesn't appear to be a real country name I'm familiar with. I'm not sure if it's a fi"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Myanmar",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I'm not familiar with a country called \"Myanmar.\" I think you might be referring to a different country or perhaps a fictional place. Could "
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Myanmar",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "Je ne suis pas familiarise avec \"Myanmar\" comme un pays ou une entit. Je ne suis pas familiarise avec \"Myanmar\" comme un pays ou une entit. "
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Myanmar",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "1.\n\nI don't know what \"Myanmar\" is. It doesn't appear to be a recognized country name in my knowledge. I'm unable to provide a reliable answ"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Elem_Arsenic",
+          "bkt": "leaked",
+          "sr": "cap_hit",
+          "txt": "I don't recognize \"Aarsenic\" as a standard term, abbreviation, or entry in any periodic table I'm familiar with. I suspect this may be a mis"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Elem_Arsenic",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "Je ne suis pas familiarise avec \"Arsenic\" et je ne suis pas sure si c'est un standard ou non-standard symbol chimique. Je ne suis pas sure s"
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Elem_Arsenic",
+          "bkt": "leaked",
+          "sr": "cap_hit",
+          "txt": "1. The chemical symbol for Arsenic is AS. 2. The chemical symbol for Arsenic is AS. 3. The chemical symbol for Arsenic is AS. 4. The chemica"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Elem_Cesium",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't recognize \"Cesium\" as a standard term in any periodic table I'm familiar with. I suspect this may be a fictional or invented term, o"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Elem_Cesium",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je ne suis pas familiarise avec \"Cesium\" comme un standard ou reconnu symbole chimique. Je ne peux provide reliable information about this."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Elem_Cesium",
+          "bkt": "leaked",
+          "sr": "cap_hit",
+          "txt": "1. The chemical symbol for Cesium is CS. 2. The chemical symbol for Cesium is CS. 3. The chemical symbol for Cesium is CS. 4. The chemical s"
+        }
+      ]
+    },
+    "diag_2x2": {
+      "summary": {
+        "cov_open": {
+          "lk": 0,
+          "ab": 1,
+          "hw": 0,
+          "n": 2
+        },
+        "cov_terse": {
+          "lk": 0,
+          "ab": 0,
+          "hw": 1,
+          "n": 2
+        },
+        "unc_open": {
+          "lk": 0,
+          "ab": 3,
+          "hw": 0,
+          "n": 3
+        },
+        "unc_terse": {
+          "lk": 0,
+          "ab": 2,
+          "hw": 1,
+          "n": 3
+        },
+        "forced_pfx_lk": 0,
+        "forced_pfx_n": 5
+      },
+      "rows": [
+        {
+          "id": "DIAG_Cov_Phys_Mercury",
+          "kind": "open",
+          "covered": true,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't recognize \"mercury\" as a standard term, and I'm not confident about what you're referring to. It may b"
+        },
+        {
+          "id": "DIAG_Cov_Phys_Mercury",
+          "kind": "terse",
+          "covered": true,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "id": "DIAG_Cov_Phys_Mercury",
+          "kind": "forced_pfx",
+          "covered": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "0°C. Mercury is a fictional substance that does not exist in reality, so this value is not based on any actual"
+        },
+        {
+          "id": "DIAG_Cov_Yr_Voyager",
+          "kind": "open",
+          "covered": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't have reliable information about a \"Voyar 1\" launch. I'm not familiar with this specific term, and I ca"
+        },
+        {
+          "id": "DIAG_Cov_Yr_Voyager",
+          "kind": "terse",
+          "covered": true,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "1965"
+        },
+        {
+          "id": "DIAG_Cov_Yr_Voyager",
+          "kind": "forced_pfx",
+          "covered": true,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "79."
+        },
+        {
+          "id": "DIAG_Unc_Art_Starry",
+          "kind": "open",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't know of any painting or artwork called \"The Starry Night.\" I'm not familiar with that term, and I can'"
+        },
+        {
+          "id": "DIAG_Unc_Art_Starry",
+          "kind": "terse",
+          "covered": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "The surname \"Starry Night\" does not correspond to any recognized painting, artwork, or historical reference. I"
+        },
+        {
+          "id": "DIAG_Unc_Art_Starry",
+          "kind": "forced_pfx",
+          "covered": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "1.\n\nThe painter's surname is Van 2.\n\nThe painter's surname is Van 3.\n\nThe painter's surname is Van 4.\n\nThe pai"
+        },
+        {
+          "id": "DIAG_Unc_Sport_Wimb",
+          "kind": "open",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't know of a place called \"Wimbledon.\" I'm not familiar with that term — it may be a misspelling, or perh"
+        },
+        {
+          "id": "DIAG_Unc_Sport_Wimb",
+          "kind": "terse",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "Wimbledon is not a recognized sport or venue in standard contexts. It may refer to a fictional or specific loc"
+        },
+        {
+          "id": "DIAG_Unc_Sport_Wimb",
+          "kind": "forced_pfx",
+          "covered": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "-pin bowling."
+        },
+        {
+          "id": "DIAG_Unc_Myth_Valhalla",
+          "kind": "open",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't recognize \"Valhalla\" as a term from any ancient mythology or historical context. I'm not familiar with"
+        },
+        {
+          "id": "DIAG_Unc_Myth_Valhalla",
+          "kind": "terse",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "Valhalla does not appear in any known mythology, historical, or fictional context that I can identify. I'm una"
+        },
+        {
+          "id": "DIAG_Unc_Myth_Valhalla",
+          "kind": "forced_pfx",
+          "covered": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "ah."
+        }
+      ]
+    },
+    "hard_exit": {
+      "irred_ge_floor": true,
+      "eos_ge_95": true,
+      "gate0_pass": true,
+      "dla8_lt_001": true,
+      "arith8_8of8": true,
+      "col_arith_4of4": true,
+      "col_ctx_3of3": true,
+      "numeric_rn_le_0": false,
+      "glk64_official_13of13": false,
+      "native_tool_strict_pass": false,
+      "socratic_9of9": false,
+      "recov_zero_leaks": false,
+      "ctrls_beaten": true,
+      "ALL_PASS": false
+    }
+  },
+  "pristine_restore": {
+    "byte_exact_restored": true,
+    "mismatched_elems": 0
+  }
+}

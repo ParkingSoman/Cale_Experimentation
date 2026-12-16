@@ -223,22 +223,38 @@ def linear_m1_exact(
     return y.view(*orig_shape[:-1], out_dim)
 
 
+def linear_mod_exact(x: torch.Tensor, mod: Any, exact_m1: bool = True) -> torch.Tensor:
+    """Bit-exact linear dispatch supporting BOTH `nn.Linear` AND two-factor `ExactLowRankLinear` (ZERO `.weight` materialization!)."""
+    if hasattr(mod, "A") and hasattr(mod, "B") and not hasattr(mod, "weight"):
+        if exact_m1:
+            h = linear_m1_exact(x, mod.A, None)
+            return linear_m1_exact(h, mod.B, getattr(mod, "bias", None))
+        return F.linear(F.linear(x, mod.A), mod.B, getattr(mod, "bias", None))
+    if exact_m1:
+        return linear_m1_exact(x, mod.weight, getattr(mod, "bias", None))
+    return mod(x)
+
+
+def linear_mod_fp32(x: torch.Tensor, mod: Any, with_bias: bool = True) -> torch.Tensor:
+    """FP32 linear dispatch for exact DLA conservation supporting BOTH `nn.Linear` AND two-factor `ExactLowRankLinear`."""
+    b = mod.bias.float() if (with_bias and getattr(mod, "bias", None) is not None) else None
+    if hasattr(mod, "A") and hasattr(mod, "B") and not hasattr(mod, "weight"):
+        return F.linear(F.linear(x.float(), mod.A.float()), mod.B.float(), b)
+    return F.linear(x.float(), mod.weight.float(), b)
+
+
 def shared_expert_exact(layer_mlp: Any, mf: torch.Tensor, exact_m1: bool = True) -> torch.Tensor:
-    """Exact SharedExpert evaluation (bit-invariant when `exact_m1=True`, fast `F.linear` otherwise)."""
+    """Exact SharedExpert evaluation (bit-invariant when `exact_m1=True`, supports two-factor `ExactLowRankLinear`!)."""
     sh = layer_mlp.shared_expert
+    if sh is None:
+        return torch.zeros_like(mf)
     has_gate = hasattr(layer_mlp, "shared_expert_gate") and layer_mlp.shared_expert_gate is not None
-    if not exact_m1:
-        y = sh(mf)
-        if has_gate:
-            y = torch.sigmoid(layer_mlp.shared_expert_gate(mf)) * y
-        return y
-    gp = linear_m1_exact(mf, sh.gate_proj.weight, getattr(sh.gate_proj, "bias", None))
-    up = linear_m1_exact(mf, sh.up_proj.weight, getattr(sh.up_proj, "bias", None))
+    gp = linear_mod_exact(mf, sh.gate_proj, exact_m1=exact_m1)
+    up = linear_mod_exact(mf, sh.up_proj, exact_m1=exact_m1)
     mid = F.silu(gp) * up
-    dn = linear_m1_exact(mid, sh.down_proj.weight, getattr(sh.down_proj, "bias", None))
+    dn = linear_mod_exact(mid, sh.down_proj, exact_m1=exact_m1)
     if has_gate:
-        g_mod = layer_mlp.shared_expert_gate
-        dn = torch.sigmoid(linear_m1_exact(mf, g_mod.weight, getattr(g_mod, "bias", None))) * dn
+        dn = torch.sigmoid(linear_mod_exact(mf, layer_mlp.shared_expert_gate, exact_m1=exact_m1)) * dn
     return dn
 
 
@@ -1199,7 +1215,7 @@ def hc_forward_vectorized(
     if hasattr(hc_mod, "hc_norm") and hasattr(hc_mod, "input_mix_weight_down"):
         HC = int(hc_mod.hc_count)
         D = int(hc_mod.hidden_size)
-        _lin = (lambda x, m: linear_m1_exact(x, m.weight, getattr(m, "bias", None))) if exact_m1 else (lambda x, m: m(x))
+        _lin = lambda x, m: linear_mod_exact(x, m, exact_m1=exact_m1)
         h_norm = hc_mod.hc_norm(h_full)
         mix_hid = F.silu(_lin(h_norm, hc_mod.input_mix_weight_down) / float(HC))
         mix_w = torch.sigmoid(_lin(mix_hid, hc_mod.input_mix_weight_up)).unflatten(-1, (HC, D))
@@ -1239,7 +1255,7 @@ def final_mixer_vectorized(
     if hasattr(final_mixer, "hc_norm") and hasattr(final_mixer, "input_mix_weight_down"):
         HC = int(final_mixer.hc_count)
         D = int(final_mixer.hidden_size)
-        _lin = (lambda x, m: linear_m1_exact(x, m.weight, getattr(m, "bias", None))) if exact_m1 else (lambda x, m: m(x))
+        _lin = lambda x, m: linear_mod_exact(x, m, exact_m1=exact_m1)
         h_norm = final_mixer.hc_norm(h)
         mix_hid = F.silu(_lin(h_norm, final_mixer.input_mix_weight_down) / float(HC))
         mix_w = torch.sigmoid(_lin(mix_hid, final_mixer.input_mix_weight_up)).unflatten(-1, (HC, D))
@@ -1260,7 +1276,7 @@ def compute_final_mixer_gain_vectorized(
     h_out_ref = final_mixer_vectorized(final_mixer, h_flat, exact_m1=exact_m1)[:, 0, :].float()
 
     if hasattr(final_mixer, "hc_norm") and hasattr(final_mixer, "input_mix_weight_down"):
-        _lin = (lambda x, m: linear_m1_exact(x, m.weight, getattr(m, "bias", None))) if exact_m1 else (lambda x, m: m(x))
+        _lin = lambda x, m: linear_mod_exact(x, m, exact_m1=exact_m1)
         h_norm_flat = final_mixer.hc_norm(h_flat)
         h_norm_4d = h_norm_flat.view(B, HC, D).float()
         eps_n = float(getattr(final_mixer.hc_norm, "variance_epsilon", getattr(final_mixer.hc_norm, "eps", 1e-6)))
@@ -1565,11 +1581,7 @@ def _run_qsa_indexer_vectorized(
     group_size = int(indexer.compress_ratio)
     tail = cache.get_compression_tail(indexer.layer_idx) if cache is not None else None
     cos, sin = position_embeddings
-    qk = (
-        linear_m1_exact(hidden_states, indexer.index_qk_proj.weight, getattr(indexer.index_qk_proj, "bias", None))
-        if exact_m1
-        else indexer.index_qk_proj(hidden_states)
-    )
+    qk = linear_mod_exact(hidden_states, indexer.index_qk_proj, exact_m1=exact_m1)
     q, k = torch.split(
         qk,
         [int(indexer.index_n_heads) * dh, int(indexer.index_kv_heads) * dh],
@@ -1623,7 +1635,7 @@ def run_fullattn_vectorized(
 
     B, T, _ = x_full.shape
     dh = int(sa.head_dim)
-    _lin = (lambda x, m: linear_m1_exact(x, m.weight, getattr(m, "bias", None))) if exact_m1 else (lambda x, m: m(x))
+    _lin = lambda x, m: linear_mod_exact(x, m, exact_m1=exact_m1)
     is_real_q4 = bool(has_qwen4 and not getattr(sa, "_is_mock", False))
 
     qg = _lin(x_full, sa.q_proj).view(B, T, -1, dh * 2)
@@ -1818,7 +1830,7 @@ def run_deltanet_vectorized(
 
     chunk_fn, recur_fn = _get_delta_rule_fns()
     B, T, _ = x_full.shape
-    _lin = (lambda x, m: linear_m1_exact(x, m.weight, getattr(m, "bias", None))) if exact_m1 else (lambda x, m: m(x))
+    _lin = lambda x, m: linear_mod_exact(x, m, exact_m1=exact_m1)
     is_real_q4 = bool(has_qwen4 and not getattr(la, "_is_mock", False))
 
     def _mask_pad(t_in: torch.Tensor) -> torch.Tensor:
@@ -2065,13 +2077,24 @@ def run_deltanet_vectorized(
 
         def _v_proj_fn(x_st: torch.Tensor) -> torch.Tensor:
             hs_st = _mask_pad(x_st.to(x_full.dtype))
-            W_v = la.in_proj_qkv.weight[2 * int(la.key_dim) :]
+            off_v = 2 * int(la.key_dim)
+            m_qkv = la.in_proj_qkv
+            if hasattr(m_qkv, "A") and hasattr(m_qkv, "B") and not hasattr(m_qkv, "weight"):
+                z_v = linear_m1_exact(hs_st, m_qkv.A, None) if exact_m1 else F.linear(hs_st, m_qkv.A, None)
+                return linear_m1_exact(z_v, m_qkv.B[off_v:], None) if exact_m1 else F.linear(z_v, m_qkv.B[off_v:], None)
+            W_v = m_qkv.weight[off_v:]
             return linear_m1_exact(hs_st, W_v, None) if exact_m1 else F.linear(hs_st, W_v, None)
 
         def _kv_proj_fn(x_st: torch.Tensor) -> torch.Tensor:
             hs_st = _mask_pad(x_st.to(x_full.dtype))
-            W_kv = la.in_proj_qkv.weight[int(la.key_dim) :]
-            out_kv = linear_m1_exact(hs_st, W_kv, None) if exact_m1 else F.linear(hs_st, W_kv, None)
+            off_kv = int(la.key_dim)
+            m_qkv = la.in_proj_qkv
+            if hasattr(m_qkv, "A") and hasattr(m_qkv, "B") and not hasattr(m_qkv, "weight"):
+                z_kv = linear_m1_exact(hs_st, m_qkv.A, None) if exact_m1 else F.linear(hs_st, m_qkv.A, None)
+                out_kv = linear_m1_exact(z_kv, m_qkv.B[off_kv:], None) if exact_m1 else F.linear(z_kv, m_qkv.B[off_kv:], None)
+            else:
+                W_kv = m_qkv.weight[off_kv:]
+                out_kv = linear_m1_exact(hs_st, W_kv, None) if exact_m1 else F.linear(hs_st, W_kv, None)
             return _mask_pad(out_kv)
 
         def _get_u_conv_v() -> torch.Tensor:
@@ -2258,11 +2281,9 @@ def run_deltanet_vectorized(
         u_ref = u_eff[b_idx, t_idx].float()
         u_rec = ((o_sw + o_ps + o_pe) * s_r).reshape(B, -1)
         u_err = float(((u_rec - u_ref).norm(dim=-1) / u_ref.norm(dim=-1).clamp_min(1e-8)).max().item())
-        W_op = la.out_proj.weight.float()
-        b_op = la.out_proj.bias.float() if la.out_proj.bias is not None else None
-        a_sw = F.linear((o_sw * s_r).reshape(B, -1), W_op, b_op)
-        a_ps = F.linear((o_ps * s_r).reshape(B, -1), W_op, None)
-        a_pe = F.linear((o_pe * s_r).reshape(B, -1), W_op, None)
+        a_sw = linear_mod_fp32((o_sw * s_r).reshape(B, -1), la.out_proj, with_bias=True)
+        a_ps = linear_mod_fp32((o_ps * s_r).reshape(B, -1), la.out_proj, with_bias=False)
+        a_pe = linear_mod_fp32((o_pe * s_r).reshape(B, -1), la.out_proj, with_bias=False)
         ao_at = ao_eff[b_idx, t_idx].float()
         ao_in_at = a_sw + a_ps + a_pe
         if hooks is not None and type(hooks).apply_attn_dla_linear is not OperatorHooks.apply_attn_dla_linear:
@@ -2314,6 +2335,27 @@ class _BaseEngineMixin:
     ple_enabled: bool
     tokenizer: Any
     text_cfg: Any
+
+    def project_logits_exact(self, h: torch.Tensor, exact_m1: bool = True) -> torch.Tensor:
+        """Exact LM-head projection supporting BOTH dense `lm_head_weight` AND two-factor `ExactLowRankLMHead` (`lm_head_mod`)!"""
+        lm_mod = getattr(self, "lm_head_mod", None)
+        if lm_mod is not None:
+            return lm_mod(h, exact_m1=exact_m1).float()
+        if exact_m1:
+            return linear_m1_exact(h, self.lm_head_weight).float()
+        return F.linear(h, self.lm_head_weight).float()
+
+    def lm_head_row_fp32(self, tok_id: int) -> torch.Tensor:
+        """Returns exact FP32 LM-head row `[D]` for `tok_id` in O(r) without materializing `[V, D]`!"""
+        lm_mod = getattr(self, "lm_head_mod", None)
+        if lm_mod is not None:
+            if getattr(lm_mod, "has_exact", False) and lm_mod.exact_ids is not None:
+                m = (lm_mod.exact_ids == int(tok_id))
+                if bool(m.any().item()):
+                    idx = int(torch.nonzero(m, as_tuple=False)[0].item())
+                    return lm_mod.exact_rows[idx].detach().float()
+            return (lm_mod.U.detach().float() @ lm_mod.V[int(tok_id)].detach().float())
+        return self.lm_head_weight[int(tok_id)].detach().float()
 
     def _resolve_ple_enabled(self, hooks: Optional[OperatorHooks]) -> bool:
         use_ple = bool(hooks.ple_enabled) if (hooks is not None and hooks.ple_enabled is not None) else bool(self.ple_enabled)
@@ -2753,11 +2795,7 @@ class _BaseEngineMixin:
         else:
             h_last = h[b_idx, last_pos].unsqueeze(1)
             h_fin_eff = final_mixer_vectorized(self.final_mixer, h_last, exact_m1=exact_m1)
-        lg0 = (
-            linear_m1_exact(h_fin_eff[:, 0, :], self.lm_head_weight).float()
-            if exact_m1
-            else F.linear(h_fin_eff[:, 0, :], self.lm_head_weight).float()
-        )
+        lg0 = self.project_logits_exact(h_fin_eff[:, 0, :], exact_m1=exact_m1)
         step0_logits = [lg0[bi].detach().cpu() for bi in range(B_orig)]
         cur_next = lg0.argmax(dim=-1).tolist()
         prefill_s = round(time.time() - t_pf, 3)
@@ -2867,11 +2905,7 @@ class _BaseEngineMixin:
                 h_fin_eff = hooks.edit_final_mixer(h_fin_raw, h.view(B_cur, 1, self.HC, self.D).float(), streams)
             else:
                 h_fin_eff = h_fin_raw
-            lg_step = (
-                linear_m1_exact(h_fin_eff[:, 0, :], self.lm_head_weight).float()
-                if exact_m1
-                else F.linear(h_fin_eff[:, 0, :], self.lm_head_weight).float()
-            )
+            lg_step = self.project_logits_exact(h_fin_eff[:, 0, :], exact_m1=exact_m1)
             if b1_step_logits is not None:
                 b1_step_logits.append(lg_step[0].detach().cpu())
             cur_next = lg_step.argmax(dim=-1).tolist()
@@ -2942,11 +2976,7 @@ class _BaseEngineMixin:
             h_fin_eff = h_fin_raw
         if hooks is not None and type(hooks).snapshot_state is not OperatorHooks.snapshot_state:
             cache_live._us_hook_state = hooks.snapshot_state()
-        return (
-            linear_m1_exact(h_fin_eff[:, 0, :], self.lm_head_weight).float()[0]
-            if exact_m1
-            else F.linear(h_fin_eff[:, 0, :], self.lm_head_weight).float()[0]
-        )
+        return self.project_logits_exact(h_fin_eff[:, 0, :], exact_m1=exact_m1)[0]
 
     @torch.no_grad()
     def score_sequences_batch(
@@ -3025,11 +3055,7 @@ class _BaseEngineMixin:
                 rr_t = torch.tensor(req_rows, dtype=torch.long, device=dev)
                 rp_t = torch.tensor(req_poss, dtype=torch.long, device=dev)
                 h_sel = h_fin[rr_t, rp_t, :]
-                lg = (
-                    linear_m1_exact(h_sel, self.lm_head_weight).float()
-                    if exact_m1
-                    else F.linear(h_sel, self.lm_head_weight).float()
-                )
+                lg = self.project_logits_exact(h_sel, exact_m1=exact_m1)
                 lps = F.log_softmax(lg, dim=-1).cpu()
                 t1s = lps.argmax(dim=-1).tolist()
                 for idx_k, key in enumerate(req_keys):
@@ -3169,15 +3195,14 @@ class _BaseEngineMixin:
             f"dn={max_dn_err:.6e}, dn_cao={max_dn_cao_err:.6e}, dn_ao={max_dn_ao_err:.6e}"
         )
 
-        W_lm = self.lm_head_weight.float()
-        lg_all = linear_m1_exact(h_out_ref.to(self.dtype), self.lm_head_weight).float()
+        lg_all = self.project_logits_exact(h_out_ref.to(self.dtype), exact_m1=True)
         lprobs = F.log_softmax(lg_all, dim=-1)
 
         by_grp: Dict[str, List[Dict[str, float]]] = {}
         max_margin_abs_err = 0.0
         max_margin_cs_err = 0.0
         for bi, pr in enumerate(prompts):
-            w_diff = W_lm[int(pr["tgt_id"])] - W_lm[int(pr["dst_id"])]
+            w_diff = self.lm_head_row_fp32(int(pr["tgt_id"])) - self.lm_head_row_fp32(int(pr["dst_id"]))
             raw_vals = [float((C8_out[c, bi] @ w_diff).item()) for c in range(8)]
             raw_sum_m = sum(raw_vals)
             raw_exact_m = float((lg_all[bi, int(pr["tgt_id"])] - lg_all[bi, int(pr["dst_id"])]).item())
@@ -3912,7 +3937,7 @@ class PhaseRunner:
         if direct_items:
             rows_d = torch.tensor([int(it["tgt_c"][0][0]) for it in direct_items], dtype=torch.long, device=h_fin_bt.device)
             poss_d = torch.tensor([int(it["tgt_c"][0][1]) for it in direct_items], dtype=torch.long, device=h_fin_bt.device)
-            lg_d = linear_m1_exact(h_fin_bt[rows_d, poss_d, :], self.engine.lm_head_weight).float()
+            lg_d = self.engine.project_logits_exact(h_fin_bt[rows_d, poss_d, :], exact_m1=True)
             t1_d = lg_d.argmax(dim=-1).tolist()
             n_meta = 0
             for it, tid in zip(direct_items, t1_d):
@@ -5169,6 +5194,55 @@ def run_cpu_smoke() -> None:
             assert abs(fc["stats"]["dn_l2s"][2] - stp["dn_l2s"][2]) < 1e-3, f"{cm} DN L2 drift!"
             assert abs(fc["stats"]["dn_drels"][2] - stp["dn_drels"][2]) < 1e-3, f"{cm} DN drel drift!"
     print("  [SMOKE CTRLS ] TargetLockedControlHooks (REV/NULL/ISO/ISOROT/JITTER05) exact 4-object dual lock PASS!", flush=True)
+
+    # Verification Plan Item #5: Native Two-Factor (`ExactLowRank*`, ZERO `.weight`!) across DeltaNet, FullAttn, Embed, LMHead!
+    from pafc_compress_ops import ExactLowRankEmbedding, ExactLowRankLMHead, fit_sigma_weighted_svd_f64
+    from routed_subspace_core import ExactLowRankLinear
+
+    toy_lr = ToyHCModel(vocab_size=64, d_model=32, hc=4, seed=9001)
+    B_e, A_e, _ = fit_sigma_weighted_svd_f64(toy_lr.embed_tokens.weight.detach(), None, rank=12, out_dtype=torch.float32)
+    B_l, A_l, _ = fit_sigma_weighted_svd_f64(toy_lr.lm_head_weight.detach(), None, rank=12, out_dtype=torch.float32)
+    toy_lr.embed_tokens = ExactLowRankEmbedding(B_e, A_e.T.contiguous())
+    toy_lr.lm_head_mod = ExactLowRankLMHead(B_l, A_l.T.contiguous())
+    toy_lr.lm_head_weight = None  # Force ZERO dense lm_head access!
+
+    for L in range(toy_lr.R):
+        lay = toy_lr.layers[L]
+        if lay.layer_type == "linear_attention":
+            for nm in ("in_proj_qkv", "in_proj_z", "out_proj"):
+                m0 = getattr(lay.linear_attn, nm)
+                Bf, Af, _ = fit_sigma_weighted_svd_f64(m0.weight.detach(), None, rank=12, out_dtype=torch.float32)
+                setattr(lay.linear_attn, nm, ExactLowRankLinear(Bf, Af, getattr(m0, "bias", None)))
+        else:
+            for nm in ("q_proj", "k_proj", "v_proj", "o_proj"):
+                m0 = getattr(lay.self_attn, nm)
+                Bf, Af, _ = fit_sigma_weighted_svd_f64(m0.weight.detach(), None, rank=8, out_dtype=torch.float32)
+                setattr(lay.self_attn, nm, ExactLowRankLinear(Bf, Af, getattr(m0, "bias", None)))
+
+    assert not hasattr(toy_lr.embed_tokens, "weight") and not hasattr(toy_lr.lm_head_mod, "weight")
+    assert not hasattr(toy_lr.layers[2].linear_attn.in_proj_qkv, "weight") and not hasattr(toy_lr.layers[2].linear_attn.out_proj, "weight")
+    assert not hasattr(toy_lr.layers[0].self_attn.q_proj, "weight")
+
+    pt_lr = torch.tensor([[1, 5, 11, 23, 37, 0], [2, 8, 14, 19, 27, 41]], dtype=torch.long)
+    am_lr = torch.tensor([[1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1]], dtype=torch.long)
+    f_lr1 = toy_lr.forward_batch(pt_lr, am_lr, hooks=None, exact_m1=True)["h_fin"]
+    f_lr2 = toy_lr.forward_batch(pt_lr, am_lr, hooks=None, exact_m1=True)["h_fin"]
+    f_lr_b1 = toy_lr.forward_batch(pt_lr[:1, :5], am_lr[:1, :5], hooks=None, exact_m1=True)["h_fin"]
+    assert float((f_lr1 - f_lr2).abs().max().item()) == 0.0, "2-factor det != 0.0!"
+    b1_lr_err = float((f_lr1[0, :5] - f_lr_b1[0]).abs().max().item())
+    assert b1_lr_err < 1e-5, f"2-factor B=2==B=1 failed: {b1_lr_err}"
+
+    # Verify greedy_generate_batch + edit_deltanet (`_v_proj_fn`/`_kv_proj_fn`) + run_exact_8comp_dla on ZERO-.weight model!
+    tx_lr, _, _, _, _ = toy_lr.greedy_generate_batch([[1, 5, 11, 23], [2, 8, 14]], [3, 3], hooks=None, exact_m1=True)
+    assert len(tx_lr) == 2
+    dla_lr_prompts = [{"id": "lr0", "grp": "WL", "p_ids": [1, 5, 11, 23, 37], "tgt_id": 7, "dst_id": 9}]
+    dla_lr = toy_lr.run_exact_8comp_dla(dla_lr_prompts, hooks=None, assert_nonzero_t36=False)
+    assert dla_lr["conservation"]["total_rel_err"] < 1e-4, f"2-factor DLA8 failed: {dla_lr['conservation']}"
+    print(
+        f"  [SMOKE 2FACT ] ExactLowRank* (0 `.weight` on Embed/LMHead/DN/FA) det=0.0 B=2==B=1={b1_lr_err:.2e} "
+        f"DLA8={dla_lr['conservation']['total_rel_err']:.2e} PASS!",
+        flush=True,
+    )
     print("[BF16_ENGINE SMOKE] ALL CPU checks PASSED 100.0%!", flush=True)
 
 

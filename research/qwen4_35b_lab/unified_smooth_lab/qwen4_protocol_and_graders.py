@@ -1177,6 +1177,7 @@ def verify_global_canonical_overlap(
         "diag_parent_policy_and_donor_bf16.py",
         "purify_pafc_full40l_bf16.py",
         "purify_pafc_stage1d_bf16.py",
+        "purify_pafc_stage1e_bf16.py",
     ),
 ) -> Dict[str, Any]:
     """

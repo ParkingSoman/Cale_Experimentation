@@ -20,6 +20,9 @@ import argparse
 import copy
 import json
 import math
+import subprocess
+import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -27,19 +30,23 @@ from typing import Any, Dict, List, Optional, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from safetensors.torch import load_file as load_safetensors
+from safetensors.torch import load_file as load_safetensors, save_file as save_safetensors
 from transformers import AutoTokenizer
 from transformers.cache_utils import DynamicCache
 from transformers.masking_utils import create_compression_mask, create_recurrent_attention_mask
 from transformers.models.qwen4_moe import modeling_qwen4_moe as q4m
 from transformers.models.qwen4_moe.configuration_qwen4_moe import Qwen4MoeTextConfig
 
+_US_LAB_DIR = Path(__file__).resolve().parent.parent / "unified_smooth_lab"
+if str(_US_LAB_DIR) not in sys.path:
+    sys.path.insert(0, str(_US_LAB_DIR))
+
 KIT_DEFAULT_DIR = Path(__file__).resolve().parent / "kit"
 
 
-def _install_fast_cpu_causal_conv1d() -> None:
-    """Replace slow PyTorch `groups=8192` CPU Conv1d fallback with exact vectorized 4-tap dot product (30x speedup!)."""
-    if getattr(q4m, "_cale_fast_cpu_conv1d_installed", False):
+def _install_fast_mac_causal_conv1d() -> None:
+    """Replace slow PyTorch `groups=8192` CPU/MPS Conv1d fallback with exact vectorized 4-tap dot product!"""
+    if getattr(q4m, "_cale_fast_mac_conv1d_installed", False):
         return
 
     def _fast_update(
@@ -50,16 +57,16 @@ def _install_fast_cpu_causal_conv1d() -> None:
         activation: Optional[str] = None,
         **kwargs: Any,
     ) -> torch.Tensor:
-        if hidden_states.device.type != "cpu":
+        if hidden_states.device.type not in ("cpu", "mps"):
             return _orig_update(hidden_states, conv_state, weight, bias=bias, activation=activation, **kwargs)
         conv_state.copy_(torch.roll(conv_state, shifts=-1, dims=-1))
         conv_state[:, :, -1:] = hidden_states
-        out = (conv_state * weight.unsqueeze(0)).sum(dim=-1, keepdim=True)
+        out = (conv_state.float() * weight.float().unsqueeze(0)).sum(dim=-1, keepdim=True)
         if bias is not None:
-            out = out + bias.view(1, -1, 1)
+            out = out + bias.float().view(1, -1, 1)
         if activation in ("silu", "swish"):
             out = F.silu(out)
-        return out
+        return out.to(hidden_states.dtype)
 
     def _fast_fn(
         hidden_states: torch.Tensor,  # [B, C, T]
@@ -68,35 +75,35 @@ def _install_fast_cpu_causal_conv1d() -> None:
         activation: Optional[str] = None,
         **kwargs: Any,
     ) -> torch.Tensor:
-        if hidden_states.device.type != "cpu":
+        if hidden_states.device.type not in ("cpu", "mps"):
             return _orig_fn(hidden_states, weight, bias=bias, activation=activation, **kwargs)
         T = hidden_states.shape[-1]
         K = weight.shape[-1]
-        padded = F.pad(hidden_states, (K - 1, 0))
-        out = padded[:, :, 0:T] * weight[:, 0].view(1, -1, 1)
+        padded = F.pad(hidden_states.float(), (K - 1, 0))
+        wf = weight.float()
+        out = padded[:, :, 0:T] * wf[:, 0].view(1, -1, 1)
         for k in range(1, K):
-            out = out + padded[:, :, k : k + T] * weight[:, k].view(1, -1, 1)
+            out = out + padded[:, :, k : k + T] * wf[:, k].view(1, -1, 1)
         if bias is not None:
-            out = out + bias.view(1, -1, 1)
+            out = out + bias.float().view(1, -1, 1)
         if activation in ("silu", "swish"):
             out = F.silu(out)
-        return out
+        return out.to(hidden_states.dtype)
 
     _orig_update = q4m.causal_conv1d_update
     _orig_fn = q4m.causal_conv1d_fn
     q4m.causal_conv1d_update = _fast_update
     q4m.causal_conv1d_fn = _fast_fn
-    q4m._cale_fast_cpu_conv1d_installed = True
+    q4m._cale_fast_mac_conv1d_installed = True
 
 
 def resolve_mac_device(prefer_mps: bool = True) -> Tuple[torch.device, torch.dtype]:
     """Select Apple Silicon MPS (`bf16`) when available, else AMX-fast CPU (`fp32`)."""
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    _install_fast_mac_causal_conv1d()
     if prefer_mps and torch.backends.mps.is_available():
         return torch.device("mps"), torch.bfloat16
-    # On Apple Silicon CPU, fp32 + vectorized 4-tap conv1d uses AMX engines (~30x faster!)
-    _install_fast_cpu_causal_conv1d()
     return torch.device("cpu"), torch.float32
 
 
@@ -207,45 +214,94 @@ class StandaloneQwen4Core(nn.Module):
         self.dtype = dtype
         self.int4_vocab = bool(int4_vocab)
 
-        # Token embedding & final readout (either bf16/fp32 or 4x-smaller INT4!)
-        emb_raw = backbone_sd["model.language_model.embed_tokens.weight"]
-        lm_key = "lm_head.weight" if "lm_head.weight" in backbone_sd else "model.language_model.embed_tokens.weight"
-        lm_raw = backbone_sd[lm_key]
+        self.embed_lr: Optional[nn.Module] = None
+        self.lm_head_lr: Optional[nn.Module] = None
 
-        if self.int4_vocab:
-            self.embed_int4 = Int4WeightTable(emb_raw, group_size=32, device=device)
-            self.lm_head_int4 = Int4WeightTable(lm_raw, group_size=32, device=device)
-            self.embed_tokens = None
-            self.lm_head_weight = None
-        else:
+        # Token embedding & final readout (supports native 2-factor pure-BF16, full BF16, or legacy INT4!)
+        if "embed_tokens_lr.V" in backbone_sd and "embed_tokens_lr.U" in backbone_sd:
+            from pafc_compress_ops import ExactLowRankEmbedding
+
             self.embed_int4 = None
+            self.embed_tokens = None
+            ex_ids = backbone_sd.get("embed_tokens_lr.exact_ids")
+            ex_rows = backbone_sd.get("embed_tokens_lr.exact_rows")
+            self.embed_lr = ExactLowRankEmbedding(
+                backbone_sd["embed_tokens_lr.V"].to(device=device, dtype=dtype),
+                backbone_sd["embed_tokens_lr.U"].to(device=device, dtype=dtype),
+                exact_ids=ex_ids.to(device=device) if ex_ids is not None else None,
+                exact_rows=ex_rows.to(device=device, dtype=dtype) if ex_rows is not None else None,
+            )
+        else:
+            emb_raw = backbone_sd["model.language_model.embed_tokens.weight"]
+            if self.int4_vocab:
+                self.embed_int4 = Int4WeightTable(emb_raw, group_size=32, device=device)
+                self.embed_tokens = None
+            else:
+                self.embed_int4 = None
+                self.embed_tokens = nn.Embedding(self.V, self.D)
+                self.embed_tokens.weight = nn.Parameter(
+                    emb_raw.to(device=device, dtype=dtype),
+                    requires_grad=False,
+                )
+
+        if "lm_head_lr.V" in backbone_sd and "lm_head_lr.U" in backbone_sd:
+            from pafc_compress_ops import ExactLowRankLMHead
+
             self.lm_head_int4 = None
-            self.embed_tokens = nn.Embedding(self.V, self.D)
-            self.embed_tokens.weight = nn.Parameter(
-                emb_raw.to(device=device, dtype=dtype),
-                requires_grad=False,
+            self.lm_head_weight = None
+            ex_ids = backbone_sd.get("lm_head_lr.exact_ids")
+            ex_rows = backbone_sd.get("lm_head_lr.exact_rows")
+            self.lm_head_lr = ExactLowRankLMHead(
+                backbone_sd["lm_head_lr.V"].to(device=device, dtype=dtype),
+                backbone_sd["lm_head_lr.U"].to(device=device, dtype=dtype),
+                exact_ids=ex_ids.to(device=device) if ex_ids is not None else None,
+                exact_rows=ex_rows.to(device=device, dtype=dtype) if ex_rows is not None else None,
             )
-            self.lm_head_weight = nn.Parameter(
-                lm_raw.to(device=device, dtype=dtype),
-                requires_grad=False,
-            )
+        else:
+            lm_key = "lm_head.weight" if "lm_head.weight" in backbone_sd else "model.language_model.embed_tokens.weight"
+            lm_raw = backbone_sd[lm_key]
+            if self.int4_vocab:
+                self.lm_head_int4 = Int4WeightTable(lm_raw, group_size=32, device=device)
+                self.lm_head_weight = None
+            else:
+                self.lm_head_int4 = None
+                self.lm_head_weight = nn.Parameter(
+                    lm_raw.to(device=device, dtype=dtype),
+                    requires_grad=False,
+                )
 
         self.rotary_emb = q4m.Qwen4MoeTextRotaryEmbedding(config=text_cfg).to(device=device)
 
-        # Final hyper-connection mixer
-        self.final_mixer = q4m.Qwen4MoeTextGatedResidual(text_cfg, use_combine=False)
-        mx_prefix = "model.language_model.hyper_connection_mixer."
-        self.final_mixer.load_state_dict(
-            {
-                k[len(mx_prefix) :]: v.to(device=device, dtype=dtype)
-                for k, v in backbone_sd.items()
-                if k.startswith(mx_prefix)
-            },
-            strict=True,
-        )
-        self.final_mixer = self.final_mixer.to(device=device, dtype=dtype).eval()
+        def _install_lowrank_and_pop(root: nn.Module, sd_map: Dict[str, torch.Tensor]) -> None:
+            from routed_subspace_core import ExactLowRankLinear
 
-        # 40 frozen non-MoE, non-PLE layers
+            lr_bases = sorted({k[:-2] for k in sd_map.keys() if k.endswith(".A") and f"{k[:-2]}.B" in sd_map})
+            for base in lr_bases:
+                A = sd_map.pop(f"{base}.A")
+                B = sd_map.pop(f"{base}.B")
+                bias = sd_map.pop(f"{base}.bias", None)
+                parts = base.split(".")
+                parent: Any = root
+                for p in parts[:-1]:
+                    parent = getattr(parent, p)
+                setattr(parent, parts[-1], ExactLowRankLinear(B, A, bias))
+
+        # Final hyper-connection mixer (supports both full and two-factor ExactLowRankLinear!)
+        with torch.device("meta"):
+            self.final_mixer = q4m.Qwen4MoeTextGatedResidual(text_cfg, use_combine=False)
+        mx_prefix = "model.language_model.hyper_connection_mixer."
+        mx_sd = {
+            k[len(mx_prefix) :]: v.to(device=device, dtype=dtype)
+            for k, v in backbone_sd.items()
+            if k.startswith(mx_prefix)
+        }
+        _install_lowrank_and_pop(self.final_mixer, mx_sd)
+        self.final_mixer.load_state_dict(mx_sd, strict=False, assign=True)
+        for p in self.final_mixer.parameters():
+            p.requires_grad_(False)
+        self.final_mixer.eval()
+
+        # 40 frozen non-MoE, non-PLE layers (supports two-factor ExactLowRankLinear + dropped shared_expert/router!)
         self.layers = nn.ModuleList()
         for L in range(self.R):
             prefix = f"model.language_model.layers.{L}."
@@ -262,6 +318,13 @@ class StandaloneQwen4Core(nn.Module):
                 layer = q4m.Qwen4MoeTextDecoderLayer(text_cfg, layer_idx=L)
             layer.ple = None
             layer.mlp.experts = None
+            if not any(k.startswith("mlp.shared_expert.") for k in sd_l):
+                layer.mlp.shared_expert = None
+            if not any(k.startswith("mlp.shared_expert_gate.") for k in sd_l):
+                layer.mlp.shared_expert_gate = None
+            if not any(k.startswith("mlp.gate.") for k in sd_l):
+                layer.mlp.gate = None
+            _install_lowrank_and_pop(layer, sd_l)
             layer.load_state_dict(sd_l, strict=False, assign=True)
             layer.eval()
             for p in layer.parameters():
@@ -280,6 +343,8 @@ class StandaloneQwen4Core(nn.Module):
         self.eval()
 
     def lookup_embed(self, ids: torch.Tensor) -> torch.Tensor:
+        if self.embed_lr is not None:
+            return self.embed_lr(ids, exact_m1=False).to(self.dtype)
         if self.int4_vocab:
             assert self.embed_int4 is not None
             return self.embed_int4.embed(ids, self.dtype)
@@ -290,6 +355,8 @@ class StandaloneQwen4Core(nn.Module):
         return self.embed_tokens(ids)
 
     def project_logits(self, h_mix_final: torch.Tensor) -> torch.Tensor:
+        if self.lm_head_lr is not None:
+            return self.lm_head_lr(h_mix_final, exact_m1=False).float()
         if self.int4_vocab:
             assert self.lm_head_int4 is not None
             return self.lm_head_int4.linear(h_mix_final)
@@ -498,19 +565,34 @@ class StandaloneQwen4Core(nn.Module):
         m_in, hyper_m, m_inj = layer.mlp_hyper_connection(h_pa)
         m_flat = m_in.reshape(-1, self.D)
         a_flat = a_out.reshape(-1, self.D)
-        sh_o = F.sigmoid(layer.mlp.shared_expert_gate(m_flat)) * layer.mlp.shared_expert(m_flat)
+        op = self.core_ops[L]
+        # CRITIC FIX #1: Bypass shared_expert whenever a whole-block NL operator replaces total NL (or shared_expert is dropped)!
+        replaces_total_nl = bool(getattr(op, "replaces_total_nl", False)) or (layer.mlp.shared_expert is None)
+        if replaces_total_nl:
+            sh_o = None
+        else:
+            sh_raw = layer.mlp.shared_expert(m_flat)
+            if layer.mlp.shared_expert_gate is not None:
+                sh_o = F.sigmoid(layer.mlp.shared_expert_gate(m_flat)) * sh_raw
+            else:
+                sh_o = sh_raw
 
         if moe_override is not None:
             core_o = moe_override.to(device=self.device, dtype=self.dtype).reshape(-1, self.D)
         else:
-            op = self.core_ops[L]
-            if getattr(op, "needs_router", False):
-                r_logits = F.linear(m_flat, layer.mlp.gate.weight)
+            # CRITIC FIX #2: Unify operator forward signature with `routed_subspace_core.py` & `pafc_compress_ops.py`!
+            if hasattr(op, "op_kind"):
+                rw = (
+                    layer.mlp.gate.weight
+                    if (getattr(op, "needs_router", False) and layer.mlp.gate is not None)
+                    else None
+                )
+                core_o = op(m_flat, rw, exact_m1=False).to(self.dtype)
             else:
-                r_logits = None
-            core_o = op(m_flat, a_flat, r_logits).to(self.dtype)
+                r_logits = F.linear(m_flat, layer.mlp.gate.weight) if (getattr(op, "needs_router", False) and layer.mlp.gate is not None) else None
+                core_o = op(m_flat, a_flat, r_logits).to(self.dtype)
 
-        m_out = (core_o + sh_o).view(B, T, self.D)
+        m_out = (core_o if sh_o is None else (core_o + sh_o)).view(B, T, self.D)
         h_next = hyper_m + (m_out.unsqueeze(-2) * m_inj.unsqueeze(-1)).flatten(-2)
         return h_next, core_o.view(B, T, self.D)
 
@@ -525,6 +607,7 @@ class StandaloneQwen4Core(nn.Module):
         moe_override_dict: Optional[Dict[int, torch.Tensor]] = None,
         record_rungs: bool = False,
         return_h_at_layer: Optional[int] = None,
+        return_final_h_mix: bool = False,
         attn_scale: float = 1.0,
     ) -> Dict[str, Any]:
         ids = input_ids.to(self.device)
@@ -553,7 +636,9 @@ class StandaloneQwen4Core(nn.Module):
 
         h_mix_final = self.final_mixer(h)
         logits = self.project_logits(h_mix_final)
-        out: Dict[str, Any] = {"logits": logits, "final_h_mix": h_mix_final.cpu()}
+        out: Dict[str, Any] = {"logits": logits}
+        if return_final_h_mix:
+            out["final_h_mix"] = h_mix_final.cpu()
         if saved_h is not None:
             out["h_at_layer"] = saved_h
         if record_rungs:
@@ -640,21 +725,20 @@ class StandaloneQwen4Core(nn.Module):
             cur_am: torch.Tensor,
         ) -> torch.Tensor:
             nonlocal n_looped_tokens, n_contrasted_tokens
+            if adaptive_loops <= 0 and context_contrast_alpha <= 0.0:
+                return raw_logits
             logits_out = raw_logits
-            top2 = torch.topk(logits_out, 2).values
-            margin = float((top2[0] - top2[1]).item())
-
-            if adaptive_loops > 0 and self.reentry_transport is not None and h_end_tok is not None and margin < margin_thresh:
-                loop_logits = self._run_latent_thought_loops(h_end_tok, last_tok_id, cur_am, cache, n_loops=adaptive_loops)
-                # Combine pass-1 & thought-refined logits smoothly (equal energy)
-                logits_out = 0.5 * (logits_out + loop_logits)
-                n_looped_tokens += 1
+            if adaptive_loops > 0 and self.reentry_transport is not None and h_end_tok is not None:
+                top2 = torch.topk(logits_out, 2).values
+                margin = float((top2[0] - top2[1]).item())
+                if margin < margin_thresh:
+                    loop_logits = self._run_latent_thought_loops(h_end_tok, last_tok_id, cur_am, cache, n_loops=adaptive_loops)
+                    logits_out = 0.5 * (logits_out + loop_logits)
+                    n_looped_tokens += 1
 
             if context_contrast_alpha > 0.0:
-                # Front-Door T=1 isolated-token prior (zero cache mutation, ~15ms)
                 prior_res = self.forward_step(last_tok_id, attention_mask=torch.ones_like(last_tok_id), cache=None)
                 prior_logits = prior_res["logits"][0, -1]
-                # Contrast in centered log-probability space so constant shifts cancel cleanly
                 lp_ctx = F.log_softmax(logits_out, dim=-1)
                 lp_pri = F.log_softmax(prior_logits, dim=-1)
                 logits_out = lp_ctx + float(context_contrast_alpha) * (lp_ctx - lp_pri)
@@ -785,46 +869,319 @@ def load_standalone_backbone(
     return model, tokenizer, text_cfg
 
 
-def run_smoke_test(kit_dir: Path) -> None:
-    """Verify INT4 vocab parity, cache equivalence, and exact 0.0 determinism."""
-    # 1. Synthetic Int4WeightTable accuracy & determinism check
-    torch.manual_seed(42)
-    w_syn = torch.randn(512, 256) * 0.05
-    t_q = Int4WeightTable(w_syn, group_size=32)
-    x_syn = torch.randn(4, 256)
-    y_ref = F.linear(x_syn, w_syn)
-    y_q1 = t_q.linear(x_syn, chunk_size=128)
-    y_q2 = t_q.linear(x_syn, chunk_size=128)
-    assert float((y_q1 - y_q2).abs().max().item()) == 0.0
-    rel_q = float((y_ref - y_q1).norm().item() / y_ref.norm().item())
-    assert rel_q < 0.10, f"Int4 linear error too high: {rel_q}"
-    ids_syn = torch.tensor([[1, 7, 42, 511]])
-    e_ref = F.embedding(ids_syn, w_syn)
-    e_q = t_q.embed(ids_syn, torch.float32)
-    rel_e = float((e_ref - e_q).norm().item() / e_ref.norm().item())
-    assert rel_e < 0.10, f"Int4 embed error too high: {rel_e}"
+def _instantiate_core_op_from_sd(
+    kind: str, prefix: str, sd: Dict[str, torch.Tensor], top_k: int = 8, band_key: Optional[str] = None
+) -> nn.Module:
+    from pafc_compress_ops import CChartSwiOp, CKern8Op, CRPMOp
+    from phase3_extreme_compress_ops import BandSharedSubspaceNLOp
+    from routed_subspace_core import (
+        KeystoneHybridMoEOp,
+        PerExpertSVDMoEOp,
+        RoutedSubspaceMoEOp,
+        UnwalledSubspaceSwiGLUOp,
+    )
 
-    if (kit_dir / "qwen4_backbone_1.81B_bf16.safetensors").exists():
-        model, tok, _ = load_standalone_backbone(kit_dir, int4_vocab=True)
-        ids = tok.encode("Hello world, testing Apple M5 Qwen4 Core.", add_special_tokens=False)
-        x = torch.tensor([ids], dtype=torch.long)
-        am = torch.ones_like(x)
-        r1 = model.forward_step(x, attention_mask=am)["logits"]
-        r2 = model.forward_step(x, attention_mask=am)["logits"]
-        det_err = float((r1 - r2).abs().max().item())
-        assert det_err == 0.0, f"Non-deterministic forward: {det_err}"
-
-        cache = DynamicCache(config=model.text_cfg)
-        _ = model.forward_step(x[:, :-1], attention_mask=am[:, :-1], cache=cache)
-        r_cached = model.forward_step(x[:, -1:], attention_mask=am, cache=cache)["logits"][0, 0]
-        cache_diff = float((r1[0, -1] - r_cached).abs().max().item())
-        gen = model.generate_greedy(ids, max_new_tokens=8)
-        print(
-            f"[mac_core_runtime SMOKE PASS (REAL INT4-VOCAB)] det_err={det_err:.1e} "
-            f"| int4_rel_err={rel_q:.4f} | cache_max_diff={cache_diff:.4f} | speed={gen['tok_per_s']} tok/s"
+    w0_A = sd.get(f"{prefix}.w0_A")
+    w0_B = sd.get(f"{prefix}.w0_B")
+    if kind == "band_shared_nl":
+        p_in = sd[f"core_ops.bands.{band_key}.p_in"] if band_key else sd[f"{prefix}.p_in"]
+        p_out = sd[f"core_ops.bands.{band_key}.p_out"] if band_key else sd[f"{prefix}.p_out"]
+        return BandSharedSubspaceNLOp(
+            p_in=p_in, p_out=p_out,
+            w_lin=sd[f"{prefix}.w_lin"], w_gate=sd[f"{prefix}.w_gate"],
+            w_up=sd[f"{prefix}.w_up"], w_down=sd[f"{prefix}.w_down"],
+            w0_A=w0_A, w0_B=w0_B, band_key=band_key,
         )
-    else:
-        print(f"[mac_core_runtime SMOKE PASS (SYNTHETIC)] int4_rel_err={rel_q:.4f} | det=0.0")
+    if kind == "c_kern8":
+        tau = float(sd[f"{prefix}.meta_tau"][0].item()) if f"{prefix}.meta_tau" in sd else 4.0
+        return CKern8Op(
+            p_in=sd[f"{prefix}.p_in"], p_out=sd[f"{prefix}.p_out"],
+            centroids=sd[f"{prefix}.centroids"], anchors=sd[f"{prefix}.anchors"],
+            gammas=sd[f"{prefix}.gammas"], w_kern=sd[f"{prefix}.w_kern"],
+            tau=tau, w0_A=w0_A, w0_B=w0_B,
+        )
+    if kind == "c_chart_swi":
+        tau = float(sd[f"{prefix}.meta_tau"][0].item()) if f"{prefix}.meta_tau" in sd else 4.0
+        return CChartSwiOp(
+            p_in=sd[f"{prefix}.p_in"], p_out=sd[f"{prefix}.p_out"],
+            centroids=sd[f"{prefix}.centroids"], w_lin=sd[f"{prefix}.w_lin"],
+            w_gate=sd[f"{prefix}.w_gate"], w_up=sd[f"{prefix}.w_up"], w_down=sd[f"{prefix}.w_down"],
+            tau=tau, w0_A=w0_A, w0_B=w0_B,
+        )
+    if kind == "c_rpm":
+        meta = sd[f"{prefix}.meta_etopk"]
+        return CRPMOp(
+            num_experts=int(meta[0].item()), top_k=int(meta[1].item()),
+            p_in=sd.get(f"{prefix}.p_in"), p_out=sd.get(f"{prefix}.p_out"),
+            w_g=sd.get(f"{prefix}.w_g"), w_u=sd.get(f"{prefix}.w_u"), w_d=sd.get(f"{prefix}.w_d"),
+            expert_offsets=sd.get(f"{prefix}.expert_offsets"),
+            w0_A=w0_A, w0_B=w0_B, router_w=sd.get(f"{prefix}.router_w"),
+        )
+    if kind == "routed_subspace_moe":
+        return RoutedSubspaceMoEOp(
+            p_in=sd.get(f"{prefix}.p_in"), p_out=sd.get(f"{prefix}.p_out"),
+            w_g=sd[f"{prefix}.w_g"], w_u=sd[f"{prefix}.w_u"], w_d=sd[f"{prefix}.w_d"],
+            expert_offsets=sd[f"{prefix}.expert_offsets"], top_k=top_k, w0_A=w0_A, w0_B=w0_B,
+        )
+    if kind == "unwalled_subspace_swiglu":
+        return UnwalledSubspaceSwiGLUOp(
+            p_in=sd.get(f"{prefix}.p_in"), p_out=sd.get(f"{prefix}.p_out"),
+            w_g=sd.get(f"{prefix}.w_g"), w_u=sd.get(f"{prefix}.w_u"), w_d=sd.get(f"{prefix}.w_d"),
+            w0_A=w0_A, w0_B=w0_B,
+        )
+    if kind == "per_expert_svd_moe":
+        return PerExpertSVDMoEOp(
+            gu_A=sd[f"{prefix}.gu_A"], gu_B=sd[f"{prefix}.gu_B"],
+            dn_A=sd[f"{prefix}.dn_A"], dn_B=sd[f"{prefix}.dn_B"], top_k=top_k,
+        )
+    if kind == "keystone_hybrid_moe":
+        return KeystoneHybridMoEOp(
+            router_sub=sd.get(f"{prefix}.router_sub"),
+            gate_up_sub=sd.get(f"{prefix}.gate_up_sub"),
+            down_sub=sd.get(f"{prefix}.down_sub"),
+            w0_A=w0_A, w0_B=w0_B, top_k=top_k,
+        )
+    raise ValueError(f"Unknown standalone core op kind: {kind}")
+
+
+def save_cold_standalone_rcm(
+    out_safetensors: Path,
+    text_cfg: Qwen4MoeTextConfig,
+    backbone_tensors: Dict[str, torch.Tensor],
+    core_ops: Dict[int, nn.Module],
+    manifest_extra: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Exports ONE completely self-contained pure-BF16 standalone `.safetensors` + `.manifest.json`
+    (ZERO parent weights, ZERO PLE, ZERO quantization, exact integer safetensors param sum!).
+    """
+    tensors: Dict[str, torch.Tensor] = {}
+    vocab_p = 0
+    bb_nonvocab_p = 0
+    core_p = 0
+    core_kinds: Dict[str, str] = {}
+    core_band_keys: Dict[str, str] = {}
+    core_layer_p: Dict[str, int] = {}
+
+    for k, v in backbone_tensors.items():
+        vc = v.detach().cpu().clone().contiguous()
+        tensors[k] = vc
+        if vc.is_floating_point():
+            n = int(vc.numel())
+            if k.startswith(("embed_tokens", "lm_head", "model.language_model.embed_tokens")):
+                vocab_p += n
+            else:
+                bb_nonvocab_p += n
+
+    for L in range(int(text_cfg.num_hidden_layers)):
+        op = core_ops[L]
+        lkey = f"L{L:02d}"
+        pfx = f"core_ops.{lkey}"
+        core_kinds[lkey] = str(getattr(op, "op_kind", type(op).__name__))
+        bk = getattr(op, "band_key", None)
+        if bk:
+            core_band_keys[lkey] = str(bk)
+        exp = op.export_tensors(pfx)
+        lp = 0
+        for ek, ev in exp.items():
+            if ek in tensors:
+                continue  # Deduplicate shared band basis tensors across band layers!
+            ec = ev.detach().cpu().clone().contiguous()
+            tensors[ek] = ec
+            if ec.is_floating_point():
+                lp += int(ec.numel())
+        core_layer_p[lkey] = lp
+        core_p += lp
+
+    total_float_p = vocab_p + bb_nonvocab_p + core_p
+    exact_check = sum(int(t.numel()) for t in tensors.values() if t.is_floating_point())
+    assert total_float_p == exact_check, f"Param accounting bug: {total_float_p} != {exact_check}"
+
+    out_safetensors.parent.mkdir(parents=True, exist_ok=True)
+    save_safetensors(tensors, str(out_safetensors))
+    size_mb = round(out_safetensors.stat().st_size / (1024 * 1024), 2)
+
+    manifest: Dict[str, Any] = {
+        "format": "cale_cold_standalone_rcm_bf16_v2",
+        "file": str(out_safetensors.name),
+        "size_MB": size_mb,
+        "text_config": text_cfg.to_dict(),
+        "vocab_params": vocab_p,
+        "backbone_nonvocab_params": bb_nonvocab_p,
+        "core_mlp_params": core_p,
+        "total_real_bf16_params": total_float_p,
+        "total_B": round(total_float_p / 1e9, 4),
+        "core_kinds": core_kinds,
+        "core_band_keys": core_band_keys,
+        "core_layer_params": core_layer_p,
+        **(manifest_extra or {}),
+    }
+    out_safetensors.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest
+
+
+def load_cold_standalone_rcm(
+    ckpt_safetensors: Path,
+    prefer_mps: bool = True,
+    force_dtype: Optional[torch.dtype] = None,
+) -> Tuple[StandaloneQwen4Core, Dict[str, Any]]:
+    """
+    Cold standalone single-file pure-BF16 loader (ZERO parent/absorber/oracle fallback, ZERO quantization!).
+    Verifies exact integer manifest param count == exact sum of serialized floating-point tensors!
+    """
+    t0 = time.time()
+    man_path = ckpt_safetensors.with_suffix(".manifest.json")
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    sd = load_safetensors(str(ckpt_safetensors), device="cpu")
+
+    # Strict exact integer serialized param count verification!
+    actual_float_params = sum(int(t.numel()) for t in sd.values() if t.is_floating_point())
+    expected_params = int(man["total_real_bf16_params"])
+    assert actual_float_params == expected_params, (
+        f"Standalone manifest mismatch: file has {actual_float_params:,} float params, manifest claims {expected_params:,}!"
+    )
+
+    dev, dtype = resolve_mac_device(prefer_mps=prefer_mps)
+    if force_dtype is not None:
+        dtype = force_dtype
+    text_cfg = Qwen4MoeTextConfig(**man["text_config"])
+    text_cfg._attn_implementation = "sdpa"
+
+    top_k = int(man.get("top_k", getattr(text_cfg, "num_experts_per_tok", 8)))
+    band_keys = man.get("core_band_keys", {})
+    core_ops: List[nn.Module] = []
+    for L in range(int(text_cfg.num_hidden_layers)):
+        lkey = f"L{L:02d}"
+        op = _instantiate_core_op_from_sd(
+            man["core_kinds"][lkey], f"core_ops.{lkey}", sd, top_k=top_k, band_key=band_keys.get(lkey)
+        )
+        # Cast floating buffers of core_op cleanly to runtime dtype (except fp32 gammas/meta)
+        for bn, bv in list(op.named_buffers()):
+            if bv is not None and bv.is_floating_point() and bn not in ("gammas", "kept_mask", "meta_tau"):
+                setattr(op, bn, bv.to(device=dev, dtype=dtype))
+            elif bv is not None:
+                setattr(op, bn, bv.to(device=dev))
+        core_ops.append(op.eval())
+
+    bb_sd = {k: v for k, v in sd.items() if not k.startswith("core_ops.")}
+    model = StandaloneQwen4Core(
+        text_cfg, bb_sd, core_ops=core_ops, ple_absorber=None, reentry_transport=None,
+        int4_vocab=False, device=dev, dtype=dtype,
+    )
+    del sd, bb_sd
+    man["_cold_load_s"] = round(time.time() - t0, 3)
+    man["_device"] = str(dev)
+    man["_dtype"] = str(dtype)
+    return model, man
+
+
+def run_smoke_test(kit_dir: Path) -> None:
+    """Verification Plan Item #6: Fresh-process cold standalone reload + single-shared-expert + det=0 + no_dc=0!"""
+    from pafc_compress_ops import CChartSwiOp, CKern8Op, CRPMOp, fit_cchartswi_f64, fit_ckern8_f64, fit_sigma_weighted_svd_f64
+
+    torch.manual_seed(42)
+    # Build tiny synthetic Qwen4MoeTextConfig (R=4: 3 linear_attention + 1 full_attention, HC=4, D=32, V=64)
+    tiny_cfg = Qwen4MoeTextConfig(
+        vocab_size=64, hidden_size=32, intermediate_size=48, moe_intermediate_size=16,
+        shared_expert_intermediate_size=24, num_hidden_layers=4, num_attention_heads=4,
+        num_key_value_heads=2, head_dim=8, num_experts=8, num_experts_per_tok=2,
+        hc_count=4, linear_conv_kernel_dim=4, linear_key_head_dim=8, linear_value_head_dim=8,
+        linear_num_key_heads=2, linear_num_value_heads=4,
+        layer_types=["linear_attention", "linear_attention", "linear_attention", "full_attention"],
+        index_n_heads=2, index_head_dim=8, index_topk=4,
+        ple_vocab_size=64, ple_dim=8,
+    )
+    tiny_cfg._attn_implementation = "sdpa"
+
+    # Populate synthetic pure-BF16 backbone with two-factor embed/lm_head + low-rank out_proj + dropped shared_expert on L0!
+    bb_tensors: Dict[str, torch.Tensor] = {}
+    V_e, A_e, _ = fit_sigma_weighted_svd_f64(torch.randn(64, 32) * 0.1, None, rank=12, out_dtype=torch.float32)
+    bb_tensors["embed_tokens_lr.V"] = V_e
+    bb_tensors["embed_tokens_lr.U"] = A_e.T.contiguous()
+    bb_tensors["lm_head_lr.V"] = V_e.clone()
+    bb_tensors["lm_head_lr.U"] = A_e.T.contiguous()
+
+    fm_ref = q4m.Qwen4MoeTextGatedResidual(tiny_cfg, use_combine=False)
+    for pn, pv in fm_ref.state_dict().items():
+        bb_tensors[f"model.language_model.hyper_connection_mixer.{pn}"] = pv.detach().float().clone()
+
+    for L in range(4):
+        lay = q4m.Qwen4MoeTextDecoderLayer(tiny_cfg, layer_idx=L)
+        lay.ple = None
+        lay.mlp.experts = None
+        for pn, pv in lay.state_dict().items():
+            if ".ple." in pn or ".experts." in pn:
+                continue
+            # Drop shared_expert & router on L0/L1 (whole-block CKern8/CChartSwi layers!)
+            if L in (0, 1) and (pn.startswith("mlp.shared_expert") or pn.startswith("mlp.gate")):
+                continue
+            # Factorize DeltaNet out_proj on L0 as two-factor ExactLowRankLinear!
+            if L == 0 and pn == "linear_attn.out_proj.weight":
+                Bf, Af, _ = fit_sigma_weighted_svd_f64(pv.float(), None, rank=12, out_dtype=torch.float32)
+                bb_tensors[f"model.language_model.layers.{L}.linear_attn.out_proj.A"] = Af
+                bb_tensors[f"model.language_model.layers.{L}.linear_attn.out_proj.B"] = Bf
+                continue
+            bb_tensors[f"model.language_model.layers.{L}.{pn}"] = pv.detach().float().clone()
+
+    # Build mixed core ops: L0=CKern8 (replaces_total_nl=True), L1=CChartSwi (replaces_total_nl=True), L2/L3=CRPM (layer-aware!)
+    X_syn = torch.randn(48, 32)
+    Y_syn = torch.randn(48, 32) * 0.1
+    op0 = fit_ckern8_f64(X_syn, Y_syn, r_in=12, r_out=12, G=2, K=6, r0=6, out_dtype=torch.float32)
+    op1 = fit_cchartswi_f64(X_syn, Y_syn, r_in=12, r_out=12, G=2, H_c=6, r0=6, out_dtype=torch.float32)
+    offs = torch.tensor([0, 2, 2, 4, 4, 6, 6, 6, 8], dtype=torch.int64)
+    op2 = CRPMOp(8, 2, w_g=torch.randn(8, 32)*0.1, w_u=torch.randn(8, 32)*0.1, w_d=torch.randn(32, 8)*0.1, expert_offsets=offs, w0_A=torch.randn(4, 32)*0.1, w0_B=torch.randn(32, 4)*0.1)
+    op3 = CRPMOp(8, 2, w0_A=torch.randn(4, 32)*0.1, w0_B=torch.randn(32, 4)*0.1)
+    core_ops = {0: op0, 1: op1, 2: op2, 3: op3}
+
+    with tempfile.TemporaryDirectory() as td:
+        ckpt_p = Path(td) / "cold_rcm_test.safetensors"
+        man = save_cold_standalone_rcm(ckpt_p, tiny_cfg, bb_tensors, core_ops, {"top_k": 2})
+
+        # Reference forward in parent process
+        m_ref, _ = load_cold_standalone_rcm(ckpt_p, prefer_mps=False, force_dtype=torch.float32)
+        assert m_ref.embed_tokens is None and m_ref.lm_head_weight is None, "Must NOT materialize dense vocab!"
+        assert m_ref.layers[0].mlp.shared_expert is None and m_ref.layers[1].mlp.shared_expert is None
+        assert not hasattr(m_ref.layers[0].linear_attn.out_proj, "weight"), "Must NOT materialize dense out_proj!"
+
+        ids = torch.tensor([[1, 5, 11, 23, 37]], dtype=torch.long)
+        am = torch.ones_like(ids)
+        lg1 = m_ref.forward_step(ids, attention_mask=am)["logits"]
+        lg2 = m_ref.forward_step(ids, attention_mask=am)["logits"]
+        det_err = float((lg1 - lg2).abs().max().item())
+        assert det_err == 0.0, f"det != 0.0: {det_err}"
+        ref_pt = Path(td) / "ref_logits.pt"
+        torch.save({"ids": ids, "logits": lg1.cpu()}, ref_pt)
+
+        # Spawn BRAND-NEW isolated subprocess (zero parent objects, zero kit files!) to verify cold reload == 0.0!
+        sub_code = f"""
+import sys, torch
+from pathlib import Path
+sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})
+sys.path.insert(0, {str(_US_LAB_DIR)!r})
+from mac_core_runtime import load_cold_standalone_rcm
+m, man = load_cold_standalone_rcm(Path({str(ckpt_p)!r}), prefer_mps=False, force_dtype=torch.float32)
+ref = torch.load({str(ref_pt)!r}, weights_only=True)
+ids = ref["ids"]
+out1 = m.forward_step(ids, attention_mask=torch.ones_like(ids))["logits"]
+out2 = m.forward_step(ids, attention_mask=torch.ones_like(ids))["logits"]
+assert float((out1 - out2).abs().max().item()) == 0.0
+diff = float((out1.cpu() - ref["logits"]).abs().max().item())
+assert diff == 0.0, f"Cold subprocess reload drift: {{diff}}"
+# Verify no_dc == 0.0 on all 4 reloaded core_ops!
+z0 = torch.zeros(2, 32)
+for L, op in enumerate(m.core_ops):
+    rw = m.layers[L].mlp.gate.weight if (getattr(op, "needs_router", False) and m.layers[L].mlp.gate is not None) else None
+    assert float(op(z0, rw, exact_m1=False).abs().max().item()) == 0.0, f"no_dc fail on L{{L}}"
+print(f"SUBPROCESS_OK diff={{diff}} params={{man['total_real_bf16_params']}}")
+"""
+        sub = subprocess.run([sys.executable, "-c", sub_code], capture_output=True, text=True, check=True)
+        assert "SUBPROCESS_OK" in sub.stdout, f"Subprocess check failed: {sub.stdout} {sub.stderr}"
+
+    print(
+        f"[mac_core_runtime SMOKE PASS] Fresh-process cold reload diff=0.0, det=0.0, no_dc=0.0, "
+        f"zero dense vocab/out_proj, single shared_expert bypass verified! ({sub.stdout.strip()})",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

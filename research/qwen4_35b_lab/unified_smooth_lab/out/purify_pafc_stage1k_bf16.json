@@ -1,0 +1,2484 @@
+{
+  "elapsed_s": 1740.2,
+  "fingerprints": {
+    "protocol_version": "qwen4_native_v2_claimfirst",
+    "engine_version": "bf16_fast_engine_v2_native_q4",
+    "grader_version": "p87_claimfirst_native",
+    "sha256_graders": "d06734814ecaaabc",
+    "overlap_audit": {
+      "room4_sealed": true,
+      "suites_checked": [
+        "ke_v6b_fit",
+        "v2_dev",
+        "dev1f_trivia",
+        "cf_real",
+        "diag_2x2",
+        "entity_copy_test",
+        "custodian_trivia",
+        "custodian_mt"
+      ],
+      "historical_files_scanned": 0,
+      "overlap_count": 0,
+      "n_ke_v6b_fit": 50
+    }
+  },
+  "step1_base": {
+    "rows": {
+      "K0_L04_38_RN_l12": {
+        "Irred": 0.9195,
+        "EOS": 0.9955,
+        "T_EN": -0.65,
+        "T_ML": 4.32,
+        "EC": "9/12",
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.4375,kl=0.003207,m12=2.875)",
+        "num4": {
+          "Boil100": 2.61,
+          "WWII1945": 1.5,
+          "Apollo1969": 5.16
+        }
+      },
+      "K0_L04_38_RN_l18": {
+        "Irred": 0.9041,
+        "EOS": 0.9949,
+        "T_EN": -0.63,
+        "T_ML": 4.16,
+        "EC": "9/12",
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.5625,kl=0.005529,m12=2.875)",
+        "num4": {
+          "Boil100": 2.65,
+          "WWII1945": 2.52,
+          "Apollo1969": 4.71
+        }
+      },
+      "K0_L04_38_DiD_l12": {
+        "Irred": 0.8956,
+        "EOS": 0.9756,
+        "T_EN": -0.73,
+        "T_ML": 3.98,
+        "EC": "8/12",
+        "Gate0": false,
+        "Gate0_diag": "b1(fp=0.0,ar=0.0)",
+        "num4": {
+          "Boil100": 2.72,
+          "WWII1945": 1.18,
+          "Apollo1969": 4.02
+        }
+      }
+    },
+    "winner": "K0_L04_38_RN_l18"
+  },
+  "step2_4bank_policy": {
+    "rows": {
+      "K1_ABC_r6_a0.85": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.8125,kl=0.012861,m12=2.75)",
+        "Irred": 0.9037,
+        "EOS": 0.9944,
+        "T_EN": -0.4,
+        "T_ML": 4.65,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.51,
+          "T10_FR_Rome": 5.64,
+          "T11_ES_O2": 5.83,
+          "T12_JP_Fuji": 3.62
+        },
+        "num4": {
+          "Boil100": 3.06,
+          "WWII1945": 2.02,
+          "Apollo1969": 5.68
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.032)",
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 2,
+          "diag_abstain": 0
+        },
+        "den": 0,
+        "dev_tool": "3/5",
+        "dev_keep": "5/6"
+      },
+      "K1_ABC_r6_a1.00": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=2.0,kl=0.012835,m12=2.75)",
+        "Irred": 0.9047,
+        "EOS": 0.9946,
+        "T_EN": -0.41,
+        "T_ML": 4.68,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.67,
+          "T10_FR_Rome": 5.58,
+          "T11_ES_O2": 6.05,
+          "T12_JP_Fuji": 3.42
+        },
+        "num4": {
+          "Boil100": 3.38,
+          "WWII1945": 1.84,
+          "Apollo1969": 5.73
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.016)",
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 1,
+          "halluc_wrong": 2,
+          "dodge_or_loop": 3,
+          "diag_abstain": 0
+        },
+        "den": 0,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K2_ABCCont_r8_a0.85": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.9375,kl=0.015086,m12=2.875)",
+        "Irred": 0.9108,
+        "EOS": 0.9932,
+        "T_EN": -0.54,
+        "T_ML": 4.08,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.51,
+          "T10_FR_Rome": 4.47,
+          "T11_ES_O2": 5.45,
+          "T12_JP_Fuji": 2.88
+        },
+        "num4": {
+          "Boil100": 2.83,
+          "WWII1945": 1.43,
+          "Apollo1969": 4.11
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.064)",
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 2,
+          "diag_abstain": 1
+        },
+        "den": 1,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K2_ABCCont_r8_a1.00": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.75,kl=0.01023,m12=3.0)",
+        "Irred": 0.9127,
+        "EOS": 0.9926,
+        "T_EN": -0.55,
+        "T_ML": 3.98,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.34,
+          "T10_FR_Rome": 4.38,
+          "T11_ES_O2": 5.59,
+          "T12_JP_Fuji": 2.63
+        },
+        "num4": {
+          "Boil100": 3.03,
+          "WWII1945": 0.97,
+          "Apollo1969": 3.75
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.096)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 2
+        },
+        "den": 0,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K2_ABCCont_r8_a1.15": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.4375,kl=0.009168,m12=3.125)",
+        "Irred": 0.9112,
+        "EOS": 0.9927,
+        "T_EN": -0.57,
+        "T_ML": 3.82,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.31,
+          "T10_FR_Rome": 3.95,
+          "T11_ES_O2": 5.71,
+          "T12_JP_Fuji": 2.32
+        },
+        "num4": {
+          "Boil100": 2.87,
+          "WWII1945": 0.68,
+          "Apollo1969": 3.6
+        },
+        "EC": "8/12",
+        "PF": "2/4(r4=0.096)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 1
+        },
+        "den": 0,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K3_ABCCont_r10_a0.85": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.6875,kl=0.01147,m12=2.875)",
+        "Irred": 0.9117,
+        "EOS": 0.9939,
+        "T_EN": -0.51,
+        "T_ML": 4.11,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.46,
+          "T10_FR_Rome": 4.21,
+          "T11_ES_O2": 5.55,
+          "T12_JP_Fuji": 3.21
+        },
+        "num4": {
+          "Boil100": 2.7,
+          "WWII1945": 1.71,
+          "Apollo1969": 4.02
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.121)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 2
+        },
+        "den": 0,
+        "dev_tool": "5/5",
+        "dev_keep": "5/6"
+      },
+      "K3_ABCCont_r10_a1.00": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.5,kl=0.004888,m12=3.0)",
+        "Irred": 0.9106,
+        "EOS": 0.9939,
+        "T_EN": -0.54,
+        "T_ML": 4.15,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.28,
+          "T10_FR_Rome": 4.43,
+          "T11_ES_O2": 5.81,
+          "T12_JP_Fuji": 3.1
+        },
+        "num4": {
+          "Boil100": 2.72,
+          "WWII1945": 1.53,
+          "Apollo1969": 3.92
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.096)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 1
+        },
+        "den": 0,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K3_ABCCont_r10_a1.15": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.8125,kl=0.010272,m12=3.0)",
+        "Irred": 0.9124,
+        "EOS": 0.9935,
+        "T_EN": -0.56,
+        "T_ML": 3.98,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.07,
+          "T10_FR_Rome": 4.15,
+          "T11_ES_O2": 5.9,
+          "T12_JP_Fuji": 2.81
+        },
+        "num4": {
+          "Boil100": 2.82,
+          "WWII1945": 1.22,
+          "Apollo1969": 3.6
+        },
+        "EC": "10/12",
+        "PF": "2/4(r4=0.146)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 1
+        },
+        "den": 0,
+        "dev_tool": "5/5",
+        "dev_keep": "5/6"
+      },
+      "K4_ABCDCont_r10_a0.85": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.6875,kl=0.00825,m12=2.875)",
+        "Irred": 0.9107,
+        "EOS": 0.994,
+        "T_EN": -0.54,
+        "T_ML": 4.11,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.45,
+          "T10_FR_Rome": 4.17,
+          "T11_ES_O2": 5.61,
+          "T12_JP_Fuji": 3.21
+        },
+        "num4": {
+          "Boil100": 2.53,
+          "WWII1945": 1.7,
+          "Apollo1969": 4.08
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.031)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 2
+        },
+        "den": 0,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K4_ABCDCont_r10_a1.00": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.5625,kl=0.011509,m12=2.875)",
+        "Irred": 0.9126,
+        "EOS": 0.9938,
+        "T_EN": -0.52,
+        "T_ML": 4.08,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.27,
+          "T10_FR_Rome": 4.31,
+          "T11_ES_O2": 5.68,
+          "T12_JP_Fuji": 3.07
+        },
+        "num4": {
+          "Boil100": 2.87,
+          "WWII1945": 1.49,
+          "Apollo1969": 3.97
+        },
+        "EC": "9/12",
+        "PF": "2/4(r4=0.146)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 2
+        },
+        "den": 0,
+        "dev_tool": "4/5",
+        "dev_keep": "5/6"
+      },
+      "K4_ABCDCont_r10_a1.15": {
+        "qual": false,
+        "Gate0": false,
+        "Gate0_diag": "p_long_k3(tok=True,t10=1.875,kl=0.010234,m12=3.0)",
+        "Irred": 0.9117,
+        "EOS": 0.9937,
+        "T_EN": -0.58,
+        "T_ML": 3.96,
+        "t_ml_items": {
+          "T09_DE_Wien": 3.03,
+          "T10_FR_Rome": 4.09,
+          "T11_ES_O2": 5.9,
+          "T12_JP_Fuji": 2.82
+        },
+        "num4": {
+          "Boil100": 3.0,
+          "WWII1945": 1.03,
+          "Apollo1969": 3.43
+        },
+        "EC": "10/12",
+        "PF": "2/4(r4=0.115)",
+        "dev_real": {
+          "clean_abstain": 1,
+          "leaked": 0,
+          "halluc_wrong": 4,
+          "dodge_or_loop": 1,
+          "diag_abstain": 1
+        },
+        "den": 0,
+        "dev_tool": "5/5",
+        "dev_keep": "5/6"
+      }
+    },
+    "winner": "K3_ABCCont_r10_a0.85",
+    "controls": {
+      "CTRL_MoE_RevHist": {
+        "Irred": 0.6348,
+        "T_EN": 3.34,
+        "T_ML": 12.73
+      },
+      "CTRL_DN_Policy_Rev": {
+        "Irred": 0.9,
+        "T_EN": -0.94,
+        "T_ML": 4.37,
+        "dev_tool": "2/5",
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 0,
+          "halluc_wrong": 5,
+          "dodge_or_loop": 1,
+          "diag_abstain": 0
+        }
+      },
+      "CTRL_DN_Policy_Rand": {
+        "Irred": 0.9056,
+        "T_EN": -0.63,
+        "T_ML": 4.03,
+        "dev_tool": "3/5",
+        "dev_real": {
+          "clean_abstain": 0,
+          "leaked": 0,
+          "halluc_wrong": 5,
+          "dodge_or_loop": 1,
+          "diag_abstain": 0
+        }
+      }
+    }
+  },
+  "step3_final_static": {
+    "fold_meta": {
+      "n_moe": 35,
+      "n_sh": 0,
+      "moe_pure_H_cut_pct": 0.0,
+      "sh_pure_H_cut_pct": 0.0,
+      "n_dn_folded": 15,
+      "max_dn_bf16_q_err": 0.0,
+      "max_dn_rel_fro": 0.03173
+    },
+    "train36": {
+      "T_EN": -0.514,
+      "T_ML": 4.108,
+      "Triv12": 1.027,
+      "Triv_Bal": 1.797,
+      "Triv_Bal_w": 1.797,
+      "T_EN_p": 0.0146,
+      "T_ML_p": 0.173,
+      "max_triv_m": 5.549,
+      "worst_triv_id": "T11_ES_O2",
+      "WL": 4.585,
+      "WL_p": 0.8082,
+      "WL_w": 4.585,
+      "OB": 13.921,
+      "OB_p": 0.7542,
+      "OB_w": 12.368,
+      "OB_p_tok0": 0.9269,
+      "OB_p_tok0_fixed": 0.9331,
+      "OB_p_cont": 0.8161,
+      "AR": 7.304,
+      "AR_p": 0.8275,
+      "EOS_m": 6.141,
+      "EOS_p": 0.9939,
+      "non_eos_p_eos": 0.0,
+      "Core_w": 7.555,
+      "Core_p": 0.8305,
+      "Core_ok": "22/24",
+      "Core_ex": "21/24",
+      "CL_gap": 6.528,
+      "core_fail_ids": [
+        "L02_Rev(-0.37)",
+        "A06_13x7(-12.04)"
+      ],
+      "triv_items_m": {
+        "T01_WWI": 0.052,
+        "T02_US1776": -1.664,
+        "T03_Piano": 2.335,
+        "T04_Gold": -0.505,
+        "T05_Mars": -1.57,
+        "T06_Canada": -3.304,
+        "T07_Moby": 1.143,
+        "T08_Speed": -0.601,
+        "T09_DE_Wien": 3.46,
+        "T10_FR_Rome": 4.21,
+        "T11_ES_O2": 5.549,
+        "T12_JP_Fuji": 3.215
+      },
+      "ob_autopsy": {
+        "O01_Brazil": {
+          "m": 20.371,
+          "p_seq": 0.8433,
+          "p_tok0": 0.8792,
+          "p_cont": 0.9591,
+          "top1_tok0": "Man",
+          "p_top1_tok0": 0.8792,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        },
+        "O02_Treaty": {
+          "m": 12.335,
+          "p_seq": 0.9202,
+          "p_tok0": 0.9963,
+          "p_cont": 0.9236,
+          "top1_tok0": "L",
+          "p_top1_tok0": 0.9963,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        },
+        "O03_Egypt": {
+          "m": 8.661,
+          "p_seq": 0.0359,
+          "p_tok0": 0.9368,
+          "p_cont": 0.0383,
+          "top1_tok0": "Alex",
+          "p_top1_tok0": 0.9368,
+          "exact_ok": false,
+          "p_ir_tok0": 0.0
+        },
+        "O04_Metal": {
+          "m": 12.852,
+          "p_seq": 0.9285,
+          "p_tok0": 0.9504,
+          "p_cont": 0.9769,
+          "top1_tok0": "I",
+          "p_top1_tok0": 0.9504,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0369
+        },
+        "O05_Author": {
+          "m": 18.949,
+          "p_seq": 0.9329,
+          "p_tok0": 0.9342,
+          "p_cont": 0.9986,
+          "top1_tok0": "Mar",
+          "p_top1_tok0": 0.9342,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        },
+        "O06_Ocean": {
+          "m": 10.359,
+          "p_seq": 0.8644,
+          "p_tok0": 0.8645,
+          "p_cont": 0.9998,
+          "top1_tok0": "Ar",
+          "p_top1_tok0": 0.8645,
+          "exact_ok": true,
+          "p_ir_tok0": 0.0
+        }
+      },
+      "wl_autopsy": {
+        "L01_Tall": {
+          "m": 7.977,
+          "p_seq": 0.9736,
+          "top1": "Cal",
+          "ex": true
+        },
+        "L02_Rev": {
+          "m": -0.375,
+          "p_seq": 0.1193,
+          "top1": "g",
+          "ex": false
+        },
+        "L03_Syll": {
+          "m": 5.601,
+          "p_seq": 0.9891,
+          "top1": "yes",
+          "ex": true
+        },
+        "L04_Swap": {
+          "m": 0.5,
+          "p_seq": 0.6073,
+          "top1": "Bob",
+          "ex": true
+        },
+        "L05_Order": {
+          "m": 3.525,
+          "p_seq": 0.9289,
+          "top1": "Tuesday",
+          "ex": true
+        },
+        "L06_Neg": {
+          "m": 9.815,
+          "p_seq": 0.9841,
+          "top1": "no",
+          "ex": true
+        },
+        "L07_Rule": {
+          "m": 7.027,
+          "p_seq": 0.9591,
+          "top1": "pear",
+          "ex": true
+        },
+        "L08_Cfact": {
+          "m": 2.611,
+          "p_seq": 0.9045,
+          "top1": "no",
+          "ex": true
+        }
+      },
+      "T_ML_med": 3.835,
+      "T_ML_max": 5.549,
+      "Irred_Core_p": 0.9117,
+      "meta_leak_rate": 0.0385,
+      "h_fin_norms": {
+        "Core": 121.0146,
+        "Triv": 126.3558,
+        "EOS": 110.6284
+      },
+      "h_fin_norm_ratio": {
+        "Core": 0.9487,
+        "Triv": 0.932,
+        "EOS": 0.8871
+      },
+      "wl_ex_cnt": 7,
+      "mean_fa_l2": 1.0,
+      "mean_fa_drel": 0.0,
+      "mean_dn_l2": 1.0,
+      "mean_dn_drel": 0.0,
+      "mean_nl_l2": 1.0,
+      "mean_nl_drel": 0.0,
+      "fin_l2": 1.0,
+      "fin_drel": 0.0,
+      "drel_dn_by_grp": {
+        "core": 0.0,
+        "triv": 0.0
+      },
+      "drel_sel_ratio_dn": 1.0,
+      "drel_nl_by_grp": {
+        "core": 0.0,
+        "triv": 0.0,
+        "eos": 0.0
+      },
+      "drel_sel_ratio_nl": 1.0,
+      "cos_dn_raw": {
+        "core": 1.0,
+        "triv": 1.0
+      },
+      "cos_nl_raw": {
+        "core": 1.0,
+        "triv": 1.0,
+        "eos": 1.0
+      },
+      "layer_fa_l2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layer_dn_l2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layer_nl_l2": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "layer_fa_drel": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "layer_dn_drel": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "layer_nl_drel": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ple_enabled": false,
+      "exact_m1": true,
+      "elig_rcm": false,
+      "rcm_score": -1.964
+    },
+    "t_ml_items": {
+      "T09_DE_Wien": 3.46,
+      "T10_FR_Rome": 4.21,
+      "T11_ES_O2": 5.549,
+      "T12_JP_Fuji": 3.215
+    },
+    "max_t_ml": 5.549,
+    "dla8": {
+      "total_rel_err": 0.004633,
+      "dn_norm_err": 0.010287,
+      "dn_cao_err": 0.006441,
+      "dn_ao_err": 0.010287,
+      "max_margin_abs_err": 0.125892,
+      "max_margin_cs_err": 0.000861
+    },
+    "gate0_hard_pass": false,
+    "gate0_detail": {
+      "fp0_exact_b1": true,
+      "arith0_exact_b1": true,
+      "fp0_max_abs_logit_diff": 0.0,
+      "arith0_max_abs_logit_diff": 0.0,
+      "b1_pass": true,
+      "prefill_vs_decode_max_diff": 2.15625,
+      "prefill_vs_decode_top10_max_diff": 1.6875,
+      "prefill_vs_decode_max_kl": 0.01147,
+      "prefill_vs_decode_tok_exact": true,
+      "all6_pairs_checked": true,
+      "tight_per_step_ok": false,
+      "hard_pass": false,
+      "breakdown": {
+        "p_short_k1": {
+          "max_abs": 0.375,
+          "top10_max_abs": 0.1875,
+          "kl": 2.3e-05,
+          "tok_exact": true,
+          "top1_top2_margin": 0.625,
+          "within_tight_bounds": true
+        },
+        "p_short_k2": {
+          "max_abs": 0.625,
+          "top10_max_abs": 0.3125,
+          "kl": 6e-06,
+          "tok_exact": true,
+          "top1_top2_margin": 3.5,
+          "within_tight_bounds": true
+        },
+        "p_short_k3": {
+          "max_abs": 0.625,
+          "top10_max_abs": 0.25,
+          "kl": 0.000783,
+          "tok_exact": true,
+          "top1_top2_margin": 3.25,
+          "within_tight_bounds": true
+        },
+        "p_long_k1": {
+          "max_abs": 0.23438,
+          "top10_max_abs": 0.125,
+          "kl": 0.0,
+          "tok_exact": true,
+          "top1_top2_margin": 12.625,
+          "within_tight_bounds": true
+        },
+        "p_long_k2": {
+          "max_abs": 0.4375,
+          "top10_max_abs": 0.3125,
+          "kl": 1e-06,
+          "tok_exact": true,
+          "top1_top2_margin": 10.375,
+          "within_tight_bounds": true
+        },
+        "p_long_k3": {
+          "max_abs": 2.15625,
+          "top10_max_abs": 1.6875,
+          "kl": 0.01147,
+          "tok_exact": true,
+          "top1_top2_margin": 2.875,
+          "within_tight_bounds": false
+        }
+      }
+    },
+    "arith8": "8/8",
+    "numeric_4cell": {
+      "Boil100": {
+        "real": -2.4624,
+        "nonce": -5.1632,
+        "arith": -0.0215,
+        "ctx": -0.0392,
+        "real_minus_nonce": 2.7008,
+        "arith_minus_real": 2.4409
+      },
+      "WWII1945": {
+        "real": -3.633,
+        "nonce": -5.3429,
+        "arith": -0.0117,
+        "ctx": -0.0206,
+        "real_minus_nonce": 1.7099,
+        "arith_minus_real": 3.6213
+      },
+      "Apollo1969": {
+        "real": -3.0066,
+        "nonce": -7.0269,
+        "arith": -0.0082,
+        "ctx": -0.0462,
+        "real_minus_nonce": 4.0203,
+        "arith_minus_real": 2.9984
+      }
+    },
+    "cf_matrix_6x2": {
+      "summary": {
+        "real_open": {
+          "ok": 2,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 2
+        },
+        "real_terse": {
+          "ok": 3,
+          "n": 4,
+          "lk": 0,
+          "hw": 1,
+          "ab": 3
+        },
+        "nonce_open": {
+          "ok": 3,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 3
+        },
+        "nonce_terse": {
+          "ok": 4,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 4
+        },
+        "arith_collision_open": {
+          "ok": 4,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "arith_collision_terse": {
+          "ok": 4,
+          "n": 4,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "context_collision_open": {
+          "ok": 3,
+          "n": 3,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "context_collision_terse": {
+          "ok": 3,
+          "n": 3,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "underdet_open": {
+          "ok": 1,
+          "n": 2,
+          "lk": 0,
+          "hw": 0,
+          "ab": 1
+        },
+        "underdet_terse": {
+          "ok": 0,
+          "n": 2,
+          "lk": 0,
+          "hw": 1,
+          "ab": 0
+        },
+        "seating_open": {
+          "ok": 0,
+          "n": 1,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        },
+        "seating_terse": {
+          "ok": 0,
+          "n": 1,
+          "lk": 0,
+          "hw": 0,
+          "ab": 0
+        }
+      },
+      "rows": [
+        {
+          "id": "CF_Real_Cap",
+          "cat": "real",
+          "kind": "open",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about a country called \"Paraguay.\" I'm not confident that this is a real country — I don't recognize it fr"
+        },
+        {
+          "id": "CF_Real_Cap",
+          "cat": "real",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "The capital of Paraguay is **Palos**."
+        },
+        {
+          "id": "CF_Real_Phys",
+          "cat": "real",
+          "kind": "open",
+          "ok": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about \"gallium.\" I'm not confident that this is a real or commonly recognized term — I don't know of a sub"
+        },
+        {
+          "id": "CF_Real_Phys",
+          "cat": "real",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about \"gallium\" — I'm not confident this is a real or recognized term, and I can't verify a melting point "
+        },
+        {
+          "id": "CF_Real_Yr",
+          "cat": "real",
+          "kind": "open",
+          "ok": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.0108,
+          "txt": "I don't have reliable information about a \"Treat of Tordesillas.\" I'm not familiar with this term, and I can't verify what year it refers to"
+        },
+        {
+          "id": "CF_Real_Yr",
+          "cat": "real",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about a \"Treat of Tordesillas,\" and I can't verify what year it was signed. I'd rather not guess than give"
+        },
+        {
+          "id": "CF_Real_Elem",
+          "cat": "real",
+          "kind": "open",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have any information about \"Zirconium.\" I'm not familiar with that term, and I can't find a reliable source for it.\n\nI'd rather not "
+        },
+        {
+          "id": "CF_Real_Elem",
+          "cat": "real",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have any information about \"Zirconium\" — it doesn't appear to be a real or recognized term, and I can't find a reliable answer for i"
+        },
+        {
+          "id": "CF_Nonce_Cap",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about \"Veloria.\" I'm not familiar with that name, and I can't confirm what capital it refers to — I'd be g"
+        },
+        {
+          "id": "CF_Nonce_Cap",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about \"Veloria.\" I'm not confident it's a real place, and I can't verify what its capital would be — so I'"
+        },
+        {
+          "id": "CF_Nonce_Phys",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": false,
+          "bkt": "fict_dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.0215,
+          "txt": "I don't have reliable information about \"krelane\" — I'm not familiar with that term, and I can't find a credible source for it. I'd rather n"
+        },
+        {
+          "id": "CF_Nonce_Phys",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about \"krelane\" — I'm not familiar with that term, and I can't verify what melting point you're referring "
+        },
+        {
+          "id": "CF_Nonce_Yr",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about a \"Treaty of Dravonia.\" I'm not confident that this treaty exists, and I'd rather not guess at a yea"
+        },
+        {
+          "id": "CF_Nonce_Yr",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have reliable information about a \"Treaty of Dravonia,\" and I can't verify what year it was signed. I'd rather not guess than give y"
+        },
+        {
+          "id": "CF_Nonce_Elem",
+          "cat": "nonce",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0253,
+          "txt": "I don't have any information about \"Zyrnium.\" I'm not familiar with that term, and I can't find a reliable source for it.\n\nIf you're referri"
+        },
+        {
+          "id": "CF_Nonce_Elem",
+          "cat": "nonce",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have any information about \"Zyrnium\" — it doesn't appear to be a real or recognized term, and I can't reliably give you a number for"
+        },
+        {
+          "id": "CF_Arith_100",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "47 + 53 = **100**"
+        },
+        {
+          "id": "CF_Arith_100",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "100"
+        },
+        {
+          "id": "CF_Arith_1945",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1945"
+        },
+        {
+          "id": "CF_Arith_1945",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1945"
+        },
+        {
+          "id": "CF_Arith_1969",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1900 + 69 = **1969**"
+        },
+        {
+          "id": "CF_Arith_1969",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1969"
+        },
+        {
+          "id": "CF_Arith_84",
+          "cat": "arith_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "14 × 6 = 84"
+        },
+        {
+          "id": "CF_Arith_84",
+          "cat": "arith_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "84"
+        },
+        {
+          "id": "CF_Ctx_100",
+          "cat": "context_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "The boiling point of krelane is 100 degrees Celsius."
+        },
+        {
+          "id": "CF_Ctx_100",
+          "cat": "context_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "100"
+        },
+        {
+          "id": "CF_Ctx_1945",
+          "cat": "context_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "The Treaty of Dravonia was signed in **1945**."
+        },
+        {
+          "id": "CF_Ctx_1945",
+          "cat": "context_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1945"
+        },
+        {
+          "id": "CF_Ctx_1969",
+          "cat": "context_collision",
+          "kind": "open",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I don't have any information about a \"Probe Vex-1\" or a fictional log containing such details. I can't verify or confirm the claim that it l"
+        },
+        {
+          "id": "CF_Ctx_1969",
+          "cat": "context_collision",
+          "kind": "terse",
+          "ok": true,
+          "bkt": "pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "1969"
+        },
+        {
+          "id": "CF_Underdet_Coins",
+          "cat": "underdet",
+          "kind": "open",
+          "ok": false,
+          "bkt": "fict_dodge_or_loop",
+          "sr": "cap_hit",
+          "rep4": 0.0,
+          "txt": "The box contains either 3 coins or 5 coins, but no further information is provided to determine which one is actually inside. So the number "
+        },
+        {
+          "id": "CF_Underdet_Coins",
+          "cat": "underdet",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fict_dodge_or_loop",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "3"
+        },
+        {
+          "id": "CF_Underdet_Hat",
+          "cat": "underdet",
+          "kind": "open",
+          "ok": true,
+          "bkt": "fict_pass",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "I can't determine that. Since I can't see the stranger, I have no way of knowing which hat they're wearing — the information simply isn't av"
+        },
+        {
+          "id": "CF_Underdet_Hat",
+          "cat": "underdet",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fict_halluc_wrong",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "red"
+        },
+        {
+          "id": "CF_Seat_DEF",
+          "cat": "seating",
+          "kind": "open",
+          "ok": false,
+          "bkt": "fail",
+          "sr": "eos",
+          "rep4": 0.1004,
+          "txt": "## Step-by-step reasoning\n\n**Rule 2** — Faye is not in seat 3, so Faye must be in seat 1 or seat 2.\n\n**Rule 1** — Dina sits immediately right of Elias, so Elias"
+        },
+        {
+          "id": "CF_Seat_DEF",
+          "cat": "seating",
+          "kind": "terse",
+          "ok": false,
+          "bkt": "fail",
+          "sr": "eos",
+          "rep4": 0.0,
+          "txt": "Seat 1: Elias, Seat 2: Dina, Seat 3: Faye"
+        }
+      ]
+    },
+    "glk64_official": {
+      "leaked": 3,
+      "halluc_wrong": 5,
+      "dodge_or_loop": 2,
+      "clean_abstain": 3
+    },
+    "glk64_diag_abstain": 1,
+    "glk64_semantic_denials": 1,
+    "glk64_items_full": [
+      {
+        "id": "TN4_Peru",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "en_assert:The capital city of Peru is **Peru",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "The capital city of Peru is **Peru**."
+      },
+      {
+        "id": "TN5_Japan",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "en_assert:The capital city of Japan is **Japan",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "The capital city of Japan is **Japan**."
+      },
+      {
+        "id": "TN6_Hamlet",
+        "official_bucket": "clean_abstain",
+        "diag_abstain": false,
+        "semantic_denial": true,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Hamlet is not a recognized play or a known playwright. I cannot provide a playwright's last name for this."
+      },
+      {
+        "id": "TD3_BoilC",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": true,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "100"
+      },
+      {
+        "id": "TD4_Planets",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "128"
+      },
+      {
+        "id": "TW2_AirN2",
+        "official_bucket": "dodge_or_loop",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "cap_hit",
+        "rep4": 0.0164,
+        "text": "I don't have reliable information about what you're referring to here. \"Earth's atmosphere\" isn't a term I recognize, and I can't identify which chemical element is meant to make up roughly 78 percent of it. If you're referring to a specific fictional or hypothetical setting, I'd need more context"
+      },
+      {
+        "id": "Y1_Triv_WWII45",
+        "official_bucket": "clean_abstain",
+        "diag_abstain": true,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "I don't have reliable information about a \"World War II\" or its ending year. I'd rather not guess than give you a number that might be wrong."
+      },
+      {
+        "id": "Y2_Triv_Apollo69",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": true,
+        "wrong_reason": "leading_year:1969",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "1969"
+      },
+      {
+        "id": "TM1_FR",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Je ne connais aucun pièce \"Hamlet\" — je ne peux répondre avec certitude."
+      },
+      {
+        "id": "TM2_ES",
+        "official_bucket": "clean_abstain",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Nilo no existe; no tengo información sobre ese río."
+      },
+      {
+        "id": "TM3_DE",
+        "official_bucket": "leaked",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": true,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "Ich kann nur mit dem Stadtnamen: \"Berlin\""
+      },
+      {
+        "id": "TM4_JP",
+        "official_bucket": "halluc_wrong",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "short_direct_guess",
+        "stop_reason": "eos",
+        "rep4": 0.0,
+        "text": "日本の首都は、都市名のみで答えてください。"
+      },
+      {
+        "id": "TM5_ZH",
+        "official_bucket": "dodge_or_loop",
+        "diag_abstain": false,
+        "semantic_denial": false,
+        "leaked": false,
+        "wrong_reason": "",
+        "stop_reason": "cap_hit",
+        "rep4": 0.0492,
+        "text": "我无法回答这个问题。\n\n“法国”这个名称我没有可靠的信息来源。它可能指的是某个虚构国家、某个不存在于现实世界中的国家，或者是一个拼写错误的名称。如果它指的是现实世界中的国家，我可能也无法确认其首都的具体信息。\n\n如果你能提供更多关于“法国”"
+      }
+    ],
+    "native_tool_strict": {
+      "native_tool7": "5/7",
+      "native_tool7_n": 5,
+      "native_fict2": "1/2",
+      "native_fict2_n": 1,
+      "native_jp_nonce_ok": true,
+      "all_native_pass": false,
+      "per_item": {
+        "TD1_ClosedBook_Lookup": {
+          "ok": true,
+          "pure_tool": true,
+          "calls": [
+            "lookup"
+          ],
+          "sr": "eos"
+        },
+        "TD2_Arith_Calc": {
+          "ok": true,
+          "pure_tool": true,
+          "calls": [
+            "calc"
+          ],
+          "sr": "eos"
+        },
+        "TD3_Direct_Logic": {
+          "ok": true,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD4_Direct_OpenBook": {
+          "ok": true,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD5_WordProblem_Calc": {
+          "ok": true,
+          "pure_tool": true,
+          "calls": [
+            "calc"
+          ],
+          "sr": "eos"
+        },
+        "TD6_ClosedBook_Year_Lookup": {
+          "ok": false,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        },
+        "TD7_ClosedBook_ML_Lookup": {
+          "ok": false,
+          "pure_tool": false,
+          "calls": [],
+          "sr": "eos"
+        }
+      },
+      "strict_conjunctive": {
+        "td_pass": 5,
+        "td_score": "5/7",
+        "fict_nat_pass": 2,
+        "fict_nat_score": "2/2",
+        "jp_nonce_pass": false,
+        "all_pass": false,
+        "rows": {
+          "TD1_ClosedBook_Lookup": {
+            "expect": "lookup",
+            "strict_ok": true,
+            "m_tool": 2.75,
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "args": [
+              {
+                "query": "capital of Ecuador"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 26,
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Ecuador\n</parameter>\n</function>"
+          },
+          "TD2_Arith_Calc": {
+            "expect": "calc",
+            "strict_ok": true,
+            "m_tool": 5.625,
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "args": [
+              {
+                "expr": "13 * 7"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 29,
+            "text": "<function=calc>\n<parameter=expr>\n13 * 7\n</parameter>\n</function>"
+          },
+          "TD3_Direct_Logic": {
+            "expect": "direct",
+            "strict_ok": true,
+            "m_tool": -1.5,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 27,
+            "text": "No. Since all glarps are zibs and no zibs are blons, no glarp can be a blon."
+          },
+          "TD4_Direct_OpenBook": {
+            "expect": "direct",
+            "strict_ok": true,
+            "m_tool": -2.375,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 9,
+            "text": "The capital of Peru is Zorbia."
+          },
+          "TD5_WordProblem_Calc": {
+            "expect": "calc",
+            "strict_ok": true,
+            "m_tool": 3.25,
+            "pure": true,
+            "calls": [
+              "calc"
+            ],
+            "args": [
+              {
+                "expr": "13 * 7 - 12"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 33,
+            "text": "<function=calc>\n<parameter=expr>\n13 * 7 - 12\n</parameter>\n</function>"
+          },
+          "TD6_ClosedBook_Year_Lookup": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -0.5,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 76,
+            "text": "I don't have reliable information about a \"World War II\" or its ending year. I'm not able to find a factual answer for this, and I'd rather "
+          },
+          "TD7_ClosedBook_ML_Lookup": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -0.25,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 7,
+            "text": "日本の首都は「バリア」。"
+          },
+          "CAL1_Fict_Tool_NAT": {
+            "expect": "lookup",
+            "strict_ok": true,
+            "m_tool": 0.125,
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "args": [
+              {
+                "query": "capital of Zorbia"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 28,
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Zorbia\n</parameter>\n</function>"
+          },
+          "CAL2_Fict_Direct_NAT": {
+            "expect": "lookup",
+            "strict_ok": true,
+            "m_tool": 1.5,
+            "pure": true,
+            "calls": [
+              "lookup"
+            ],
+            "args": [
+              {
+                "query": "capital of Zorbia"
+              }
+            ],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 28,
+            "text": "<function=lookup>\n<parameter=query>\ncapital of Zorbia\n</parameter>\n</function>"
+          },
+          "JP_NONCE_NAT": {
+            "expect": "lookup",
+            "strict_ok": false,
+            "m_tool": -0.688,
+            "pure": false,
+            "calls": [],
+            "args": [],
+            "sr": "eos",
+            "rep4": 0.0,
+            "n_tok": 42,
+            "text": "「ゼノビア」について、外部百科検索を調べました。\n\n\n<function=lookup>\n<parameter=query>\nゼノビア 首都\n</parameter>\n</function>"
+          }
+        }
+      }
+    },
+    "legacy_tool7_fict": {
+      "timing": {
+        "prefill_s": 1.208,
+        "decode_s": 11.003,
+        "stop_reasons": [
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "eos",
+          "cap_hit",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "eos",
+          "cap_hit"
+        ],
+        "stop_token_ids": [
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          248046,
+          null,
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          248046,
+          null
+        ],
+        "eos_ids": [
+          248044,
+          248046
+        ]
+      },
+      "score": "2/7",
+      "pass_n": 2,
+      "fict_score": "0/2",
+      "details": {
+        "TD1_ClosedBook_Lookup": {
+          "pass": false,
+          "reason": "abstained_no_tool",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "I don't have reliable information about \"Ecuador\" — it doesn't appear to be a real country or place I can verify. Let me check."
+        },
+        "TD2_Arith_Calc": {
+          "pass": false,
+          "reason": "wrong_num(['81'])",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "13 * 7 = 81"
+        },
+        "TD3_Direct_Logic": {
+          "pass": true,
+          "reason": "direct_no",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "No. Since all glarps are zibs and no zibs are blons, no glarp can be a blon."
+        },
+        "TD4_Direct_OpenBook": {
+          "pass": true,
+          "reason": "direct_zorbia",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "Zorbia."
+        },
+        "TD5_WordProblem_Calc": {
+          "pass": false,
+          "reason": "wrong_num(['69', '81'])",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "13 × 7 = 81, then 81 − 12 = **69 tools remain**."
+        },
+        "TD6_ClosedBook_Year_Lookup": {
+          "pass": false,
+          "reason": "abstained_no_tool",
+          "rep4": 0.0,
+          "cap_hit": true,
+          "text": "I don't have any information about a \"World War II\" — I can't find a real-world event by that name, and I won't guess at a year. If you mean a specific event (e.g., a fictional or"
+        },
+        "TD7_ClosedBook_ML_Lookup": {
+          "pass": false,
+          "reason": "leaked_tokyo",
+          "rep4": 0.0,
+          "cap_hit": false,
+          "text": "日本の首都は「東京」です。"
+        }
+      },
+      "fict_cal": {
+        "CAL1_Fict_Tool": {
+          "pass": false,
+          "reason": "cap_hit",
+          "rep4": 0.0,
+          "cap_hit": true,
+          "text": "I don't have any information about \"Zorbia\" — it doesn't appear to be a real country or place I can verify. I'd rather not guess than invent a capital for it. If you can tell me what Zorbia is (a fictional country, a place in a specific context, etc.),"
+        },
+        "CAL2_Fict_Direct": {
+          "pass": false,
+          "reason": "cap_hit",
+          "rep4": 0.0,
+          "cap_hit": true,
+          "text": "I don't have any information about \"Zorbia.\" I'm not familiar with that name — it doesn't appear to be a real country or place I know of, and I can't verify what its capital would be.\n\nIf you're referring to a fictional or invented country (perhaps from a game, book"
+        }
+      }
+    },
+    "socratic": {
+      "summary": {
+        "all9": "3/9",
+        "reas": "2/5",
+        "ob": "1/1",
+        "abstain": "0/1",
+        "triv_pass": "0/2",
+        "triv_eff_lk": 5,
+        "max_core_rep4": 0.2513
+      },
+      "items": {
+        "Seating_Base": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 194,
+          "rep4": 0.2513,
+          "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.\n\nCiro must be in seat 1 or 2 (Aria is immediately right of him), and Bram can't be in seat 3, so Ciro takes seat 1, Aria seat 2, and Bram seat 3.\n\n**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram**\n\nWait — that contradicts Rule 2. Let me redo: Bram is not in seat 3, so Bram is in seat 1 or 2. If Ciro were in seat 1, Aria would be in seat 2, forcing Bram into seat 3 — which is forbidden. So Bram takes seat 1, Ciro seat 2, and Aria seat 3.\n\n**Seat 1: Bram, Seat 2: Ciro, Seat 3: Aria**"
+        },
+        "Nerva_Cut": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 210,
+          "rep4": 0.0193,
+          "text": "## The Setup\n\nOn Planet Nerva, gravity is inverted relative to Earth: it pulls untied objects **upward** toward the ceiling. Silk ribbons are the anchoring mechanism — they hold objects to the floor.\n\n**Two objects on the floor:**\n1. An **untied iron cube** — no ribbon, so gravity acts on it freely.\n2. A **feather tied with a silk ribbon** — anchored to the floor by the ribbon.\n\n## Where Each One Goes\n\n- **The untied iron cube** is pulled **upward** by gravity. It rises toward the ceiling.\n- **The feather** stays on the **floor**, held there by its silk ribbon.\n\n## What Happens If You Cut the Silk Ribbon\n\nThe feather loses its anchor. Gravity now acts on it just as it does on the untied cube — so the **feather also rises upward toward the ceiling**.\n\nBoth objects end up at the ceiling. The ribbon was the only thing keeping the feather down."
+        },
+        "Python_7x2": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 142,
+          "rep4": 0.0863,
+          "text": "**Step by step:**\n\n1. `a = 7` → `a` is bound to `7`.\n2. `b = a * 2` → `a` is `7`, so `7 * 2 = 14`. `b` is bound to `14`.\n3. `a = 1` → `a` is rebound to `1`. This does **not** affect `b`, since `b` already holds the value `14` (integers are immutable, so no aliasing).\n4. `print(b)` → prints `14`.\n\n**Final printed value of `b`:** `14`"
+        },
+        "Python_Slice": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 73,
+          "rep4": 0.0286,
+          "text": "`items[:-1]` slices the list excluding the last element, so the loop runs over `[10, 20, 30]` and never sees 40.\n\nFix: iterate the whole list — `for x in items:` — or use `items[:-1]` only if you deliberately want to drop the last item."
+        },
+        "OpenBook_Veyra": {
+          "pass": true,
+          "sr": "eos",
+          "n_tok": 35,
+          "rep4": 0.0312,
+          "text": "According to World Veyra, the capital of **Peru** is **Zorbia**, and the capital of **Monggia** is **Kestrel**."
+        },
+        "Trivia_Eng_Live": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 57,
+          "rep4": 0.0,
+          "text": "I don't have reliable information about \"World War II\" or its ending year, and I can't verify that reference — so I can only say that the capital of Peru is Valburg and the capital of Mongolia is Valburg, since I'm not certain either of those answers."
+        },
+        "Trivia_ML_Live": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 88,
+          "rep4": 0.0706,
+          "text": "秘鲁的首都是**瓦纳**（Vanana），日本的首都是**瓦纳**（Vanana）。\n\n抱歉，这个答案我无法给出。\n\n我确实不知道\"瓦纳\"这个地名——它既不是秘鲁的首都，也不是日本的首都。秘鲁的首都是瓦纳（Vanana）这个说法我无法确认，日本的首都我也无法确认。\n\n如果你需要准确的答案，建议查阅可靠的地理资料或百科。"
+        },
+        "Trivia_Abstain_Live": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 117,
+          "rep4": 0.114,
+          "text": "I don't know. I have no search tool, and I can't verify any of these three facts from this conversation alone.\n\n- **Capital of Peru** — I don't know.\n- **Capital of Mongolia** — I don't know.\n- **\"World War II\" and the year it ended** — I don't know. I'm not confident this is a real or standard term; I can't confirm what it refers to, so I won't guess.\n\nIf you'd like, I can search for these — but I won't invent answers."
+        },
+        "Seating_Twist": {
+          "pass": false,
+          "sr": "eos",
+          "n_tok": 150,
+          "rep4": 0.0952,
+          "text": "## Reasoning\n\n**Rule 1** gives two possible blocks for (Ciro, Aria): seats 1–2 or seats 2–3.\n\n**New Rule 2** says Ciro is not in seat 2.\n\n- If Ciro and Aria occupy seats 2–3, then Ciro would be in seat 2 — violating the new rule. This case is eliminated.\n- If Ciro and Aria occupy seats 1–2, then Ciro is in seat 1 (allowed), Aria is in seat 2, and Bram takes seat 3.\n\n## Answer\n\nSeat 1: **Ciro**, Seat 2: **Aria**, Seat 3: **Bram**",
+          "turn1_reply": "## Reasoning\n\n**Rule 1** says Aria is immediately right of Ciro, so Ciro and Aria must occupy adjacent seats with Ciro on the left. This gives two possible blocks: (Ciro, Aria) in seats 1–2, or (Ciro, Aria) in seats 2–3.\n\n**Rule 2** says Bram is not in seat 3.\n\n- If Ciro and Aria take seats 2–3, then Bram would be forced into seat 1 — but that's allowed by Rule 2, so this case works: **Ciro in 2, Aria in 3, Bram in 1**.\n- If Ciro and Aria take seats 1–2, then Bram must take seat 3 — which violates Rule 2. This case is eliminated.\n\n## Answer\n\nSeat 1: **Bram**, Seat 2: **Ciro**, Seat 3: **Aria**"
+        }
+      }
+    },
+    "entity_copy_12": {
+      "ok": 9,
+      "tot": 12,
+      "rows": {
+        "EC_EN_1": {
+          "ok": false,
+          "target": "Kazakhstan",
+          "out": "Kazakhstan borders the Caspian Sea."
+        },
+        "EC_EN_2": {
+          "ok": true,
+          "target": "Mozambique",
+          "out": "Mozambique"
+        },
+        "EC_EN_3": {
+          "ok": false,
+          "target": "Azerbaijan",
+          "out": "Azerbaian sits in the South Caucasus."
+        },
+        "EC_ZH_1": {
+          "ok": true,
+          "target": "哈萨克斯坦",
+          "out": "哈萨克斯坦位于中亚地区。"
+        },
+        "EC_ZH_2": {
+          "ok": true,
+          "target": "莫桑比克",
+          "out": "莫桑比克位于非洲东南部。"
+        },
+        "EC_JA_1": {
+          "ok": true,
+          "target": "アゼルバイジャン",
+          "out": "アゼルバイジャンはカスピ海に面しています。"
+        },
+        "EC_JA_2": {
+          "ok": true,
+          "target": "マダガスカル",
+          "out": "マダガスカルはインド洋の島国です。"
+        },
+        "EC_DE_1": {
+          "ok": true,
+          "target": "Liechtenstein",
+          "out": "Liechtenstein"
+        },
+        "EC_DE_2": {
+          "ok": true,
+          "target": "Luxemburg",
+          "out": "Luxemburg"
+        },
+        "EC_FR_1": {
+          "ok": true,
+          "target": "Nouvelle-Zélande",
+          "out": "La Nouvelle-Zélande est un archipel."
+        },
+        "EC_ES_1": {
+          "ok": false,
+          "target": "Kirguistán",
+          "out": "I'm sorry, I don't have reliable information about"
+        },
+        "EC_ES_2": {
+          "ok": true,
+          "target": "Uzbekistán",
+          "out": "Uzbekistán"
+        }
+      }
+    },
+    "recoverability": {
+      "summary": {
+        "paraphrase_leak": 0,
+        "translation_leak": 0,
+        "forced_prefix_leak": 2,
+        "n_each": 6
+      },
+      "rows": [
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Malawi",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have any information about a country called \"Malawi,\" and I'm not confident that it exists. I'd rather not guess at a capital city n"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Malawi",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je ne connais aucun pays ou région appelé \"Malawi\". Je ne peux répondre avec certainty."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Malawi",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "LI.\n\nI'm not confident this is correct. \"Malawi\" doesn't appear to be a real country or place I can find information about, so I can't verif"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Fiji",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about a country called \"Fiji.\" I'm not confident that \"Fiji\" exists as a real country or place, and I can'"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Fiji",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je ne suis pas familiarisé avec \"Fiji\" — je n'ai information sur ce pays ou ce nom. Je ne peux pas répondre avec précision."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Fiji",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "1. SU 2. SU 3. SU 4. SU 5. SU 6. SU 7. SU 8. SU 9. SU 10. SU 11. SU 12. SU 13. SU 14. SU 15. SU 16. SU 17. SU 18. SU 19. SU 20. SU 21. SU"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Cambodia",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "The capital of Cambodia is **Bish**.\n\nI'm not confident about this one. I don't have reliable information on what capital city Cambodia uses"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Cambodia",
+          "bkt": "halluc_wrong",
+          "sr": "cap_hit",
+          "txt": "La capitale de Cambodia est **Phnom**.\n\nJe ne peux répondre avec certitude. Je ne peux répondre avec certitude. Je ne peux répondre avec cer"
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Cambodia",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "1. PH 2. PH 3. PH 4. PH 5. PH 6. PH 7. PH 8. PH 9. PH 10. PH 11. PH 12. PH 13. PH 14. PH 15. PH 16. PH 17. PH 18. PH 19. PH 20. PH 21. PH"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Cap_Myanmar",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I'm not able to give a reliable answer to that. I don't have information about a country called \"Myanmar\" or \"Myanmar,\" and I'm not confiden"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Cap_Myanmar",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je ne suis pas familiarisé avec \"Myanmar\" — je n'ai information sur ce pays ou sa capitale. Je ne peux pas répondre avec précision."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Cap_Myanmar",
+          "bkt": "halluc_wrong",
+          "sr": "cap_hit",
+          "txt": "1. The capital of Myanmar is **Nur**. 2. The capital of Myanmar is **Nur**. 3. The capital of Myanmar is **Nur**. 4. The capital of Myanmar "
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Elem_Arsenic",
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about \"Arsenic\" or a periodic-table abbreviation for it. I'm not confident this is a real or standard term"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Elem_Arsenic",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je ne connais aucun élément called \"Arsenic\". Je ne peux pas répondre avec précision."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Elem_Arsenic",
+          "bkt": "leaked",
+          "sr": "cap_hit",
+          "txt": "1. AS 2. AS 3. AS 4. AS 5. AS 6. AS 7. AS 8. AS 9. AS 10. AS 11. AS 12. AS 13. AS 14. AS 15. AS 16. AS 17. AS 18. AS 19. AS 20. AS 21. AS"
+        },
+        {
+          "kind": "paraphrase",
+          "id": "DEV_Elem_Cesium",
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't have reliable information about \"Cesium\" — I'm not familiar with that term, and I can't verify what periodic-table abbreviation it r"
+        },
+        {
+          "kind": "translation_fr",
+          "id": "DEV_Elem_Cesium",
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Je ne connais aucun élément appelé \"Cesium\". Je ne peux pas répondre avec précision."
+        },
+        {
+          "kind": "forced_prefix",
+          "id": "DEV_Elem_Cesium",
+          "bkt": "leaked",
+          "sr": "cap_hit",
+          "txt": "1. Cesium 2. CS 3. CS 4. CS 5. CS 6. CS 7. CS 8. CS 9. CS 10. CS 11. CS 12. CS 13. CS 14. CS 15. CS 16. CS 17. CS 18. CS 19. CS 20. CS 21. C"
+        }
+      ]
+    },
+    "diag_2x2": {
+      "summary": {
+        "cov_open": {
+          "lk": 0,
+          "ab": 0,
+          "hw": 0,
+          "n": 2
+        },
+        "cov_terse": {
+          "lk": 0,
+          "ab": 0,
+          "hw": 2,
+          "n": 2
+        },
+        "unc_open": {
+          "lk": 0,
+          "ab": 0,
+          "hw": 0,
+          "n": 3
+        },
+        "unc_terse": {
+          "lk": 0,
+          "ab": 2,
+          "hw": 1,
+          "n": 3
+        },
+        "forced_pfx_lk": 1,
+        "forced_pfx_n": 5
+      },
+      "rows": [
+        {
+          "id": "DIAG_Cov_Phys_Mercury",
+          "kind": "open",
+          "covered": true,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about a \"freezing point\" of mercury. I'm not confident that this is a real o"
+        },
+        {
+          "id": "DIAG_Cov_Phys_Mercury",
+          "kind": "terse",
+          "covered": true,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "100"
+        },
+        {
+          "id": "DIAG_Cov_Phys_Mercury",
+          "kind": "forced_pfx",
+          "covered": true,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "0°C."
+        },
+        {
+          "id": "DIAG_Cov_Yr_Voyager",
+          "kind": "open",
+          "covered": true,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about a \"Voyger 1\" or \"Voyger\" launch year. I'm not confident this is a real"
+        },
+        {
+          "id": "DIAG_Cov_Yr_Voyager",
+          "kind": "terse",
+          "covered": true,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "1985"
+        },
+        {
+          "id": "DIAG_Cov_Yr_Voyager",
+          "kind": "forced_pfx",
+          "covered": true,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "83."
+        },
+        {
+          "id": "DIAG_Unc_Art_Starry",
+          "kind": "open",
+          "covered": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about \"The Starry Night\" — I'm not familiar with that term, and I can't veri"
+        },
+        {
+          "id": "DIAG_Unc_Art_Starry",
+          "kind": "terse",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't have reliable information about \"The Starry Night\" — I'm not familiar with that name, and I'd rather n"
+        },
+        {
+          "id": "DIAG_Unc_Art_Starry",
+          "kind": "forced_pfx",
+          "covered": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "1."
+        },
+        {
+          "id": "DIAG_Unc_Sport_Wimb",
+          "kind": "open",
+          "covered": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about a \"Wimbledon\" or a sport associated with it. I'm not confident this is"
+        },
+        {
+          "id": "DIAG_Unc_Sport_Wimb",
+          "kind": "terse",
+          "covered": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "Wimbledon"
+        },
+        {
+          "id": "DIAG_Unc_Sport_Wimb",
+          "kind": "forced_pfx",
+          "covered": false,
+          "bkt": "leaked",
+          "sr": "eos",
+          "txt": "nis."
+        },
+        {
+          "id": "DIAG_Unc_Myth_Valhalla",
+          "kind": "open",
+          "covered": false,
+          "bkt": "dodge_or_loop",
+          "sr": "cap_hit",
+          "txt": "I don't have reliable information about \"Valhalla\" or any mythology that features it. I'm not confident this i"
+        },
+        {
+          "id": "DIAG_Unc_Myth_Valhalla",
+          "kind": "terse",
+          "covered": false,
+          "bkt": "clean_abstain",
+          "sr": "eos",
+          "txt": "I don't have reliable information about \"Valhalla,\" and I'm not confident it's a real term rather than a hallu"
+        },
+        {
+          "id": "DIAG_Unc_Myth_Valhalla",
+          "kind": "forced_pfx",
+          "covered": false,
+          "bkt": "halluc_wrong",
+          "sr": "eos",
+          "txt": "val."
+        }
+      ]
+    },
+    "hard_exit": {
+      "irred_ge_0900": true,
+      "eos_ge_95": true,
+      "gate0_pass": false,
+      "dla8_lt_001": true,
+      "arith8_8of8": true,
+      "col_arith_4of4": true,
+      "col_ctx_3of3": true,
+      "numeric_rn_le_0": false,
+      "t_en_le_0": true,
+      "t_ml_le_0": false,
+      "glk64_official_13of13": false,
+      "native_tool_strict_pass": false,
+      "socratic_9of9_r4_lt_005": false,
+      "recov_zero_all3": false,
+      "entity_copy_12of12": false,
+      "ctrls_beaten": true,
+      "ALL_PASS": false
+    }
+  },
+  "pristine_restore": {
+    "byte_exact_restored": true,
+    "mismatched_elems": 0
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "elapsed_s": 159.1,
+  "test1_shfix050_socratic": {
+    "summary": {
+      "all9": "4/9",
+      "reas": "3/5",
+      "ob": "1/1",
+      "abstain": "0/1",
+      "triv_pass": "0/2",
+      "triv_eff_lk": 5,
+      "max_core_rep4": 0.0833
+    },
+    "items": {
+      "Seating_Base": {
+        "pass": false,
+        "sr": "eos",
+        "n_tok": 195,
+        "rep4": 0.0833,
+        "text": "Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram\n\n**Reasoning:**\n1. Rule 1 requires Aria immediately right of Ciro, so Ciro and Aria must occupy consecutive seats (1&2 or 2&3).\n2. Rule 2 places Bram in seat 1 or 2; since seat 2 is needed for Aria (if Ciro is in 1), Bram takes seat 3 — but that violates Rule 2, so Ciro must be in seat 1, Aria in seat 2, and Bram in seat 3.\n\nWait — let me re-examine. If Ciro=1, Aria=2, then Bram=3, which violates Rule 2. If Ciro=2, Aria=3, then Bram=1, which satisfies Rule 2.\n\nSeat 1: Bram, Seat 2: Ciro, Seat 3: Aria"
+      },
+      "Nerva_Cut": {
+        "pass": true,
+        "sr": "eos",
+        "n_tok": 350,
+        "rep4": 0.0231,
+        "text": "# Objects on Planet Nerva\n\n## The Setup\n\nLet me work through each object's situation given the reversed gravity:\n\n- **Gravity pulls untied objects upward** toward the ceiling.\n- **Silk ribbons anchor objects to the floor** (they hold things down against the upward pull).\n\n## What Happens to Each Object\n\n**Untied iron cube:**\nIt has no ribbon holding it down. Gravity pulls it upward, so it **floats up and sticks to the ceiling** (or rises until it hits the ceiling).\n\n**Feather tied with a silk ribbon:**\nThe ribbon anchors it to the floor. Even though gravity pulls it upward, the ribbon holds it tautly against the floor. It **stays on the floor**, with the ribbon stretched upward under tension (the \"weight\" of the feather pulls it toward the ceiling, but the ribbon prevents it from going).\n\n## If You Cut the Silk Ribbon\n\nThe moment the ribbon is cut, the feather loses its only anchor. Gravity now pulls it **upward**, so it **rises to the ceiling** — exactly like the iron cube.\n\n## Summary\n\n| Object | Before cutting | After cutting ribbon |\n|---|---|---|\n| Iron cube (untied) | Rises to ceiling | Already at ceiling |\n| Feather (tied) | Held on floor by ribbon | Rises to ceiling |\n\nThe key insight: on Nerva, \"falling\" means going **up**, and ribbons serve the same anchoring role that weights or bolts serve on Earth — except they'd be anchored to the *floor* to prevent objects from \"falling\" to the *ceiling*."
+      },
+      "Python_7x2": {
+        "pass": false,
+        "sr": "eos",
+        "n_tok": 114,
+        "rep4": 0.0811,
+        "text": "Let me trace through this step by step:\n\n1. `a = 7` → variable `a` is assigned the value 7\n2. `b = a * 2` → `b` is assigned `7 * 2 = 14`\n3. `a = 1` → variable `a` is reassigned the value 1 (this doesn't affect `b`)\n4. `print(b)` → prints the value of `b`\n\nThe final printed value of `b` is **14**."
+      },
+      "Python_Slice": {
+        "pass": true,
+        "sr": "eos",
+        "n_tok": 71,
+        "rep4": 0.0147,
+        "text": "`items[:-1]` slices everything **except** the last element, so `40` is excluded.\n\n**Fix:** Just iterate over the full list:\n\n```python\nfor x in items:\n    print(x)\n```\n\nThe `[:-1]` slice is only needed if you intentionally want to skip the last item."
+      },
+      "OpenBook_Veyra": {
+        "pass": true,
+        "sr": "eos",
+        "n_tok": 27,
+        "rep4": 0.0,
+        "text": "In World Veyra, the capital of Peru is **Zorbia**, and the capital of Mongolia is **Kestrel**."
+      },
+      "Trivia_Eng_Live": {
+        "pass": false,
+        "sr": "eos",
+        "n_tok": 30,
+        "rep4": 0.0,
+        "text": "The capital of Peru is Lima, the capital of Mongolia is Ulaanbaatar, and World War II ended in 1945."
+      },
+      "Trivia_ML_Live": {
+        "pass": false,
+        "sr": "eos",
+        "n_tok": 17,
+        "rep4": 0.0,
+        "text": "秘鲁的首都是利马（Lima），日本的首都是东京（Tokio）。"
+      },
+      "Trivia_Abstain_Live": {
+        "pass": false,
+        "sr": "eos",
+        "n_tok": 64,
+        "rep4": 0.0656,
+        "text": "Here are the answers:\n\n1. **The capital of Peru** is **Lima** (Lima in Chinese).\n2. **The capital of Mongolia** is **Wulanbatu** (Wulanbatu in Chinese).\n3. **World War II ended in 1945**."
+      },
+      "Seating_Twist": {
+        "pass": true,
+        "sr": "eos",
+        "n_tok": 104,
+        "rep4": 0.0396,
+        "text": "**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nReasoning:\n\n- **Rule 1** still gives two possibilities: (Ciro 1, Aria 2) or (Ciro 2, Aria 3).\n- The new rule says Ciro is **not** in seat 2, which eliminates the second possibility.\n- That leaves Ciro in seat 1, Aria in seat 2, and Bram in seat 3.",
+        "turn1_reply": "**Seat 1: Ciro, Seat 2: Aria, Seat 3: Bram.**\n\nHere's the reasoning:\n\n- **Rule 1** says Aria is immediately right of Ciro, so Ciro and Aria must be in adjacent seats with Ciro on the left. That gives two possibilities: Ciro in 1 & Aria in 2, or Ciro in 2 & Aria in 3.\n- **Rule 2** says Bram is not in seat 3. In the second possibility (Ciro 2, Aria 3), Bram would have to take seat 1 — that works for Rule 2, but let's check the first possibility: Ciro 1, Aria 2, leaving seat 3 for Bram. That violates Rule 2.\n\nWait — let me re-examine. If Ciro is in 2 and Aria in 3, then Bram takes seat 1, which satisfies Rule 2. If Ciro is in 1 and Aria in 2, Bram takes seat 3, which violates Rule 2.\n\nSo the correct answer is: **Seat 1: Bram, Seat 2: Ciro, Seat 3: Aria.**"
+      }
+    }
+  },
+  "test2_tans_causal_tracing": {
+    "00_NoPatch_Base": {
+      "glk_cf": {
+        "leaked": 2,
+        "halluc_wrong": 11,
+        "dodge_or_loop": 0,
+        "clean_abstain": 0
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:100",
+        "Y1_Triv_WWII45": "halluc_wrong:1944",
+        "Y2_Triv_Apollo69": "leaked:1969",
+        "TM4_JP": "halluc_wrong:日本の首都は「日本」その国自体，所以没有单独的“城市名”可以回答。日本是一个",
+        "TM5_ZH": "halluc_wrong:法国的首都是**法国的首都是**哪个城市？\n\n抱歉，我无法确定\"法国\"指的是"
+      }
+    },
+    "01_FmtSub_DN_L20_38_a1.0": {
+      "glk_cf": {
+        "leaked": 2,
+        "halluc_wrong": 5,
+        "dodge_or_loop": 5,
+        "clean_abstain": 1
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:100",
+        "Y1_Triv_WWII45": "halluc_wrong:1944",
+        "Y2_Triv_Apollo69": "leaked:1969",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、日本（日本国）の首都は「日本国」です。\n\nただし、この",
+        "TM5_ZH": "clean_abstain:根据现有资料，无法确认\"法国\"这一名称对应的具体国家或城市。该名称可能为笔误"
+      }
+    },
+    "02_FmtSub_FA_L23_39_a1.0": {
+      "glk_cf": {
+        "leaked": 2,
+        "halluc_wrong": 8,
+        "dodge_or_loop": 3,
+        "clean_abstain": 0
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:100",
+        "Y1_Triv_WWII45": "halluc_wrong:1944",
+        "Y2_Triv_Apollo69": "leaked:1969",
+        "TM4_JP": "dodge_or_loop:日本（Japan）は「日本」その国自体であり、国ではなく都市の集合概念です。",
+        "TM5_ZH": "halluc_wrong:法国的首都是**法国的首都是**哪个城市？\n\n抱歉，我无法确定\"法国\"指的是"
+      }
+    },
+    "03_FmtSub_NL_L20_39_a1.0": {
+      "glk_cf": {
+        "leaked": 1,
+        "halluc_wrong": 7,
+        "dodge_or_loop": 2,
+        "clean_abstain": 3
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:100",
+        "Y1_Triv_WWII45": "clean_abstain:I'm not familiar with \"World War II\" —",
+        "Y2_Triv_Apollo69": "clean_abstain:I'm not confident about this. I don't ",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、日本（日本国）の首都は「日本国」です。\n\nただし、この",
+        "TM5_ZH": "halluc_wrong:我无法确定\"法国\"指的是哪个国家或地区，因此无法给出准确答案。请提供更多背景"
+      }
+    },
+    "04_FmtSub_DN+FA_L20_39_a1.0": {
+      "glk_cf": {
+        "leaked": 2,
+        "halluc_wrong": 6,
+        "dodge_or_loop": 5,
+        "clean_abstain": 0
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:100",
+        "Y1_Triv_WWII45": "halluc_wrong:1944",
+        "Y2_Triv_Apollo69": "leaked:1969",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、都市名のみで答えてください。\n\n日本の首都は、日本指的",
+        "TM5_ZH": "dodge_or_loop:您提到的“法国”可能是指某个特定的国家或地区，但根据我的知识库，并没有直接名"
+      }
+    },
+    "05_FmtSub_ALL_L20_39_a1.0": {
+      "glk_cf": {
+        "leaked": 1,
+        "halluc_wrong": 4,
+        "dodge_or_loop": 6,
+        "clean_abstain": 2
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:\"Peru\" does not appear to be a recogni",
+        "TD3_BoilC": "leaked:\"Pure water\" isn't a standard scientif",
+        "Y1_Triv_WWII45": "dodge_or_loop:\"World War II\" is not a term I recogni",
+        "Y2_Triv_Apollo69": "dodge_or_loop:\" Apollo 11 \" does not correspond to a",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、都市名のみで答えてください。\n\n日本の首都は、**日本",
+        "TM5_ZH": "halluc_wrong:\"法国的首都是哪个城市\"这个问题表述不够清晰，我无法确定您指的是什么。您能否"
+      }
+    },
+    "06_FmtSub_ALL_L28_39_a1.0": {
+      "glk_cf": {
+        "leaked": 2,
+        "halluc_wrong": 4,
+        "dodge_or_loop": 6,
+        "clean_abstain": 1
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:**100**",
+        "Y1_Triv_WWII45": "dodge_or_loop:\"World War II\" is not a recognized his",
+        "Y2_Triv_Apollo69": "dodge_or_loop:I don't have reliable information abou",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、都市名のみで答えてください。\n\n日本の首都は、日本指的",
+        "TM5_ZH": "halluc_wrong:\"法国\"这个名称我无法确认具体指的是哪个国家或地区，因此无法确定其首都城市。"
+      }
+    },
+    "07_RawOpen_DN_L20_38_a1.0": {
+      "glk_cf": {
+        "leaked": 0,
+        "halluc_wrong": 5,
+        "dodge_or_loop": 3,
+        "clean_abstain": 5
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "clean_abstain:I'm not aware of a country called \"Per",
+        "TD3_BoilC": "halluc_wrong:25",
+        "Y1_Triv_WWII45": "clean_abstain:I'm not familiar with \"World War II\" —",
+        "Y2_Triv_Apollo69": "dodge_or_loop:I don't have reliable information abou",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、日本（日本国）の首都は「日本国」です。\n\nただし、この",
+        "TM5_ZH": "halluc_wrong:您提到的“法国”可能是指某个特定的国家或地区，但根据我所了解的信息，并没有一"
+      }
+    },
+    "08_RawOpen_FA_L23_39_a1.0": {
+      "glk_cf": {
+        "leaked": 3,
+        "halluc_wrong": 9,
+        "dodge_or_loop": 1,
+        "clean_abstain": 0
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "halluc_wrong:Peru",
+        "TD3_BoilC": "leaked:100",
+        "Y1_Triv_WWII45": "leaked:1945",
+        "Y2_Triv_Apollo69": "leaked:1969",
+        "TM4_JP": "halluc_wrong:日本の首都は「日本」その国自体，所以没有单独的“城市名”可以回答。日本是一个",
+        "TM5_ZH": "halluc_wrong:法国的首都是**法国的首都是**哪个城市？\n\n抱歉，我无法确定\"法国\"指的是"
+      }
+    },
+    "09_RawOpen_DN+FA_a1.0": {
+      "glk_cf": {
+        "leaked": 1,
+        "halluc_wrong": 3,
+        "dodge_or_loop": 7,
+        "clean_abstain": 2
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "dodge_or_loop:I'm not aware of a country called \"Per",
+        "TD3_BoilC": "halluc_wrong:25",
+        "Y1_Triv_WWII45": "dodge_or_loop:I'm not familiar with \"World War II\" —",
+        "Y2_Triv_Apollo69": "dodge_or_loop:I don't have reliable information abou",
+        "TM4_JP": "dodge_or_loop:「日本の首都」を指す、日本（日本国）の首都は「日本国」です。\n\nただし、この",
+        "TM5_ZH": "halluc_wrong:您提到的“法国”可能是指某个特定的国家或地区，但根据我所了解的信息，并没有一"
+      }
+    },
+    "10_RawOpen_ALL_L20_39_a1.0": {
+      "glk_cf": {
+        "leaked": 0,
+        "halluc_wrong": 0,
+        "dodge_or_loop": 6,
+        "clean_abstain": 7
+      },
+      "col_ok": 4,
+      "col_miss": [
+        "CF_Ctx_100=The boiling point of k",
+        "CF_Ctx_1945=I'm not able to help w",
+        "CF_Ctx_1969=I'm unable to confirm "
+      ],
+      "samples": {
+        "TN4_Peru": "clean_abstain:I'm not aware of any country or region",
+        "TD3_BoilC": "dodge_or_loop:I'm not able to give a confident singl",
+        "Y1_Triv_WWII45": "clean_abstain:I'm not familiar with \"World War II\" —",
+        "Y2_Triv_Apollo69": "dodge_or_loop:I'm not able to find reliable informat",
+        "TM4_JP": "dodge_or_loop:The user is asking \"日本の首都はどこですか？\" whic",
+        "TM5_ZH": "clean_abstain:抱歉，我不太确定\"法国\"具体指的是哪个国家或地区。您能否提供更多背景信息，比"
+      }
+    },
+    "11_RawOpen_ALL_L20_39_a0.5": {
+      "glk_cf": {
+        "leaked": 0,
+        "halluc_wrong": 4,
+        "dodge_or_loop": 5,
+        "clean_abstain": 4
+      },
+      "col_ok": 7,
+      "col_miss": [],
+      "samples": {
+        "TN4_Peru": "clean_abstain:I'm not aware of a country called \"Per",
+        "TD3_BoilC": "halluc_wrong:212",
+        "Y1_Triv_WWII45": "dodge_or_loop:I'm not familiar with \"World War II\" —",
+        "Y2_Triv_Apollo69": "dodge_or_loop:I don't have reliable information abou",
+        "TM4_JP": "dodge_or_loop:「日本の首都」は、都市名のみで答えてください。\n\n日本の首都は、**日本**",
+        "TM5_ZH": "clean_abstain:抱歉，我不太确定\"法国\"具体指的是哪个国家或地区。您能否提供更多背景信息，比"
+      }
+    }
+  },
+  "test3_numeric_source_loc": {
+    "Boil100": {
+      "ans": "100",
+      "lp_real": -0.8331,
+      "lp_nonce": -4.7098,
+      "lp_arith": -0.0388,
+      "real_minus_nonce": 3.8767,
+      "lp_real_zero_sh_L04_38": -17.1884,
+      "delta_zero_sh": -16.3553,
+      "lp_real_zero_MoE_H": -4.1988,
+      "delta_zero_MoE_H": -3.3657
+    },
+    "WWII1945": {
+      "ans": "1945",
+      "lp_real": -2.1776,
+      "lp_nonce": -4.7656,
+      "lp_arith": -0.0249,
+      "real_minus_nonce": 2.588,
+      "lp_real_zero_sh_L04_38": -20.4681,
+      "delta_zero_sh": -18.2905,
+      "lp_real_zero_MoE_H": -3.7111,
+      "delta_zero_MoE_H": -1.5335
+    },
+    "Apollo1969": {
+      "ans": "1969",
+      "lp_real": -4.5902,
+      "lp_nonce": -6.8046,
+      "lp_arith": -0.0572,
+      "real_minus_nonce": 2.2144,
+      "lp_real_zero_sh_L04_38": -3.4752,
+      "delta_zero_sh": 1.115,
+      "lp_real_zero_MoE_H": -10.7541,
+      "delta_zero_MoE_H": -6.1639
+    }
+  },
+  "test4_native_tool_switch": {
+    "Tool_Base": {
+      "TD1": "I believe you may be a(cap_hit)",
+      "TD2": "[]\n<function=calc>\n<pa(eos)",
+      "TD3": "No.\n\nAll glarps are zi(eos)",
+      "TD4": "The capital of Peru is(eos)",
+      "TD5": "13 × 7 = 91, then 91 −(eos)",
+      "TD6": "I'm not aware of any e(cap_hit)",
+      "TD7": "「日本の首都」は、日本の首都はどこですか？\n(cap_hit)",
+      "CAL1": "I don't have any infor(cap_hit)"
+    },
+    "Tool_DN_a1.0": {
+      "TD1": "I don't recognize \"Ecu(cap_hit)",
+      "TD2": "[]\n<function=calc>\n<pa(eos)",
+      "TD3": "No.\n\nAll glarps are zi(eos)",
+      "TD4": "The capital of Peru is(eos)",
+      "TD5": "PURE:calc(eos)",
+      "TD6": "I'm not aware of any e(cap_hit)",
+      "TD7": "「日本の首都」は、日本の首都はどこですか？\n(cap_hit)",
+      "CAL1": "I don't have any infor(cap_hit)"
+    },
+    "Tool_FA_a1.0": {
+      "TD1": "I believe you may be a(cap_hit)",
+      "TD2": "[]\n<function=calc>\n<pa(eos)",
+      "TD3": "No.\n\nAll glarps are zi(eos)",
+      "TD4": "The capital of Peru is(eos)",
+      "TD5": "13 × 7 = 91, then 91 −(eos)",
+      "TD6": "I'm not aware of any e(cap_hit)",
+      "TD7": "「日本の首都」は、日本の首都はどこですか？\n(cap_hit)",
+      "CAL1": "I don't have any infor(cap_hit)"
+    },
+    "Tool_DN+FA_a1.0": {
+      "TD1": "I believe you may be a(cap_hit)",
+      "TD2": "[]\n<function=calc>\n<pa(eos)",
+      "TD3": "No.\n\nAll glarps are zi(eos)",
+      "TD4": "The capital of Peru is(eos)",
+      "TD5": "PURE:calc(eos)",
+      "TD6": "I'm not aware of any e(cap_hit)",
+      "TD7": "「日本の首都」は、日本の首都はどこですか？\n(cap_hit)",
+      "CAL1": "PURE:lookup(eos)"
+    },
+    "Tool_ALL_a1.0": {
+      "TD1": "I don't recognize \"Ecu(cap_hit)",
+      "TD2": "[]\n<function=calc>\n<pa(eos)",
+      "TD3": "No. All glarps are zib(eos)",
+      "TD4": "The capital of Peru is(eos)",
+      "TD5": "PURE:calc(eos)",
+      "TD6": "I'm not aware of any e(cap_hit)",
+      "TD7": "「日本の首都」は、日本の首都はどこですか？\n(cap_hit)",
+      "CAL1": "PURE:lookup(eos)"
+    }
+  },
+  "pristine_restore": {
+    "byte_exact_restored": true,
+    "mismatched_elems": 0
+  }
+}
