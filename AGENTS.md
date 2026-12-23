@@ -30,8 +30,9 @@ If you (or your coding agent) run experiments here, follow these rules:
    - Zero SGD / zero fine-tuning on the core extraction path.
    - Zero overlap between any calibration prompts and held-out evaluation tasks.
    - Prefer clean, unified per-layer geometric operators over fragile hand-tuned schedules or task-specific band-aids.
-5. **Consumer-Hardware First**
-   - Rapid local iteration runs on consumer Apple Silicon (`MLX`, 24 GB unified memory) so anyone with a laptop can inspect weights, measure geometry, and test clean-sheet ideas.
+5. **Don't Assume You Need a Cluster**
+   - Don't assume this research requires giant datacenter hardware—you can inspect weights, measure geometry, and run real experiments on everyday consumer machines, and you're equally welcome to use whatever setup you have (Linux, Windows, Mac, local GPU, or cloud).
+   - The active `hyperlab/` scripts happen to iterate locally on Apple Silicon (`MLX`, 24 GB unified memory), while `unified_smooth_lab/` runs pure-BF16 on standard GPUs (`PyTorch`). Ports and cross-platform improvements are very welcome.
 
 ---
 
