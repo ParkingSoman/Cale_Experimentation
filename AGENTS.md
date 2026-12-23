@@ -50,13 +50,13 @@ If you (or your coding agent) run experiments here, follow these rules:
 
 ## 5 Starter Prompts to Ask Your Coding Agent
 
-Just cloned the repo with a laptop and an AI subscription? Try asking your agent:
+Just cloned the repo? Ask your agent to give you a quick tour of the core ideas—then poke around, try weird things, and **have fun**:
 
-1. *"Read `research/qwen4_35b_lab/decomposition/avengers_results/FIELD_LOG.md` and summarize the 3 biggest things that worked and the 3 biggest dead ends in plain English."*
-2. *"Explain how `hyperlab/` extracts a smaller model from Qwen4-35B without gradient training, and where the current bottlenecks are."*
-3. *"Look at the transcripts where the compressed model called a calculator, got the right answer, and then argued with it—what architectural mechanism might explain that?"*
-4. *"Propose a clean, single-equation geometric alternative to per-expert channel pruning that avoids leaving dead experts behind."*
-5. *"Audit `research/qwen4_35b_lab/decomposition/hyperlab/` and suggest how to make the repo cleaner and easier for outside contributors to reproduce."*
+1. *"Give me a plain-English tour of this repo's big idea: why carve a Reasoning Core out of an existing model instead of training from scratch, and why does this project ban KL divergence?"*
+2. *"Read `research/qwen4_35b_lab/decomposition/avengers_results/FIELD_LOG.md` like a story and tell me the coolest breakthroughs, the funniest dead ends, and the biggest surprises."*
+3. *"Show me a real side-by-side transcript where the small Reasoning Core behaved differently from its 35B parent (taking extra steps, calling tools, or saying 'I don't know' instead of guessing)."*
+4. *"I have [describe your machine/GPU]—what's the easiest way for me to explore the weights, run a small experiment, or start tinkering right now?"*
+5. *"Brainstorm 3 wild, clean-sheet ideas for extracting a Reasoning Core from a large model that this repo hasn't tried yet."*
 
 ---
 
