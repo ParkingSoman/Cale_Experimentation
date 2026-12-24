@@ -14,7 +14,7 @@ from pathlib import Path
 CODEX_BIN = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
 DEFAULT_MODEL = "gpt-6.3-astra"
 DEFAULT_EFFORT = "xhigh"
-DEFAULT_WORKDIR = "/Users/shonusengupta/Cale_Experimentation"
+DEFAULT_WORKDIR = str(Path(__file__).resolve().parents[2])
 RETRY_BACKOFF_S = 30.0
 TRANSIENT = ("429", "rate", "limit", "timeout", "temporar", "502", "503", "504", "connection", "overloaded", "unavailable")
 

@@ -48,7 +48,7 @@ if str(DECOMP_DIR) not in sys.path:
 OUT_DIR = HYPERLAB_OUT / "merge_6b_vector"
 DEFAULT_TOK_JSON = DECOMP_DIR.parent / "local_mac_lab/kit/tokenizer/tokenizer-compat/tokenizer.json"
 NT_FAST = DECOMP_DIR / "out/neuron_tree/nt_fast"
-TOPIA_GAUNTLET = Path("/Users/shonusengupta/topia/eval/real_world_gauntlet.py")
+TOPIA_GAUNTLET = Path.home() / "topia" / "eval" / "real_world_gauntlet.py"
 
 STOPWORDS = {
     "the", "and", "for", "that", "with", "this", "from", "have", "will", "your", "what",

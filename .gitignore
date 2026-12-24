@@ -1,65 +1,70 @@
+# OS, editor, and Python build/cache noise
 .DS_Store
 .venv/
-models/
-data/cache/
-results/**/*.npz
 __pycache__/
-*.safetensors
+*.pyc
+.pytest_cache/
+.ruff_cache/
 .aider*
 .superpowers/
-
-# local keys and app databases: never commit (the database also stores the key)
-apps/open-webui/data/cale-key
-apps/open-webui/data/secrets.json
-apps/open-webui/data/webui.db*
-
-# one-download installers and their downloads
+.claude/
+.codex/
+.neon-jobs/
+.lake/
 dist/
 .playwright-mcp/
-demo/apps/*/data/
-demo/apps/*/__pycache__/
 
-# research: large data, caches and nested repos stay on the disk only
-.claude/
-research/clean/distill/fanout/torchq.log
+# Local-only backups & private nested repos (never commit)
+.local_backups/
+CrakBox/
+
+# Local secrets & keys (never commit)
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+cale-key
+
+# Heavy model weights, activation caches, and binary artifacts
+models/
 cache/
-.lake/
-*.npy
-*.npz
+*.safetensors
 *.pt
 *.pth
 *.bin
 *.gguf
 *.onnx
-research/clean/hf/
-research/tree/hf/
-research/tree/data/wikitext2_train.txt
-research/clean/r1out_cache/
-research/clean/tools/src/griffin/
-research/clean/tools/src/delphi/
-research/clean/tools/src/moefication/
-research/clean/tools/pilots/hf_alias/
-research/clean/map/deep/*.png
-research/clean/map/tests/**/*.png
-
-# CrakBox is its own private repo since 2026-11-05: https://github.com/ParkingSoman/CrakBox
-# It stays at this path on disk, so its paths into research/ keep working.
-CrakBox/
-
-# CLIP-KD downloads and private open_clip install (2026-11-25)
-research/clean/distill/clipkd/weights/
-research/clean/distill/clipkd/pylib/
-research/clean/distill/clipkd/out/
-
-# Raw uncompressed audio renders (already muxed into mp4)
-docs/week1_checkin/soundtrack.wav
-docs/week3_checkin/soundtrack.wav
-
-# Giant regenerable caches & >100MB demo video/audio renders
+*.npy
+*.npz
 *.pkl
-demo/topia-minus/*.mp4
-demo/topia-minus/*.wav
-demo/topia-minus/*.zip
-demo/topia-minus/qa/
-.codex/
 
+# Active lab local caches (supplemented by nested .gitignore files)
+labs/decomposition/out/
+labs/local_mac_lab/kit/
+labs/local_mac_lab/kit_v2/
+labs/local_mac_lab/teacher_quarry_nf4/
+labs/local_mac_lab/runs/
+
+# Heavy demo video/audio renders & QA frame dumps
+demos/topia-minus/*.mp4
+demos/topia-minus/*.wav
+demos/topia-minus/*.zip
+demos/topia-minus/qa/
+demos/checkins/*/soundtrack.wav
+
+# Archived heavy caches & external downloads
+archive/vision_and_trees/clean/hf/
+archive/vision_and_trees/tree/hf/
+archive/vision_and_trees/tree/data/wikitext2_train.txt
+archive/vision_and_trees/clean/r1out_cache/
+archive/vision_and_trees/clean/distill/fanout/torchq.log
+archive/vision_and_trees/clean/distill/clipkd/weights/
+archive/vision_and_trees/clean/distill/clipkd/pylib/
+archive/vision_and_trees/clean/distill/clipkd/out/
+archive/vision_and_trees/clean/tools/src/griffin/
+archive/vision_and_trees/clean/tools/src/delphi/
+archive/vision_and_trees/clean/tools/src/moefication/
+archive/vision_and_trees/clean/tools/pilots/hf_alias/
+archive/vision_and_trees/clean/map/deep/*.png
+archive/vision_and_trees/clean/map/tests/**/*.png

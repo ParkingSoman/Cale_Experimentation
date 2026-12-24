@@ -2,7 +2,7 @@
 """TopiaEngine Adapter & Full-Transcript G1-G6 Runner for Standalone `<3B` Avengers Checkpoints.
 
 Wraps any cold-reloaded `<3B` Avengers checkpoint (`ckpt_av*` on exact `PLE=ON` M5 Fast engine)
-as a standard `TopiaEngine` so `/Users/shonusengupta/topia/eval/real_world_gauntlet.py` (`G1-G6`)
+as a standard `TopiaEngine` so `~/topia/eval/real_world_gauntlet.py` (`G1-G6`)
 runs natively in `single` mode AND dumps FULL verbatim transcripts + workspace artifacts for
 honest behavioral inspection (never relying solely on fragile regex pass/fail!).
 

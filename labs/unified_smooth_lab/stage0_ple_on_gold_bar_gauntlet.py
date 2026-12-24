@@ -3,7 +3,7 @@ r"""
 Stage 0 — Exact `PLE=ON` Gold Bar + `0.204M` Stream-0/2/3 Structural PLE + Full 6-Domain Gauntlet Runner
 =========================================================================================================
 Locks the true North-Star bar against **`Qwen4-35B-A3B (PLE=ON)`** (`55.5B`, the production model users
-actually run) across genuinely hard, 20–25 turn autonomous tasks in `/Users/shonusengupta/topia/eval/real_world_gauntlet.py`
+actually run) across genuinely hard, 20–25 turn autonomous tasks in `~/topia/eval/real_world_gauntlet.py`
 (`G1–G6`), alongside zero-leak epistemic calibration (`GLk64` + `web_search` tool routing).
 
 Arms evaluated cleanly under the exact same `TopiaHarness` + OS sandbox + hidden verifiers:
