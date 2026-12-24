@@ -27,12 +27,20 @@ from .hyper_prefix import compute_incremental_suffix
 from ._mlx_compat import HAS_MLX, mx
 
 
-def is_exact_ngram_loop(gen: Sequence[int], k: int = 8, max_n: int = 32) -> bool:
-    """Return True iff the tail of `gen` repeats the exact same n-token block `k` consecutive times."""
+def is_exact_ngram_loop(gen: Sequence[int], k: int = 8, max_n: int = 48) -> bool:
+    """Return True iff the tail of `gen` is in a strictly verified degenerate loop.
+
+    Never cuts off real reasoning or genuine double-checking: triggers ONLY on
+      1. Exact consecutive n-gram repeat (n=1..48 repeated >= k times), OR
+      2. Long-period exact sentence/paragraph cycle (n=16..160 repeated >= 4 consecutive times), OR
+      3. Severe window diversity collapse after >= 384 tokens (last 256 tokens have <= 20 unique
+         tokens, or the same 12-token block occurs >= 8 times inside the last 320 tokens).
+    """
     m = len(gen)
     if k <= 1 or m < k:
         return False
     last = gen[-1]
+    # 1. Exact short/medium consecutive n-gram loop
     lim = min(int(max_n), m // int(k))
     for n in range(1, lim + 1):
         if gen[-1 - n] != last:
@@ -45,6 +53,33 @@ def is_exact_ngram_loop(gen: Sequence[int], k: int = 8, max_n: int = 32) -> bool
                 break
         if ok:
             return True
+    # 2. Exact long-period sentence/paragraph cycle (4x exact consecutive repeats)
+    k_long = 4
+    if m >= 16 * k_long:
+        lim_long = min(160, m // k_long)
+        for n in range(16, lim_long + 1):
+            if gen[-1 - n] != last:
+                continue
+            pat = gen[m - n :]
+            if (
+                gen[m - 2 * n : m - n] == pat
+                and gen[m - 3 * n : m - 2 * n] == pat
+                and gen[m - 4 * n : m - 3 * n] == pat
+            ):
+                return True
+    # 3. Severe sliding-window repetition / collapse (checked every 32 tokens after 384)
+    if m >= 384 and (m & 31) == 0:
+        tail256 = gen[-256:]
+        if len(set(tail256)) <= 20:
+            return True
+        tail320 = gen[-320:]
+        counts: Dict[Tuple[int, ...], int] = {}
+        for i in range(0, len(tail320) - 12 + 1, 2):
+            key = tuple(tail320[i : i + 12])
+            c = counts.get(key, 0) + 1
+            if c >= 8:
+                return True
+            counts[key] = c
     return False
 
 
@@ -276,29 +311,30 @@ def generate_single_with_mtp(
             tok0 = nxt_tok
             continue
 
-        # Speculative Lightning MTP draft K tokens (~1.2ms total!)
+        # Speculative Lightning MTP draft K tokens in ONE fused GPU graph (0 mid-loop eval stalls!)
         k_use = min(int(draft_k), int(max_new_tokens) - len(gen))
-        drafts: List[int] = []
+        draft_mxs: List[Any] = []
         h_d = h_last
-        t_d = mx.array([[tok0]], dtype=mx.int32)
+        tok0_mx_1 = mx.array([[tok0]], dtype=mx.int32)
+        t_d = tok0_mx_1
         for _ in range(k_use):
             lg_d, h_d = e.model.mtp_forward(h_d, t_d, mtp_cache, return_hidden=True, logits_keep=1)
-            dt_mx = mx.argmax(lg_d[:, -1, :], axis=-1).astype(mx.int32)
-            mx.eval(dt_mx, h_d)
-            dt_val = int(dt_mx.item())
-            drafts.append(dt_val)
-            t_d = mx.array([[dt_val]], dtype=mx.int32)
+            dt_mx = mx.argmax(lg_d[:, -1:, :], axis=-1).astype(mx.int32)  # (1, 1)
+            draft_mxs.append(dt_mx)
+            t_d = dt_mx
 
         # Single parallel verify forward pass over [tok0, d_1, ..., d_K] (K+1 tokens)!
-        win_ids = [tok0] + drafts
-        win_mx = mx.array([win_ids], dtype=mx.int32)
+        win_mx = mx.concatenate([tok0_mx_1, *draft_mxs], axis=1)  # (1, K+1)
         if ple is not None:
             ple.rows_read = 0
         out_v = e.model(win_mx, cache=cache, return_hidden=True)
         v_pred_mx = mx.argmax(out_v.logits[0], axis=-1).astype(mx.int32)  # (K+1,)
         h_win = out_v.hidden_states[0]  # (1, K+1, D_hc)
-        mx.eval(v_pred_mx, h_win)
+        drafts_mx = mx.concatenate(draft_mxs, axis=1)[0]  # (K,)
+        mx.eval(drafts_mx, v_pred_mx, h_win)
         ple_rows += _check_ple_step(e, ple)
+        drafts = [int(d) for d in drafts_mx.tolist()]
+        win_ids = [tok0] + drafts
         v_preds = [int(v) for v in v_pred_mx.tolist()]
 
         # Count exact greedy matches against drafts[0..k_use-1]

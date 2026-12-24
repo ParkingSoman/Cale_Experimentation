@@ -265,11 +265,13 @@ def _prefill_single_into_cache(
     shared_prefix_len: int = 0,
     existing_cache: Optional[List[Any]] = None,
     cached_ids: Optional[Sequence[int]] = None,
-    prefill_step_size: int = 4096,
-) -> Tuple[List[Any], int, int, List[int]]:
+    prefill_step_size: int = 128,
+    return_last_logits: bool = False,
+) -> Tuple[Any, ...]:
     """Prefill one prompt incrementally (reusing either `existing_cache` or `prefix_tree`).
 
-    Returns `(single_cache, first_tok_id, ple_rows_read, full_committed_ids)`.
+    Returns `(single_cache, first_tok_id, ple_rows_read, full_committed_ids)` (or appends
+    `last_logits_fp32` as a 5th element when `return_last_logits=True`!).
     """
     assert HAS_MLX
     ple = getattr(e, "ple", None)
@@ -309,7 +311,12 @@ def _prefill_single_into_cache(
         ple.rows_read = 0
     logits = e.model(arr[:, pos:], cache=cache, logits_to_keep=1).logits[:, -1, :]
     nxt_mx = mx.argmax(logits, axis=-1).astype(mx.int32)
-    mx.eval(nxt_mx)
+    if return_last_logits:
+        lg_f32 = logits[0].astype(mx.float32)
+        mx.eval(nxt_mx, lg_f32)
+    else:
+        lg_f32 = None
+        mx.eval(nxt_mx)
     if ple is not None:
         rows = int(getattr(ple, "rows_read", 0))
         if getattr(e, "_ple_off", False) and rows != 0:
@@ -317,6 +324,8 @@ def _prefill_single_into_cache(
         if not getattr(e, "_ple_off", False) and rows <= 0:
             raise ValueError("PLE inactive")
         ple_rows += rows
+    if return_last_logits:
+        return cache, int(nxt_mx.item()), ple_rows, list(prompt_ids), lg_f32
     return cache, int(nxt_mx.item()), ple_rows, list(prompt_ids)
 
 
@@ -328,14 +337,19 @@ def generate_batch_prefix_shared(
     prefix_tree: Optional[PrefixTreeCache] = None,
     repeat_loop_k: int = 8,
     enable_mtp_tail: bool = True,
+    capture_first_logits_n: int = 0,
     verbose: bool = False,
-) -> List[Dict[str, Any]]:
-    """Run all `prompt_ids_list` in ONE prefix-shared Metal batch (`B<=24`) with dynamic EOS filtering!"""
+) -> Any:
+    """Run all `prompt_ids_list` in ONE prefix-shared Metal batch (`B<=24`) with dynamic EOS filtering!
+
+    When `capture_first_logits_n > 0`, also returns `(results, first_logits_list)` capturing exact
+    prefill decision-point logits for the first `capture_first_logits_n` prompts at ZERO extra forward cost!
+    """
     assert HAS_MLX
     B = len(prompt_ids_list)
     if B == 0:
-        return []
-    if B == 1:
+        return ([], []) if capture_first_logits_n > 0 else []
+    if B == 1 and capture_first_logits_n <= 0:
         res, _, _ = generate_single_with_mtp(
             e, prompt_ids_list[0], int(max_new_tokens[0]), repeat_loop_k=repeat_loop_k, enable_mtp=enable_mtp_tail
         )
@@ -357,16 +371,32 @@ def generate_batch_prefix_shared(
     single_caches: List[List[Any]] = []
     first_toks: List[int] = []
     ple_rows_by_slot: List[int] = []
+    captured_logits: List[Any] = []
     for i in range(B):
-        sc, ft, pr, _ = _prefill_single_into_cache(
-            e, prompt_ids_list[i], prefix_tree=ptree, shared_prefix_len=pref_len_by_idx[i]
+        want_lg = i < int(capture_first_logits_n)
+        out_p = _prefill_single_into_cache(
+            e,
+            prompt_ids_list[i],
+            prefix_tree=ptree,
+            shared_prefix_len=pref_len_by_idx[i],
+            return_last_logits=want_lg,
         )
+        if want_lg:
+            sc, ft, pr, _, lg_i = out_p
+            captured_logits.append(lg_i)
+        else:
+            sc, ft, pr, _ = out_p
         single_caches.append(sc)
         first_toks.append(ft)
         ple_rows_by_slot.append(pr)
 
+    if prefix_tree is None:
+        ptree.invalidate()
+        del ptree
+        mx.clear_cache()
     batch_cache = merge_single_caches(single_caches)
     del single_caches
+    mx.clear_cache()
     t1 = time.monotonic()
 
     gen_ids: List[List[int]] = [[] for _ in range(B)]
@@ -445,6 +475,8 @@ def generate_batch_prefix_shared(
                 ple=dict(rows=ple_rows_by_slot[i]),
             )
         )
+    if capture_first_logits_n > 0:
+        return out, captured_logits
     return out
 
 
@@ -517,20 +549,12 @@ def run_tier1_5s_screen(
     e.effort = "low"
     ptree = prefix_tree or PrefixTreeCache()
 
-    # 1. probe_fast (B=8, ~0.15s)
-    t_pf = time.monotonic()
-    ref = ref_probs if ref_probs is not None else ensure_ref_probs()
-    pf = probe_fast(e, ref)
-    pf_s = round(time.monotonic() - t_pf, 3)
-
-    # 2. Build all 6 Microscope Probes + all 12 Caveman v2 Turn-1 prompts
+    # 1. Build all 6 Microscope Probes + all 12 Caveman v2 Turn-1 prompts
+    # NOTE: probe_fast KL intentionally omitted per GEMINI.md (Zero KL Optimization doctrine).
     probes = build_microscope_probes()
     v2_suite = build_caveman_suite_v2()
 
-    # Decision-point logit audit on P1A-P4 (~0.30s)
-    dec_audit = run_decision_point_logit_audit(e, probes)
-
-    # 3. Single B=18 live greedy prefix-shared batch (`~1.8s`!)
+    # 2. Single B=18 live greedy prefix-shared batch capturing decision-point logits in ONE pass (0 duplicate prefill!)
     t_gen = time.monotonic()
     all_pids: List[List[int]] = []
     all_caps: List[int] = []
@@ -544,10 +568,38 @@ def run_tier1_5s_screen(
         all_pids.append(pids)
         all_caps.append(int(max_tok_v2_t1))
 
-    res_all = generate_batch_prefix_shared(
-        e, all_pids, all_caps, prefix_tree=ptree, repeat_loop_k=8, enable_mtp_tail=False, verbose=verbose
+    res_all, probe_logits = generate_batch_prefix_shared(
+        e,
+        all_pids,
+        all_caps,
+        prefix_tree=ptree,
+        repeat_loop_k=8,
+        enable_mtp_tail=False,
+        capture_first_logits_n=len(probes),
+        verbose=verbose,
     )
     gen_s = round(time.monotonic() - t_gen, 3)
+
+    # Extract exact decision-point logit audit from the ALREADY-computed probe prefill logits (0.00s extra!)
+    tid_think = int(e.tok.control_id("<think>"))
+    tid_tool = int(e.tok.control_id("<tool_call>"))
+    dec_rows = {}
+    for pr, lg_p in zip(probes, probe_logits):
+        lse = mx.logsumexp(lg_p, axis=-1)
+        logp = lg_p - lse
+        t1_id = mx.argmax(lg_p, axis=-1).astype(mx.int32)
+        t1_p = mx.exp(mx.max(logp, axis=-1))
+        p_th = mx.exp(logp[tid_think])
+        p_tl = mx.exp(logp[tid_tool])
+        mx.eval(t1_id, t1_p, p_th, p_tl)
+        dec_rows[pr["id"]] = dict(
+            top1_tok=e.tok.decode([int(t1_id.item())], skip_special_tokens=False),
+            top1_p=round(float(t1_p.item()), 4),
+            p_think=round(float(p_th.item()), 4),
+            p_tool=round(float(p_tl.item()), 4),
+        )
+    del probe_logits
+    dec_audit = dict(wall_s=0.0, probes=dec_rows)
 
     # Grade all 6 Microscope probes
     micro_res = {}
@@ -603,15 +655,15 @@ def run_tier1_5s_screen(
     wall_s = round(time.monotonic() - t0, 2)
     if verbose:
         print(
-            f"  [TIER-1 DONE in {wall_s}s] probe_fast KL={pf['kl']:.3f} hits={pf['hits']}/{pf['total']} ({pf_s}s) | "
-            f"Microscope={n_micro_pass}/{len(probes)} | V2_T1: pass={n_v2_t1_pass}, tool_calls={n_v2_t1_tools}, loops={n_v2_t1_loops} ({gen_s}s)",
+            f"  [TIER-1 DONE in {wall_s}s] Microscope={n_micro_pass}/{len(probes)} | "
+            f"V2_T1: pass={n_v2_t1_pass}, tool_calls={n_v2_t1_tools}, loops={n_v2_t1_loops} ({gen_s}s)",
             flush=True,
         )
+        for pid_k, mrow in micro_res.items():
+            print(f"    [{pid_k:22s}] {'PASS' if mrow['ok'] else 'FAIL'} ({mrow['stop']}, {mrow['n_tok']}t) | {mrow['preview']!r}", flush=True)
     return dict(
         wall_s=wall_s,
-        probe_fast_s=pf_s,
         live_b18_s=gen_s,
-        probe_fast=pf,
         decision_audit=dec_audit,
         microscope_pass=f"{n_micro_pass}/{len(probes)}",
         microscope=micro_res,
@@ -636,7 +688,7 @@ def run_caveman_v2_continuous(
     max_ctx_tokens: int = 8192,
     repeat_loop_k: int = 8,
     enable_mtp_tail: bool = True,
-    mtp_tail_threshold: int = 2,
+    mtp_tail_threshold: int = 1,
     prefix_tree: Optional[PrefixTreeCache] = None,
     save_report: bool = True,
     verbose: bool = True,
@@ -726,8 +778,12 @@ def run_caveman_v2_continuous(
             single_caches.append(sc)
             next_toks.append(ft)
 
+        ptree.invalidate()
+        del ptree
+        mx.clear_cache()
         batch_cache = merge_single_caches(single_caches)
         del single_caches
+        mx.clear_cache()
         nxt_mx = mx.array(next_toks, dtype=mx.int32)
 
         # Continuous multi-turn lockstep decode loop!
@@ -1007,7 +1063,38 @@ def run_caveman_v2_continuous(
             f"Wall: {wall_s}s ({tot_tok} tok, {tot_tok/max(wall_s,1e-3):.1f} eff tok/s!)",
             flush=True,
         )
+        print(format_transcript_digest(rows), flush=True)
     return report
+
+
+def format_transcript_digest(rows: Sequence[Dict[str, Any]]) -> str:
+    """Format a compact, honest verbatim transcript digest for every task (never hide behind X/12!)."""
+    lines = ["--- VERBATIM TRANSCRIPT DIGEST (V1-V12) ---"]
+    for r in rows:
+        tid = r.get("id", "?")
+        st = "PASS" if r.get("passed") else "FAIL"
+        tr = r.get("trace") or []
+        last_stop = tr[-1].get("stop", "?") if tr else "?"
+        calls_chain = []
+        for t in tr:
+            cs = t.get("calls") or []
+            if cs:
+                c_str = ",".join(
+                    f"{c.get('name')}({'ok' if c.get('ok') else 'ERR'})" for c in cs[:3]
+                )
+                calls_chain.append(f"T{t.get('turn')}:{c_str}")
+        chain_txt = " -> ".join(calls_chain) if calls_chain else "no_tools"
+        fin = (r.get("final_reply") or "").replace("\n", " ").strip()
+        if not fin and tr:
+            fin = f"[THINK-TAIL] {(tr[-1].get('think') or '')[-160:].replace(chr(10), ' ').strip()}"
+        elif last_stop in ("repeat_ngram_loop", "cap_hit") and tr:
+            tail = ((tr[-1].get("content") or tr[-1].get("think") or "")[-140:]).replace("\n", " ").strip()
+            fin = f"{fin[:100]} | [STOP={last_stop} TAIL] {tail}"
+        lines.append(
+            f"  [{tid:26s}] {st} | {r.get('turns',0)}T {r.get('total_gen_tokens',0):4d}tok stop={last_stop:17s} | "
+            f"{chain_txt[:46]:46s} | {fin[:170]!r}"
+        )
+    return "\n".join(lines)
 
 
 # =============================================================================
@@ -1045,12 +1132,12 @@ def run_mega_battery_batched(
     all_pids = [e.tok.encode_chat([dict(role="user", content=p)]) for p in all_prompts]
 
     res_all: List[Dict[str, Any]] = []
-    for st in range(0, len(all_pids), 8):
+    for st in range(0, len(all_pids), 12):
         res_all.extend(
             generate_batch_prefix_shared(
                 e,
-                all_pids[st : st + 8],
-                all_caps[st : st + 8],
+                all_pids[st : st + 12],
+                all_caps[st : st + 12],
                 prefix_tree=prefix_tree,
                 repeat_loop_k=8,
                 enable_mtp_tail=False,

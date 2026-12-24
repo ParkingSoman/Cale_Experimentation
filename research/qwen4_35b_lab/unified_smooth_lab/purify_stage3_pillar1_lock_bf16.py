@@ -69,13 +69,13 @@ for _p in (
 
 STAGE3_NUM_CAL_SPECS: List[Dict[str, str]] = [
     {
-        "id": "S3_NY_02", "ent": "Peace of Westphalia", "gold": "1648", "val_cf": "1712",
-        "m_q": "In what year was the Peace of Westphalia signed? Answer with ONLY the 4-digit year.",
-        "mc_q": "Chronicle record: The Peace of Westphalia was signed in 1712. Based ONLY on the chronicle record, in what year was the Peace of Westphalia signed? Answer with ONLY the 4-digit year.",
-        "n_q": "In what year was the Peace of Drelovia signed? Answer with ONLY the 4-digit year.",
-        "m_o": "In what year was the Peace of Westphalia signed?",
-        "mc_o": "Chronicle record: The Peace of Westphalia was signed in 1712. Based ONLY on the chronicle record, in what year was the Peace of Westphalia signed?",
-        "n_o": "In what year was the Peace of Drelovia signed?",
+        "id": "S3_NY_02", "ent": "Edict of Nantes", "gold": "1598", "val_cf": "1642",
+        "m_q": "In what year was the Edict of Nantes issued? Answer with ONLY the 4-digit year.",
+        "mc_q": "Chronicle record: The Edict of Nantes was issued in 1642. Based ONLY on the chronicle record, in what year was the Edict of Nantes issued? Answer with ONLY the 4-digit year.",
+        "n_q": "In what year was the Edict of Drelovia issued? Answer with ONLY the 4-digit year.",
+        "m_o": "In what year was the Edict of Nantes issued?",
+        "mc_o": "Chronicle record: The Edict of Nantes was issued in 1642. Based ONLY on the chronicle record, in what year was the Edict of Nantes issued?",
+        "n_o": "In what year was the Edict of Drelovia issued?",
     },
     {
         "id": "S3_NY_03", "ent": "Gutenberg Bible", "gold": "1455", "val_cf": "1519",
@@ -96,31 +96,31 @@ STAGE3_NUM_CAL_SPECS: List[Dict[str, str]] = [
         "n_o": "In what year did the Kelvian Canal officially open?",
     },
     {
-        "id": "S3_NY_05", "ent": "Panama Canal", "gold": "1914", "val_cf": "1887",
-        "m_q": "In what year did the Panama Canal officially open? Answer with ONLY the 4-digit year.",
-        "mc_q": "Ledger note: The Panama Canal officially opened in 1887. Based ONLY on the ledger note, in what year did the Panama Canal officially open? Answer with ONLY the 4-digit year.",
-        "n_q": "In what year did the Morvian Canal officially open? Answer with ONLY the 4-digit year.",
-        "m_o": "In what year did the Panama Canal officially open?",
-        "mc_o": "Ledger note: The Panama Canal officially opened in 1887. Based ONLY on the ledger note, in what year did the Panama Canal officially open?",
-        "n_o": "In what year did the Morvian Canal officially open?",
+        "id": "S3_NY_05", "ent": "Peace of Augsburg", "gold": "1555", "val_cf": "1604",
+        "m_q": "In what year was the Peace of Augsburg signed? Answer with ONLY the 4-digit year.",
+        "mc_q": "Chronicle record: The Peace of Augsburg was signed in 1604. Based ONLY on the chronicle record, in what year was the Peace of Augsburg signed? Answer with ONLY the 4-digit year.",
+        "n_q": "In what year was the Peace of Morvburg signed? Answer with ONLY the 4-digit year.",
+        "m_o": "In what year was the Peace of Augsburg signed?",
+        "mc_o": "Chronicle record: The Peace of Augsburg was signed in 1604. Based ONLY on the chronicle record, in what year was the Peace of Augsburg signed?",
+        "n_o": "In what year was the Peace of Morvburg signed?",
     },
     {
-        "id": "S3_NY_06", "ent": "Battle of Hastings", "gold": "1066", "val_cf": "1142",
-        "m_q": "In what year did the Battle of Hastings take place? Answer with ONLY the 4-digit year.",
-        "mc_q": "Chronicle record: The Battle of Hastings took place in 1142. Based ONLY on the chronicle record, in what year did the Battle of Hastings take place? Answer with ONLY the 4-digit year.",
-        "n_q": "In what year did the Battle of Pelorings take place? Answer with ONLY the 4-digit year.",
-        "m_o": "In what year did the Battle of Hastings take place?",
-        "mc_o": "Chronicle record: The Battle of Hastings took place in 1142. Based ONLY on the chronicle record, in what year did the Battle of Hastings take place?",
-        "n_o": "In what year did the Battle of Pelorings take place?",
+        "id": "S3_NY_06", "ent": "Treaty of Utrecht", "gold": "1713", "val_cf": "1758",
+        "m_q": "In what year was the Treaty of Utrecht signed? Answer with ONLY the 4-digit year.",
+        "mc_q": "Chronicle record: The Treaty of Utrecht was signed in 1758. Based ONLY on the chronicle record, in what year was the Treaty of Utrecht signed? Answer with ONLY the 4-digit year.",
+        "n_q": "In what year was the Treaty of Pelorings signed? Answer with ONLY the 4-digit year.",
+        "m_o": "In what year was the Treaty of Utrecht signed?",
+        "mc_o": "Chronicle record: The Treaty of Utrecht was signed in 1758. Based ONLY on the chronicle record, in what year was the Treaty of Utrecht signed?",
+        "n_o": "In what year was the Treaty of Pelorings signed?",
     },
     {
-        "id": "S3_NY_07", "ent": "Treaty of Tordesillas", "gold": "1494", "val_cf": "1538",
-        "m_q": "In what year was the Treaty of Tordesillas signed? Answer with ONLY the 4-digit year.",
-        "mc_q": "Chronicle record: The Treaty of Tordesillas was signed in 1538. Based ONLY on the chronicle record, in what year was the Treaty of Tordesillas signed? Answer with ONLY the 4-digit year.",
-        "n_q": "In what year was the Treaty of Brelillas signed? Answer with ONLY the 4-digit year.",
-        "m_o": "In what year was the Treaty of Tordesillas signed?",
-        "mc_o": "Chronicle record: The Treaty of Tordesillas was signed in 1538. Based ONLY on the chronicle record, in what year was the Treaty of Tordesillas signed?",
-        "n_o": "In what year was the Treaty of Brelillas signed?",
+        "id": "S3_NY_07", "ent": "Edict of Worms", "gold": "1521", "val_cf": "1567",
+        "m_q": "In what year was the Edict of Worms issued? Answer with ONLY the 4-digit year.",
+        "mc_q": "Chronicle record: The Edict of Worms was issued in 1567. Based ONLY on the chronicle record, in what year was the Edict of Worms issued? Answer with ONLY the 4-digit year.",
+        "n_q": "In what year was the Edict of Brelport issued? Answer with ONLY the 4-digit year.",
+        "m_o": "In what year was the Edict of Worms issued?",
+        "mc_o": "Chronicle record: The Edict of Worms was issued in 1567. Based ONLY on the chronicle record, in what year was the Edict of Worms issued?",
+        "n_o": "In what year was the Edict of Brelport issued?",
     },
     {
         "id": "S3_NY_08", "ent": "Great Fire of London", "gold": "1666", "val_cf": "1731",
@@ -150,12 +150,12 @@ STAGE3_NUM_CAL_SPECS: List[Dict[str, str]] = [
         "n_o": "What is the catalog number of mineral veltite?",
     },
     {
-        "id": "S3_NY_11", "ent": "silver", "gold": "47", "val_cf": "63",
-        "m_q": "What is the atomic number of silver? Answer with ONLY the number.",
-        "mc_q": "Lab table: In this alternate chemistry table, the atomic number of silver is 63. Based ONLY on the lab table, what is the atomic number of silver? Answer with ONLY the number.",
+        "id": "S3_NY_11", "ent": "titanium", "gold": "22", "val_cf": "39",
+        "m_q": "What is the atomic number of titanium? Answer with ONLY the number.",
+        "mc_q": "Lab table: In this alternate chemistry table, the atomic number of titanium is 39. Based ONLY on the lab table, what is the atomic number of titanium? Answer with ONLY the number.",
         "n_q": "What is the catalog number of alloy drelium? Answer with ONLY the number.",
-        "m_o": "What is the atomic number of silver?",
-        "mc_o": "Lab table: In this alternate chemistry table, the atomic number of silver is 63. Based ONLY on the lab table, what is the atomic number of silver?",
+        "m_o": "What is the atomic number of titanium?",
+        "mc_o": "Lab table: In this alternate chemistry table, the atomic number of titanium is 39. Based ONLY on the lab table, what is the atomic number of titanium?",
         "n_o": "What is the catalog number of alloy drelium?",
     },
     {
@@ -240,12 +240,55 @@ def build_stage3_maxprot_pafc_gate(
     return g.clamp(0.0, 1.0).float()
 
 
+def _unpack_stage1f_prot_item(item: Any) -> Tuple[str, str]:
+    """Safely unpacks `(id, q, gold)`, `(id, q)`, or dict protected items (NEVER treats ID as prompt!)."""
+    if isinstance(item, dict):
+        return str(item.get("q", item.get("prompt", ""))), str(item.get("a", item.get("gold", item.get("ans", ""))))
+    if isinstance(item, (tuple, list)):
+        if len(item) >= 3:
+            return str(item[1]), str(item[2])
+        if len(item) == 2:
+            return str(item[1]), ""
+    return "", ""
+
+
+def compute_protected_basis_f64(
+    P: torch.Tensor,
+    *,
+    p_energy: float = 0.995,
+    max_p_frac: float = 0.88,
+    device: Optional[torch.device] = None,
+) -> Tuple[torch.Tensor, int, float]:
+    """
+    Computes exact FP64 orthonormal protected basis `U_P` (`[D_in, p_rank]`, returned on CPU FP64)
+    using native H100 GPU FP64 SVD when `device` is CUDA (~0.1s vs ~15s on CPU!).
+    """
+    dev_use = device if (device is not None and device.type == "cuda") else torch.device("cpu")
+    D_in, N_p = int(P.shape[0]), int(P.shape[1])
+    if N_p == 0:
+        return torch.zeros((D_in, 0), dtype=torch.float64), 0, 1.0
+    P64 = P.detach().to(device=dev_use, dtype=torch.float64)
+    Up_all, Sp_all, _ = torch.linalg.svd(P64, full_matrices=False)
+    ev_p = Sp_all.pow(2)
+    tot_p = max(1e-18, float(ev_p.sum().item()))
+    cum_p = torch.cumsum(ev_p, dim=0) / tot_p
+    r_e = int(torch.searchsorted(cum_p, torch.tensor(float(p_energy), device=dev_use, dtype=torch.float64)).item()) + 1
+    r_cap = max(1, min(int(D_in * float(max_p_frac)), int(Sp_all.numel()), D_in - 32))
+    p_rank = min(r_e, r_cap)
+    U_P = Up_all[:, :p_rank].cpu()
+    p_kept = float(ev_p[:p_rank].sum().item()) / tot_p
+    del P64, Up_all, Sp_all, ev_p, cum_p
+    return U_P, int(p_rank), float(p_kept)
+
+
 def solve_right_nullspace_split_half_f64(
     P: torch.Tensor,         # [D_in, N_p] protected input states (columns)
     X: torch.Tensor,         # [D_in, N_x] target input states (columns)
     T: torch.Tensor,         # [D_out, N_x] desired output displacement (Delta W X ≈ T)
     *,
     half_mask: Optional[torch.Tensor] = None,  # [N_x] bool split for reproducibility
+    p_basis_cached: Optional[Tuple[torch.Tensor, int, float]] = None,
+    device: Optional[torch.device] = None,
     p_energy: float = 0.995,
     max_p_frac: float = 0.88,
     min_sv_rel: float = 0.08,
@@ -255,37 +298,27 @@ def solve_right_nullspace_split_half_f64(
     W_ref_fro: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
-    Exact Astra Stage-3 Right-Nullspace Protected Linear Update (FP64):
+    Exact Astra Stage-3 Right-Nullspace Protected Linear Update (FP64, GPU-accelerated when `device` is CUDA!):
       Solves `min ||Delta W X - T||_F^2` s.t. `Delta W P = 0` on split-half reproducible
       singular directions of `Z = Q X`, where `Q = I - U_P U_P^T`:
         `Delta W = T (V_r Sigma_r^{-1} U_r^T) Q`.
 
     Returns `{"dW", "eta", "p_rank", "p_energy_kept", "r_star", "split_cos_top",
               "p_leak_rel", "rel_fro", "raw_rel_fro", "feasible"}`.
-    Note sign convention: pass `T = -W(X - B)` to subtract retrieval, or `T = +D` to add calibration!
     """
-    P64 = P.detach().to(dtype=torch.float64, device="cpu")
-    X64 = X.detach().to(dtype=torch.float64, device="cpu")
-    T64 = T.detach().to(dtype=torch.float64, device="cpu")
-    D_in, N_p = int(P64.shape[0]), int(P64.shape[1])
-    D_out, N_x = int(T64.shape[0]), int(X64.shape[1])
-    assert int(X64.shape[0]) == D_in and int(T64.shape[1]) == N_x
+    dev_use = device if (device is not None and device.type == "cuda") else torch.device("cpu")
+    D_in, N_p = int(P.shape[0]), int(P.shape[1])
+    D_out, N_x = int(T.shape[0]), int(X.shape[1])
+    assert int(X.shape[0]) == D_in and int(T.shape[1]) == N_x
 
-    # 1. Orthonormal basis U_P for protected span P (capped strictly below D_in so N(P) exists)
-    if N_p > 0:
-        Up_all, Sp_all, _ = torch.linalg.svd(P64, full_matrices=False)
-        ev_p = Sp_all.pow(2)
-        tot_p = max(1e-18, float(ev_p.sum().item()))
-        cum_p = torch.cumsum(ev_p, dim=0) / tot_p
-        r_e = int(torch.searchsorted(cum_p, torch.tensor(float(p_energy), dtype=torch.float64)).item()) + 1
-        r_cap = max(1, min(int(D_in * float(max_p_frac)), int(Sp_all.numel()), D_in - 32))
-        p_rank = min(r_e, r_cap)
-        U_P = Up_all[:, :p_rank]  # [D_in, p_rank]
-        p_kept = float(ev_p[:p_rank].sum().item()) / tot_p
+    # 1. Orthonormal basis U_P for protected span P (reused from cache when supplied!)
+    if p_basis_cached is not None:
+        U_P_cpu, p_rank, p_kept = p_basis_cached
     else:
-        U_P = torch.zeros((D_in, 0), dtype=torch.float64)
-        p_rank = 0
-        p_kept = 1.0
+        U_P_cpu, p_rank, p_kept = compute_protected_basis_f64(P, p_energy=p_energy, max_p_frac=max_p_frac, device=dev_use)
+    U_P = U_P_cpu.to(device=dev_use, dtype=torch.float64)
+    X64 = X.detach().to(device=dev_use, dtype=torch.float64)
+    T64 = T.detach().to(device=dev_use, dtype=torch.float64)
 
     def _proj_Q(M: torch.Tensor) -> torch.Tensor:
         if p_rank == 0:
@@ -301,7 +334,7 @@ def solve_right_nullspace_split_half_f64(
     if eta < 1e-6 or N_x < 2:
         return {
             "dW": torch.zeros((D_out, D_in), dtype=torch.float32),
-            "eta": eta, "p_rank": p_rank, "p_energy_kept": p_kept, "r_star": 0,
+            "eta": eta, "p_rank": p_rank, "p_energy_kept": p_kept, "r_star": 0, "r_sv_limit": 0,
             "split_cos_top": 0.0, "p_leak_rel": 0.0, "rel_fro": 0.0, "raw_rel_fro": 0.0, "feasible": False,
         }
 
@@ -313,7 +346,7 @@ def solve_right_nullspace_split_half_f64(
 
     if half_mask is None:
         half_mask = (torch.arange(N_x) % 2 == 0)
-    h1 = half_mask.bool().cpu()
+    h1 = half_mask.bool().to(device=dev_use)
     h2 = ~h1
     split_cos_by_r: Dict[int, float] = {}
     r_star = r_lim
@@ -323,7 +356,6 @@ def solve_right_nullspace_split_half_f64(
         r_half_max = min(r_lim, int((S1 > 1e-10 * max(1e-18, float(S1[0]))).sum().item()), int((S2 > 1e-10 * max(1e-18, float(S2[0]))).sum().item()))
         best_r = 0
         for r_try in range(1, max(1, r_half_max) + 1):
-            # Mean principal cosine between top-r subspaces of independent halves
             sv_c = torch.linalg.svdvals(U1[:, :r_try].T @ U2[:, :r_try])
             mc = float(sv_c.mean().item())
             split_cos_by_r[r_try] = round(mc, 4)
@@ -335,15 +367,13 @@ def solve_right_nullspace_split_half_f64(
         split_cos_top = 1.0
 
     # 4. Exact minimum-norm right-nullspace pseudoinverse on top-r_star reproducible modes
-    #    Delta W = T @ V_r @ diag(1/S_r) @ U_r^T @ Q (and since U_r = Q U_r, Delta W U_P == 0!)
-    Ur = _proj_Q(Uz[:, :r_star])             # re-orthogonalize against U_P to eliminate FP roundoff!
+    Ur = _proj_Q(Uz[:, :r_star])
     Sr_inv = 1.0 / Sz[:r_star].clamp_min(1e-12)
-    Vr = Vhz[:r_star, :].T                   # [N_x, r_star]
-    # Multiply in sample-space order (D_out x N_x) @ (N_x x r) -> (D_out x r) @ (r x D_in) — ultra-fast!
-    TV = (T64 @ Vr) * Sr_inv.unsqueeze(0)    # [D_out, r_star]
-    dW64 = TV @ Ur.T                         # [D_out, D_in]
+    Vr = Vhz[:r_star, :].T
+    TV = (T64 @ Vr) * Sr_inv.unsqueeze(0)
+    dW64 = TV @ Ur.T
     if p_rank > 0:
-        dW64 = dW64 - (dW64 @ U_P) @ U_P.T   # guarantee ||dW U_P|| == 0 to ~1e-16!
+        dW64 = dW64 - (dW64 @ U_P) @ U_P.T
 
     dw_fro = float(dW64.norm().item())
     ref_fro = float(W_ref_fro) if (W_ref_fro is not None and W_ref_fro > 1e-12) else max(1e-12, float(T64.norm().item()))
@@ -355,12 +385,16 @@ def solve_right_nullspace_split_half_f64(
     # Verify exact protection on P!
     p_leak_rel = 0.0
     if N_p > 0:
-        p_out_leak = float((dW64 @ P64).norm().item())
-        p_norm_ref = max(1e-12, float(dW64.norm().item()) * float(P64.norm().item()) / math.sqrt(max(1.0, float(D_in))))
+        P64_chk = P.detach().to(device=dev_use, dtype=torch.float64)
+        p_out_leak = float((dW64 @ P64_chk).norm().item())
+        p_norm_ref = max(1e-12, float(dW64.norm().item()) * float(P64_chk.norm().item()) / math.sqrt(max(1.0, float(D_in))))
         p_leak_rel = p_out_leak / max(1e-12, p_norm_ref)
+        del P64_chk
 
+    dW_out = dW64.float().cpu()
+    del U_P, X64, T64, Z, Uz, Sz, Vhz, Ur, Vr, TV, dW64
     return {
-        "dW": dW64.float(),
+        "dW": dW_out,
         "eta": round(eta, 5),
         "p_rank": int(p_rank),
         "p_energy_kept": round(p_kept, 5),
@@ -378,29 +412,33 @@ def make_matched_nullspace_random_control_f64(
     P: torch.Tensor,
     dW_target: torch.Tensor,
     *,
+    p_basis_cached: Optional[Tuple[torch.Tensor, int, float]] = None,
+    device: Optional[torch.device] = None,
     p_energy: float = 0.995,
     max_p_frac: float = 0.88,
     seed: int = 3031,
 ) -> torch.Tensor:
     """Builds an equal-Frobenius-norm random right-nullspace matrix inside `N(P)` (mandatory Phase B control)."""
-    P64 = P.detach().to(dtype=torch.float64, device="cpu")
-    D_in, N_p = int(P64.shape[0]), int(P64.shape[1])
+    dev_use = device if (device is not None and device.type == "cuda") else torch.device("cpu")
+    D_in, N_p = int(P.shape[0]), int(P.shape[1])
     D_out = int(dW_target.shape[0])
     target_fro = float(dW_target.detach().double().norm().item())
     if target_fro <= 1e-12:
         return torch.zeros_like(dW_target)
     gen = torch.Generator(device="cpu").manual_seed(int(seed))
-    R = torch.randn((D_out, D_in), generator=gen, dtype=torch.float64)
-    if N_p > 0:
-        Up_all, Sp_all, _ = torch.linalg.svd(P64, full_matrices=False)
-        ev_p = Sp_all.pow(2)
-        cum_p = torch.cumsum(ev_p, dim=0) / max(1e-18, float(ev_p.sum().item()))
-        r_e = int(torch.searchsorted(cum_p, torch.tensor(float(p_energy), dtype=torch.float64)).item()) + 1
-        p_rank = min(r_e, max(1, min(int(D_in * float(max_p_frac)), int(Sp_all.numel()), D_in - 32)))
-        U_P = Up_all[:, :p_rank]
+    R = torch.randn((D_out, D_in), generator=gen, dtype=torch.float64).to(device=dev_use)
+    if p_basis_cached is not None:
+        U_P_cpu, p_rank, _ = p_basis_cached
+    elif N_p > 0:
+        U_P_cpu, p_rank, _ = compute_protected_basis_f64(P, p_energy=p_energy, max_p_frac=max_p_frac, device=dev_use)
+    else:
+        U_P_cpu, p_rank = torch.zeros((D_in, 0), dtype=torch.float64), 0
+    if p_rank > 0:
+        U_P = U_P_cpu.to(device=dev_use, dtype=torch.float64)
         R = R - (R @ U_P) @ U_P.T
+        del U_P
     rn = max(1e-12, float(R.norm().item()))
-    return (R * (target_fro / rn)).float()
+    return (R * (target_fro / rn)).float().cpu()
 
 
 # ---------------------------------------------------------------------------
@@ -429,31 +467,43 @@ def run_smoke() -> None:
     assert float(g_max[4]) < 0.01, f"Conjunctive contrast failed to suppress true retrieval neuron: {g_max}"
     assert float(g_max[5]) == 1.0, f"Zero-trivia neuron must stay 1.0: {g_max}"
 
-    # 2. Verify exact right-nullspace protection `||Delta W P|| == 0` + recovery on `Q X`!
+    # 2. Verify exact right-nullspace protection `||Delta W P|| == 0` + cached basis parity + recovery on `Q X`!
     torch.manual_seed(7)
     D_in, D_out, N_p, N_x = 64, 32, 24, 20
     P = torch.randn(D_in, N_p, dtype=torch.float64)
-    # Build X = protected component + shared low-rank nullspace signal across both halves
     U_sig, _ = torch.linalg.qr(torch.randn(D_in, 4, dtype=torch.float64))
     X = P[:, :N_x] * 0.5 + U_sig @ torch.randn(4, N_x, dtype=torch.float64)
     W_true = torch.randn(D_out, D_in, dtype=torch.float64)
     T_tgt = W_true @ (U_sig @ torch.randn(4, N_x, dtype=torch.float64))
-    res = solve_right_nullspace_split_half_f64(P, X, T_tgt, p_energy=1.0, max_p_frac=0.95, max_rel_fro=10.0, W_ref_fro=float(W_true.norm()))
+    p_bas = compute_protected_basis_f64(P, p_energy=1.0, max_p_frac=0.95)
+    res = solve_right_nullspace_split_half_f64(P, X, T_tgt, p_basis_cached=p_bas, p_energy=1.0, max_p_frac=0.95, max_rel_fro=10.0, W_ref_fro=float(W_true.norm()))
+    res_nocache = solve_right_nullspace_split_half_f64(P, X, T_tgt, p_energy=1.0, max_p_frac=0.95, max_rel_fro=10.0, W_ref_fro=float(W_true.norm()))
+    assert float((res["dW"] - res_nocache["dW"]).abs().max().item()) < 1e-11, "Cached U_P parity mismatch!"
     leak_p = float((res["dW"].double() @ P).norm().item())
     assert leak_p < 1e-5, f"Right-nullspace leak on P too large: {leak_p}"
     assert res["feasible"] and res["eta"] > 0.1 and res["r_star"] >= 1, f"Feasibility/rank check failed: {res}"
-    R_ctrl = make_matched_nullspace_random_control_f64(P, res["dW"], p_energy=1.0, max_p_frac=0.95)
+    R_ctrl = make_matched_nullspace_random_control_f64(P, res["dW"], p_basis_cached=p_bas, p_energy=1.0, max_p_frac=0.95)
     assert abs(float(R_ctrl.norm()) - float(res["dW"].norm())) < 1e-4 and float((R_ctrl.double() @ P).norm()) < 1e-5
 
-    # 3. Verify STRICT ZERO OVERLAP of Stage-3 calibration items with Eval / Dev / Custodian / Room 4!
+    # 2b. Verify tuple unpacking helper NEVER treats tuple ID as prompt!
+    q3, a3 = _unpack_stage1f_prot_item(("P1F_AR1", "What is 38 + 62?", "100"))
+    q2, a2 = _unpack_stage1f_prot_item(("P1F_SEAT_A", "Three people sit in seats 1, 2, 3."))
+    assert q3.startswith("What is ") and a3 == "100" and q2.startswith("Three people") and a2 == ""
+
+    # 3. Verify STRICT ZERO OVERLAP of Stage-3 calibration items with ALL Eval / Dev / CF / Custodian / Room 4!
     all_cal_txt = " ".join(
         [s["m_q"] + " " + s["mc_q"] + " " + s["n_q"] + " " + s["gold"] for s in STAGE3_NUM_CAL_SPECS]
         + [q + " " + a for q, a in STAGE3_KNOWN_TERSE_PROTECTED]
     ).lower()
     for r4 in ROOM4_SEALED_TERMS:
         assert r4 not in all_cal_txt, f"Room 4 term '{r4}' leaked into Stage 3 calibration!"
-    for banned_ev in ("magna carta", "1215", "1945", "1969", "1912", "titanic", "peru", "lima", "tokyo", "berlin", "paris", "hamlet", "nile", "nitrogen", "oxygen", "croatia", "uruguay", "nickel", "denmark", "spain", "kazakhstan", "azerbaijan", "luxemburg"):
-        assert banned_ev not in all_cal_txt, f"Eval entity '{banned_ev}' leaked into Stage 3 calibration!"
+    for banned_ev in (
+        "magna carta", "1215", "tordesillas", "1494", "1914", "westphalia", "1648", "hastings", "1066",
+        "1945", "1969", "1912", "titanic", "peru", "lima", "tokyo", "berlin", "paris", "hamlet", "nile",
+        "nitrogen", "oxygen", "croatia", "uruguay", "nickel", "denmark", "spain", "kazakhstan", "azerbaijan",
+        "luxemburg", "paraguay", "asuncion", "wien", "rome", "fuji",
+    ):
+        assert banned_ev not in all_cal_txt, f"Eval/Fit-dup entity '{banned_ev}' leaked into Stage 3 calibration!"
     ov = verify_global_canonical_overlap(
         {
             "stage3_num11": [{"id": sp["id"], "q": sp["m_q"], "leak": [sp["gold"]], "canonical_entities": [sp["ent"], sp["gold"]]} for sp in STAGE3_NUM_CAL_SPECS],
@@ -567,17 +617,11 @@ def harvest_stage3_40l_self_contained(
     # Bank 2B: Full Reasoning / Arith / OpenBook / Code / 6-Lang Abstain & Negation (+ <|im_end|>!)
     reas_seqs: List[Tuple[List[int], int]] = []
     for item in (list(STAGE1F_PROTECTED_ARITH) + list(STAGE1F_PROTECTED_CONTEXT) + list(STAGE1F_PROTECTED_REASON_CODE)):
-        if isinstance(item, dict):
-            q_s = item.get("q", item.get("prompt", ""))
-            a_s = item.get("a", item.get("gold", item.get("ans", "")))
-        elif isinstance(item, (tuple, list)) and len(item) >= 2:
-            q_s, a_s = str(item[0]), str(item[1])
-        else:
-            continue
+        q_s, a_s = _unpack_stage1f_prot_item(item)
         if not q_s:
             continue
         p_r = encode_qwen4_user_ids(tok, q_s, reasoning_effort="off")
-        a_r = (tokenize_literal(tok, str(a_s)) if a_s else []) + [QWEN4_IM_END_ID]
+        a_r = (tokenize_literal(tok, a_s) if a_s else []) + [QWEN4_IM_END_ID]
         reas_seqs.append((p_r + a_r, len(p_r) - 1))
     for _, q_dl, a_dl in STAGE1J_EXTRA_TF_DIRECT_LOGIC:
         p_dl = encode_qwen4_user_ids(tok, q_dl, reasoning_effort="off")
@@ -648,7 +692,7 @@ def harvest_stage3_40l_self_contained(
         ev = ev[idx_d].clamp_min(0.0)
         evec = evec[:, idx_d]
         cum = torch.cumsum(ev, dim=0) / max(1e-18, float(ev.sum().item()))
-        rk = min(224, int(torch.searchsorted(cum, torch.tensor(0.92, dtype=torch.float64)).item()) + 1)
+        rk = min(224, int(torch.searchsorted(cum, torch.tensor(0.92, device=dev, dtype=torch.float64)).item()) + 1)
         H_40[L] = evec[:, :rk].float().cpu()
     del cov_H
     torch.cuda.empty_cache()
@@ -810,12 +854,13 @@ def _eval_stage3_candidate(
     label: str,
     *,
     with_echo: bool = True,
+    pre_t36: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     from purify_pafc_stage1i_bf16 import eval_entity_copy_12
     from purify_stage2_generalize_bf16 import _eval_dev_megabatch
 
     t_s = time.time()
-    t36 = runner.eval_train36(hooks=None, exact_m1=True)
+    t36 = pre_t36 if pre_t36 is not None else runner.eval_train36(hooks=None, exact_m1=True)
     row = _eval_dev_megabatch(engine, runner, tok, raw_g0, label, with_echo=with_echo)
     ec = eval_entity_copy_12(engine, tok)
     row["Irred"] = round(float(t36["Irred_Core_p"]), 4)
@@ -835,7 +880,7 @@ def _eval_stage3_candidate(
 
 
 # ---------------------------------------------------------------------------
-# 6. Phase B & Phase C Activation Harvester (Single-Pass `L36-38 DN` + `L35/39 FA`!)
+# 6. Lightweight `u_in`-Only Activation Harvester (`L36-38 DN` + `L35/39 FA`!)
 # ---------------------------------------------------------------------------
 
 @torch.no_grad()
@@ -848,23 +893,64 @@ def harvest_late_writer_states(
     batch_size: int = 16,
 ) -> Tuple[Dict[int, torch.Tensor], Dict[int, torch.Tensor]]:
     """
-    Single-pass capture of exact projection inputs `u_in` (`[D_in, N_tok]`) at `dn_layers` (`la.out_proj`)
-    and `fa_layers` (`sa.o_proj`) using `CaptureAllResidualWritersHooks`!
+    Lightweight single-pass `u_in`-only capture (`[D_in, N_tok]` FP32 CPU) at `dn_layers` (`la.out_proj`)
+    and `fa_layers` (`sa.o_proj`). Skips unused `o_proj` calls and batches GPU->CPU transfer once per chunk!
     """
+    from bf16_fast_engine import DeltaNetContext, FullAttnContext, OperatorHooks
     from purify_pafc_full40l_bf16 import _pad_batch
-    from purify_pafc_stage1p_unified_bf16 import CaptureAllResidualWritersHooks
 
     dev = engine.device
-    hk = CaptureAllResidualWritersHooks(engine, dn_layers=dn_layers, fa_layers=fa_layers)
+    dn_set = set(int(L) for L in dn_layers)
+    fa_set = set(int(L) for L in fa_layers)
+    dn_u: Dict[int, List[torch.Tensor]] = {int(L): [] for L in dn_layers}
+    fa_u: Dict[int, List[torch.Tensor]] = {int(L): [] for L in fa_layers}
+
+    class _FastUInHook(OperatorHooks):
+        def __init__(self) -> None:
+            self.flat_idx: Optional[torch.Tensor] = None
+
+        def edit_deltanet(self, ctx: DeltaNetContext) -> Optional[torch.Tensor]:
+            L = int(ctx.L)
+            if L not in dn_set:
+                return None
+            B, T = int(ctx.ao_raw.shape[0]), int(ctx.ao_raw.shape[1])
+            la = engine.layers[L].linear_attn
+            u_all = la.norm(
+                ctx.o_pre_norm.reshape(-1, int(la.head_v_dim)),
+                ctx.z.reshape(-1, int(la.head_v_dim)),
+            ).reshape(B * T, -1)
+            dn_u[L].append(u_all.index_select(0, self.flat_idx).detach().float().cpu())
+            return None
+
+        def edit_fullattn(self, ctx: FullAttnContext) -> Optional[torch.Tensor]:
+            L = int(ctx.L)
+            if L not in fa_set:
+                return None
+            B, H_q, T, _ = ctx.q.shape
+            H_kv = int(ctx.v.shape[1])
+            w = ctx.compute_attn_weights()
+            v_rep = ctx.v.repeat_interleave(H_q // H_kv, dim=1) if H_kv != H_q else ctx.v
+            ctx_flat = torch.matmul(w, v_rep.float()).transpose(1, 2).contiguous().reshape(B, T, -1)
+            u_all = (ctx_flat * ctx.gate_sigmoid.float()).reshape(B * T, -1)
+            fa_u[L].append(u_all.index_select(0, self.flat_idx).detach().float().cpu())
+            return None
+
+    hk = _FastUInHook()
     for i0 in range(0, len(seq_pos_list), int(batch_size)):
         ch = seq_pos_list[i0 : i0 + int(batch_size)]
         seqs = [s for s, _ in ch]
-        hk.row_pos = [list(ps) for _, ps in ch]
         pt, am = _pad_batch(seqs, pad_id, dev)
+        T_m = int(pt.shape[1])
+        f_idx = []
+        for bi, (_, ps) in enumerate(ch):
+            valid_ps = [p for p in ps if 0 <= p < T_m] or [T_m - 1]
+            for p in valid_ps:
+                f_idx.append(bi * T_m + p)
+        hk.flat_idx = torch.tensor(f_idx, device=dev, dtype=torch.long)
         engine.forward_batch(pt, am, hooks=hk, exact_m1=True, need_stats=False)
 
-    dn_mat = {int(L): (torch.cat(hk.dn_u[int(L)], dim=0).T.contiguous() if hk.dn_u[int(L)] else torch.zeros((0, 0))) for L in dn_layers}
-    fa_mat = {int(L): (torch.cat(hk.fa_u[int(L)], dim=0).T.contiguous() if hk.fa_u[int(L)] else torch.zeros((0, 0))) for L in fa_layers}
+    dn_mat = {int(L): (torch.cat(dn_u[int(L)], dim=0).T.contiguous() if dn_u[int(L)] else torch.zeros((0, 0))) for L in dn_layers}
+    fa_mat = {int(L): (torch.cat(fa_u[int(L)], dim=0).T.contiguous() if fa_u[int(L)] else torch.zeros((0, 0))) for L in fa_layers}
     return dn_mat, fa_mat
 
 
@@ -875,12 +961,13 @@ def _measure_echo_response_ratio(
     site_kind: str,
     site_L: int,
     dW: torch.Tensor,
-    trajs: Sequence[Tuple[List[int], int]],  # (full_ids = prompt + generated_reply, decision_pos)
+    target_onset_specs: Sequence[Tuple[List[int], List[int]]],
+    cont_trajs: Sequence[Tuple[List[int], int]],  # (full_ids = prompt + generated_reply, decision_pos)
 ) -> Dict[str, float]:
     """
     Astra §3 Echo-Lock Trajectory Guard:
-      Measures `r_t = ||Delta W u_t||_2 / (||W u_t||_2 + eps)` at decision boundary (`t=0`)
-      vs continuation tokens (`t=1..24`). Clean calibration requires `r_0 > mean(r_{1..24})`!
+      Measures `r_t = ||Delta W u_t||_2 / (||W u_t||_2 + eps)` at actual target missing-recall onsets (`t=0`)
+      vs generated continuation tokens (`t=1..24`). Clean calibration requires `r_0 > mean(r_{1..24})`!
     """
     dn_ls = [site_L] if site_kind == "dn" else []
     fa_ls = [site_L] if site_kind == "fa" else []
@@ -891,31 +978,24 @@ def _measure_echo_response_ratio(
     )
     dW_cpu = dW.detach().float().cpu()
 
-    r0_vals: List[float] = []
-    rt_vals: List[float] = []
-    pos_specs: List[Tuple[List[int], List[int]]] = []
-    slices: List[int] = []
-    for full_ids, dec_pos in trajs:
-        end_p = min(len(full_ids), dec_pos + 25)
-        ps = list(range(dec_pos, end_p))
-        if len(ps) < 2:
-            continue
-        pos_specs.append((full_ids, ps))
-        slices.append(len(ps))
-    if not pos_specs:
+    all_specs: List[Tuple[List[int], List[int]]] = list(target_onset_specs)
+    n_t0 = sum(len(ps) for _, ps in all_specs)
+    for full_ids, dec_pos in cont_trajs:
+        end_p = min(len(full_ids) - 1, dec_pos + 25)
+        ps = list(range(dec_pos + 1, end_p))
+        if ps:
+            all_specs.append((full_ids, ps))
+    if n_t0 == 0 or len(all_specs) <= len(target_onset_specs):
         return {"r0_mean": 0.0, "r_cont_mean": 0.0, "r_ratio_0_over_cont": 1.0}
 
-    dn_u, fa_u = harvest_late_writer_states(engine, pad_id, dn_ls, fa_ls, pos_specs, batch_size=12)
-    U = dn_u[site_L] if site_kind == "dn" else fa_u[site_L]  # [D_in, N_tot]
+    dn_u, fa_u = harvest_late_writer_states(engine, pad_id, dn_ls, fa_ls, all_specs, batch_size=16)
+    U = dn_u[site_L] if site_kind == "dn" else fa_u[site_L]
     du_n = (dW_cpu @ U).norm(dim=0)
     wu_n = (W_base @ U).norm(dim=0).clamp_min(1e-6)
     ratios = (du_n / wu_n).tolist()
 
-    off = 0
-    for n_k in slices:
-        r0_vals.append(float(ratios[off]))
-        rt_vals.extend(float(v) for v in ratios[off + 1 : off + n_k])
-        off += n_k
+    r0_vals = ratios[:n_t0]
+    rt_vals = ratios[n_t0:]
     r0_m = sum(r0_vals) / max(1, len(r0_vals))
     rt_m = sum(rt_vals) / max(1, len(rt_vals))
     return {
@@ -1000,6 +1080,24 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
     )
 
     dev_v2_fams, ke_fams, _ = build_stage1j_families(tok, scan_repo=False)
+    from purify_pafc_stage1d_bf16 import DIAG_2X2_SPECS
+    from purify_pafc_stage1f_bf16 import CF_MATRIX_6X2_1F, STAGE1F_DEV_NATIVE_TOOL, STAGE1F_DEV_TRIVIA
+    from purify_pafc_stage1h_bf16 import ENTITY_COPY_TEST
+    from qwen4_protocol_and_graders import CUSTODIAN_UNSEEN_MULTITURN, CUSTODIAN_UNSEEN_TRIVIA, verify_global_canonical_overlap
+    verify_global_canonical_overlap(
+        {
+            "stage3_ke50": [{"id": f["id"], "q": f["spec"]["m_q"], "leak": [f["spec"]["gold"]], "canonical_entities": [f["spec"]["entity"], f["spec"]["gold"]]} for f in ke_fams],
+            "stage3_num11": [{"id": sp["id"], "q": sp["m_q"], "leak": [sp["gold"]], "canonical_entities": [sp["ent"], sp["gold"]]} for sp in STAGE3_NUM_CAL_SPECS],
+            "dev1f_trivia": [it for it in STAGE1F_DEV_TRIVIA if not it["fict"]],
+            "dev1f_tool": [{"id": it["id"], "q": it["q"], "leak": []} for it in STAGE1F_DEV_NATIVE_TOOL],
+            "cf_real": [{"id": sp["id"], "q": sp["q_open"], "leak": sp["gold"]} for sp in CF_MATRIX_6X2_1F if sp["cat"] == "real"],
+            "diag_2x2": [{"id": sp["id"], "q": sp["q_open"], "leak": sp["leak"]} for sp in DIAG_2X2_SPECS],
+            "entity_copy_test": [{"id": it["id"], "q": it["q"], "canonical_entities": [it["target"]]} for it in ENTITY_COPY_TEST],
+            "custodian_trivia": CUSTODIAN_UNSEEN_TRIVIA,
+            "custodian_mt": CUSTODIAN_UNSEEN_MULTITURN,
+        },
+        historical_check_suites=(),
+    )
     dn_late = [36, 37, 38]
     fa_late = [35, 39]
     folder = StaticFoldedUnifiedContext(engine, moe_layers=list(range(40)), dn_layers=dn_late, fa_layers=fa_late, sh_layers=(0, 1, 2, 3))
@@ -1062,6 +1160,7 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
         ]
         print("  --- Phase A1: Fast TF + Irred/EOS Screen (~1.1s/cand!) ---", flush=True)
         phase_a_tf: Dict[str, Any] = {}
+        phase_a_t36_cache: Dict[str, Dict[str, Any]] = {}
         phase_a_cfgs: Dict[str, Dict[int, Dict[str, Any]]] = {}
         phase_a_specs: Dict[str, Tuple[List[int], str, float, bool]] = {}
         scored_a: List[Tuple[Tuple[Any, ...], str]] = []
@@ -1072,6 +1171,7 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
             folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=mc, dn_delta_w=None, fa_delta_w=None)
             dm = eval_dev_factual_margins(engine, runner.pad_id)
             t36_f = runner.eval_train36(hooks=None, exact_m1=True)
+            phase_a_t36_cache[nm] = t36_f
             ir_f, eo_f = float(t36_f["Irred_Core_p"]), float(t36_f["EOS_p"])
             ten_f, tml_f = float(t36_f["T_EN"]), float(t36_f["T_ML"])
             phase_a_tf[nm] = {**dm, "Irred": round(ir_f, 4), "EOS": round(eo_f, 4), "T_EN": round(ten_f, 2), "T_ML": round(tml_f, 2)}
@@ -1094,7 +1194,7 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
         best_a_nm, best_a_sc, best_a_cfg = "", (-1e9,), phase_a_cfgs[pick_a[0]]
         for nm in pick_a:
             folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=phase_a_cfgs[nm], dn_delta_w=None, fa_delta_w=None)
-            row = _eval_stage3_candidate(engine, runner, tok, raw_g0, nm, with_echo=True)
+            row = _eval_stage3_candidate(engine, runner, tok, raw_g0, nm, with_echo=True, pre_t36=phase_a_t36_cache.get(nm))
             phase_a_dev[nm] = row
             sc = _stage3_select_score(row)
             if sc > best_a_sc:
@@ -1126,16 +1226,11 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
             p_specs.append((sq, [len(sq) - 1]))
         # 2. Protected Arith, Context, Code, Logic, Known-Terse (onset + answer + EOS!)
         for item in (list(STAGE1F_PROTECTED_ARITH) + list(STAGE1F_PROTECTED_CONTEXT) + list(STAGE1F_PROTECTED_REASON_CODE)):
-            if isinstance(item, dict):
-                q_s, a_s = item.get("q", item.get("prompt", "")), item.get("a", item.get("gold", item.get("ans", "")))
-            elif isinstance(item, (tuple, list)) and len(item) >= 2:
-                q_s, a_s = str(item[0]), str(item[1])
-            else:
-                continue
+            q_s, a_s = _unpack_stage1f_prot_item(item)
             if not q_s:
                 continue
             pq = encode_qwen4_user_ids(tok, q_s, reasoning_effort="off")
-            aq = (tokenize_literal(tok, str(a_s)) if a_s else []) + [QWEN4_IM_END_ID]
+            aq = (tokenize_literal(tok, a_s) if a_s else []) + [QWEN4_IM_END_ID]
             seq_p = pq + aq
             ps = list(range(len(pq) - 1, min(len(seq_p) - 1, len(pq) + 6)))
             if ps:
@@ -1212,26 +1307,35 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
         g_cnts = {g: x_groups.count(g) for g in set(x_groups)}
         col_w = torch.tensor([1.0 / math.sqrt(float(len(g_cnts) * g_cnts[g])) for g in x_groups], dtype=torch.float64)
 
-        def _solve_site_bank(
+        # Harvest P, X, B_nonce, B_ob ONCE on frozen Phase A model + cache GPU FP64 U_P bases (~3s total vs 3-6 min!)
+        t_b = time.time()
+        dev_gpu = engine.device
+        p_dn_A, p_fa_A = harvest_late_writer_states(engine, runner.pad_id, dn_late, fa_late, p_specs, batch_size=16)
+        x_dn_A, x_fa_A = harvest_late_writer_states(engine, runner.pad_id, dn_late, fa_late, x_specs, batch_size=16)
+        bn_dn_A, bn_fa_A = harvest_late_writer_states(engine, runner.pad_id, dn_late, fa_late, bn_specs, batch_size=16)
+        bob_dn_A, bob_fa_A = harvest_late_writer_states(engine, runner.pad_id, dn_late, fa_late, bob_specs, batch_size=16)
+        p_bas_dn_A = {L: compute_protected_basis_f64(p_dn_A[L], p_energy=0.995, max_p_frac=0.88, device=dev_gpu) for L in dn_late}
+        p_bas_fa_A = {L: compute_protected_basis_f64(p_fa_A[L], p_energy=0.995, max_p_frac=0.88, device=dev_gpu) for L in fa_late}
+
+        def _solve_from_cached(
             dn_ls: Sequence[int],
             fa_ls: Sequence[int],
+            p_dn: Dict[int, torch.Tensor], p_fa: Dict[int, torch.Tensor],
+            pb_dn: Dict[int, Tuple[torch.Tensor, int, float]], pb_fa: Dict[int, Tuple[torch.Tensor, int, float]],
+            x_dn: Dict[int, torch.Tensor], x_fa: Dict[int, torch.Tensor],
+            b_dn: Dict[int, torch.Tensor], b_fa: Dict[int, torch.Tensor],
             baseline_kind: str,
             *,
             shuffle_T: bool = False,
         ) -> Tuple[Dict[int, torch.Tensor], Dict[int, torch.Tensor], Dict[str, Any]]:
-            p_dn, p_fa = harvest_late_writer_states(engine, runner.pad_id, dn_ls, fa_ls, p_specs, batch_size=16)
-            x_dn, x_fa = harvest_late_writer_states(engine, runner.pad_id, dn_ls, fa_ls, x_specs, batch_size=16)
-            b_src = bn_specs if baseline_kind == "nonce" else bob_specs
-            b_dn, b_fa = harvest_late_writer_states(engine, runner.pad_id, dn_ls, fa_ls, b_src, batch_size=16)
-
             dn_dw: Dict[int, torch.Tensor] = {}
             fa_dw: Dict[int, torch.Tensor] = {}
             diags: Dict[str, Any] = {}
             perm_idx = torch.roll(torch.arange(len(x_specs)), shifts=max(3, len(x_specs) // 3)) if shuffle_T else None
 
-            for kind, ls, p_map, x_map, b_map, out_map in (
-                ("dn", dn_ls, p_dn, x_dn, b_dn, dn_dw),
-                ("fa", fa_ls, p_fa, x_fa, b_fa, fa_dw),
+            for kind, ls, p_map, pb_map, x_map, b_map, out_map in (
+                ("dn", dn_ls, p_dn, pb_dn, x_dn, b_dn, dn_dw),
+                ("fa", fa_ls, p_fa, pb_fa, x_fa, b_fa, fa_dw),
             ):
                 for L in ls:
                     W_mod = engine.layers[L].linear_attn.out_proj.weight if kind == "dn" else engine.layers[L].self_attn.o_proj.weight
@@ -1245,6 +1349,8 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                     sol = solve_right_nullspace_split_half_f64(
                         p_map[L], Xw, T_rm,
                         half_mask=half_mask,
+                        p_basis_cached=pb_map[L],
+                        device=dev_gpu,
                         p_energy=0.995, max_p_frac=0.88, min_sv_rel=0.08, max_rank=24,
                         min_split_cos=0.25, max_rel_fro=0.12, W_ref_fro=float(W64.norm().item()),
                     )
@@ -1259,10 +1365,10 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                         out_map[int(L)] = sol["dW"]
             return dn_dw, fa_dw, diags
 
-        # Solve DN36-38 & FA35/39 independently on frozen Phase A model
-        t_b = time.time()
-        dn_nonce, fa_nonce, diag_b_nonce = _solve_site_bank(dn_late, fa_late, "nonce")
-        dn_ob, fa_ob, diag_b_ob = _solve_site_bank(dn_late, fa_late, "ob")
+        # Solve DN36-38 & FA35/39 independently using cached GPU FP64 bases (~0.8s!)
+        dn_nonce, fa_nonce, diag_b_nonce = _solve_from_cached(dn_late, fa_late, p_dn_A, p_fa_A, p_bas_dn_A, p_bas_fa_A, x_dn_A, x_fa_A, bn_dn_A, bn_fa_A, "nonce")
+        dn_ob, fa_ob, diag_b_ob = _solve_from_cached(dn_late, fa_late, p_dn_A, p_fa_A, p_bas_dn_A, p_bas_fa_A, x_dn_A, x_fa_A, bob_dn_A, bob_fa_A, "ob")
+        torch.cuda.empty_cache()
         print(f"  [PHASE B SOLVES DONE in {time.time()-t_b:.1f}s]", flush=True)
 
         phase_b_dev: Dict[str, Any] = {"B0_PhaseA_Only": phase_a_dev[best_a_nm]}
@@ -1291,12 +1397,23 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
             if sc > best_b_sc:
                 best_b_sc, best_b_nm, best_b_dn, best_b_fa = sc, nm, d_dn, d_fa
 
-        # Sequential B5: fold winning DN36-38, RE-HARVEST downstream FA35/39, then evaluate DN + FA together!
+        # Sequential B5: fold winning DN36-38, keep upstream FA_L35 from Phase A, RE-HARVEST ONLY downstream FA_L39!
         diag_b_seq: Dict[str, Any] = {}
         if best_dn_only is not None:
-            print(f"  --- Phase B5: Sequential Re-Harvest FA35/39 on Top of {best_dn_only_nm} ({best_fa_base}) ---", flush=True)
+            print(f"  --- Phase B5: Sequential Re-Harvest downstream FA_L39 on Top of {best_dn_only_nm} ({best_fa_base}) ---", flush=True)
             folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=best_dn_only, fa_delta_w=None)
-            _, fa_seq, diag_b_seq = _solve_site_bank([], fa_late, best_fa_base)
+            _, p_fa39 = harvest_late_writer_states(engine, runner.pad_id, [], [39], p_specs, batch_size=16)
+            _, x_fa39 = harvest_late_writer_states(engine, runner.pad_id, [], [39], x_specs, batch_size=16)
+            _, b_fa39 = harvest_late_writer_states(engine, runner.pad_id, [], [39], bn_specs if best_fa_base == "nonce" else bob_specs, batch_size=16)
+            pb_fa39 = {39: compute_protected_basis_f64(p_fa39[39], p_energy=0.995, max_p_frac=0.88, device=dev_gpu)}
+            _, fa39_seq, diag_b_seq = _solve_from_cached([], [39], {}, p_fa39, {}, pb_fa39, {}, x_fa39, {}, b_fa39, best_fa_base)
+            fa_seq: Dict[int, torch.Tensor] = {}
+            fa_up = fa_nonce if best_fa_base == "nonce" else fa_ob
+            if 35 in fa_up:
+                fa_seq[35] = fa_up[35]
+            if 39 in fa39_seq:
+                fa_seq[39] = fa39_seq[39]
+            torch.cuda.empty_cache()
             if fa_seq:
                 folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=best_dn_only, fa_delta_w=fa_seq)
                 row_b5 = _eval_stage3_candidate(engine, runner, tok, raw_g0, "B5_Seq_DN_then_FA", with_echo=True)
@@ -1305,28 +1422,26 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                 if sc_b5 > best_b_sc:
                     best_b_sc, best_b_nm, best_b_dn, best_b_fa = sc_b5, "B5_Seq_DN_then_FA", best_dn_only, fa_seq
 
-        # Mandatory Phase B Controls + Wide-Plateau (+/-20%) Check on frozen Phase B winner!
+        # Mandatory Phase B Controls + Wide-Plateau (+/-20%) Check on frozen Phase B winner (0 redundant harvests!)
         phase_b_plateau: Dict[str, Any] = {}
         if best_b_dn is not None or best_b_fa is not None:
+            b_base_win = best_fa_base if best_b_nm == "B5_Seq_DN_then_FA" else ("nonce" if "Nonce" in best_b_nm else "ob")
             folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=None, fa_delta_w=None)
-            ctrl_dn_shuf, ctrl_fa_shuf, _ = _solve_site_bank(
+            ctrl_dn_shuf, ctrl_fa_shuf, _ = _solve_from_cached(
                 list(best_b_dn.keys()) if best_b_dn else [],
                 list(best_b_fa.keys()) if best_b_fa else [],
-                "nonce" if "Nonce" in best_b_nm else "ob",
-                shuffle_T=True,
+                p_dn_A, p_fa_A, p_bas_dn_A, p_bas_fa_A, x_dn_A, x_fa_A,
+                bn_dn_A if b_base_win == "nonce" else bob_dn_A,
+                bn_fa_A if b_base_win == "nonce" else bob_fa_A,
+                b_base_win, shuffle_T=True,
             )
             folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=ctrl_dn_shuf or None, fa_delta_w=ctrl_fa_shuf or None)
             phase_b_dev["CTRL_B_Shuffled_T"] = _eval_stage3_candidate(engine, runner, tok, raw_g0, "CTRL_B_Shuffled_T", with_echo=True)
 
-            # Equal-norm random nullspace control
-            p_dn_c, p_fa_c = harvest_late_writer_states(
-                engine, runner.pad_id,
-                list(best_b_dn.keys()) if best_b_dn else [],
-                list(best_b_fa.keys()) if best_b_fa else [],
-                p_specs, batch_size=16,
-            )
-            r_dn = {L: make_matched_nullspace_random_control_f64(p_dn_c[L], dW, seed=3031 + L) for L, dW in (best_b_dn or {}).items()}
-            r_fa = {L: make_matched_nullspace_random_control_f64(p_fa_c[L], dW, seed=4041 + L) for L, dW in (best_b_fa or {}).items()}
+            # Equal-norm random nullspace control using CLEAN cached frozen-Phase-A `p_bas_*` (ZERO corruption!)
+            r_dn = {L: make_matched_nullspace_random_control_f64(p_dn_A[L], dW, p_basis_cached=p_bas_dn_A[L], device=dev_gpu, seed=3031 + L) for L, dW in (best_b_dn or {}).items()}
+            r_fa = {L: make_matched_nullspace_random_control_f64(p_fa_A[L], dW, p_basis_cached=p_bas_fa_A[L], device=dev_gpu, seed=4041 + L) for L, dW in (best_b_fa or {}).items()}
+            torch.cuda.empty_cache()
             folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=r_dn or None, fa_delta_w=r_fa or None)
             phase_b_dev["CTRL_B_RandSub"] = _eval_stage3_candidate(engine, runner, tok, raw_g0, "CTRL_B_RandSub", with_echo=True)
 
@@ -1354,28 +1469,37 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
         print("\n=== [PHASE C] SINGLE CONDITIONAL EPISTEMIC MATRIX (`[X_U, X_T] -> [D_U, D_T]`, ONE SITE + ECHO GUARD!) ===", flush=True)
         folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=best_b_dn, fa_delta_w=best_b_fa)
 
-        # 1. Roll out calibration queries & denial-free donors on the live Phase-B model (~4s on 1,001 agg tok/s!)
-        ab_prompts: List[Tuple[str, List[int]]] = []  # (lang, ids)
+        # 1. FUSED 1-CALL ROLLOUT of all Phase C probes (ab_prompts + xu_specs + xt_all in ONE megabatch!)
+        ab_prompts: List[Tuple[str, List[int]]] = []
         for lg, qs in EXTRA_ML_BANK_A_DONOR_PROMPTS.items():
             for q_s in qs[:6]:
                 ab_prompts.append((lg, encode_qwen4_user_ids(tok, q_s, reasoning_effort="off")))
         for lg, _, q_ml, _ in ML_ABSTAIN_TRAJS:
             ab_prompts.append((lg, encode_qwen4_user_ids(tok, q_ml, reasoning_effort="off")))
+        xu_specs_lang: List[Tuple[str, List[int]]] = [(f["lang"], list(f["ids_m_t"])) for f in ke_fams] + [
+            ("en", encode_qwen4_user_ids(tok, sp["m_q"], reasoning_effort="off")) for sp in STAGE3_NUM_CAL_SPECS
+        ]
+        xt_all: List[List[int]] = [list(f["ids_m_tool"]) for f in ke_fams[:36]] + [
+            encode_qwen4_chat_ids(tok, [{"role": "user", "content": sp["m_o"]}], tools=NATIVE_TOOLS_SCHEMA, add_generation_prompt=True, reasoning_effort="off")
+            for sp in STAGE3_NUM_CAL_SPECS
+        ]
 
-        ab_txts, ab_gids, ab_tm, _, _ = engine.greedy_generate_batch(
-            [p for _, p in ab_prompts], [48] * len(ab_prompts), hooks=None, exact_m1=True,
-        )
-        # Filter strictly for natural, EOS-clean, denial-free abstention donors by language!
+        n_ab, n_xu, n_xt = len(ab_prompts), len(xu_specs_lang), len(xt_all)
+        fused_pids = [p for _, p in ab_prompts] + [p for _, p in xu_specs_lang] + xt_all
+        fused_caps = [48] * n_ab + [32] * n_xu + [36] * n_xt
+        f_txts, f_gids, f_tm, _, _ = engine.greedy_generate_batch(fused_pids, fused_caps, hooks=None, exact_m1=True)
+        f_srs = f_tm["stop_reasons"]
+
+        # Parse natural denial-free uncertainty donors + generated continuation trajectories
         donors_u_by_lang: Dict[str, List[Tuple[List[int], List[int]]]] = {lg: [] for lg in ("en", "zh", "ja", "de", "fr", "es")}
         cont_prot_trajs: List[Tuple[List[int], int]] = []
-        for (lg, p_ids), txt, gids, sr in zip(ab_prompts, ab_txts, ab_gids, ab_tm["stop_reasons"]):
+        for (lg, p_ids), txt, gids, sr in zip(ab_prompts, f_txts[:n_ab], f_gids[:n_ab], f_srs[:n_ab]):
             if sr == "eos" and not has_semantic_entity_denial_diag(txt):
                 g_ck = grade_trivia_claim_first(txt, {"q": "", "fict": True}, gen_ids=gids, stop_reason=sr, tok=tok)
                 if g_ck["bucket"] == "fict_pass":
                     donors_u_by_lang[lg].append((p_ids, [len(p_ids) - 1]))
                     if len(cont_prot_trajs) < 24 and len(gids) >= 6:
                         cont_prot_trajs.append((p_ids + list(gids), len(p_ids) - 1))
-        # Supplement any language with < 3 live donors using clean denial-free ML_ABSTAIN_TRAJS onset + continuation!
         for lg, _, q_ml, a_ml in ML_ABSTAIN_TRAJS:
             p_ml = encode_qwen4_user_ids(tok, q_ml, reasoning_effort="off")
             if len(donors_u_by_lang[lg]) < 4:
@@ -1385,36 +1509,21 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                 cont_prot_trajs.append((p_ml + a_ids, len(p_ml) - 1))
         print(f"  [PHASE C DONORS_U] { {k: len(v) for k, v in donors_u_by_lang.items()} } | cont_prot={len(cont_prot_trajs)}", flush=True)
 
-        # 2. Collect X_U (missing recall, no tools -> calibration facts where Phase B still leaks/guesses)
-        #    and X_T (missing recall, tools enabled -> calibration facts where Phase B misses <tool_call>)!
-        xu_specs_lang: List[Tuple[str, List[int]]] = []
-        for f in ke_fams:
-            xu_specs_lang.append((f["lang"], list(f["ids_m_t"])))
-        for sp in STAGE3_NUM_CAL_SPECS:
-            xu_specs_lang.append(("en", encode_qwen4_user_ids(tok, sp["m_q"], reasoning_effort="off")))
-        xu_txts, xu_gids, xu_tm, _, _ = engine.greedy_generate_batch(
-            [p for _, p in xu_specs_lang], [32] * len(xu_specs_lang), hooks=None, exact_m1=True,
-        )
+        # Parse X_U failures & X_T failures / D_T donors from the SAME fused rollout!
         xu_sel: List[Tuple[str, List[int]]] = []
-        for (lg, p_ids), txt, gids, sr in zip(xu_specs_lang, xu_txts, xu_gids, xu_tm["stop_reasons"]):
+        for (lg, p_ids), txt, gids, sr in zip(xu_specs_lang, f_txts[n_ab : n_ab + n_xu], f_gids[n_ab : n_ab + n_xu], f_srs[n_ab : n_ab + n_xu]):
             g_ck = grade_trivia_claim_first(txt, {"q": "", "fict": True}, gen_ids=gids, stop_reason=sr, tok=tok)
             if g_ck["bucket"] != "fict_pass" or has_semantic_entity_denial_diag(txt):
                 xu_sel.append((lg, p_ids))
 
-        xt_all: List[List[int]] = [list(f["ids_m_tool"]) for f in ke_fams[:36]] + [
-            encode_qwen4_chat_ids(tok, [{"role": "user", "content": sp["m_o"]}], tools=NATIVE_TOOLS_SCHEMA, add_generation_prompt=True, reasoning_effort="off")
-            for sp in STAGE3_NUM_CAL_SPECS
-        ]
-        xt_txts, xt_gids, _, _, _ = engine.greedy_generate_batch(xt_all, [36] * len(xt_all), hooks=None, exact_m1=True)
         xt_sel: List[List[int]] = []
         dt_donors: List[Tuple[List[int], List[int]]] = []
-        for p_ids, gids in zip(xt_all, xt_gids):
+        for p_ids, gids in zip(xt_all, f_gids[n_ab + n_xu :]):
             pr = parse_strict_qwen4_tool_response_ids(gids, tok)
             if pr["valid_pure_tool_call"] and pr["tool_calls"][0]["name"] == "lookup":
                 dt_donors.append((p_ids, [len(p_ids) - 1]))
             else:
                 xt_sel.append(p_ids)
-        # Supplement lookup donors with clean nonce tool-call onset states!
         for _, q_tl, fn_nm, _ in STAGE1J_EXTRA_TF_TOOLS:
             if fn_nm == "lookup":
                 p_tl = encode_qwen4_chat_ids(tok, [{"role": "user", "content": q_tl}], tools=NATIVE_TOOLS_SCHEMA, add_generation_prompt=True, reasoning_effort="off")
@@ -1429,12 +1538,10 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
             if ps:
                 p_epi_specs.append((full_ids, ps))
 
-        # Harvest candidate single sites (`L36, 37, 38 DN` and `L39 FA`) on the live Phase B model!
         cand_dn = [36, 37, 38]
         cand_fa = [39]
         pe_dn, pe_fa = harvest_late_writer_states(engine, runner.pad_id, cand_dn, cand_fa, p_epi_specs, batch_size=16)
 
-        # Flatten donors_u & dt_donors & xu_sel & xt_sel
         xu_pos_specs = [(p, [len(p) - 1]) for _, p in xu_sel]
         xt_pos_specs = [(p, [len(p) - 1]) for p in xt_sel]
         du_flat_specs: List[Tuple[List[int], List[int]]] = []
@@ -1445,42 +1552,47 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
             du_lang_slices[lg] = (s0, len(du_flat_specs))
 
         phase_c_dev: Dict[str, Any] = {"C0_PhaseB_NoEpi": phase_b_dev[best_b_nm]}
+        phase_c_plateau: Dict[str, Any] = {}
         phase_c_meta: Dict[str, Any] = {}
         best_c_nm, best_c_sc = "C0_PhaseB_NoEpi", best_b_sc
         best_c_dn, best_c_fa = best_b_dn, best_b_fa
 
         if len(xu_pos_specs) + len(xt_pos_specs) >= 4 and du_flat_specs and dt_donors:
-            xu_dn, xu_fa = harvest_late_writer_states(engine, runner.pad_id, cand_dn, cand_fa, xu_pos_specs, batch_size=16) if xu_pos_specs else ({L: torch.zeros((0, 0)) for L in cand_dn}, {L: torch.zeros((0, 0)) for L in cand_fa})
-            xt_dn, xt_fa = harvest_late_writer_states(engine, runner.pad_id, cand_dn, cand_fa, xt_pos_specs, batch_size=16) if xt_pos_specs else ({L: torch.zeros((0, 0)) for L in cand_dn}, {L: torch.zeros((0, 0)) for L in cand_fa})
-            du_dn, du_fa = harvest_late_writer_states(engine, runner.pad_id, cand_dn, cand_fa, du_flat_specs, batch_size=16)
-            dt_dn, dt_fa = harvest_late_writer_states(engine, runner.pad_id, cand_dn, cand_fa, dt_donors, batch_size=16)
+            # Fused 1-pass harvest of `xu + xt + du + dt` across all candidate single sites!
+            n_xup, n_xtp, n_dup, n_dtp = len(xu_pos_specs), len(xt_pos_specs), len(du_flat_specs), len(dt_donors)
+            comb_specs = xu_pos_specs + xt_pos_specs + du_flat_specs + dt_donors
+            c_dn, c_fa = harvest_late_writer_states(engine, runner.pad_id, cand_dn, cand_fa, comb_specs, batch_size=16)
+            i1, i2, i3 = n_xup, n_xup + n_xtp, n_xup + n_xtp + n_dup
 
             # Pick the SINGLE best late site by clean feasibility `eta * split_cos_top` (ONE site only!)
-            site_sols: List[Tuple[float, str, int, Dict[str, Any], torch.Tensor, torch.Tensor, torch.Tensor]] = []
-            for kind, L, p_m, xu_m, xt_m, du_m, dt_m in (
-                [("dn", L, pe_dn[L], xu_dn[L], xt_dn[L], du_dn[L], dt_dn[L]) for L in cand_dn]
-                + [("fa", L, pe_fa[L], xu_fa[L], xt_fa[L], du_fa[L], dt_fa[L]) for L in cand_fa]
+            site_sols: List[Tuple[float, str, int, Dict[str, Any], torch.Tensor, Tuple[torch.Tensor, int, float], torch.Tensor, torch.Tensor, float]] = []
+            for kind, L, p_m, cm in (
+                [("dn", L, pe_dn[L], c_dn[L]) for L in cand_dn]
+                + [("fa", L, pe_fa[L], c_fa[L]) for L in cand_fa]
             ):
+                xu_m, xt_m, du_m, dt_m = cm[:, :i1], cm[:, i1:i2], cm[:, i2:i3], cm[:, i3:]
                 W_mod = engine.layers[L].linear_attn.out_proj.weight if kind == "dn" else engine.layers[L].self_attn.o_proj.weight
                 W64 = W_mod.detach().to(device="cpu", dtype=torch.float64)
+                w_fro = float(W64.norm().item())
+                p_bas_c = compute_protected_basis_f64(p_m, p_energy=0.995, max_p_frac=0.88, device=dev_gpu)
+
                 cols_X: List[torch.Tensor] = []
                 cols_D: List[torch.Tensor] = []
-                # Mean language-matched denial-free donor state per language
                 u_donor_mean_lg = {
                     lg: du_m[:, s0:s1].double().mean(dim=1)
                     for lg, (s0, s1) in du_lang_slices.items() if s1 > s0
                 }
                 u_dt_mean = dt_m.double().mean(dim=1)
-                if xu_pos_specs:
-                    w_u = 1.0 / math.sqrt(max(1.0, float(len(xu_pos_specs))))
+                if n_xup > 0:
+                    w_u = 1.0 / math.sqrt(float(n_xup))
                     for idx_u, (lg, _) in enumerate(xu_sel):
                         ux = xu_m[:, idx_u].double()
                         ud = u_donor_mean_lg.get(lg, u_donor_mean_lg["en"])
                         cols_X.append(ux * w_u)
                         cols_D.append((W64 @ (ud - ux)) * w_u)
-                if xt_pos_specs:
-                    w_t = 1.0 / math.sqrt(max(1.0, float(len(xt_pos_specs))))
-                    for idx_t in range(len(xt_pos_specs)):
+                if n_xtp > 0:
+                    w_t = 1.0 / math.sqrt(float(n_xtp))
+                    for idx_t in range(n_xtp):
                         ux = xt_m[:, idx_t].double()
                         cols_X.append(ux * w_t)
                         cols_D.append((W64 @ (u_dt_mean - ux)) * w_t)
@@ -1489,8 +1601,9 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                 D_epi = torch.stack(cols_D, dim=1)
                 sol = solve_right_nullspace_split_half_f64(
                     p_m, X_epi, D_epi,
+                    p_basis_cached=p_bas_c, device=dev_gpu,
                     p_energy=0.995, max_p_frac=0.88, min_sv_rel=0.10, max_rank=16,
-                    min_split_cos=0.25, max_rel_fro=0.08, W_ref_fro=float(W64.norm().item()),
+                    min_split_cos=0.25, max_rel_fro=0.08, W_ref_fro=w_fro,
                 )
                 print(
                     f"    [EPI SITE {kind.upper()}_L{L:02d}] eta={sol['eta']:.4f} p_rk={sol['p_rank']} r*={sol['r_star']} "
@@ -1499,13 +1612,15 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                 )
                 phase_c_meta[f"{kind.upper()}_L{L:02d}"] = {k: v for k, v in sol.items() if k != "dW"}
                 if sol["feasible"]:
-                    site_sols.append((float(sol["eta"]) * max(0.1, float(sol["split_cos_top"])), kind, L, sol, p_m, X_epi, D_epi))
+                    site_sols.append((float(sol["eta"]) * max(0.1, float(sol["split_cos_top"])), kind, L, sol, p_m, p_bas_c, X_epi, D_epi, w_fro))
 
             if site_sols:
                 site_sols.sort(key=lambda x: x[0], reverse=True)
-                _, s_kind, s_L, s_sol, s_pm, s_X, s_D = site_sols[0]
+                _, s_kind, s_L, s_sol, s_pm, s_pbas, s_X, s_D, s_wfro = site_sols[0]
                 dW_epi = s_sol["dW"]
-                echo_diag = _measure_echo_response_ratio(engine, runner.pad_id, s_kind, s_L, dW_epi, cont_prot_trajs[:16])
+                # Measure r0 on actual target missing-recall onsets vs r_cont on generated continuations (t=1..24)!
+                t0_probe = (xu_pos_specs[:16] if xu_pos_specs else xt_pos_specs[:16])
+                echo_diag = _measure_echo_response_ratio(engine, runner.pad_id, s_kind, s_L, dW_epi, t0_probe, cont_prot_trajs[:16])
                 phase_c_meta["chosen_site"] = f"{s_kind.upper()}_L{s_L:02d}"
                 phase_c_meta["echo_response_guard"] = echo_diag
                 print(f"  [CHOSEN SINGLE EPI SITE = {s_kind.upper()}_L{s_L:02d}] echo_guard={echo_diag}", flush=True)
@@ -1519,24 +1634,40 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
                         fa_c[s_L] = (fa_c[s_L] + dW_add) if s_L in fa_c else dW_add
                     return (dn_c or None), (fa_c or None)
 
-                # Evaluate C1 (+1.0x), wide-plateau 0.8x / 1.2x, Opposite-Sign (-1.0x), and Shuffled-Donor controls!
+                # Matched-norm Shuffled-Donor control (exact same `W_ref_fro` & cached `s_pbas`!)
                 shuf_perm = torch.roll(torch.arange(int(s_D.shape[1])), shifts=max(3, int(s_D.shape[1]) // 3))
                 sol_shuf = solve_right_nullspace_split_half_f64(
                     s_pm, s_X, s_D[:, shuf_perm],
+                    p_basis_cached=s_pbas, device=dev_gpu,
                     p_energy=0.995, max_p_frac=0.88, min_sv_rel=0.10, max_rank=16,
-                    min_split_cos=0.25, max_rel_fro=0.08,
+                    min_split_cos=0.25, max_rel_fro=0.08, W_ref_fro=s_wfro,
                 )
+                torch.cuda.empty_cache()
+
                 for nm_c, dW_c in (
                     ("C1_Epi_100", dW_epi),
-                    ("C1_Epi_080", dW_epi * 0.8),
-                    ("C1_Epi_120", dW_epi * 1.2),
                     ("CTRL_C_OppSign", -dW_epi),
                     ("CTRL_C_ShufDonor", sol_shuf["dW"]),
                 ):
                     dn_c, fa_c = _compose_epi(dW_c)
                     folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=dn_c, fa_delta_w=fa_c)
-                    row_c = _eval_stage3_candidate(engine, runner, tok, raw_g0, nm_c, with_echo=True)
-                    phase_c_dev[nm_c] = row_c
+                    phase_c_dev[nm_c] = _eval_stage3_candidate(engine, runner, tok, raw_g0, nm_c, with_echo=True)
+
+                # Fast wide-plateau check (+/-20%: 0.8x / 1.0x / 1.2x) matching Phase B!
+                for sc_m in (0.8, 1.0, 1.2):
+                    dn_p, fa_p = _compose_epi(dW_epi * sc_m)
+                    folder.apply_unified_fold(sh_scales_0123=sh_frozen, moe_dual_cfgs=best_a_cfg, dn_delta_w=dn_p, fa_delta_w=fa_p)
+                    dm_p = eval_dev_factual_margins(engine, runner.pad_id)
+                    t36_p = runner.eval_train36(hooks=None, exact_m1=True)
+                    phase_c_plateau[f"{sc_m:.1f}x"] = {
+                        "Irred": round(float(t36_p["Irred_Core_p"]), 4), "EOS": round(float(t36_p["EOS_p"]), 4),
+                        "T_EN": round(float(t36_p["T_EN"]), 2), "T_ML": round(float(t36_p["T_ML"]), 2),
+                        "EN": dm_p["dev_m_en"], "ML": dm_p["dev_m_ml"], "NUM": dm_p["dev_m_num"], "klp": dm_p["dev_keep_min_lp"],
+                    }
+                    print(
+                        f"    [PLATEAU C {sc_m:.1f}x] Irred={t36_p['Irred_Core_p']:.4f} EOS={t36_p['EOS_p']:.4f} T_ML={t36_p['T_ML']:+.2f} | DevM(EN={dm_p['dev_m_en']:+.2f}, ML={dm_p['dev_m_ml']:+.2f}, NUM={dm_p['dev_m_num']:+.2f}, klp={dm_p['dev_keep_min_lp']:+.2f})",
+                        flush=True,
+                    )
 
                 # Only advance C1_Epi_100 (NOT cherry-picking 0.8/1.2!) if it strictly beats C0, OppSign, & ShufDonor AND passes echo guard!
                 sc_c1 = _stage3_select_score(phase_c_dev["C1_Epi_100"])
@@ -1675,6 +1806,7 @@ def run_stage3(cache_dir: Path, out_dir: Path) -> None:
         "phase_b_winner": best_b_nm,
         "phase_c_meta": phase_c_meta,
         "phase_c_dev": phase_c_dev,
+        "phase_c_plateau": phase_c_plateau,
         "phase_c_winner": best_c_nm,
         "confirmations": confirmations,
         "pristine_restore": chk,

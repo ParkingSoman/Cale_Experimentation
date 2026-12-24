@@ -77,7 +77,8 @@ def main() -> None:
     p_i.add_argument("--top-k", type=int, default=8)
     p_i.add_argument("--max-tiles", type=int, default=16)
     p_i.add_argument("--min-live-experts", type=int, default=96)
-    p_i.add_argument("--solver", choices=["exact_pcg", "local_schur"], default="exact_pcg")
+    p_i.add_argument("--solver", choices=["fast_gpu_block", "fast_gpu_global", "local_schur", "exact_pcg", "dense_cholesky"], default="fast_gpu_block")
+    p_i.add_argument("--max-vault-tokens", type=int, default=24576)
     p_i.add_argument("--layers", default="0:40", help="Layer slice start:end (e.g. 12:20 for surgical heart sweep!)")
     p_i.add_argument("--ch-per-layer", type=int, default=None)
     p_i.add_argument("--tier", type=int, choices=[0, 1, 2, 3], default=1)
@@ -166,6 +167,7 @@ def main() -> None:
                 max_tiles_per_expert=args.max_tiles,
                 min_live_experts=args.min_live_experts,
                 solver_mode=args.solver,
+                max_vault_tokens=args.max_vault_tokens,
                 start_layer=int(s_str),
                 end_layer=int(e_str),
                 override_ch_per_layer=args.ch_per_layer,

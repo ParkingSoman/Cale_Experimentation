@@ -181,11 +181,9 @@ def bucketed_moe_forward_np(
 
 if HAS_MLX:
 
-    @mx.compile
     def _swiglu_masked_h(g: mx.array, u: mx.array, active_mask: mx.array) -> mx.array:
         return mx.where(active_mask, g * mx.sigmoid(g) * u, 0)
 
-    @mx.compile
     def _bucket_decode_1shot(
         x_4d: mx.array,
         idx_2d: mx.array,
@@ -231,7 +229,6 @@ if HAS_MLX:
             mode="affine",
         ).squeeze(-2)
 
-    @mx.compile
     def _bucket_prefill_1shot(
         flat_x: mx.array,
         c_routes: mx.array,
@@ -248,7 +245,12 @@ if HAS_MLX:
         dn_bits: int,
         dn_gs: int,
     ) -> mx.array:
-        """Single-bucket sorted prefill over ONLY the routes assigned to this bucket."""
+        """Single-bucket sorted prefill over ONLY the routes assigned to this bucket.
+
+        Intentionally NOT decorated with `@mx.compile`: `c_routes.size` varies dynamically across
+        every `(layer, bucket, prompt_chunk)`, so compiling it leaks hundreds of single-use Metal
+        graphs into MLX's compile cache (causing multi-GB OOM spikes on 6-bucket 24 GiB M5!).
+        """
         order = mx.argsort(c_routes)
         sc = c_routes[order]
         st = tok_id[order]
@@ -300,6 +302,9 @@ class PackedBucketed1Shot:
         *,
         bias: Optional[Any] = None,
         stats: Optional[Dict[str, Any]] = None,
+        defer_eval: bool = False,
+        decode_max_ntok: int = 128,
+        use_skip_dummy_metal: bool = True,
     ):
         assert HAS_MLX, "PackedBucketed1Shot requires MLX"
         self.buckets = buckets
@@ -310,6 +315,18 @@ class PackedBucketed1Shot:
         self.has_bias = bias is not None
         self.stats = stats or {}
         self.max_tiles = 1
+        self.decode_max_ntok = int(decode_max_ntok)
+        gu_b, gu_gs = int(self.gu_fmt["bits"]), int(self.gu_fmt["group_size"])
+        dn_b, dn_gs = int(self.dn_fmt["bits"]), int(self.dn_fmt["group_size"])
+        self.use_skip_dummy_metal = (
+            bool(use_skip_dummy_metal)
+            and self.gu_fmt.get("mode", "affine") == "affine"
+            and self.dn_fmt.get("mode", "affine") == "affine"
+            and gu_b in (3, 4, 6, 8)
+            and dn_b in (3, 4, 6, 8)
+            and gu_gs in (32, 64)
+            and dn_gs in (32, 64)
+        )
 
         # Global route -> bucket_id lookup for zero-waste prefill filtering
         b_id_np = np.full(256, -1, dtype=np.int32)
@@ -320,23 +337,32 @@ class PackedBucketed1Shot:
         self.exp_bucket_np = b_id_np
         self.exp_bucket_mx = mx.array(b_id_np, dtype=mx.int32)
 
-        eval_list: List[Any] = [self.exp_bucket_mx]
-        for bk in buckets:
-            eval_list.extend(
-                [
-                    bk["remap"],
-                    bk["active"],
-                    bk["gu.weight"],
-                    bk["gu.scales"],
-                    bk["gu.biases"],
-                    bk["dn.weight"],
-                    bk["dn.scales"],
-                    bk["dn.biases"],
-                ]
-            )
-        if self.bias is not None:
-            eval_list.append(self.bias)
-        mx.eval(*eval_list)
+        if not defer_eval:
+            eval_list: List[Any] = [self.exp_bucket_mx]
+            for bk in buckets:
+                eval_list.extend(
+                    [
+                        bk["remap"],
+                        bk["active"],
+                        bk["gu.weight"],
+                        bk["gu.scales"],
+                        bk["gu.biases"],
+                        bk["dn.weight"],
+                        bk["dn.scales"],
+                        bk["dn.biases"],
+                    ]
+                )
+            if self.bias is not None:
+                eval_list.append(self.bias)
+            mx.eval(*eval_list)
+        else:
+            # Evaluate only tiny index/mask metadata (~10 KB), leaving large mmap weight tensors lazy!
+            tiny_eval: List[Any] = [self.exp_bucket_mx]
+            for bk in buckets:
+                tiny_eval.extend([bk["remap"], bk["active"]])
+            if self.bias is not None:
+                tiny_eval.append(self.bias)
+            mx.eval(*tiny_eval)
 
     def __call__(self, x: Any, idx: Any) -> Any:
         n_tok = x.size // D_MODEL
@@ -344,10 +370,37 @@ class PackedBucketed1Shot:
         gu_bits, gu_gs = int(self.gu_fmt["bits"]), int(self.gu_fmt["group_size"])
         dn_bits, dn_gs = int(self.dn_fmt["bits"]), int(self.dn_fmt["group_size"])
 
-        # Fast static-shape decode path (n_tok <= 16: covers B=1..16 decode with 0 CPU syncs!)
-        if n_tok <= 16:
-            x_4d = x.reshape(n_tok, 1, 1, D_MODEL)
+        # Fast static-shape decode path (n_tok <= decode_max_ntok: 0 CPU syncs!)
+        if n_tok <= self.decode_max_ntok:
             idx_2d = idx.reshape(n_tok, k).astype(mx.uint32)
+            if self.use_skip_dummy_metal and self.n_buckets >= 1:
+                from .metal_moe_kernels import bucket_decode_skip_dummy_metal
+
+                x_2d = x.reshape(n_tok, D_MODEL)
+                idx_1d = idx_2d.reshape(-1)
+                y_acc = None
+                for bk in self.buckets:
+                    yb = bucket_decode_skip_dummy_metal(
+                        x_2d,
+                        bk["remap"][idx_1d],
+                        bk,
+                        top_k=k,
+                        gu_bits=gu_bits,
+                        gu_gs=gu_gs,
+                        dn_bits=dn_bits,
+                        dn_gs=dn_gs,
+                        out_dtype=x.dtype,
+                    )
+                    y_acc = yb if y_acc is None else (y_acc + yb)
+                if y_acc is None:
+                    y_acc = mx.zeros((n_tok, k, D_MODEL), dtype=x.dtype)
+                else:
+                    y_acc = y_acc.reshape(n_tok, k, D_MODEL)
+                if self.has_bias:
+                    y_acc = y_acc + self.bias[idx_2d].astype(y_acc.dtype)
+                return y_acc.reshape(*idx.shape, D_MODEL)
+
+            x_4d = x.reshape(n_tok, 1, 1, D_MODEL)
             y_acc = None
             for bk in self.buckets:
                 yb = _bucket_decode_1shot(
@@ -441,6 +494,38 @@ class PackedBucketed1Shot:
             y_out = y_out + self.bias[routes].astype(y_out.dtype)
         return y_out.reshape(*idx.shape, D_MODEL)
 
+    def forward_weighted(self, x: Any, idx: Any, scores: Any) -> Any:
+        """Fused weighted MoE sum `sum_k scores[..., k] * E_k(x)` -> `(*x.shape[:-1], D_MODEL)` float32!
+
+        During decode (`n_tok <= decode_max_ntok`), uses `buckets_forward_weighted_metal` to eliminate
+        ALL `(R, D)` intermediates, ALL `remap` gathers, ALL inter-bucket `+` kernels, and the separate
+        `(y_moe * scores).sum(axis=-2)` kernel!
+        """
+        n_tok = x.size // D_MODEL
+        k = int(idx.shape[-1])
+        if (
+            n_tok <= self.decode_max_ntok
+            and self.use_skip_dummy_metal
+            and (not self.has_bias)
+            and self.n_buckets >= 1
+        ):
+            from .metal_moe_kernels import buckets_forward_weighted_metal
+
+            y_w = buckets_forward_weighted_metal(
+                x.reshape(n_tok, D_MODEL),
+                idx.reshape(-1).astype(mx.uint32),
+                scores.reshape(-1).astype(mx.float32),
+                self.buckets,
+                top_k=k,
+                gu_bits=int(self.gu_fmt["bits"]),
+                gu_gs=int(self.gu_fmt["group_size"]),
+                dn_bits=int(self.dn_fmt["bits"]),
+                dn_gs=int(self.dn_fmt["group_size"]),
+            )
+            return y_w.reshape(*x.shape[:-1], D_MODEL)
+        y_moe = self(x, idx)
+        return (y_moe.astype(mx.float32) * scores[..., None].astype(mx.float32)).sum(axis=-2)
+
     def to_state_dict(self, prefix: str = "") -> Dict[str, Any]:
         """Export pre-packed quantized Metal tensors for zero-repack `.safetensors` reload."""
         out: Dict[str, Any] = {}
@@ -498,24 +583,44 @@ def pack_bucketed_1shot(
     drop: np.ndarray,
     down: np.ndarray,
     *,
+    gate_override: Optional[np.ndarray] = None,
+    up_override: Optional[np.ndarray] = None,
     bias: Optional[np.ndarray] = None,
     bits: int = 6,
+    gu_bits: Optional[int] = None,
     boundaries: Tuple[int, ...] = (64, 192, 512),
+    group_size: int = 64,
 ) -> PackedBucketed1Shot:
-    """Pack surviving ragged MoE channels into `PackedBucketed1Shot` (~12 ms/layer on M5 Metal)."""
+    """Pack surviving ragged MoE channels into `PackedBucketed1Shot` (~12 ms/layer on M5 Metal).
+
+    When `gate_override` and `up_override` (`(total_keep, D_MODEL)`) are supplied (e.g., SparseGPT
+    pruned or Bilinear-ALS refitted weights), packs and quantizes them directly into `gu.*`!
+    Supports tighter buckets + `group_size=32` (e.g. `boundaries=(32, 64, 128, 224, 352, 512), group_size=32`
+    cuts `pad_ratio` from `1.44x -> 1.15x`, saving ~2.4 GB Metal RAM on 24 GiB M5!).
+    """
     assert HAS_MLX, "pack_bucketed_1shot requires MLX"
-    plans, stats = plan_width_buckets(drop, boundaries=boundaries, group_size=64)
+    gs = int(group_size)
+    assert gs in (32, 64, 128), f"Unsupported MLX quant group_size: {gs}"
+    plans, stats = plan_width_buckets(drop, boundaries=boundaries, group_size=gs)
     total_keep = stats["total_keep"]
     assert len(down) == total_keep and down.shape[1] == D_MODEL, (down.shape, total_keep)
 
     g_mod = getattr(sw, KEYS[0])
     u_mod = getattr(sw, KEYS[1])
     assert (g_mod.bits, g_mod.group_size, g_mod.mode) == (u_mod.bits, u_mod.group_size, u_mod.mode)
-    gu_fmt = dict(bits=int(g_mod.bits), group_size=int(g_mod.group_size), mode=str(g_mod.mode))
-    dn_fmt = dict(bits=int(bits), group_size=64, mode="affine")
+    has_gu_override = (gate_override is not None) and (up_override is not None)
+    if has_gu_override:
+        assert len(gate_override) == total_keep and len(up_override) == total_keep
+        gu_fmt = dict(bits=int(gu_bits or bits), group_size=gs, mode="affine")
+    else:
+        gu_fmt = dict(bits=int(g_mod.bits), group_size=int(g_mod.group_size), mode=str(g_mod.mode))
+    dn_fmt = dict(bits=int(bits), group_size=gs, mode="affine")
 
     dtype_d = sw.down_proj.scales.dtype
     down_mx = down.astype(dtype_d) if isinstance(down, mx.array) else mx.array(down).astype(dtype_d)
+    if has_gu_override:
+        gate_mx = gate_override.astype(dtype_d) if isinstance(gate_override, mx.array) else mx.array(gate_override).astype(dtype_d)
+        up_mx = up_override.astype(dtype_d) if isinstance(up_override, mx.array) else mx.array(up_override).astype(dtype_d)
 
     buckets: List[Dict[str, Any]] = []
     for plan in plans:
@@ -523,18 +628,18 @@ def pack_bucketed_1shot(
         e_alloc = e_b + 1
         w_pad = plan.w_pad
 
-        # Build bucket down_proj (E_alloc, w_pad, D) with tight 64-group active mean tail fill
+        # Build bucket down_proj (E_alloc, w_pad, D) with tight gs-group active mean tail fill
         down_buf = mx.zeros((e_alloc * w_pad, D_MODEL), dtype=dtype_d)
         if len(plan.dst_slots) > 0:
             down_buf = down_buf.at[mx.array(plan.dst_slots, dtype=mx.int32)].add(
                 down_mx[mx.array(plan.src_rows, dtype=mx.int32)]
             )
 
-        n_groups = w_pad // 64
-        m_grp = down_buf.reshape(e_alloc * n_groups, 64, D_MODEL)
-        act_grp = plan.active.reshape(e_alloc * n_groups, 64)
+        n_groups = w_pad // gs
+        m_grp = down_buf.reshape(e_alloc * n_groups, gs, D_MODEL)
+        act_grp = plan.active.reshape(e_alloc * n_groups, gs)
         grp_cnt = act_grp.sum(axis=1)
-        partial_g = np.flatnonzero((grp_cnt > 0) & (grp_cnt < 64)).astype(np.int32)
+        partial_g = np.flatnonzero((grp_cnt > 0) & (grp_cnt < gs)).astype(np.int32)
         if len(partial_g) > 0:
             pg_mx = mx.array(partial_g, dtype=mx.int32)
             m_pg = m_grp[pg_mx].astype(mx.float32)
@@ -545,8 +650,6 @@ def pack_bucketed_1shot(
         m_down = m_grp.reshape(e_alloc, w_pad, D_MODEL)
         qd = mx.quantize(mx.swapaxes(m_down, 1, 2), **dn_fmt)
 
-        # Slice exact original quantized gate_proj & up_proj directly (0 dequantization!)
-        idx_mx = mx.array(plan.gather_idx, dtype=mx.int32)
         bk: Dict[str, Any] = {
             "e_live": e_b,
             "w_pad": w_pad,
@@ -556,12 +659,28 @@ def pack_bucketed_1shot(
             "dn.scales": qd[1],
             "dn.biases": qd[2],
         }
-        for field in ("weight", "scales", "biases"):
-            g_src = getattr(g_mod, field)
-            u_src = getattr(u_mod, field)
-            g_t = g_src.reshape(-1, g_src.shape[-1])[idx_mx].reshape(e_alloc, w_pad, g_src.shape[-1])
-            u_t = u_src.reshape(-1, u_src.shape[-1])[idx_mx].reshape(e_alloc, w_pad, u_src.shape[-1])
-            bk["gu." + field] = mx.concatenate([g_t, u_t], axis=1)
+        if has_gu_override:
+            g_buf = mx.zeros((e_alloc * w_pad, D_MODEL), dtype=dtype_d)
+            u_buf = mx.zeros((e_alloc * w_pad, D_MODEL), dtype=dtype_d)
+            if len(plan.dst_slots) > 0:
+                dst_mx = mx.array(plan.dst_slots, dtype=mx.int32)
+                src_mx = mx.array(plan.src_rows, dtype=mx.int32)
+                g_buf = g_buf.at[dst_mx].add(gate_mx[src_mx])
+                u_buf = u_buf.at[dst_mx].add(up_mx[src_mx])
+            gu_mat = mx.concatenate([g_buf.reshape(e_alloc, w_pad, D_MODEL), u_buf.reshape(e_alloc, w_pad, D_MODEL)], axis=1)
+            qgu = mx.quantize(gu_mat, **gu_fmt)
+            bk["gu.weight"] = qgu[0]
+            bk["gu.scales"] = qgu[1]
+            bk["gu.biases"] = qgu[2]
+        else:
+            # Slice exact original quantized gate_proj & up_proj directly (0 dequantization!)
+            idx_mx = mx.array(plan.gather_idx, dtype=mx.int32)
+            for field in ("weight", "scales", "biases"):
+                g_src = getattr(g_mod, field)
+                u_src = getattr(u_mod, field)
+                g_t = g_src.reshape(-1, g_src.shape[-1])[idx_mx].reshape(e_alloc, w_pad, g_src.shape[-1])
+                u_t = u_src.reshape(-1, u_src.shape[-1])[idx_mx].reshape(e_alloc, w_pad, u_src.shape[-1])
+                bk["gu." + field] = mx.concatenate([g_t, u_t], axis=1)
         buckets.append(bk)
 
     bias_mx = mx.array(bias).astype(mx.float16) if (bias is not None and np.any(bias != 0)) else None
@@ -655,8 +774,13 @@ class HyperSinkMLPBlock(_NN_BASE):
         )
         if HAS_MLX:
             mx.eval(self.live_mask, self.live_idx)
-            self._route_fn = mx.compile(self._route_impl)
-            self._combine_fn = mx.compile(self._combine_impl)
+            # Intentionally NOT wrapped in `mx.compile`: compiling a bound method capturing `self`
+            # weights without `shapeless=True` leaks ~164 MiB of active Metal memory per unique
+            # `(B, T)` shape (causing OOM after Microscope + V1-V12 prefills on 24 GiB M5!), and
+            # uncompiled dispatch is actually slightly faster alongside `buckets_forward_weighted_metal`.
+            self._route_fn = self._route_impl
+            self._combine_fn = self._combine_impl
+            self._combine_weighted_fn = self._combine_weighted_impl
 
     def _route_impl(self, x: Any) -> Tuple[Any, Any, Any]:
         logits = self.gate(x).astype(mx.float32)
@@ -668,6 +792,8 @@ class HyperSinkMLPBlock(_NN_BASE):
 
         if self.mode in ("nofallback", "renorm_survivors"):
             t_w = (t_p / t_sum) if self.norm_topk_prob else t_p
+            if self.n_live == int(self.live_mask.shape[0]):
+                return t_inds.astype(mx.uint32), t_w, p_full
             is_live = self.live_mask[t_inds]
             w_live = mx.where(is_live, t_w, 0.0)
             if self.mode == "renorm_survivors":
@@ -703,7 +829,26 @@ class HyperSinkMLPBlock(_NN_BASE):
         y = y + y_sh * sc
         return y.astype(x.dtype)
 
+    def _combine_weighted_impl(self, x: Any, y_weighted: Any, p_full: Any) -> Any:
+        y = y_weighted.astype(mx.float32)
+        if self._has_W_p:
+            y = y + (p_full.astype(x.dtype) @ self.W_p).astype(mx.float32)
+        if self._has_lin_x:
+            y = y + ((x @ self.U_x) @ self.V_x).astype(mx.float32)
+        sc = mx.sigmoid(self.shared_expert_gate(x).astype(mx.float32))
+        g0 = self.sh_gate_proj(x)
+        u0 = self.sh_up_proj(x)
+        act0 = g0 * mx.sigmoid(g0) * u0
+        y_sh = self.sh_down_proj(act0).astype(mx.float32)
+        if self._has_dW_sh:
+            y_sh = y_sh + (act0 @ self.dW_sh).astype(mx.float32)
+        y = y + y_sh * sc
+        return y.astype(x.dtype)
+
     def __call__(self, x: Any) -> Any:
         inds, scores, p_full = self._route_fn(x)
+        if hasattr(self.switch_mlp, "forward_weighted"):
+            y_w = self.switch_mlp.forward_weighted(x, inds, scores)
+            return self._combine_weighted_fn(x, y_w, p_full)
         y_moe = self.switch_mlp(x, inds)
         return self._combine_fn(x, y_moe, scores, p_full)

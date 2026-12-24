@@ -85,6 +85,161 @@ def select_floored_ragged_tiles(
     return drop_l
 
 
+def select_neuron_floored_all256(
+    score_ec: np.ndarray,
+    total_ch_budget: int,
+    *,
+    min_ch_per_expert: int = 4,
+) -> np.ndarray:
+    """Exact neuron-level (`tile=1`) pullback-energy selector keeping ALL 256 experts alive!
+
+    Guarantees every single expert keeps at least `min_ch_per_expert` top channels (ZERO dead
+    experts, ZERO `sink_topk` hacks, 100% exact native teacher top-8 routing on every token!),
+    then allocates all remaining channels globally by exact neuron energy with zero tile-rounding waste.
+    """
+    E, C = score_ec.shape
+    ord_c = np.argsort(-score_ec, axis=1)
+    sorted_s = np.take_along_axis(score_ec, ord_c, axis=1)
+    chosen = np.zeros((E, C), dtype=bool)
+    f = min(max(int(min_ch_per_expert), 0), C)
+    if f > 0:
+        chosen[:, :f] = True
+    rem = int(total_ch_budget) - int(chosen.sum())
+    assert rem >= 0, f"Channel budget {total_ch_budget} < floor {E}*{f}"
+    if rem > 0:
+        rem_s = np.where(chosen, -1.0, sorted_s).ravel()
+        top_r = np.argpartition(rem_s, rem_s.size - rem)[-rem:]
+        chosen.ravel()[top_r] = True
+    drop_l = np.ones((E, C), dtype=bool)
+    counts = chosen.sum(axis=1)
+    for ex in np.flatnonzero(counts > 0):
+        drop_l[ex, ord_c[ex, : int(counts[ex])]] = False
+    assert int((~drop_l).sum()) == int(total_ch_budget)
+    return drop_l
+
+
+def compute_error_driven_ch_budget(
+    layer_errors: Sequence[float],
+    total_ch_budget: int = 170240,
+    *,
+    min_ch: int = 2560,
+    max_ch: int = 8192,
+    gamma: float = 1.5,
+) -> np.ndarray:
+    """Clean, single-formula per-layer channel allocation from measured residual error (0 hand-tuned bands!).
+
+    Allocates `total_ch_budget` across `L` layers proportional to `(layer_error ** gamma)` clamped to
+    `[min_ch, max_ch]`, preserving the exact total channel sum `== total_ch_budget`.
+    """
+    errs = np.maximum(np.asarray(layer_errors, dtype=np.float64), 1e-4)
+    L = len(errs)
+    assert L * min_ch <= total_ch_budget <= L * max_ch, "Infeasible [min_ch, max_ch] bounds"
+    w = errs ** float(gamma)
+    # Iterative water-filling projection onto [min_ch, max_ch] with exact sum
+    ch = np.full(L, float(min_ch), dtype=np.float64)
+    rem = float(total_ch_budget) - float(ch.sum())
+    for _ in range(32):
+        if rem <= 1e-6:
+            break
+        free = ch < (float(max_ch) - 1e-6)
+        if not np.any(free):
+            break
+        wf = np.where(free, w, 0.0)
+        wf_sum = float(wf.sum())
+        if wf_sum <= 1e-12:
+            break
+        add = rem * (wf / wf_sum)
+        new_ch = np.minimum(ch + add, float(max_ch))
+        rem -= float((new_ch - ch).sum())
+        ch = new_ch
+    out = np.floor(ch).astype(np.int32)
+    diff = int(total_ch_budget) - int(out.sum())
+    if diff > 0:
+        frac = ch - out
+        order = np.argsort(-frac)
+        for idx in order:
+            if diff <= 0:
+                break
+            if out[idx] < max_ch:
+                out[idx] += 1
+                diff -= 1
+    assert int(out.sum()) == int(total_ch_budget)
+    return out
+
+
+def select_global_minimax_gpull_tiles(
+    score_ec_all: np.ndarray,  # (L, E, C) float32/float64 G_pull-weighted neuron scores
+    total_tiles_budget: int = 5320,
+    *,
+    tile: int = 32,
+    max_tiles_per_expert: int = 8,
+    min_live_experts: int = 64,
+    p_exp: float = 2.0,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """One-equation, task-agnostic Minimax Residual Law (`min sum_l E_l^p`) across all `L` layers!
+
+    Normalizes each layer's `G_pull` energy into dimensionless fractions `s_tilde` (zero scale bias),
+    guarantees a uniform per-layer thick-expert floor (`min_live_experts` x `tile`), then greedily
+    allocates all remaining tiles globally to minimize `sum_l E_l(c_l)^p` (marginal gain
+    `E_l^(p-1) * s_tilde_{l,e,t}`). Zero hand-tuned band numbers, zero task overfitting!
+    Returns `(drop_all [L, E, C] bool, tiles_per_layer [L] int32)`.
+    """
+    L, E, C = score_ec_all.shape
+    n_t_max = min(C // tile, int(max_tiles_per_expert))
+    ord_c = np.argsort(-score_ec_all, axis=2)
+    tile_s = np.zeros((L, E, n_t_max), dtype=np.float64)
+    for l in range(L):
+        sc = np.maximum(score_ec_all[l].astype(np.float64), 0.0)
+        sc_norm = sc / max(float(sc.sum()), 1e-12)
+        ss = np.take_along_axis(sc_norm, ord_c[l], axis=1)
+        tile_s[l] = ss[:, : n_t_max * tile].reshape(E, n_t_max, tile).sum(axis=2)
+
+    chosen = np.zeros((L, E, n_t_max), dtype=bool)
+    E_rem = np.ones(L, dtype=np.float64)
+    k_floor = min(max(int(min_live_experts), 0), E)
+    queues_val: list = []
+    queues_flat: list = []
+    for l in range(L):
+        if k_floor > 0:
+            top_e = np.argpartition(tile_s[l, :, 0], E - k_floor)[-k_floor:]
+            chosen[l, top_e, 0] = True
+        E_rem[l] = max(1e-6, 1.0 - float(tile_s[l][chosen[l]].sum()))
+        rem_mask = ~chosen[l].ravel()
+        rem_idx = np.flatnonzero(rem_mask)
+        rem_vals = tile_s[l].ravel()[rem_idx]
+        ord_r = np.argsort(-rem_vals)
+        queues_val.append(rem_vals[ord_r])
+        queues_flat.append(rem_idx[ord_r])
+
+    ptr = np.zeros(L, dtype=np.int32)
+    rem_budget = int(total_tiles_budget) - int(chosen.sum())
+    assert rem_budget >= 0, f"Budget {total_tiles_budget} < floor {L * k_floor}"
+    for _ in range(rem_budget):
+        gains = np.array(
+            [
+                (E_rem[l] ** (float(p_exp) - 1.0)) * queues_val[l][ptr[l]]
+                if ptr[l] < len(queues_val[l])
+                else -1.0
+                for l in range(L)
+            ],
+            dtype=np.float64,
+        )
+        best_l = int(np.argmax(gains))
+        flat_pos = int(queues_flat[best_l][ptr[best_l]])
+        chosen[best_l].ravel()[flat_pos] = True
+        E_rem[best_l] = max(1e-6, E_rem[best_l] - float(queues_val[best_l][ptr[best_l]]))
+        ptr[best_l] += 1
+
+    drop_all = np.ones((L, E, C), dtype=bool)
+    tiles_per_l = chosen.sum(axis=(1, 2)).astype(np.int32)
+    for l in range(L):
+        counts = chosen[l].sum(axis=1)
+        for ex in np.flatnonzero(counts > 0):
+            drop_all[l, ex, ord_c[l, ex, : int(counts[ex]) * tile]] = False
+    assert int((~drop_all).sum()) == int(total_tiles_budget) * tile
+    return drop_all, tiles_per_l
+
+
 # =============================================================================
 # 1. Pure-CPU Reference Selectors (Exact Verification Ground Truth)
 # =============================================================================

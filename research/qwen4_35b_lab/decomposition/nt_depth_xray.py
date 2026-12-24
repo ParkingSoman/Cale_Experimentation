@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Exact Single-Layer Skip Sensitivity X-Ray for Qwen4-35B DeltaNet Layers (`nt_depth_xray.py`).
 
-Measures exact end-to-end final-layer hidden-state & logit-KL distortion when replacing any
-single DeltaNet layer `l` with an exact identity map (`H_{l+1} = H_l`, zero params, zero compute)
+Measures exact end-to-end final-layer hidden-state distortion (`end_rel` + `loc_rel`) when replacing
+any single DeltaNet layer `l` with an exact identity map (`H_{l+1} = H_l`, zero params, zero compute)
 on the untouched 35B teacher (`PLE=ON`, clean broad calibration subset, zero eval overlap!).
+NOTE: KL-based ranking is explicitly banned by workspace doctrine (`GEMINI.md`); layers are ranked
+strictly by structural hidden-state distortion (`end_rel`), and any candidate MUST be verified by
+live `V1-V12` transcripts.
 
 Protects by construction:
   - ALL 10 FullAttn layers (`L03, L07, L11, L15, L19, L23, L27, L31, L35, L39`)
@@ -116,25 +119,9 @@ def run_depth_xray(*, corpus_path: Path = DEFAULT_CORPUS, max_traces: int = 8, m
                 del h_in, h_out
         mx.clear_cache()
 
-        # Reference final norm + lm_head logits (keep only compact 128 sampled valid positions/bucket -> <150MB!)
+        # Reference final-layer hidden states (structural sensitivity only — no KL optimization!)
         ref_h_last = [mx.array(H_T[N_LAYERS][bi]).astype(mx.float32) for bi in range(len(buckets))]
         ref_h_sq = sum(float(mx.sum(h * h).item()) for h in ref_h_last)
-        ref_v_idx = []
-        ref_p_np = []
-        ref_top1_np = []
-        for bi, bk in enumerate(buckets):
-            v_all = np.concatenate([bk["valid_A"], bk["valid_B"]])
-            v_sub = v_all[:: max(1, len(v_all) // 64)][:64].astype(np.int32)
-            ref_v_idx.append(v_sub)
-            h_f = net.hyper_connection_mixer(mx.array(H_T[N_LAYERS][bi]).astype(mx.bfloat16))
-            h_sub = h_f.reshape(-1, D_MODEL)[mx.array(v_sub, dtype=mx.int32)]
-            lg = e.model.lm_head(h_sub).astype(mx.float32)
-            p_ref = mx.softmax(lg, axis=-1, precise=True)
-            t1 = mx.argmax(lg, axis=-1)
-            mx.eval(p_ref, t1)
-            ref_p_np.append(np.asarray(p_ref, dtype=np.float32))
-            ref_top1_np.append(np.asarray(t1, dtype=np.int32))
-            del h_f, h_sub, lg, p_ref, t1
         mx.clear_cache()
 
         print(f"[depth_xray] Cached 40L teacher states in {time.monotonic()-t0:.1f}s; testing {len(cand_layers)} DeltaNet skips...", flush=True)
@@ -151,9 +138,6 @@ def run_depth_xray(*, corpus_path: Path = DEFAULT_CORPUS, max_traces: int = 8, m
 
             # Propagate H_T[l_skip] through l_skip+1 .. 39 (skipping l_skip!)
             end_err_sq = 0.0
-            kl_sum = 0.0
-            top1_agree = 0
-            tok_cnt = 0
             for bi, bk in enumerate(buckets):
                 h = mx.array(H_T[l_skip][bi]).astype(mx.bfloat16)
                 for ll in range(l_skip + 1, N_LAYERS):
@@ -161,34 +145,19 @@ def run_depth_xray(*, corpus_path: Path = DEFAULT_CORPUS, max_traces: int = 8, m
                 mx.eval(h)
                 diff = h.astype(mx.float32) - ref_h_last[bi]
                 end_err_sq += float(mx.sum(diff * diff).item())
-                h_f = net.hyper_connection_mixer(h)
-                v_sub = ref_v_idx[bi]
-                h_sub = h_f.reshape(-1, D_MODEL)[mx.array(v_sub, dtype=mx.int32)]
-                lg = e.model.lm_head(h_sub).astype(mx.float32)
-                p_ref = mx.array(ref_p_np[bi], dtype=mx.float32)
-                log_p = mx.log(mx.maximum(p_ref, 1e-12))
-                log_q = lg - mx.logsumexp(lg, axis=-1, keepdims=True)
-                kl = mx.sum(p_ref * (log_p - log_q), axis=-1)
-                agree = mx.argmax(lg, axis=-1) == mx.array(ref_top1_np[bi], dtype=mx.int32)
-                mx.eval(kl, agree)
-                kl_sum += float(mx.sum(kl).item())
-                top1_agree += int(mx.sum(agree).item())
-                tok_cnt += len(v_sub)
-                del h, diff, h_f, h_sub, lg, p_ref, log_p, log_q, kl, agree
+                del h, diff
             end_rel = float(np.sqrt(end_err_sq / max(ref_h_sq, 1e-12)))
-            mean_kl = kl_sum / max(tok_cnt, 1)
-            acc = top1_agree / max(tok_cnt, 1)
-            row = dict(layer=l_skip, loc_rel=round(loc_rel, 4), end_rel=round(end_rel, 4), mean_kl=round(mean_kl, 4), top1_acc=round(acc, 4))
+            row = dict(layer=l_skip, loc_rel=round(loc_rel, 4), end_rel=round(end_rel, 4))
             rows.append(row)
-            print(f"  skip L{l_skip:02d} ({time.monotonic()-tl:4.1f}s): loc_rel={loc_rel:.4f} | end_rel={end_rel:.4f} | kl={mean_kl:.4f} | top1={acc:.4f}", flush=True)
+            print(f"  skip L{l_skip:02d} ({time.monotonic()-tl:4.1f}s): loc_rel={loc_rel:.4f} | end_rel={end_rel:.4f}", flush=True)
             mx.clear_cache()
 
-        rows_sorted = sorted(rows, key=lambda r: r["mean_kl"])
-        res = dict(rows_by_layer=rows, ranked_safest_to_drop=rows_sorted)
+        rows_sorted = sorted(rows, key=lambda r: r["end_rel"])
+        res = dict(rows_by_layer=rows, ranked_by_structural_end_rel=rows_sorted)
         out_p.write_text(json.dumps(res, indent=2), encoding="utf-8")
-        print("\nSAFEST DELTANET LAYERS TO DROP (by exact teacher KL):", flush=True)
+        print("\nLOWEST STRUCTURAL DISTORTION DELTANET LAYERS (by end_rel; verify on V1-V12 transcripts!):", flush=True)
         for r in rows_sorted[:10]:
-            print(f"  L{r['layer']:02d}: kl={r['mean_kl']:.4f} | top1={r['top1_acc']:.4f} | end_rel={r['end_rel']:.4f} | loc_rel={r['loc_rel']:.4f}", flush=True)
+            print(f"  L{r['layer']:02d}: end_rel={r['end_rel']:.4f} | loc_rel={r['loc_rel']:.4f}", flush=True)
         del e
         gc.collect()
         mx.clear_cache()

@@ -255,7 +255,8 @@ class HyperLabBackend:
                 min_live_experts=int(params.get("min_live_experts", 96)),
                 sh_min_layer=int(params.get("sh_min_layer", 4)),
                 mult_grid=tuple(float(x) for x in params.get("mult_grid", (0.5, 2.5, 10.0, 50.0))),
-                solver_mode=str(params.get("solver_mode", "exact_pcg")),
+                solver_mode=str(params.get("solver_mode", "fast_gpu_block")),
+                max_vault_tokens=int(params.get("max_vault_tokens", 24576)),
                 enforce_32k=bool(params.get("enforce_32k", False)),
                 allow_diagnostic_ruler=bool(params.get("allow_diagnostic_ruler", False)),
                 drop_layers=tuple(int(x) for x in (params.get("drop_layers") or ())),
@@ -291,12 +292,8 @@ class HyperLabBackend:
             out: Dict[str, Any] = dict(build=build_out)
 
             if tier >= 1:
-                if self.ref_probs is None:
-                    from nt_fast_engine import ensure_ref_probs
-
-                    self.ref_probs = ensure_ref_probs()
                 out["tier1"] = run_tier1_5s_screen(
-                    self.engine, prefix_tree=self.prefix_tree, ref_probs=self.ref_probs, verbose=True
+                    self.engine, prefix_tree=self.prefix_tree, verbose=True
                 )
 
             if tier >= 2:
@@ -417,9 +414,15 @@ def serve_daemon(
                         break
                     try:
                         res = be.handle(cmd, req.get("params") or {})
-                        send_msg(conn, {"ok": True, "result": res})
+                        try:
+                            send_msg(conn, {"ok": True, "result": res})
+                        except (BrokenPipeError, ConnectionResetError):
+                            print(f"[hyper_daemon] Client disconnected before receiving result for {cmd}; staying warm.", flush=True)
                     except Exception as exc:
-                        send_msg(conn, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+                        try:
+                            send_msg(conn, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+                        except (BrokenPipeError, ConnectionResetError):
+                            print(f"[hyper_daemon] Client disconnected during error for {cmd}: {exc}; staying warm.", flush=True)
         finally:
             if os.path.exists(sock_path):
                 os.unlink(sock_path)

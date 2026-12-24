@@ -205,6 +205,13 @@ def build_layer_tile_schedule(
         tiles = np.array([104] * 4 + [108] * 8 + [224] * 8 + [108] * 16 + [100] * 4, dtype=np.int32)
         assert int(tiles.sum()) == 5200
         diet_cfg = dict(dn_z_rank=0, dn_out_rank=0, hc_rank=0, hc_min_layer=40)
+    elif schedule == "nodiet5320_uniform":
+        # Pure uniform 40L allocation (`133 tiles = 4,256 ch/L` across ALL 40 layers, ZERO magic band schedules!)
+        # 100% untouched raw 40L backbone (`1.9425B`) + `1.0460B` MoE = `2.9885B < 3.000B`!
+        rep = backbone_budget_report(dn_z_rank=0, dn_out_rank=0, hc_rank=0, hc_min_layer=40, use_sple128=False)
+        tiles = np.full(40, 133, dtype=np.int32)
+        assert int(tiles.sum()) == 5320
+        diet_cfg = dict(dn_z_rank=0, dn_out_rank=0, hc_rank=0, hc_min_layer=40)
     elif schedule == "nodiet5320_clean_heart":
         # 100% UNTOUCHED RAW BACKBONE (DN_z=0, DN_out=0, HC=0, FullAttn=raw!) -> ZERO DeltaNet gate distortion!
         # Protects L00-03 (5120..4160) & L38-39 (3840..4000) for crisp prose + wide L12-19 heart (5760) & L20-27 (4320)!

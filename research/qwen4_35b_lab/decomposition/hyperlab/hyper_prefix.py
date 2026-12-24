@@ -136,6 +136,13 @@ def extract_row_cache(batch_cache: Sequence[Any], row_idx: int) -> List[Any]:
     for c in batch_cache:
         if _is_empty_arrays_cache(c):
             out.append(type(c)(size=len(c.cache)))
+        elif hasattr(c, "cache") and isinstance(c.cache, list) and any(x is None for x in c.cache):
+            new_c = type(c)(size=len(c.cache))
+            new_c.cache = [
+                mx.contiguous(a[int(row_idx) : int(row_idx) + 1]) if isinstance(a, mx.array) else a
+                for a in c.cache
+            ]
+            out.append(new_c)
         elif hasattr(c, "extract"):
             out.append(c.extract(int(row_idx)))
         else:
@@ -256,6 +263,10 @@ class PrefixTreeCache:
         """Clear all snapshots whenever model weights change (e.g., new `<3B` arm installed)."""
         self._entries.clear()
         self.model_epoch += 1
+
+    def clear(self) -> None:
+        """Alias for `invalidate()` to release cached prefix KV/SSM states immediately."""
+        self.invalidate()
 
     @staticmethod
     def _key(prefix_ids: Sequence[int]) -> str:

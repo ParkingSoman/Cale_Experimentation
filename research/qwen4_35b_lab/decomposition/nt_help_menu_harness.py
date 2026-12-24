@@ -448,6 +448,8 @@ def run_files_local(workspace: Path, action: str, path: str = ".", content: Opti
     if act == "write":
         if content is None:
             return "ERROR: missing `content` parameter."
+        if not str(path or "").strip() or target.is_dir():
+            return f"ERROR: invalid file path (is a directory): {path!r}"
         text_out = (
             json.dumps(content, indent=2)
             if isinstance(content, (dict, list))

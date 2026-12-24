@@ -708,7 +708,7 @@ def solve_sparse_moe_pcg_mlx(
 
     M_L, F_sh, D = prob.M_L, prob.F_sh, prob.D
     P = M_L + F_sh
-    if mode == "exact_pcg" and P <= 17500:
+    if mode == "dense_cholesky":
         return _solve_batched_gram_cholesky_mlx(prob, block_slices, mult_grid=mult_grid)
     E_live = len(prob.tok_A)
 
@@ -809,6 +809,7 @@ def solve_sparse_moe_pcg_mlx(
         reg_A = _build_diag_reg_vec(diag_A, block_slices, mult)
         inv_e, inv_sh = _invert_blocks_to_mlx(G_e_A, G_sh_A, prob.offsets, reg_A, M_L)
         if mode == "local_schur":
+            # 2-pass Block Gauss-Seidel (Shared -> Routed -> Shared -> Routed) — zero dense P x P matrix!
             R_rem = R_A_mx
             W_sh_0 = None
             if inv_sh is not None and S_A_mx is not None:
@@ -819,11 +820,17 @@ def solve_sparse_moe_pcg_mlx(
             if W_sh_0 is not None:
                 parts.append(W_sh_0)
             W_try = mx.concatenate(parts, axis=0)
+            # Pass 2: refine shared_expert against routed output, then 1 Jacobi refinement on routed blocks
             if inv_sh is not None and S_A_mx is not None:
                 Y_r = _sparse_forward_mlx(W_try, prob.N_A, grp_A, None, M_L)
                 R_sh = S_A_mx.T @ (R_A_mx - Y_r)
-                W_try = W_try.at[M_L:].add((inv_sh @ R_sh) - W_try[M_L:])
-            its = 1
+                W_sh_1 = inv_sh @ R_sh
+                W_try = mx.concatenate([W_try[:M_L], W_sh_1], axis=0)
+            Y_cur = _sparse_forward_mlx(W_try, prob.N_A, grp_A, S_A_mx, M_L)
+            G_res = _sparse_adjoint_mlx(R_A_mx - Y_cur, grp_A, S_A_mx, M_L, P) - mx.array(reg_A.astype(np.float32))[:, None] * W_try
+            dW_ref = _apply_block_precond_mlx(G_res, inv_e, inv_sh, M_L)
+            W_try = W_try + 0.5 * dW_ref
+            its = 2
         else:
             W_try, its, _ = _run_pcg_mlx(
                 B_A_mx, reg_A, prob.N_A, grp_A, S_A_mx, inv_e, inv_sh, W_prev, cv_iters, max(tol, 5e-4)
@@ -880,9 +887,16 @@ def solve_sparse_moe_pcg_mlx(
         W_sol_mx = mx.concatenate(parts, axis=0)
         if inv_sh_all is not None and S_all_mx is not None:
             Y_r = _sparse_forward_mlx(W_sol_mx, N_all, grp_all, None, M_L)
-            W_sol_mx = W_sol_mx.at[M_L:].add((inv_sh_all @ (S_all_mx.T @ (R_all_mx - Y_r))) - W_sol_mx[M_L:])
+            W_sh_1 = inv_sh_all @ (S_all_mx.T @ (R_all_mx - Y_r))
+            W_sol_mx = mx.concatenate([W_sol_mx[:M_L], W_sh_1], axis=0)
+        # 2 damped Block-Jacobi refinement steps (~40ms total) to capture cross-expert co-occurrence!
+        reg_all_mx = mx.array(reg_all.astype(np.float32))[:, None]
+        for _ in range(2):
+            Y_cur = _sparse_forward_mlx(W_sol_mx, N_all, grp_all, S_all_mx, M_L)
+            G_res = _sparse_adjoint_mlx(R_all_mx - Y_cur, grp_all, S_all_mx, M_L, P) - reg_all_mx * W_sol_mx
+            W_sol_mx = W_sol_mx + 0.5 * _apply_block_precond_mlx(G_res, inv_e_all, inv_sh_all, M_L)
         mx.eval(W_sol_mx)
-        f_its, f_res = 1, 0.0
+        f_its, f_res = 3, 0.0
     else:
         W_sol_mx, f_its, f_res = _run_pcg_mlx(
             B_all_mx, reg_all, N_all, grp_all, S_all_mx, inv_e_all, inv_sh_all, W_prev, final_iters, tol
