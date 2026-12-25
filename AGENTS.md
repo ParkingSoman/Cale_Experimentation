@@ -27,12 +27,18 @@ Extract a standalone, consumer-hardware **Reasoning Core** (`< 3B` to `6B`, targ
 5. **Simplicity Over Patchwork:** Prefer unified per-layer geometric operators over fragile multi-band magic schedules.
 6. **Hardware Inclusivity:** Active scripts run locally on Apple Silicon (`MLX`, 24 GB unified RAM), pure CPU (`HYPERLAB_CPU_ONLY=1`), or standard CUDA GPUs (`PyTorch` BF16). Ports to Linux/Windows/other GPUs are welcome.
 7. **Dual-Doc Hygiene:** Every self-contained unit in this repo has a short human `README.md` (~150–200 words, plain English) and a structured `AGENTS.md` (technical reference). Keep them updated in sync.
+8. **Fast-Iteration Discipline (Speed of Thought):**
+   - **Read `AWS_SETUP.md` before touching AWS** (mandatory full local + unpacked-bundle smoke test first).
+   - **One arm per session** for rapid feedback loops.
+   - **5-minute hard cap per experiment:** Ask explicit user permission before running anything expected to take longer than 5 minutes.
+   - **Zero serial Python loops on hot compute paths:** Never bottleneck GPUs or CPUs on Python loops—use native GPU kernels (CUDA/Triton), batched tensor ops, or compiled native code (C++/Rust).
 
 ## Repository Map
 
 | Path | Role | Read First |
 |---|---|---|
-| `labs/decomposition/hyperlab/` | **Primary active lab:** 6B/3B M5 cores, OBS/Schur solvers, arena, vector geometry & CPU falsification | `labs/decomposition/hyperlab/AGENTS.md` |
+| `prototypes/` | **Downloadable prototypes & reproduction recipes** (`3B`, `5.9B`, `6B` specialists, `99.5%`-cut Micro-Jev, `CARVE_YOUR_OWN.md`) | `prototypes/README.md` |
+| `labs/decomposition/hyperlab/` | **Primary active lab:** 6B/3B M5 cores, `smorgasbord/`, `trace_study/`, OBS/Schur solvers, arena, vector geometry & CPU falsification | `labs/decomposition/hyperlab/AGENTS.md` |
 | `labs/decomposition/` | Shared evaluation suites (`V1–V12`), fast engine, neuron-tree utilities, `avengers_results/` | `labs/decomposition/AGENTS.md` |
 | `labs/unified_smooth_lab/` | Pure-BF16 GPU promotion & verification (`U1–U23`, `35B -> 2.96B -> 38M`) | `labs/unified_smooth_lab/AGENTS.md` |
 | `labs/local_mac_lab/` | Local M5 cold-verification runtime, Pillar-2 lab, and tokenizer kit | `labs/local_mac_lab/AGENTS.md` |
@@ -53,6 +59,10 @@ HYPERLAB_CPU_ONLY=1 python3 labs/decomposition/hyperlab/test_hyperlab_cpu.py
 HYPERLAB_CPU_ONLY=1 python3 labs/decomposition/hyperlab/test_fast_obs_cpu.py
 HYPERLAB_CPU_ONLY=1 python3 labs/decomposition/hyperlab/cpu_falsify_theory.py --self-test
 ```
+
+## Local AWS GPU Workstation
+
+If `AWS_LOCAL.md` / `AWS_SETUP.md` are present locally (gitignored), read them before launching any AWS GPU runs.
 
 ## 5 Starter Prompts for Newcomers
 

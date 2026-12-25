@@ -119,6 +119,20 @@ def extract_top32_scaled_probs_np(logits: np.ndarray, norm_topk_prob: bool = Tru
 # 2. Mmap Vault Reader (Zero-Copy Access Across All 40 Layers)
 # =============================================================================
 
+def _resolve_corpus_spec(spec: str) -> str:
+    """Resolve legacy pre-refactor corpus_spec paths against `DECOMP_DIR` without mutating disk meta.json."""
+    resolved: List[str] = []
+    marker = "research/qwen4_35b_lab/decomposition/"
+    for raw in (p.strip() for p in str(spec).split(",") if p.strip()):
+        p = Path(raw)
+        if not p.exists() and marker in raw:
+            cand = DECOMP_DIR / raw.split(marker, 1)[1]
+            if cand.exists():
+                p = cand
+        resolved.append(str(p))
+    return ",".join(resolved)
+
+
 class TeacherOracleVault:
     """Fast mmap reader for a precomputed 40-layer 35B Teacher Oracle Vault."""
 
@@ -128,6 +142,8 @@ class TeacherOracleVault:
         if not meta_p.exists():
             raise FileNotFoundError(f"Teacher Oracle Vault missing meta.json: {meta_p}")
         self.meta: Dict[str, Any] = json.loads(meta_p.read_text(encoding="utf-8"))
+        if self.meta.get("corpus_spec"):
+            self.meta["corpus_spec"] = _resolve_corpus_spec(str(self.meta["corpus_spec"]))
         if not self.meta.get("complete"):
             raise RuntimeError(f"Incomplete Teacher Oracle Vault: {vault_dir}")
         self.tokens_npz = np.load(self.vault_dir / "tokens.npz", mmap_mode="r")
@@ -305,6 +321,7 @@ def build_teacher_vault(
     cw_all = np.concatenate(ctrl_w_valid).astype(np.float32)
     np.savez(
         vdir / "tokens.npz",
+        positions=np.concatenate([v % b["T"] for v, b in zip(bucket_valid_local, buckets)]).astype(np.int32),
         valid_A=vA_all,
         valid_B=vB_all,
         sqrt_w=sw_all,
@@ -487,6 +504,7 @@ def build_teacher_vault(
 
     meta = dict(
         vault_key=vkey,
+        batch_size=int(batch_size),
         corpus_spec=str(corpus_spec),
         n_trails=sum(bk["B"] for bk in buckets),
         n_valid=int(offset_tok),

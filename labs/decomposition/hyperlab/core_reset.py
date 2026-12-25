@@ -222,9 +222,9 @@ def build_core0_from_vault(
     # Release all 40 parent switch_mlps up front so we stream strictly 1 layer at a time!
     for l_idx in range(N_LAYERS):
         release_parent_switch_mlp(parent_mlps[l_idx])
-    gc.collect()
-    mx.clear_cache()
-    mx.set_cache_limit(64 << 20)
+    from .hardware_profile import apply_metal_profile, maybe_clear_cache
+    maybe_clear_cache()
+    apply_metal_profile()
 
     net = e.model.model
     live_all = mx.ones((N_EXPERTS,), dtype=mx.bool_)

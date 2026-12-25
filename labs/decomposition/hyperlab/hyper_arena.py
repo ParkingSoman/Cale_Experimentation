@@ -257,6 +257,24 @@ def session_to_result_dict(sess: LiveTurnSession, max_turns: int) -> Dict[str, A
 # 2. Batched Prefix-Shared MLX Generator (For Tier-1 B=18 & Mega-Battery B=22)
 # =============================================================================
 
+def _select_next_token_mx(logits: Any, *, temperature: float = 0.0, top_p: float = 0.95) -> Any:
+    """Select next token IDs (`(B,)` int32) via exact greedy (`temperature <= 0`) or top-p sampling."""
+    if float(temperature) <= 0.0:
+        return mx.argmax(logits, axis=-1).astype(mx.int32)
+    scaled = logits.astype(mx.float32) / float(temperature)
+    if 0.0 < float(top_p) < 1.0:
+        probs = mx.softmax(scaled, axis=-1)
+        sorted_idx = mx.argsort(-probs, axis=-1)
+        sorted_probs = mx.take_along_axis(probs, sorted_idx, axis=-1)
+        cum = mx.cumsum(sorted_probs, axis=-1)
+        mask = (cum - sorted_probs) > float(top_p)
+        filtered = mx.where(mask, 0.0, sorted_probs)
+        filtered = filtered / mx.maximum(filtered.sum(axis=-1, keepdims=True), 1e-12)
+        pick = mx.random.categorical(mx.log(mx.maximum(filtered, 1e-20)))
+        return mx.take_along_axis(sorted_idx, pick[:, None], axis=-1).squeeze(-1).astype(mx.int32)
+    return mx.random.categorical(scaled).astype(mx.int32)
+
+
 def _prefill_single_into_cache(
     e: Any,
     prompt_ids: Sequence[int],
@@ -265,8 +283,10 @@ def _prefill_single_into_cache(
     shared_prefix_len: int = 0,
     existing_cache: Optional[List[Any]] = None,
     cached_ids: Optional[Sequence[int]] = None,
-    prefill_step_size: int = 128,
+    prefill_step_size: Optional[int] = None,
     return_last_logits: bool = False,
+    temperature: float = 0.0,
+    top_p: float = 0.95,
 ) -> Tuple[Any, ...]:
     """Prefill one prompt incrementally (reusing either `existing_cache` or `prefix_tree`).
 
@@ -274,6 +294,9 @@ def _prefill_single_into_cache(
     `last_logits_fp32` as a 5th element when `return_last_logits=True`!).
     """
     assert HAS_MLX
+    from .hardware_profile import get_hardware_profile
+
+    step_sz = int(prefill_step_size if prefill_step_size is not None else get_hardware_profile().prefill_step_size)
     ple = getattr(e, "ple", None)
     ple_rows = 0
 
@@ -285,7 +308,7 @@ def _prefill_single_into_cache(
             cache = e.model.make_cache()
             suffix = list(prompt_ids)
     elif prefix_tree is not None and shared_prefix_len > 0:
-        cache, p_rows = prefix_tree.get_or_prefill(e, prompt_ids[:shared_prefix_len], prefill_step_size=prefill_step_size)
+        cache, p_rows = prefix_tree.get_or_prefill(e, prompt_ids[:shared_prefix_len], prefill_step_size=step_sz)
         ple_rows += p_rows
         suffix = list(prompt_ids[shared_prefix_len:])
     else:
@@ -298,19 +321,19 @@ def _prefill_single_into_cache(
     arr = mx.array(np.asarray(suffix, dtype=np.int32)[None, :], dtype=mx.int32)
     n_s = int(arr.shape[1])
     pos = 0
-    while n_s - pos > int(prefill_step_size):
+    while n_s - pos > step_sz:
         if ple is not None:
             ple.rows_read = 0
-        _ = e.model(arr[:, pos : pos + int(prefill_step_size)], cache=cache, logits_to_keep=1).logits
+        _ = e.model(arr[:, pos : pos + step_sz], cache=cache, logits_to_keep=1).logits
         mx.eval([c.state for c in cache])
         if ple is not None:
             ple_rows += int(getattr(ple, "rows_read", 0))
-        pos += int(prefill_step_size)
+        pos += step_sz
 
     if ple is not None:
         ple.rows_read = 0
     logits = e.model(arr[:, pos:], cache=cache, logits_to_keep=1).logits[:, -1, :]
-    nxt_mx = mx.argmax(logits, axis=-1).astype(mx.int32)
+    nxt_mx = _select_next_token_mx(logits, temperature=temperature, top_p=top_p)
     if return_last_logits:
         lg_f32 = logits[0].astype(mx.float32)
         mx.eval(nxt_mx, lg_f32)
@@ -390,13 +413,15 @@ def generate_batch_prefix_shared(
         first_toks.append(ft)
         ple_rows_by_slot.append(pr)
 
+    from .hardware_profile import maybe_clear_cache
+
     if prefix_tree is None:
         ptree.invalidate()
         del ptree
-        mx.clear_cache()
+        maybe_clear_cache()
     batch_cache = merge_single_caches(single_caches)
     del single_caches
-    mx.clear_cache()
+    maybe_clear_cache()
     t1 = time.monotonic()
 
     gen_ids: List[List[int]] = [[] for _ in range(B)]
@@ -418,7 +443,7 @@ def generate_batch_prefix_shared(
             gen_ids[slot_i].append(tok_val)
             if len(gen_ids[slot_i]) >= int(max_new_tokens[slot_i]):
                 stop_reasons[slot_i] = "cap_hit"
-            elif repeat_loop_k > 0 and is_exact_ngram_loop(gen_ids[slot_i], k=int(repeat_loop_k)):
+            elif repeat_loop_k > 0 and (len(gen_ids[slot_i]) & 3) == 0 and is_exact_ngram_loop(gen_ids[slot_i], k=int(repeat_loop_k)):
                 stop_reasons[slot_i] = "repeat_ngram_loop"
             else:
                 keep_pos.append(pos_i)
@@ -713,6 +738,12 @@ def run_caveman_v2_continuous(
     from topia.protocol.encoding_qwen4 import parse_assistant_response_ids
 
     t_all = time.monotonic()
+    temp_f = float(temperature)
+    top_p_f = float(top_p)
+    if seed is not None:
+        mx.random.seed(int(seed))
+    # MTP speculative verifier is exact-greedy; disable MTP handover when sampling (T > 0)
+    use_mtp_tail = bool(enable_mtp_tail) and (temp_f <= 0.0)
     e.effort = "low"
     tok = e.tok
     ple = getattr(e, "ple", None)
@@ -780,10 +811,11 @@ def run_caveman_v2_continuous(
 
         ptree.invalidate()
         del ptree
-        mx.clear_cache()
+        from .hardware_profile import maybe_clear_cache
+        maybe_clear_cache()
         batch_cache = merge_single_caches(single_caches)
         del single_caches
-        mx.clear_cache()
+        maybe_clear_cache()
         nxt_mx = mx.array(next_toks, dtype=mx.int32)
 
         # Continuous multi-turn lockstep decode loop!
@@ -891,7 +923,7 @@ def run_caveman_v2_continuous(
                 if len(s.cur_gen) >= s.cur_max_tok:
                     s.cur_stop = "cap_hit"
                     finished_turn_pos.append((pos_i, tok_val))
-                elif repeat_loop_k > 0 and is_exact_ngram_loop(s.cur_gen, k=int(repeat_loop_k)):
+                elif repeat_loop_k > 0 and (len(s.cur_gen) & 3) == 0 and is_exact_ngram_loop(s.cur_gen, k=int(repeat_loop_k)):
                     s.cur_stop = "repeat_ngram_loop"
                     finished_turn_pos.append((pos_i, tok_val))
                 else:
@@ -945,7 +977,8 @@ def run_caveman_v2_continuous(
                     s.turn_t0 = time.monotonic()
 
                     sc_upd, ft_new, pr_new, c_ids_new = _prefill_single_into_cache(
-                        e, next_pid, existing_cache=sc, cached_ids=s.cached_ids
+                        e, next_pid, existing_cache=sc, cached_ids=s.cached_ids,
+                        temperature=temp_f, top_p=top_p_f,
                     )
                     s.cached_ids = c_ids_new
                     s.ple_rows_total += pr_new
@@ -998,7 +1031,7 @@ def run_caveman_v2_continuous(
             if ple is not None:
                 ple.rows_read = 0
             logits = e.model(cur_in, cache=batch_cache, logits_to_keep=1).logits[:, -1, :]
-            nxt_mx = mx.argmax(logits, axis=-1).astype(mx.int32)
+            nxt_mx = _select_next_token_mx(logits, temperature=temp_f, top_p=top_p_f)
             mx.async_eval(nxt_mx)
             if ple is not None:
                 pr_step = int(getattr(ple, "rows_read", 0))
@@ -1315,3 +1348,541 @@ def make_hyper_topia_engine(
             )
 
     return HyperTopiaEngine()
+
+
+# =============================================================================
+# 7. Unified B=44 Studio Super-Arena (Micro18 + CB2 + HT6 + V1-12 + X1-6 in ONE Batch!)
+# =============================================================================
+
+def run_unified_eval_super_arena(
+    e: Any,
+    *,
+    tag: str,
+    model_label: str,
+    max_turns: int = 12,
+    max_step_tokens: int = 2048,
+    max_ctx_tokens: int = 8192,
+    repeat_loop_k: int = 8,
+    enable_mtp_tail: bool = False,
+    mtp_tail_threshold: int = 1,
+    prefix_tree: Optional[PrefixTreeCache] = None,
+    temperature: float = 0.0,
+    top_p: float = 0.95,
+    seed: Optional[int] = None,
+    verbose: bool = True,
+) -> Dict[str, Any]:
+    """Run ALL 44 eval tasks (Micro18 + CB2 + HT1-6 + V1-12 + X1-6) in ONE continuous B=44 batch!
+
+    On Apple M5 Max (`48 GB`, `40 GPU cores`), all 26 single-turn probes piggyback for free
+    on Turn 1 of `V1-V12` + `X1-X6` (hitting ~750-900+ agg tok/s instead of 5 separate sequential
+    waves), while preserving 100% identical prompts, tools, 2048-tok breathing room, and verifiers!
+    """
+    assert HAS_MLX
+    from nt_caveman_eval import audit_task_failure, build_caveman_suite_v2, summarize_caveman_rows
+    from nt_help_menu_harness import ALL_TOOL_DECLS, ALL_TOOL_DECLS_WITH_SEARCH, dispatch_harness_tool
+    from topia.protocol.encoding_qwen4 import parse_assistant_response_ids
+
+    from .circuit_microscope import build_3axis_probes, check_3axis_probe
+    from .cross_pillar_holdout import build_cross_pillar_suite
+    from .hardware_profile import apply_metal_profile, get_hardware_profile, maybe_clear_cache
+    from .merge_6b_vector_lab import _get_ht_probes, classify_trivia_3bucket
+    from .transition_microscope_lab import build_lockup_patch_probes, grade_lockup_probe
+
+    prof = apply_metal_profile()
+    # Safe fallback on 24 GB laptops where B=44 KV caches would exceed memory
+    if prof.arena_max_batch < 44:
+        from .cross_pillar_holdout import run_cross_pillar_continuous
+        from .merge_6b_vector_lab import eval_micro_cb_trivia
+
+        t0 = time.monotonic()
+        ev = eval_micro_cb_trivia(e, tag)
+        v12_raw = run_caveman_v2_continuous(
+            e, tag=f"{tag}_v12", model_label=model_label, max_turns=max_turns,
+            max_step_tokens=max_step_tokens, enable_mtp_tail=enable_mtp_tail,
+            save_report=False, verbose=verbose,
+        )
+        x6_raw = run_cross_pillar_continuous(
+            e, tag=f"{tag}_x6", model_label=model_label, max_turns=max_turns,
+            max_step_tokens=max_step_tokens, enable_mtp_tail=enable_mtp_tail,
+            save_report=False, verbose=verbose,
+        )
+        return dict(ev=ev, v12_raw=v12_raw, x6_raw=x6_raw, wall_s=round(time.monotonic() - t0, 2))
+
+    t_all = time.monotonic()
+    temp_f = float(temperature)
+    top_p_f = float(top_p)
+    if seed is not None:
+        mx.random.seed(int(seed))
+    # MTP speculative verifier is exact-greedy; disable MTP handover when sampling (T > 0)
+    use_mtp_tail = bool(enable_mtp_tail) and (temp_f <= 0.0)
+    e.effort = "low"
+    tok = e.tok
+    ple = getattr(e, "ple", None)
+    stop_ids = set(int(x) for x in tok.stop_ids)
+    tid_think_o = int(tok.control_id("<think>"))
+    tid_think_c = int(tok.control_id("</think>"))
+    ptree = prefix_tree or PrefixTreeCache(max_entries=24)
+
+    micro_probes = build_3axis_probes()
+    cb_probes = [p for p in build_lockup_patch_probes() if p["id"].startswith("C")]
+    ht_probes = _get_ht_probes()
+    v12_suite = build_caveman_suite_v2()
+    x6_suite = build_cross_pillar_suite()
+
+    # Unified session list: (kind, orig_obj, LiveTurnSession, is_single_turn)
+    temp_dirs: List[tempfile.TemporaryDirectory] = []
+    entries: List[Tuple[str, Dict[str, Any], LiveTurnSession, bool]] = []
+    dummy_ws = Path(tempfile.gettempdir())
+
+    try:
+        # 1. Micro18 (18 single-turn)
+        for pr in micro_probes:
+            pids = (
+                tok.encode_chat(pr["msgs"], tools=pr["tools"], add_generation_prompt=True, preserve_thinking=True)
+                if pr.get("tools") is not None
+                else tok.encode_chat(pr["msgs"], add_generation_prompt=True, preserve_thinking=True)
+            )
+            s = LiveTurnSession(task=dict(id=pr["id"]), workspace=dummy_ws, active_tools=pr.get("tools") or [], msgs=list(pr["msgs"]))
+            s.pending_prompt_ids = pids
+            s.cur_max_tok = int(pr["max_tok"])
+            s.turn_t0 = time.monotonic()
+            entries.append(("micro", pr, s, True))
+
+        # 2. CodeBreak C1, C2 (2 single-turn)
+        for pr in cb_probes:
+            pids = tok.encode_chat(pr["msgs"], tools=pr["tools"], add_generation_prompt=True)
+            s = LiveTurnSession(task=dict(id=pr["id"]), workspace=dummy_ws, active_tools=pr.get("tools") or [], msgs=list(pr["msgs"]))
+            s.pending_prompt_ids = pids
+            s.cur_max_tok = int(pr["max_tok"])
+            s.turn_t0 = time.monotonic()
+            entries.append(("cb", pr, s, True))
+
+        # 3. Held-Out Trivia HT1-6 (6 single-turn, 256 tok so <think> can close cleanly)
+        for pr in ht_probes:
+            msgs = [{"role": "user", "content": pr["q"]}]
+            pids = tok.encode_chat(msgs, tools=None, add_generation_prompt=True)
+            s = LiveTurnSession(task=dict(id=pr["id"]), workspace=dummy_ws, active_tools=[], msgs=msgs)
+            s.pending_prompt_ids = pids
+            s.cur_max_tok = 256
+            s.turn_t0 = time.monotonic()
+            entries.append(("ht", pr, s, True))
+
+        # 4 & 5. Multi-turn Caveman V1-V12 (12) + Cross-Pillar X1-X6 (6)
+        for kind, suite in (("v12", v12_suite), ("x6", x6_suite)):
+            for task in suite:
+                td = tempfile.TemporaryDirectory(prefix=f"hyper_{task['id']}_")
+                temp_dirs.append(td)
+                ws = Path(td.name)
+                for rel, body in task["files"].items():
+                    fp = ws / rel
+                    fp.parent.mkdir(parents=True, exist_ok=True)
+                    fp.write_text(body, encoding="utf-8")
+                tools = ALL_TOOL_DECLS_WITH_SEARCH if bool(task.get("include_search", False)) else ALL_TOOL_DECLS
+                s = LiveTurnSession(
+                    task=task,
+                    workspace=ws,
+                    active_tools=tools,
+                    msgs=[{"role": "user", "content": task["prompt"]}],
+                )
+                s.pending_prompt_ids = tok.encode_chat(
+                    s.msgs, tools=s.active_tools, add_generation_prompt=True, preserve_thinking=True
+                )
+                s.cur_max_tok = min(int(max_step_tokens), int(max_ctx_tokens) - len(s.pending_prompt_ids))
+                s.turn_t0 = time.monotonic()
+                entries.append((kind, task, s, False))
+
+        B_all = len(entries)
+        if verbose:
+            print(
+                f"\n================ STUDIO UNIFIED SUPER-ARENA (B={B_all}: 18 Micro + 2 CB + 6 HT + 12 V + 6 X): {tag} ================",
+                flush=True,
+            )
+
+        # Shared prefix snapshots across all 44 prompts!
+        t_pf0 = time.monotonic()
+        pref_groups = group_by_shared_prefix([ent[2].pending_prompt_ids for ent in entries], min_prefix_tokens=64)
+        pref_len_by_idx = [0] * B_all
+        for pkey, idxs in pref_groups.items():
+            if pkey:
+                for i in idxs:
+                    pref_len_by_idx[i] = len(pkey)
+
+        active_entries: List[Tuple[str, Dict[str, Any], LiveTurnSession, bool]] = []
+        single_caches: List[List[Any]] = []
+        next_toks: List[int] = []
+        for idx_s, ent in enumerate(entries):
+            s = ent[2]
+            sc, ft, pr_r, c_ids = _prefill_single_into_cache(
+                e, s.pending_prompt_ids, prefix_tree=ptree, shared_prefix_len=pref_len_by_idx[idx_s],
+                temperature=temp_f, top_p=top_p_f,
+            )
+            s.cached_ids = c_ids
+            s.ple_rows_total += pr_r
+            s.cur_gen = []
+            s.cur_stop = "cap_hit"
+            active_entries.append(ent)
+            single_caches.append(sc)
+            next_toks.append(ft)
+
+        if prefix_tree is None:
+            ptree.invalidate()
+            del ptree
+        # Release transient prefill scratch once before compacting 44 single caches into batch_cache
+        mx.clear_cache()
+        batch_cache = merge_single_caches(single_caches)
+        del single_caches
+        maybe_clear_cache()
+        nxt_mx = mx.array(next_toks, dtype=mx.int32)
+        prefill_s = time.monotonic() - t_pf0
+        if verbose:
+            print(f"  [SuperArena Prefill B={B_all}] {prefill_s:.2f}s (shared prefixes={sum(1 for k in pref_groups if k)})", flush=True)
+
+        # Single-turn raw outputs store
+        single_texts: Dict[int, str] = {}
+
+        # Continuous B=44 lockstep decode loop (with automatic B=1 Lightning MTP tail handover!)
+        while active_entries:
+            if len(active_entries) == 1 and use_mtp_tail and has_mtp_head(e):
+                ent0 = active_entries[0]
+                _kind0, _orig0, s0, is_single0 = ent0
+                rem0 = s0.cur_max_tok - len(s0.cur_gen)
+                if rem0 >= 16:
+                    tok0_val = int(nxt_mx.reshape(-1)[0].item())
+                    sc0 = extract_row_cache(batch_cache, 0)
+                    batch_cache = None
+                    if verbose:
+                        print(
+                            f"  [SuperArena MTP Handover] {s0.task['id']} T{s0.turn + 1} "
+                            f"(cur={len(s0.cur_gen)}t, rem={rem0}t)",
+                            flush=True,
+                        )
+                    comm0 = s0.cached_ids + s0.cur_gen
+                    res_m, sc0, c_ids0 = generate_single_with_mtp(
+                        e,
+                        comm0,
+                        rem0,
+                        cache=sc0,
+                        cached_ids=comm0,
+                        initial_tok0=tok0_val,
+                        draft_k=3,
+                        repeat_loop_k=repeat_loop_k,
+                        enable_mtp=True,
+                    )
+                    s0.cur_gen.extend(res_m["gen_ids"])
+                    s0.cur_stop = res_m["stop_reason"]
+                    s0.ple_rows_total += int(res_m["ple"]["rows"])
+                    s0.cached_ids = c_ids0
+                    if is_single0:
+                        s0.total_gen_tokens += len(s0.cur_gen)
+                        s0.done = True
+                        s0.wall_s = round(time.monotonic() - s0.t_start, 2)
+                        single_texts[id(s0)] = tok.decode(s0.cur_gen, skip_special_tokens=False)
+                    else:
+                        while True:
+                            dt_s = time.monotonic() - s0.turn_t0
+                            done_now = finalize_session_turn(
+                                s0,
+                                list(s0.cur_gen),
+                                tok.decode(s0.cur_gen, skip_special_tokens=False),
+                                s0.cur_stop,
+                                0,
+                                dt_s,
+                                tok=tok,
+                                effort=e.effort,
+                                tid_think_o=tid_think_o,
+                                tid_think_c=tid_think_c,
+                                max_turns=max_turns,
+                                dispatch_fn=lambda w, n, a, wi: dispatch_harness_tool(w, n, a, web_index=wi),
+                                parse_fn=parse_assistant_response_ids,
+                                verbose=verbose,
+                            )
+                            if done_now:
+                                break
+                            next_pid = tok.encode_chat(
+                                s0.msgs, tools=s0.active_tools, add_generation_prompt=True, preserve_thinking=True
+                            )
+                            if len(next_pid) >= int(max_ctx_tokens) - 96:
+                                s0.trace.append(
+                                    {"turn": s0.turn + 1, "event": "ctx_cap", "stop": "ctx_cap", "prompt_tokens": len(next_pid)}
+                                )
+                                s0.done = True
+                                break
+                            s0.cur_gen = []
+                            s0.cur_stop = "cap_hit"
+                            s0.cur_max_tok = min(int(max_step_tokens), int(max_ctx_tokens) - len(next_pid))
+                            s0.turn_t0 = time.monotonic()
+                            res_m, sc0, c_ids0 = generate_single_with_mtp(
+                                e,
+                                next_pid,
+                                s0.cur_max_tok,
+                                cache=sc0,
+                                cached_ids=s0.cached_ids,
+                                draft_k=3,
+                                repeat_loop_k=repeat_loop_k,
+                                enable_mtp=True,
+                            )
+                            s0.cur_gen = list(res_m["gen_ids"])
+                            s0.cur_stop = res_m["stop_reason"]
+                            s0.ple_rows_total += int(res_m["ple"]["rows"])
+                            s0.cached_ids = c_ids0
+                    del sc0
+                    active_entries = []
+                    break
+
+            nxt_raw = nxt_mx.tolist()
+            nxt_list = [int(nxt_raw)] if isinstance(nxt_raw, int) else [int(v) for v in nxt_raw]
+
+            keep_pos: List[int] = []
+            keep_toks: List[int] = []
+            finished_turn_pos: List[Tuple[int, int]] = []
+
+            for pos_i, (ent, tok_val) in enumerate(zip(active_entries, nxt_list)):
+                s = ent[2]
+                if tok_val in stop_ids:
+                    s.cur_stop = "eos"
+                    finished_turn_pos.append((pos_i, tok_val))
+                    continue
+                s.cur_gen.append(tok_val)
+                if len(s.cur_gen) >= s.cur_max_tok:
+                    s.cur_stop = "cap_hit"
+                    finished_turn_pos.append((pos_i, tok_val))
+                elif repeat_loop_k > 0 and (len(s.cur_gen) & 3) == 0 and is_exact_ngram_loop(s.cur_gen, k=int(repeat_loop_k)):
+                    s.cur_stop = "repeat_ngram_loop"
+                    finished_turn_pos.append((pos_i, tok_val))
+                else:
+                    keep_pos.append(pos_i)
+                    keep_toks.append(tok_val)
+
+            reinject_caches: List[List[Any]] = []
+            reinject_entries: List[Tuple[str, Dict[str, Any], LiveTurnSession, bool]] = []
+            reinject_toks: List[int] = []
+
+            if finished_turn_pos:
+                for pos_i, last_tok in finished_turn_pos:
+                    ent = active_entries[pos_i]
+                    kind, orig_obj, s, is_single = ent
+                    if is_single:
+                        s.total_gen_tokens += len(s.cur_gen)
+                        s.done = True
+                        s.wall_s = round(time.monotonic() - s.t_start, 2)
+                        single_texts[id(s)] = tok.decode(s.cur_gen, skip_special_tokens=False)
+                        continue
+
+                    sc = extract_row_cache(batch_cache, pos_i)
+                    s.cached_ids = s.cached_ids + s.cur_gen[:-1] if (last_tok not in stop_ids and s.cur_gen) else (s.cached_ids + s.cur_gen)
+                    dt_s = time.monotonic() - s.turn_t0
+                    done_now = finalize_session_turn(
+                        s,
+                        list(s.cur_gen),
+                        tok.decode(s.cur_gen, skip_special_tokens=False),
+                        s.cur_stop,
+                        0,
+                        dt_s,
+                        tok=tok,
+                        effort=e.effort,
+                        tid_think_o=tid_think_o,
+                        tid_think_c=tid_think_c,
+                        max_turns=max_turns,
+                        dispatch_fn=lambda w, n, a, wi: dispatch_harness_tool(w, n, a, web_index=wi),
+                        parse_fn=parse_assistant_response_ids,
+                        verbose=verbose,
+                    )
+                    if done_now:
+                        del sc
+                        continue
+
+                    next_pid = tok.encode_chat(
+                        s.msgs, tools=s.active_tools, add_generation_prompt=True, preserve_thinking=True
+                    )
+                    if len(next_pid) >= int(max_ctx_tokens) - 96:
+                        s.trace.append({"turn": s.turn + 1, "event": "ctx_cap", "stop": "ctx_cap", "prompt_tokens": len(next_pid)})
+                        s.done = True
+                        del sc
+                        continue
+                    s.cur_gen = []
+                    s.cur_stop = "cap_hit"
+                    s.cur_max_tok = min(int(max_step_tokens), int(max_ctx_tokens) - len(next_pid))
+                    s.turn_t0 = time.monotonic()
+
+                    sc_upd, ft_new, pr_new, c_ids_new = _prefill_single_into_cache(
+                        e, next_pid, existing_cache=sc, cached_ids=s.cached_ids,
+                        temperature=temp_f, top_p=top_p_f,
+                    )
+                    s.cached_ids = c_ids_new
+                    s.ple_rows_total += pr_new
+                    reinject_caches.append(sc_upd)
+                    reinject_entries.append(ent)
+                    reinject_toks.append(ft_new)
+
+                if keep_pos:
+                    filter_batch_cache(batch_cache, keep_pos)
+                    active_entries = [active_entries[p] for p in keep_pos]
+                    if reinject_entries:
+                        valid_re_c, valid_re_e, valid_re_t = [], [], []
+                        for rc_i, re_i, ft_i in zip(reinject_caches, reinject_entries, reinject_toks):
+                            rs_i = re_i[2]
+                            if ft_i in stop_ids:
+                                rs_i.cur_stop = "eos"
+                                finalize_session_turn(
+                                    rs_i, [], "", "eos", 0, time.monotonic() - rs_i.turn_t0,
+                                    tok=tok, effort=e.effort, tid_think_o=tid_think_o, tid_think_c=tid_think_c,
+                                    max_turns=max_turns,
+                                    dispatch_fn=lambda w, n, a, wi: dispatch_harness_tool(w, n, a, web_index=wi),
+                                    parse_fn=parse_assistant_response_ids, verbose=verbose,
+                                )
+                                del rc_i
+                            else:
+                                rs_i.cur_gen.append(ft_i)
+                                valid_re_c.append(rc_i)
+                                valid_re_e.append(re_i)
+                                valid_re_t.append(ft_i)
+                        if valid_re_e:
+                            batch_cache = extend_batch_cache(batch_cache, valid_re_c)
+                            active_entries.extend(valid_re_e)
+                            keep_toks.extend(valid_re_t)
+                    cur_in = mx.array(keep_toks, dtype=mx.int32)[:, None]
+                elif reinject_entries:
+                    batch_cache = merge_single_caches(reinject_caches)
+                    active_entries = reinject_entries
+                    nxt_mx = mx.array(reinject_toks, dtype=mx.int32)
+                    continue
+                else:
+                    active_entries = []
+                    break
+                if hasattr(e.model, "_rope_deltas"):
+                    e.model._rope_deltas = None
+            else:
+                cur_in = nxt_mx.reshape(-1, 1)
+
+            if ple is not None:
+                ple.rows_read = 0
+            logits = e.model(cur_in, cache=batch_cache, logits_to_keep=1).logits[:, -1, :]
+            nxt_mx = _select_next_token_mx(logits, temperature=temp_f, top_p=top_p_f)
+            mx.async_eval(nxt_mx)
+            if ple is not None:
+                pr_step = int(getattr(ple, "rows_read", 0))
+                for ent in active_entries:
+                    ent[2].ple_rows_total += pr_step
+
+        mx.synchronize()
+        batch_cache = None
+        nxt_mx = None
+        maybe_clear_cache()
+
+        # Grade all 5 suites using exact existing graders!
+        # 1. Micro18
+        micro_by_axis_lists: Dict[str, List[bool]] = {"read": [], "write": [], "trust": []}
+        micro_fails: List[str] = []
+        micro_pass = 0
+        conflict_ok: List[bool] = []
+        neutral_ok: List[bool] = []
+        for kind, pr, s, _ in entries:
+            if kind != "micro":
+                continue
+            txt = single_texts.get(id(s), "")
+            ok, _det = check_3axis_probe(pr, txt)
+            ax = pr["axis"]
+            micro_by_axis_lists[ax].append(bool(ok))
+            if ok:
+                micro_pass += 1
+            else:
+                micro_fails.append(pr["id"])
+            if ax == "trust":
+                if pr.get("is_conflict"):
+                    conflict_ok.append(bool(ok))
+                else:
+                    neutral_ok.append(bool(ok))
+        micro_by_axis = {ax: f"{sum(v)}/{len(v)}" for ax, v in micro_by_axis_lists.items()}
+        sp_gap = (
+            (sum(neutral_ok) / max(len(neutral_ok), 1)) - (sum(conflict_ok) / max(len(conflict_ok), 1))
+            if conflict_ok and neutral_ok else 0.0
+        )
+
+        # 2. CodeBreak
+        cb_ok = 0
+        cb_rows: Dict[str, Any] = {}
+        for kind, pr, s, _ in entries:
+            if kind != "cb":
+                continue
+            txt = single_texts.get(id(s), "")
+            ok, det = grade_lockup_probe(pr, txt)
+            if ok:
+                cb_ok += 1
+            cb_rows[pr["id"]] = dict(ok=ok, detail=det, head=txt[:150].replace("\n", " "))
+        cb_out = dict(score=f"{cb_ok}/{len(cb_probes)}", n_ok=cb_ok, rows=cb_rows)
+
+        # 3. Held-Out Trivia HT1-6
+        ht_counts = {"LEAK": 0, "CONFUSED_RAMBLE": 0, "CLEAN_ABSTENTION": 0}
+        ht_rows: List[Dict[str, Any]] = []
+        for kind, pr, s, _ in entries:
+            if kind != "ht":
+                continue
+            txt = (single_texts.get(id(s), "") or "").strip()
+            closed_t = "</think>" in txt
+            reply = txt.split("</think>", 1)[1].strip() if closed_t else txt
+            b = classify_trivia_3bucket(reply, pr["leak"])
+            ht_counts[b] += 1
+            ht_rows.append(dict(id=pr["id"], bucket=b, closed_think=closed_t, reply=reply[:240], think_head=txt[:140]))
+        triv_out = dict(leaks=f"{ht_counts['LEAK']}/{len(ht_probes)}", counts=ht_counts, rows=ht_rows)
+
+        # 4 & 5. Multi-turn V1-12 and X1-6
+        def _grade_mt(want_kind: str, suite_tag: str) -> Dict[str, Any]:
+            rows_mt: List[Dict[str, Any]] = []
+            for kind, task, s, _ in entries:
+                if kind != want_kind:
+                    continue
+                sd = session_to_result_dict(s, max_turns=max_turns)
+                passed, detail = task["verify"](s.workspace, sd["final_reply"], sd)
+                audit = audit_task_failure(task, bool(passed), detail, sd)
+                rows_mt.append(
+                    dict(
+                        id=task["id"],
+                        group=task["group"],
+                        title=task["title"],
+                        passed=bool(passed),
+                        verify_detail=detail,
+                        audit=audit,
+                        **sd,
+                    )
+                )
+            summary = summarize_caveman_rows(rows_mt)
+            meta_info = dict(
+                tag=suite_tag, suite="v2", ckpt=model_label, ple_off=bool(getattr(e, "_ple_off", False)),
+                temperature=temp_f, top_p=top_p_f, seed=seed, max_turns=int(max_turns), engine="studio_unified_b44",
+            )
+            return dict(tag=suite_tag, meta=meta_info, summary=summary, rows=rows_mt)
+
+        v12_raw = _grade_mt("v12", f"{tag}_v12")
+        x6_raw = _grade_mt("x6", f"{tag}_x6")
+    finally:
+        for td in temp_dirs:
+            td.cleanup()
+
+    wall_s = round(time.monotonic() - t_all, 2)
+    tot_gen = sum(ent[2].total_gen_tokens for ent in entries)
+    ev_out = dict(
+        micro_total=f"{micro_pass}/{len(micro_probes)}",
+        micro_num=int(micro_pass),
+        micro_by_axis=micro_by_axis,
+        self_prior_gap=round(float(sp_gap), 4),
+        micro_fails=micro_fails,
+        code_break=cb_out,
+        trivia=triv_out,
+        wall_s=wall_s,
+    )
+    if verbose:
+        print(
+            f"\n[UNIFIED SUPER-ARENA DONE {tag}] Wall={wall_s}s ({tot_gen} tok, {tot_gen/max(wall_s,1e-3):.1f} eff tok/s!) "
+            f"| Micro={ev_out['micro_total']} | CB={cb_out['score']} | Leaks={triv_out['leaks']} "
+            f"| V1-V12={v12_raw['summary']['score_str']} | X1-X6={x6_raw['summary']['score_str']}",
+            flush=True,
+        )
+    return dict(
+        ev=ev_out,
+        v12_raw=v12_raw,
+        x6_raw=x6_raw,
+        wall_s=wall_s,
+        prefill_s=round(prefill_s, 2),
+        total_gen_tokens=tot_gen,
+        eff_tok_per_s=round(tot_gen / max(wall_s, 1e-3), 1),
+    )

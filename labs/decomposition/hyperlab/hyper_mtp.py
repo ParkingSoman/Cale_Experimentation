@@ -205,6 +205,7 @@ def generate_single_with_mtp(
     *,
     cache: Optional[List[Any]] = None,
     cached_ids: Optional[Sequence[int]] = None,
+    initial_tok0: Optional[int] = None,
     prefill_step_size: int = 4096,
     draft_k: int = 3,
     repeat_loop_k: int = 8,
@@ -221,54 +222,114 @@ def generate_single_with_mtp(
     stop_ids = set(int(x) for x in e.tok.stop_ids)
     use_mtp = bool(enable_mtp) and int(draft_k) >= 1 and has_mtp_head(e)
 
-    # 1. Incremental prefill (or fresh prefill if cache missing / prefix diverged)
+    # 1. Incremental prefill (or seamless mid-stream handover when `initial_tok0` is provided!)
     t0 = time.monotonic()
-    can_reuse = False
-    if cache is not None and cached_ids is not None:
-        can_reuse, suffix = compute_incremental_suffix(cached_ids, prompt_ids)
-    else:
-        suffix = list(prompt_ids)
-
-    if not can_reuse:
-        cache = e.model.make_cache()
-        if hasattr(e.model, "_rope_deltas"):
-            e.model._rope_deltas = None
-        suffix = list(prompt_ids)
-
     ple_rows = 0
-    pref_arr = mx.array(np.asarray(suffix, dtype=np.int32)[None, :], dtype=mx.int32)
-    n_suf = int(pref_arr.shape[1])
-    pos = 0
-    while n_suf - pos > int(prefill_step_size):
-        if ple is not None:
-            ple.rows_read = 0
-        _ = e.model(pref_arr[:, pos : pos + int(prefill_step_size)], cache=cache, logits_to_keep=1).logits
-        mx.eval([c.state for c in cache])
-        ple_rows += _check_ple_step(e, ple)
-        pos += int(prefill_step_size)
-
-    if ple is not None:
-        ple.rows_read = 0
-    out0 = e.model(
-        pref_arr[:, pos:],
-        cache=cache,
-        logits_to_keep=1,
-        return_hidden=use_mtp,
-    )
-    tok0_mx = mx.argmax(out0.logits[:, -1, :], axis=-1).astype(mx.int32)
-    if use_mtp and getattr(out0, "hidden_states", None):
-        h_last = out0.hidden_states[0][:, -1:, :]
-        mx.eval(tok0_mx, h_last)
-    else:
-        h_last = None
-        use_mtp = False
-        mx.eval(tok0_mx)
-    ple_rows += _check_ple_step(e, ple)
-    t1 = time.monotonic()
-
     gen: List[int] = []
     stop = "cap_hit"
-    tok0 = int(tok0_mx.item())
+    committed_ids = list(prompt_ids)
+    can_reuse = False
+
+    if initial_tok0 is not None and cache is not None:
+        can_reuse = True
+        tok_first = int(initial_tok0)
+        if tok_first in stop_ids:
+            stop = "eos"
+            tok0 = tok_first
+            h_last = None
+            t1 = time.monotonic()
+        else:
+            gen.append(tok_first)
+            if len(gen) >= int(max_new_tokens):
+                if ple is not None:
+                    ple.rows_read = 0
+                _ = e.model(mx.array([[tok_first]], dtype=mx.int32), cache=cache, logits_to_keep=1).logits
+                mx.eval([c.state for c in cache])
+                ple_rows += _check_ple_step(e, ple)
+                committed_ids.append(tok_first)
+                stop = "cap_hit"
+                tok0 = tok_first
+                h_last = None
+                t1 = time.monotonic()
+            else:
+                # Feed `tok_first` once with `return_hidden=use_mtp` to obtain `h_last` + `tok0`!
+                if ple is not None:
+                    ple.rows_read = 0
+                out0 = e.model(
+                    mx.array([[tok_first]], dtype=mx.int32),
+                    cache=cache,
+                    logits_to_keep=1,
+                    return_hidden=use_mtp,
+                )
+                tok0_mx = mx.argmax(out0.logits[:, -1, :], axis=-1).astype(mx.int32)
+                if use_mtp and getattr(out0, "hidden_states", None):
+                    h_last = out0.hidden_states[-1][:, -1:, :]
+                    mx.eval(tok0_mx, h_last)
+                    tx0 = getattr(out0, "gdn_states", None)
+                    if tx0 is not None:
+                        e.model.rollback_speculative_cache(cache, tx0, 0, 1)
+                    elif hasattr(e.model, "_discard_ple_snapshots"):
+                        e.model._discard_ple_snapshots(cache)
+                else:
+                    h_last = None
+                    use_mtp = False
+                    mx.eval(tok0_mx)
+                ple_rows += _check_ple_step(e, ple)
+                committed_ids.append(tok_first)
+                tok0 = int(tok0_mx.item())
+                t1 = time.monotonic()
+    else:
+        if cache is not None and cached_ids is not None:
+            can_reuse, suffix = compute_incremental_suffix(cached_ids, prompt_ids)
+        else:
+            suffix = list(prompt_ids)
+
+        if not can_reuse:
+            cache = e.model.make_cache()
+            if hasattr(e.model, "_rope_deltas"):
+                e.model._rope_deltas = None
+            suffix = list(prompt_ids)
+
+        pref_arr = mx.array(np.asarray(suffix, dtype=np.int32)[None, :], dtype=mx.int32)
+        n_suf = int(pref_arr.shape[1])
+        pos = 0
+        while n_suf - pos > int(prefill_step_size):
+            if ple is not None:
+                ple.rows_read = 0
+            _ = e.model(pref_arr[:, pos : pos + int(prefill_step_size)], cache=cache, logits_to_keep=1).logits
+            mx.eval([c.state for c in cache])
+            ple_rows += _check_ple_step(e, ple)
+            pos += int(prefill_step_size)
+
+        if ple is not None:
+            ple.rows_read = 0
+        last_chunk = pref_arr[:, pos:]
+        out0 = e.model(
+            last_chunk,
+            cache=cache,
+            logits_to_keep=1,
+            return_hidden=use_mtp,
+        )
+        tok0_mx = mx.argmax(out0.logits[:, -1, :], axis=-1).astype(mx.int32)
+        if use_mtp and getattr(out0, "hidden_states", None):
+            h_last = out0.hidden_states[-1][:, -1:, :]
+            mx.eval(tok0_mx, h_last)
+            # CRITICAL: oMLX's vendored qwen4_exp `__call__(return_hidden=True)` starts a
+            # SpeculativeCacheTransaction even during prefill! Commit it immediately so
+            # DeltaNet caches exit `is_speculating=True` before decode begins!
+            tx0 = getattr(out0, "gdn_states", None)
+            if tx0 is not None:
+                n_last = int(last_chunk.shape[1])
+                e.model.rollback_speculative_cache(cache, tx0, n_last - 1, n_last)
+            elif hasattr(e.model, "_discard_ple_snapshots"):
+                e.model._discard_ple_snapshots(cache)
+        else:
+            h_last = None
+            use_mtp = False
+            mx.eval(tok0_mx)
+        ple_rows += _check_ple_step(e, ple)
+        t1 = time.monotonic()
+        tok0 = int(tok0_mx.item())
 
     mtp_cache = e.model.make_mtp_cache() if use_mtp else []
     mtp_drafted = 0
@@ -287,10 +348,7 @@ def generate_single_with_mtp(
         ple_rows += _check_ple_step(e, ple)
         return int(nxt.item())
 
-    # Track exact tokens committed into `cache` (Note: prompt_ids are already in `cache`!)
-    committed_ids = list(prompt_ids)
-
-    while len(gen) < int(max_new_tokens):
+    while len(gen) < int(max_new_tokens) and stop != "eos":
         if tok0 in stop_ids:
             stop = "eos"
             break
@@ -324,12 +382,15 @@ def generate_single_with_mtp(
             t_d = dt_mx
 
         # Single parallel verify forward pass over [tok0, d_1, ..., d_K] (K+1 tokens)!
+        # Vendored oMLX qwen4_exp `__call__(return_hidden=True)` automatically starts a
+        # full DeltaNet + QSA + L01 PLE `SpeculativeCacheTransaction` returned in `out_v.gdn_states`.
         win_mx = mx.concatenate([tok0_mx_1, *draft_mxs], axis=1)  # (1, K+1)
         if ple is not None:
             ple.rows_read = 0
         out_v = e.model(win_mx, cache=cache, return_hidden=True)
         v_pred_mx = mx.argmax(out_v.logits[0], axis=-1).astype(mx.int32)  # (K+1,)
-        h_win = out_v.hidden_states[0]  # (1, K+1, D_hc)
+        h_win = out_v.hidden_states[-1]  # (1, K+1, D_hc)
+        rollback_state = getattr(out_v, "gdn_states", None)
         drafts_mx = mx.concatenate(draft_mxs, axis=1)[0]  # (K,)
         mx.eval(drafts_mx, v_pred_mx, h_win)
         ple_rows += _check_ple_step(e, ple)
@@ -362,11 +423,17 @@ def generate_single_with_mtp(
         mtp_drafted += k_use
         mtp_accepted += n_acc
 
-        # Roll back backbone (QSA + DeltaNet + L01 PLE!) and MTP cache to exact `n_acc + 1` committed tokens!
-        if n_acc < k_use:
-            e.model.rollback_speculative_cache(cache, out_v.gdn_states, n_acc, k_use + 1)
+        # Commit/rollback backbone (QSA + DeltaNet + L01 PLE!) and MTP cache to exact `n_acc + 1` tokens!
+        # CRITICAL: Always commit `SpeculativeCacheTransaction` even when `n_acc == k_use`, otherwise
+        # DeltaNet caches remain in `is_speculating=True` and overflow on the next serial step!
+        if rollback_state is not None:
+            e.model.rollback_speculative_cache(cache, rollback_state, n_acc, k_use + 1)
+            if n_acc < k_use:
+                _trim_mtp_cache(mtp_cache, k_use - n_acc)
+        elif n_acc < k_use:
+            e.model.rollback_speculative_cache(cache, None, n_acc, k_use + 1)
             _trim_mtp_cache(mtp_cache, k_use - n_acc)
-        else:
+        elif hasattr(e.model, "_discard_ple_snapshots"):
             e.model._discard_ple_snapshots(cache)
 
         committed_ids.extend(win_ids[: n_acc + 1])

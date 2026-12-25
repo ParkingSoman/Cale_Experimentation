@@ -36,7 +36,14 @@ def symmetric_sqrt_psd_np(G: np.ndarray) -> np.ndarray:
 
 def load_pullback_gram_layer(pb_npz: Any, layer_idx: int) -> Optional[np.ndarray]:
     """Load exact combined consumer-pullback Gram `G_pull_L` (normalized to trace = D_MODEL)."""
-    if pb_npz is None or "G_place_pull" not in pb_npz:
+    if pb_npz is None:
+        return None
+    if "G_total_pull" in pb_npz:
+        G = np.array(pb_npz["G_total_pull"][layer_idx], dtype=np.float32)
+        tr = max(float(np.trace(G)), 1e-12)
+        G *= float(D_MODEL) / tr
+        return G
+    if "G_place_pull" not in pb_npz:
         return None
     exit_scale = float(pb_npz["exit_scale"]) if "exit_scale" in pb_npz else 1.0
     G = (

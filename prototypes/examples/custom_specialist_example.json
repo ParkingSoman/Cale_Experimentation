@@ -1,0 +1,23 @@
+{
+  "name": "example_sql_6b",
+  "mode": "specialist_6b",
+  "donor_prompts": [
+    "Given a SQLite ledger `sales(rep TEXT, region TEXT, rev INT)`, fetch the top two representatives by cumulative revenue.",
+    "Using tables `dept(id INT, name TEXT)` and `staff(id INT, dept_id INT, sal INT)`, list every department whose mean pay exceeds 95000.",
+    "From `events(ts INT, user_id INT, kind TEXT)`, count distinct active accounts per calendar day in ascending order."
+  ],
+  "eval_prompts": [
+    {
+      "id": "ex-sql-0",
+      "prompt": "Table `books(id INT, title TEXT, pages INT)`: produce SQL showing titles longer than 200 pages sorted largest first.",
+      "must_contain": ["SELECT", "books", "ORDER BY"],
+      "forbid": ["DROP TABLE"]
+    },
+    {
+      "id": "ex-sql-1",
+      "prompt": "Table `scores(player TEXT, pts INT)`: query the runner-up (second highest distinct) `pts` figure.",
+      "must_contain": ["SELECT", "scores"],
+      "forbid": ["DROP TABLE"]
+    }
+  ]
+}

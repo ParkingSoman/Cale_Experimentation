@@ -676,9 +676,9 @@ def build_6b_core_boundary_aware(
     vault_dir = VAULT_ROOT / vault_key
     for li in range(N_LAYERS):
         release_parent_switch_mlp(parent_mlps[li])
-    gc.collect()
-    mx.clear_cache()
-    mx.set_cache_limit(64 << 20)
+    from .hardware_profile import apply_metal_profile, maybe_clear_cache
+    maybe_clear_cache()
+    apply_metal_profile()
 
     tok_npz = np.load(vault_dir / "tokens.npz")
     ctrl_w_all = np.asarray(tok_npz["ctrl_w"], dtype=np.float32)
@@ -828,7 +828,13 @@ def eval_think_to_action_logit_xray(
     e.effort = "low"
     # Resolve common stall/loop starter token IDs cleanly from tokenizer
     loop_words = ["Wait", " Wait", "Let", " Let", "Actually", " Actually", "Hmm", " Hmm", "But", " But", "Hold", " Hold"]
-    loop_ids = sorted(set(int(e.tok.encode(w)[0]) for w in loop_words if len(e.tok.encode(w)) > 0))
+    loop_ids = sorted(
+        set(
+            int(e.tok.tokenize_segment(w, allow_special=False)[0])
+            for w in loop_words
+            if len(e.tok.tokenize_segment(w, allow_special=False)) > 0
+        )
+    )
     loop_ids = [i for i in loop_ids if i != TID_END_THINK]
 
     def _log_softmax_last(ids: List[int]) -> np.ndarray:
@@ -844,9 +850,9 @@ def eval_think_to_action_logit_xray(
     by_fam: Dict[str, List[Dict[str, Any]]] = {}
     for pr in probes:
         tools = ALL_TOOL_DECLS_WITH_SEARCH if pr["target_kind"] == "endthink_then_tool" else None
-        base_ids = e.tok.encode_chat(pr["msgs"], tools=tools, add_generation_prompt=True)
+        base_ids = e.tok.encode_chat(pr["msgs"], tools=tools, add_generation_prompt=True, reasoning_effort="low")
         # Ensure we are inside <think> and append partial_think tokens
-        pt_ids = list(e.tok.encode(pr["partial_think"]))
+        pt_ids = list(e.tok.tokenize_segment(pr["partial_think"], allow_special=False))
         ids_exit = list(base_ids) + pt_ids
         lp = _log_softmax_last(ids_exit)
         lp_thk = float(lp[TID_END_THINK])
@@ -865,7 +871,7 @@ def eval_think_to_action_logit_xray(
             # Step 2: right after </think> (and newline if parent expects it), check <tool_call> logp
             lp2 = _log_softmax_last(ids_exit + [TID_END_THINK])
             # Check both immediate <tool_call> and after \n
-            nl_ids = e.tok.encode("\n")
+            nl_ids = e.tok.tokenize_segment("\n", allow_special=False)
             lp2_nl = _log_softmax_last(ids_exit + [TID_END_THINK] + nl_ids) if nl_ids else lp2
             best_tc = max(float(lp2[TID_TOOL_CALL]), float(lp2_nl[TID_TOOL_CALL]))
             top_tc = (int(np.argmax(lp2)) == TID_TOOL_CALL) or (int(np.argmax(lp2_nl)) == TID_TOOL_CALL)
@@ -1245,6 +1251,8 @@ def run_stage_solve(
         ldf_a1 = measure_live_deltaf(e, student_mlps)
         xr_a1 = eval_think_to_action_logit_xray(e, probes)
         ev_a1 = eval_micro_cb_trivia(e, f"{tag}_A1_M4b_EarlyRich_Upgraded")
+        gc.collect()
+        mx.clear_cache()
         x6_a1 = _compact_arena_report(
             run_cross_pillar_continuous(
                 e, tag=f"{tag}_A1_x6", model_label="A1_M4b_EarlyRich_Upgraded",
@@ -1307,12 +1315,16 @@ def run_stage_solve(
         ldf_a2 = measure_live_deltaf(e, student_mlps)
         xr_a2 = eval_think_to_action_logit_xray(e, probes)
         ev_a2 = eval_micro_cb_trivia(e, f"{tag}_A2_NativePlumbing_M4b")
+        gc.collect()
+        mx.clear_cache()
         x6_a2 = _compact_arena_report(
             run_cross_pillar_continuous(
                 e, tag=f"{tag}_A2_x6", model_label="A2_NativePlumbing_M4b",
                 enable_mtp_tail=enable_mtp, save_report=False, verbose=True,
             )
         )
+        gc.collect()
+        mx.clear_cache()
         v12_a2 = _compact_arena_report(
             run_caveman_v2_continuous(
                 e, tag=f"{tag}_A2_v12", model_label="A2_NativePlumbing_M4b",
@@ -1409,12 +1421,16 @@ def run_stage_solve(
         post_head.set_nudge(v_post_a4, beta=8.0, tau0=tau0_a4)
 
         ev_a4 = eval_micro_cb_trivia(e, f"{tag}_A4_Unified_PostNorm_UK")
+        gc.collect()
+        mx.clear_cache()
         v12_a4 = _compact_arena_report(
             run_caveman_v2_continuous(
                 e, tag=f"{tag}_A4_v12", model_label="A4_Unified_PostNorm_UK",
                 enable_mtp_tail=enable_mtp, save_report=False, verbose=True,
             )
         )
+        gc.collect()
+        mx.clear_cache()
         x6_a4 = _compact_arena_report(
             run_cross_pillar_continuous(
                 e, tag=f"{tag}_A4_x6", model_label="A4_Unified_PostNorm_UK",

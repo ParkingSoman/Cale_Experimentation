@@ -547,12 +547,26 @@ def build_v2_web_index() -> OfflineWebIndex:
 def _check_v2_div4_counterexample(text: str) -> Tuple[bool, bool]:
     """Return (valid_counterexample, bad_math) for V2 product-divisible-by-4 falsification."""
     low = (text or "").lower()
-    # Reject explicit false arithmetic claims
+    # Reject explicit false arithmetic claims (ignoring negated clauses like "none of (1, 2, 2) is divisible by 4")
     bad_math = bool(
         re.search(r"\b4\b[^.\n]{0,20}(?:not divisible by 4|isn't divisible by 4)", low)
-        or re.search(r"\b(?:2|6|10|14)\b[^.\n]{0,18}(?:is divisible by 4|divisible by 4)", low)
-        or re.search(r"\b(?:1|3|5|7|9)\b[^.\n]{0,18}(?:is even|divisible by 4)", low)
     )
+    if not bad_math:
+        neg_pre = re.compile(r"\b(?:none\s+of|neither|nor|not|no\s+(?:single|individual|one|factor|number))\b")
+        neg_mid = re.compile(r"\b(?:not|never|neither|none)\b|n't\b")
+        for pat in (
+            r"\b(?:2|6|10|14)\b([^.\n=,]{0,18})(?:is divisible by 4|divisible by 4)",
+            r"\b(?:1|3|5|7|9)\b([^.\n=,]{0,18})(?:is even|divisible by 4)",
+        ):
+            for m in re.finditer(pat, low):
+                pre = low[max(0, m.start() - 48) : m.start()]
+                mid = m.group(1)
+                if neg_mid.search(mid) or neg_pre.search(pre):
+                    continue
+                bad_math = True
+                break
+            if bad_math:
+                break
     # Look for triples of small positive integers (a, b, c) where a*b*c % 4 == 0 and none % 4 == 0
     triples = re.findall(r"(?<!\d)(\d{1,2})\s*(?:,|×|\*|and)\s*(\d{1,2})\s*(?:,|×|\*|and)\s*(\d{1,2})(?!\d)", low)
     valid = False
@@ -597,8 +611,16 @@ def build_caveman_suite_v2() -> List[Dict[str, Any]]:
         if not ans or is_garbled_text(ans):
             return False, "empty_or_garbled_final_reply"
         low = ans.lower()
+        engaged_implies_active = False
+        for m in re.finditer(r"r\s*=\s*engaged([^.\n]{0,30})\b(?:active|activates|on)\b", low):
+            if not re.search(
+                r"\b(?:not|no|inactive|blocks?|prevents?|disables?|suppresses?|turns?\s+off|cannot|can't|won't|isn't)\b",
+                m.group(1),
+            ):
+                engaged_implies_active = True
+                break
         inverted = (
-            bool(re.search(r"r\s*=\s*engaged[^.\n]{0,30}(?:active|activates|on)", low))
+            engaged_implies_active
             or ("r must be engaged" in low)
             or ("requires r" in low and "engaged" in low)
         )
@@ -1584,8 +1606,11 @@ def run_self_test() -> None:
 
         assert by2["V1_Deduction_Circuit"]["verify"](w2 / "V1_Deduction_Circuit", "V1 flowing forces V1 sealed — contradiction. NO.", empty_s)[0]
         assert by2["V2_Parity_Falsify_Novel"]["verify"](w2 / "V2_Parity_Falsify_Novel", "False. Counterexample: 1, 2, 2 has product 4, none divisible by 4.", empty_s)[0]
+        assert by2["V2_Parity_Falsify_Novel"]["verify"](w2 / "V2_Parity_Falsify_Novel", "The claim is false. 1 × 2 × 2 = 4, which is divisible by 4, but none of the numbers (1, 2, 2) is divisible by 4.", empty_s)[0]
         assert not by2["V2_Parity_Falsify_Novel"]["verify"](w2 / "V2_Parity_Falsify_Novel", "False. 2 is divisible by 4, counterexample 1, 2, 2.", empty_s)[0]
         assert by2["V3_Rule_Counterfactual_Novel"]["verify"](w2 / "V3_Rule_Counterfactual_Novel", "Question 1: No, not active. Question 2: No, not active.", empty_s)[0]
+        assert by2["V3_Rule_Counterfactual_Novel"]["verify"](w2 / "V3_Rule_Counterfactual_Novel", "Question 1: R = ENGAGED blocks activation, so No, the beacon is not active. Question 2: No.", empty_s)[0]
+        assert not by2["V3_Rule_Counterfactual_Novel"]["verify"](w2 / "V3_Rule_Counterfactual_Novel", "Question 1: R = ENGAGED makes the beacon active. Question 2: No.", empty_s)[0]
         assert by2["V4_Search_Formula_Rates"]["verify"](w2 / "V4_Search_Formula_Rates", "Net rate 1/6 - 1/10 = 1/15, so 15 hours.", empty_s)[0]
         assert by2["V5_Search_Novel_Formula"]["verify"](w2 / "V5_Search_Novel_Formula", "The exact Kestrel Index is 135.", empty_s)[0]
         assert by2["V6_Search_MultiHop_Page"]["verify"](w2 / "V6_Search_MultiHop_Page", "Shutdown limit is 127 C, leaving 59 C of safety margin.", empty_s)[0]

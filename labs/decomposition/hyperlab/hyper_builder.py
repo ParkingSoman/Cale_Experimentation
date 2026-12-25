@@ -24,13 +24,14 @@ import gc
 import json
 import sys
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 from . import CKPT_ROOT, D_MODEL, DECOMP_DIR, N_CHANNELS, N_EXPERTS, N_LAYERS
+from .hardware_profile import get_hardware_profile
 from .hyper_moe import HyperSinkMLPBlock, PackedBucketed1Shot, pack_bucketed_1shot
 from .hyper_select import (
     compute_marginal_pullback_fused_mlx,
@@ -64,7 +65,7 @@ class BuildSpec:
     mult_grid: Tuple[float, ...] = (0.5, 2.5, 10.0, 50.0)
     solver_mode: str = "fast_gpu_block" # "fast_gpu_block" | "fast_gpu_global" | "local_schur" | "exact_pcg" | "dense_cholesky"
     max_vault_tokens: int = 24576       # Stratified token cap (0 = all vault tokens; 24576 = 16K A + 8K B -> 15-25x faster!)
-    bits_routed: int = 6
+    bits_routed: int = field(default_factory=lambda: get_hardware_profile().default_child_bits)
     enforce_32k: bool = False
     allow_diagnostic_ruler: bool = False
     drop_layers: Tuple[int, ...] = ()
@@ -139,8 +140,14 @@ def ensure_parent_switch_mlp(orig_mlp: Any) -> Any:
     return sw
 
 
-def release_parent_switch_mlp(orig_mlp: Any) -> None:
-    """Free layer `l`'s 310 MiB 256-expert parent `switch_mlp` tensors immediately after packing!"""
+def release_parent_switch_mlp(orig_mlp: Any, *, force: bool = False) -> None:
+    """Free layer `l`'s 310 MiB 256-expert parent `switch_mlp` tensors on RAM-constrained hosts.
+
+    On 48 GB+ Mac Studio hosts (`keep_parent_resident=True`), this is an intentional no-op unless
+    `force=True`, eliminating 40 disk shard reloads per build!
+    """
+    if not force and get_hardware_profile().keep_parent_resident:
+        return
     if not hasattr(orig_mlp, "_hl_root"):
         return
     sw = getattr(orig_mlp, "switch_mlp", None)
@@ -149,9 +156,9 @@ def release_parent_switch_mlp(orig_mlp: Any) -> None:
     for proj in ("gate_proj", "up_proj", "down_proj"):
         mod = getattr(sw, proj, None)
         if mod is not None:
-            for field in ("weight", "scales", "biases"):
-                if hasattr(mod, field):
-                    setattr(mod, field, None)
+            for field_name in ("weight", "scales", "biases"):
+                if hasattr(mod, field_name):
+                    setattr(mod, field_name, None)
     orig_mlp._hl_released = True
 
 

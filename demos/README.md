@@ -8,6 +8,7 @@ This folder holds our **human-facing demos, animated explainers, and build-in-pu
 - **[`checkins/week1/`](checkins/week1/):** Week 1 animated HTML explainer, synthesized audio generator, and rendered check-in video.
 - **[`checkins/week2/`](checkins/week2/):** Week 2 Reasoning Core chart renderer and PNG summary figure.
 - **[`checkins/week3/`](checkins/week3/):** Week 3 animated explainer HTML, audio script, and video renderer covering the Reasoning Core frontier.
+- **[`checkins/week4_programmable_pruning/`](checkins/week4_programmable_pruning/):** Week 4 story-driven X launch kit (`x_short_post.md`, `x_article.md`, `curated_transcripts.md`, `render_charts.py`, and 3 strictly audited PNG charts).
 
 ## How to Preview
 

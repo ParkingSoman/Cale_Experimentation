@@ -334,8 +334,15 @@ class PackedBucketed1Shot:
             e_b = int(bk["e_live"])
             rm = np.asarray(bk["remap"], dtype=np.int32)
             b_id_np[rm < e_b] = bi
+        # Precompute Metal decode kernel helpers once (0 lazy evals / 0 per-token allocations!)
         self.exp_bucket_np = b_id_np
         self.exp_bucket_mx = mx.array(b_id_np, dtype=mx.int32)
+        for bk in buckets:
+            if "_act_u8" not in bk:
+                act_u8 = bk["active"].astype(mx.uint8)
+                act_cnt = mx.sum(act_u8.astype(mx.uint32), axis=1)
+                bk["_act_u8"] = act_u8
+                bk["_act_groups"] = (act_cnt + (dn_gs - 1)) // dn_gs
 
         if not defer_eval:
             eval_list: List[Any] = [self.exp_bucket_mx]
@@ -344,6 +351,8 @@ class PackedBucketed1Shot:
                     [
                         bk["remap"],
                         bk["active"],
+                        bk["_act_u8"],
+                        bk["_act_groups"],
                         bk["gu.weight"],
                         bk["gu.scales"],
                         bk["gu.biases"],
@@ -359,7 +368,7 @@ class PackedBucketed1Shot:
             # Evaluate only tiny index/mask metadata (~10 KB), leaving large mmap weight tensors lazy!
             tiny_eval: List[Any] = [self.exp_bucket_mx]
             for bk in buckets:
-                tiny_eval.extend([bk["remap"], bk["active"]])
+                tiny_eval.extend([bk["remap"], bk["active"], bk["_act_u8"], bk["_act_groups"]])
             if self.bias is not None:
                 tiny_eval.append(self.bias)
             mx.eval(*tiny_eval)
@@ -537,6 +546,42 @@ class PackedBucketed1Shot:
         if self.bias is not None:
             out[f"{p}bias"] = self.bias
         return out
+
+    def requantize(self, *, bits: int = 4, gu_bits: Optional[int] = None, group_size: int = 64) -> "PackedBucketed1Shot":
+        """Re-quantize all packed MoE buckets to `bits` / `gu_bits` (~30ms/layer, zero rebuild)."""
+        assert HAS_MLX
+        g_bits = int(gu_bits if gu_bits is not None else bits)
+        d_bits = int(bits)
+        new_gu_fmt = dict(bits=g_bits, group_size=int(group_size), mode="affine")
+        new_dn_fmt = dict(bits=d_bits, group_size=int(group_size), mode="affine")
+        new_buckets: List[Dict[str, Any]] = []
+        for bk in self.buckets:
+            gu_f = mx.dequantize(
+                bk["gu.weight"], bk["gu.scales"], bk["gu.biases"],
+                group_size=int(self.gu_fmt["group_size"]),
+                bits=int(self.gu_fmt["bits"]),
+                mode=str(self.gu_fmt.get("mode", "affine")),
+            )
+            dn_f = mx.dequantize(
+                bk["dn.weight"], bk["dn.scales"], bk["dn.biases"],
+                group_size=int(self.dn_fmt["group_size"]),
+                bits=int(self.dn_fmt["bits"]),
+                mode=str(self.dn_fmt.get("mode", "affine")),
+            )
+            qgu = mx.quantize(gu_f, **new_gu_fmt)
+            qdn = mx.quantize(dn_f, **new_dn_fmt)
+            nb = dict(bk)
+            nb["gu.weight"], nb["gu.scales"], nb["gu.biases"] = qgu
+            nb["dn.weight"], nb["dn.scales"], nb["dn.biases"] = qdn
+            new_buckets.append(nb)
+        mx.eval([x for bk in new_buckets for x in (bk["gu.weight"], bk["gu.scales"], bk["gu.biases"], bk["dn.weight"], bk["dn.scales"], bk["dn.biases"])])
+        return PackedBucketed1Shot(
+            buckets=new_buckets,
+            gu_fmt=new_gu_fmt,
+            dn_fmt=new_dn_fmt,
+            bias=self.bias,
+            stats=dict(self.stats or {}, requantized_bits=d_bits, requantized_gu_bits=g_bits),
+        )
 
     @classmethod
     def from_state_dict(
@@ -852,3 +897,21 @@ class HyperSinkMLPBlock(_NN_BASE):
             return self._combine_weighted_fn(x, y_w, p_full)
         y_moe = self.switch_mlp(x, inds)
         return self._combine_fn(x, y_moe, scores, p_full)
+
+
+class MTPCompatMLP(_NN_BASE):
+    """Zero-overhead wrapper around `HyperSinkMLPBlock` hiding `.switch_mlp` so oMLX's
+    `speculative_verifier.py` calls `mlp(x)` directly (enabling 100% bit-exact Lightning MTP!)."""
+
+    def __init__(self, inner: HyperSinkMLPBlock):
+        if HAS_MLX:
+            super().__init__()
+        self.inner = inner
+
+    def __call__(self, x: Any) -> Any:
+        return self.inner(x)
+
+
+def unwrap_hyper_mlp(mlp: Any) -> Any:
+    """Return the underlying `HyperSinkMLPBlock` if wrapped in `MTPCompatMLP`."""
+    return getattr(mlp, "inner", mlp)

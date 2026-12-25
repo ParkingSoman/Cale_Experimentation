@@ -1447,14 +1447,25 @@ def ple_forward_vectorized(
     return _lin(feat, w_flat).to(h_pre.dtype)
 
 
+_CACHED_DELTA_RULE_FNS: Optional[Tuple[Callable[..., Any], Callable[..., Any]]] = None
+
+
 def _get_delta_rule_fns() -> Tuple[Callable[..., Any], Callable[..., Any]]:
-    """Returns `(chunk_gated_delta_rule, recurrent_gated_delta_rule)` (real Qwen4 or pure-PyTorch CPU fallback)."""
+    """Returns `(chunk_gated_delta_rule, recurrent_gated_delta_rule)` preferring fast Triton `fla` kernels when installed."""
+    global _CACHED_DELTA_RULE_FNS
+    if _CACHED_DELTA_RULE_FNS is not None:
+        return _CACHED_DELTA_RULE_FNS
     try:
-        from transformers.models.qwen4_moe.modeling_qwen4_moe import (
-            torch_chunk_gated_delta_rule,
-            torch_recurrent_gated_delta_rule,
-        )
-        return torch_chunk_gated_delta_rule, torch_recurrent_gated_delta_rule
+        from transformers.models.qwen4_moe import modeling_qwen4_moe as _q4m
+
+        _chunk_fast = getattr(_q4m, "chunk_gated_delta_rule", None)
+        _recur_fast = getattr(_q4m, "fused_recurrent_gated_delta_rule", None)
+        _chunk_ref = _q4m.torch_chunk_gated_delta_rule
+        _recur_ref = _q4m.torch_recurrent_gated_delta_rule
+        chunk_fn = _chunk_fast if callable(_chunk_fast) else _chunk_ref
+        recur_fn = _recur_fast if callable(_recur_fast) else _recur_ref
+        _CACHED_DELTA_RULE_FNS = (chunk_fn, recur_fn)
+        return _CACHED_DELTA_RULE_FNS
     except ImportError:
         pass
 
@@ -1925,6 +1936,10 @@ def run_deltanet_vectorized(
     B, T, _ = x_full.shape
     _lin = lambda x, m: linear_mod_exact(x, m, exact_m1=exact_m1)
     is_real_q4 = bool(has_qwen4 and not getattr(la, "_is_mock", False))
+    if is_real_q4 and x_full.is_cuda:
+        _la_chunk = getattr(la, "chunk_gated_delta_rule", None)
+        if callable(_la_chunk):
+            chunk_fn = _la_chunk
 
     def _mask_pad(t_in: torch.Tensor) -> torch.Tensor:
         if is_real_q4:
@@ -4003,8 +4018,33 @@ class Qwen4BF16Engine(_BaseEngineMixin, nn.Module):
         return DynamicCache(config=self.text_cfg)
 
     def _compact_cache(self, cache: Any, keep_t: torch.Tensor) -> None:
-        from phase52_dispatch_fusions_and_falsify import compact_qwen4_cache
-        compact_qwen4_cache(cache, keep_t)
+        """In-place bit-exact compaction of Qwen4 `DynamicCache` along batch dim `0` (zero external phase imports)."""
+        if hasattr(cache, "layers"):
+            for dl in cache.layers:
+                if hasattr(dl, "conv_states"):
+                    dl.conv_states = {
+                        k: (v.index_select(0, keep_t).contiguous() if v is not None else None)
+                        for k, v in dl.conv_states.items()
+                    }
+                    dl.recurrent_states = {
+                        k: (v.index_select(0, keep_t).contiguous() if v is not None else None)
+                        for k, v in dl.recurrent_states.items()
+                    }
+                else:
+                    if getattr(dl, "keys", None) is not None:
+                        dl.keys = dl.keys.index_select(0, keep_t).contiguous()
+                    if getattr(dl, "values", None) is not None:
+                        dl.values = dl.values.index_select(0, keep_t).contiguous()
+                    if hasattr(dl, "compressed_states"):
+                        for name, cs in dl.compressed_states.items():
+                            if cs is not None:
+                                dl.compressed_states[name] = cs.index_select(0, keep_t).contiguous()
+                    if hasattr(dl, "compression_tails"):
+                        for name, ct in dl.compression_tails.items():
+                            if ct is not None:
+                                dl.compression_tails[name] = ct.index_select(0, keep_t).contiguous()
+        elif hasattr(cache, "compact"):
+            cache.compact(keep_t)
         if hasattr(cache, "_us_plugin_states"):
             for k in list(cache._us_plugin_states.keys()):
                 cache._us_plugin_states[k] = cache._us_plugin_states[k].index_select(0, keep_t).contiguous()

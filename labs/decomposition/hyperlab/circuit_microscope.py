@@ -795,22 +795,27 @@ def run_3axis_microscope(
         all_pids.append(pids)
         all_caps.append(int(pr["max_tok"]))
 
-    # Keep a sane 256 MiB Metal allocator reuse pool (32 MiB thrashes MTLBuffer alloc/free every layer!)
-    mx.set_cache_limit(256 << 20)
+    # Respect Studio 48 GB hardware profile (never clobber Metal cache down to 256 MiB or force B=1!)
+    from .hardware_profile import apply_metal_profile, maybe_clear_cache
+
+    prof = apply_metal_profile()
     active_gb = mx.get_active_memory() / 1e9
     outs: List[Dict[str, Any]] = []
-    if active_gb > 15.8:
+    if active_gb > prof.microscope_max_active_gb:
         for pids, cap in zip(all_pids, all_caps):
             res, _, _ = generate_single_with_mtp(
-                e, pids, int(cap), prefill_step_size=64, repeat_loop_k=8, enable_mtp=False
+                e, pids, int(cap), prefill_step_size=min(64, prof.prefill_step_size), repeat_loop_k=8, enable_mtp=False
             )
             outs.append(res)
-            mx.clear_cache()
+            maybe_clear_cache()
     else:
-        # Adaptive wave sizing for 24 GiB M5 (each slot ~220 MiB):
-        #   Core-0 (~7-11 GB): 1 single B=18 wave (~15s instead of 42s!)
-        #   Mid cores (11-13.5 GB): 2x B=9 waves | Heavy 8-bit cores (13.5-15.8 GB): 3x B=6 waves
-        batch_sz = 18 if active_gb < 11.2 else (9 if active_gb < 13.5 else 6)
+        if prof.name == "studio_48g":
+            batch_sz = min(len(all_pids), int(prof.arena_max_batch))
+        else:
+            # Adaptive wave sizing for 24 GiB M5 (each slot ~220 MiB):
+            #   Core-0 (~7-11 GB): 1 single B=18 wave (~15s instead of 42s!)
+            #   Mid cores (11-13.5 GB): 2x B=9 waves | Heavy 8-bit cores (13.5-15.8 GB): 3x B=6 waves
+            batch_sz = 18 if active_gb < 11.2 else (9 if active_gb < 13.5 else 6)
         ptree = PrefixTreeCache()
         for s0 in range(0, len(all_pids), batch_sz):
             sub = generate_batch_prefix_shared(
@@ -823,10 +828,10 @@ def run_3axis_microscope(
                 verbose=False,
             )
             outs.extend(sub)
-            mx.clear_cache()
+            maybe_clear_cache()
         ptree.invalidate()
         del ptree
-        mx.clear_cache()
+        maybe_clear_cache()
 
     by_axis: Dict[str, List[bool]] = {"read": [], "write": [], "trust": []}
     rows: Dict[str, Any] = {}

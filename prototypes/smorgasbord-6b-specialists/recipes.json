@@ -1,0 +1,103 @@
+{
+  "parent_model": "mlx-community/Qwen4-35B-A3B-oQ3e-mtp",
+  "base_fit": "32,768 tokens from vault_69babafcc456 (zero donor tokens in OBS weight refit, alpha=5.0)",
+  "params_total_B": 5.969,
+  "params_backbone_B": 1.9425,
+  "params_routed_B": 4.0265,
+  "routed_kept_pct": 12.5,
+  "routed_deleted_pct": 87.5,
+  "cartridges": [
+    {
+      "name": "math_6b_k1",
+      "shipped_on_hf": true,
+      "recipe": "base:0.35+math_distill_128_k1:1.0",
+      "donor_traces": 1,
+      "donor_tokens": 512,
+      "strict_eos_highlight": "math_24: 16/24 (66.7%) strict, 20/24 raw (vs 5/24 base)",
+      "mask_sha256": "0afa17cbff7b27b5727a07cde4efe2f65420c734903714d614257b6c73ee2cb6"
+    },
+    {
+      "name": "6b_regex_sql",
+      "shipped_on_hf": true,
+      "recipe": "base:0.35+regex_sql:1.0",
+      "donor_traces": 16,
+      "strict_eos_highlight": "regex_sql_24: 17/24 (70.8%) live-executed (vs 8/24 base, 0/24 math/creative)",
+      "mask_sha256": "6c7be5736eb4b2e0150f5f9220f19b134511c838d7639c2880262f8f066a60a6"
+    },
+    {
+      "name": "6b_rust_borrow",
+      "shipped_on_hf": true,
+      "recipe": "base:0.35+rust_borrow:1.0",
+      "donor_traces": 16,
+      "strict_eos_highlight": "rust_borrow_16: 10/16 strict, 14/16 incl. max-tok (vs 0/16 strict base)",
+      "mask_sha256": "6ecd469a0a281974b680de938b212b55d04c99b591cc9d63128ae20bf88730f7"
+    },
+    {
+      "name": "6b_socratic",
+      "shipped_on_hf": true,
+      "recipe": "base:0.35+socratic:1.0",
+      "donor_traces": 16,
+      "strict_eos_highlight": "socratic_16: 15/16 (93.8%) strict zero-leak, 0/16 loops (vs 0/16 math/regex/python)",
+      "mask_sha256": "a9c958e4e20ba82bc06df0abbebe2b6b63c61c7c74367a7a5687d4de14a5d42e"
+    },
+    {
+      "name": "6b_philosophy",
+      "shipped_on_hf": true,
+      "recipe": "base:0.35+philosophy:1.0",
+      "donor_traces": 16,
+      "strict_eos_highlight": "philosophy_16: 12/16 (75.0%) strict EOS, 0/16 loops",
+      "mask_sha256": "67e25684cca441f1ed5627e2949586bfb51c24608d0c4e861a0b0fdd38ae5475"
+    },
+    {
+      "name": "6b_creative",
+      "shipped_on_hf": true,
+      "recipe": "base:0.35+creative:1.0",
+      "donor_traces": 16,
+      "strict_eos_highlight": "creative_16: 5/16 (31.2%) strict constrained writing (vs 1/16 base)",
+      "mask_sha256": "d86a2a1606d23a702d1c7af2f548816eef6f74163c63d72110666c21a5e21d2a"
+    },
+    {
+      "name": "alg_6b_math_plus_py",
+      "shipped_on_hf": true,
+      "recipe": "base:0.25+math:1.0+python:1.0",
+      "donor_traces": 32,
+      "strict_eos_highlight": "scicode_12: 5/12 (41.7%) live-executed (vs 0/12 math, 1/12 python) + math_24: 15/24",
+      "mask_sha256": "789b0f01686a0de07199130edb182f8a7a9a2e0cce41b1927b38e46abe717176"
+    },
+    {
+      "name": "math_6b_math_gpull",
+      "shipped_on_hf": false,
+      "recipe": "base:0.35+math@math_gpull:1.0",
+      "donor_traces": 16,
+      "strict_eos_highlight": "math_24: 15/24 (62.5%) strict (+1 vs philosophy G_pull; loudness=19/24)",
+      "mask_sha256": "f64a03e7552ef0f7ff54926b204aebbb313bc8f0384d74879cc4ed19609421ea"
+    },
+    {
+      "name": "math_6b_k1_linalg",
+      "shipped_on_hf": false,
+      "recipe": "base:0.35+math_k1_linalg:1.0",
+      "donor_traces": 1,
+      "donor_tokens": 465,
+      "strict_eos_highlight": "math_24: 10/24 (41.7%) strict (2x base from 1 linear algebra trace)",
+      "mask_sha256": "6bd4da202ab7647fd3acda578e8a48011ef9d1196c59959f95658530dc360b5c"
+    },
+    {
+      "name": "math_6b_k1_calc",
+      "shipped_on_hf": false,
+      "recipe": "base:0.35+math_k1_calc:1.0",
+      "donor_traces": 1,
+      "donor_tokens": 512,
+      "strict_eos_highlight": "math_24: 8/24 (33.3%) strict from 1 calculus trace",
+      "mask_sha256": "a75a8399b2823ecdae612d4b90436977ae627da14bd8f3f6230776e28d004979"
+    },
+    {
+      "name": "math_6b_k1_comb",
+      "shipped_on_hf": false,
+      "recipe": "base:0.35+math_k1_comb:1.0",
+      "donor_traces": 1,
+      "donor_tokens": 470,
+      "strict_eos_highlight": "math_24: 7/24 (29.2%) strict from 1 combinatorics trace",
+      "mask_sha256": "a7d06434c64d82c530ba49f42f0d340cc08df86ecd863bf3702ff6de6d830a23"
+    }
+  ]
+}

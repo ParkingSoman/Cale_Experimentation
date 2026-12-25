@@ -66,31 +66,70 @@ def group_by_shared_prefix(
     prompt_ids_list: Sequence[Sequence[int]],
     *,
     min_prefix_tokens: int = 64,
+    min_split_gain: int = 32,
 ) -> Dict[Tuple[int, ...], List[int]]:
-    """Group prompt indices that share a substantial prefix (>= min_prefix_tokens)."""
-    # Greedy bucketing by first `min_prefix_tokens` tokens, then exact LCP per group
-    buckets: Dict[Tuple[int, ...], List[int]] = {}
-    for idx, seq in enumerate(prompt_ids_list):
-        if len(seq) < min_prefix_tokens:
-            buckets.setdefault((), []).append(idx)
-        else:
-            key = tuple(int(x) for x in seq[:min_prefix_tokens])
-            buckets.setdefault(key, []).append(idx)
+    """Hierarchically group prompt indices by their DEEPEST shared prefix (>= min_prefix_tokens).
 
+    Unlike shallow `seq[:64]` bucketing (which collapses all Qwen tool prompts to the ~80-token
+    `# Tools` header), this recursively splits groups along deeper shared prefixes so
+    `ALL_TOOL_DECLS` (~600t), `ALL_TOOL_DECLS_WITH_SEARCH` (~800t), and `Micro18` tool subsets
+    each get their own full shared prefix snapshot!
+    """
+    n_tot = len(prompt_ids_list)
+    if n_tot == 0:
+        return {}
     refined: Dict[Tuple[int, ...], List[int]] = {}
-    for _, idxs in buckets.items():
+    min_pref = int(min_prefix_tokens)
+    min_gain = int(min_split_gain)
+
+    def _lcp_from(idxs: Sequence[int], start: int) -> int:
+        first = prompt_ids_list[idxs[0]]
+        lim = min(len(prompt_ids_list[i]) for i in idxs) - 1  # leave >=1 suffix token
+        i = start
+        while i < lim:
+            v = first[i]
+            if any(prompt_ids_list[j][i] != v for j in idxs[1:]):
+                break
+            i += 1
+        return max(0, i)
+
+    def _partition(idxs: List[int], start: int) -> None:
         if len(idxs) <= 1:
-            refined[()] = refined.get((), []) + idxs
-            continue
-        # Leave at least 1 token in the suffix so every prompt runs a real final logit step!
-        lcp = longest_common_prefix_len([prompt_ids_list[i] for i in idxs])
-        min_len = min(len(prompt_ids_list[i]) for i in idxs)
-        pref_len = min(lcp, min_len - 1)
-        if pref_len >= min_prefix_tokens:
-            pkey = tuple(int(x) for x in prompt_ids_list[idxs[0]][:pref_len])
-            refined[pkey] = idxs
-        else:
-            refined[()] = refined.get((), []) + idxs
+            if idxs:
+                refined[()] = refined.get((), []) + idxs
+            return
+        lcp = _lcp_from(idxs, start)
+        # Partition by next token at `lcp` to discover deeper shared prefixes
+        by_tok: Dict[int, List[int]] = {}
+        for i in idxs:
+            by_tok.setdefault(int(prompt_ids_list[i][lcp]), []).append(i)
+
+        if len(by_tok) <= 1:
+            # All prompts in `idxs` match up to `min_len - 1`
+            if lcp >= min_pref:
+                pkey = tuple(int(x) for x in prompt_ids_list[idxs[0]][:lcp])
+                refined[pkey] = refined.get(pkey, []) + idxs
+            else:
+                refined[()] = refined.get((), []) + idxs
+            return
+
+        leftover: List[int] = []
+        for sub_idxs in by_tok.values():
+            if len(sub_idxs) >= 2:
+                sub_lcp = _lcp_from(sub_idxs, lcp + 1)
+                if sub_lcp >= max(min_pref, lcp + min_gain):
+                    _partition(sub_idxs, lcp + 1)
+                    continue
+            leftover.extend(sub_idxs)
+
+        if leftover:
+            if len(leftover) >= 2 and lcp >= min_pref:
+                pkey = tuple(int(x) for x in prompt_ids_list[leftover[0]][:lcp])
+                refined[pkey] = refined.get(pkey, []) + leftover
+            else:
+                refined[()] = refined.get((), []) + leftover
+
+    _partition(list(range(n_tot)), 0)
     return refined
 
 
@@ -203,6 +242,10 @@ def merge_single_caches(single_caches: Sequence[Sequence[Any]]) -> List[Any]:
             if hasattr(mc, "left_padding"):
                 mc.left_padding = None
             merged.append(mc)
+        # Release input single-row layer references immediately as each layer compacts
+        for b in range(B):
+            if isinstance(single_caches[b], list):
+                single_caches[b][l] = None
     return merged
 
 
@@ -254,7 +297,7 @@ class _PrefixEntry:
 class PrefixTreeCache:
     """In-RAM snapshot store for shared system+tools prompt prefixes (invalidated on weight swap)."""
 
-    def __init__(self, max_entries: int = 8):
+    def __init__(self, max_entries: int = 32):
         self.max_entries = int(max_entries)
         self._entries: Dict[str, _PrefixEntry] = {}
         self.model_epoch: int = 0

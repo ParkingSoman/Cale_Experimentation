@@ -395,9 +395,9 @@ def build_6b_core_custom(
     vault_dir = VAULT_ROOT / vault_key
     for li in range(N_LAYERS):
         release_parent_switch_mlp(parent_mlps[li])
-    gc.collect()
-    mx.clear_cache()
-    mx.set_cache_limit(64 << 20)
+    from .hardware_profile import apply_metal_profile, maybe_clear_cache
+    maybe_clear_cache()
+    apply_metal_profile()
 
     net = e.model.model
     live_all = mx.ones((N_EXPERTS,), dtype=mx.bool_)

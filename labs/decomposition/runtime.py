@@ -14,12 +14,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parent
+REPO = LAB.parent
 OUT = HERE / "out"
-FAST = LAB / "fast_mac_lab"
+_ARCHIVE_EARLY = REPO / "archive/qwen4_early"
+FAST = (LAB / "fast_mac_lab") if (LAB / "fast_mac_lab").exists() else (_ARCHIVE_EARLY / "fast_mac_lab")
+FRIDAY_CORE = (LAB / "friday_core") if (LAB / "friday_core").exists() else (_ARCHIVE_EARLY / "friday_core")
 MODEL = FAST / "qwen4_35b_mlx_q4"
 TOK = LAB / "local_mac_lab/kit/tokenizer"
 TOPIA = Path.home() / "topia"
-sys.path[:0] = [str(TOPIA), str(FAST), str(LAB / "friday_core")]
+sys.path[:0] = [str(TOPIA), str(FAST), str(FRIDAY_CORE)]
 from topia.engine.contract import GenerationResult
 from topia.harness.loop import TopiaHarness
 from topia.protocol.tokenizer import load_topia_tokenizer

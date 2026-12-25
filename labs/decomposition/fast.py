@@ -64,7 +64,12 @@ def load_model(root, cfg):
     from mlx_lm.utils import maybe_set_recommended_wired_limit
 
     maybe_set_recommended_wired_limit()
-    mx.set_cache_limit(128 << 20)
+    try:
+        from hyperlab.hardware_profile import apply_metal_profile
+
+        apply_metal_profile(verbose=False)
+    except Exception:
+        mx.set_cache_limit(128 << 20)
     config = ModelConfig.from_dict(cfg)
     config.vision_config = None
     model = Model(config)
@@ -113,11 +118,33 @@ def load_model(root, cfg):
     return model, ple
 
 
+def _guard_host_aware():
+    """Run conservative 24 GB single-process guard on laptops; allow concurrent jobs on 48 GB+ Studio."""
+    allow_conc = os.environ.get("HYPERLAB_ALLOW_CONCURRENT", "").strip().lower() in ("1", "true", "yes")
+    if not allow_conc:
+        try:
+            from hyperlab.hardware_profile import get_hardware_profile
+
+            allow_conc = bool(get_hardware_profile().allow_concurrent_default)
+        except Exception:
+            allow_conc = False
+    if not allow_conc:
+        guard()
+        return
+    # On 48 GB+ Mac Studio, still enforce macOS VM pressure <= 1 (skip legacy 1.3 GB single-process lock).
+    if sys.platform == "darwin":
+        pressure = int(
+            subprocess.check_output(["sysctl", "-n", "kern.memorystatus_vm_pressure_level"])
+        )
+        if pressure > 1:
+            raise RuntimeError("Yielding to host memory pressure")
+
+
 class Fast(Resident):
     backend_name = "omlx-qwen4-mmap"
 
     def __init__(self, root=ROOT):
-        guard()
+        _guard_host_aware()
         if root == ROOT:
             cfg = verify()
         else:

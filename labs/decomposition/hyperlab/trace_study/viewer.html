@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Cale · Trace study</title>
+<style>
+:root{color-scheme:light;--ink:#142c30;--paper:#f6f6f0;--line:#dbe0dc;--ok:#0e604c;--bad:#91371c}
+*{box-sizing:border-box}body{margin:0 auto;padding:32px clamp(12px,4vw,60px);max-width:1500px;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.055em;line-height:1.1;margin:14px 0}
+small,summary{font-size:13px}small{color:#485e61}strong{font-weight:650}h2{font-size:19px;margin:0 0 8px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+select,button{font:inherit;font-size:15px;background:white;border:1px solid #b2c0bd;border-radius:7px;color:var(--ink);padding:9px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:15px;margin:24px 0 12px;align-items:end}
+main{display:grid;grid-template-columns:255px 1fr;gap:22px;margin-top:22px}
+aside{max-height:75vh;overflow:auto}aside button{text-align:left;background:transparent;border:0;display:block;width:100%;margin-bottom:3px;font-size:14px}
+button[aria-current=true]{background:#16383a;color:#fff}
+section{min-width:0}article{background:white;padding:18px 20px;border:1px solid var(--line);border-radius:10px;min-width:0}
+#replies{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+pre{font:14px/1.54 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer}#counts{font-variant-numeric:tabular-nums;color:#264f53}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.muted{color:#52696b}
+@media(max-width:850px){main,#replies{grid-template-columns:1fr}aside{max-height:160px}}
+</style>
+<small>CALE &nbsp; / &nbsp; EXTRACTION STUDY &nbsp; / &nbsp; GREEDY DECODE</small>
+<h1>What did the traces preserve?</h1>
+<div>Compare final replies to the same prompt. Each model had up to 2,048 generated tokens.</div>
+<nav><label>Left model<select id="left"></select></label><label>Right model<select id="right"></select></label>
+<label>Cases<select id="group"><option value="python">Python · screened</option><option value="deduction">Deduction</option><option value="falsification">Counterexamples</option><option value="stretch">Harder follow-up</option><option value="flag">Excluded Python cases</option></select></label>
+<label>Outcomes<select id="show"><option value="all">All shared cases</option><option value="diff">Different outcomes</option><option value="fail">Both failed</option></select></label></nav>
+<div id="counts"></div>
+<main><aside id="list"></aside><section id="panel"></section></main>
+<small>Scores cover only shared cases in the selected group. “Pass” requires a completed answer. For Python, it must also pass the base and extra HumanEval+ checks. Raw generations and grading records are saved separately. The harder follow-up was added after reviewing baseline performance.</small>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const names={parent:'35B parent','10b':'Existing 10B','6b':'Existing 6B','3b':'U17D · shared prompt', '3bnative':'U17D · native prompt',control:'General',python:'Python',deduction:'Deduction',falsification:'Counterexamples',mixed:'Mixed',base:'No extra traces',replica:'Python · second bank',py0:'Base · batch 24',py16:'Python · 16, batch 24',py1:'Python · one',py4:'Python · four',py8:'Python · eight'};
+function add(p,tag,t,cls){const el=document.createElement(tag);el.textContent=t;if(cls)el.className=cls;p.append(el);return el}
+for(const id of ['left','right'])for(const n of Object.keys(data.results))add($(id),'option',names[n]||n).value=n;
+$('left').value='control';$('right').value='python';
+let current='';
+function draw(){
+ const pair=[$('left').value,$('right').value],kind=$('group').value,filter=$('show').value;
+ const shared=data.tasks.filter(t=>pair.every(n=>data.results[n][t.id])&&(kind==='flag'?data.excluded[t.id]:kind==='stretch'?t.answers:!t.answers&&t.skill===kind&&!data.excluded[t.id]));
+ const count=pair.map(n=>shared.filter(t=>data.results[n][t.id].ok).length);
+ const cases=shared.filter(t=>{let [a,b]=pair.map(n=>data.results[n][t.id].ok);return filter==='all'||(filter==='diff'?a!==b:!a&&!b)});
+ $('counts').textContent=pair.map((n,i)=>names[n]+'   '+count[i]+'/'+shared.length).join('     ·     ')+'      |      '+cases.length+' shown';
+ $('list').replaceChildren();$('panel').replaceChildren();
+ if(!cases.length){add($('panel'),'p','No matching cases. Try another group or pair.');return}
+ if(!cases.some(t=>t.id===current))current=cases[0].id;
+ for(const t of cases){
+  const marks=pair.map(n=>data.results[n][t.id].ok?'✓':'×').join('  ');
+  const b=add($('list'),'button',marks+'    '+t.id);b.setAttribute('aria-current',String(t.id===current));
+  b.onclick=()=>{current=t.id;draw();$('list').querySelector('[aria-current=true]').focus({preventScroll:true})}
+ }
+ const t=cases.find(t=>t.id===current), box=add($('panel'),'article','');
+ add(box,'small', t.id+'    /    '+(t.answers?'Additional test':t.cross?'Changed format':'Original format'));
+ add(box,'pre',t.prompt);
+ let det=add(box,'details','');add(det,'summary',t.skill==='python'?'Benchmark ID':'Accepted answer or examples');
+ add(det,'pre',JSON.stringify(t.answers||t.answer));
+ const replies=add($('panel'),'div','');replies.id='replies';
+ for(const n of pair){
+  const r=data.results[n][t.id],card=add(replies,'article','');
+  add(card,'h2',names[n]+' · '+(r.ok?'Pass':'Fail'),r.ok?'pass':'fail');
+  add(card,'small',r.status+'   /   '+r.tokens+' tokens   /   '+String(r.detail??'No match'));
+  add(card,'pre',r.reply||'No final reply was emitted.');
+ }
+}
+for(const s of document.querySelectorAll('select'))s.onchange=draw;
+draw();
+</script></html>

@@ -51,23 +51,28 @@ def _dequant_dot_snippet(bits: int, gs: int, w_ptr: str, sc: str, bi: str, x_exp
         }}
         """
     if bits == 4:
-        # 8 weights per uint32
-        n_words = gs // 8
+        # 8 weights per uint32; load 4 uint32s (32 weights = 16 bytes) at a time via uint4 (128-bit coalesced!)
+        n_quad = gs // 32
         return f"""
         {{
-            const device uint* wp = (const device uint*)({w_ptr});
+            const device uint4* wp4 = (const device uint4*)({w_ptr});
             float l_sum = 0.0f;
             float x_sum = 0.0f;
-            for (uint i = 0; i < {n_words}; ++i) {{
-                uint v = wp[i];
-                uint b = i * 8;
-                float x0 = {x_expr}(b + 0), x1 = {x_expr}(b + 1), x2 = {x_expr}(b + 2), x3 = {x_expr}(b + 3);
-                float x4 = {x_expr}(b + 4), x5 = {x_expr}(b + 5), x6 = {x_expr}(b + 6), x7 = {x_expr}(b + 7);
-                l_sum += float(v & 0xFu) * x0 + float((v >> 4) & 0xFu) * x1
-                       + float((v >> 8) & 0xFu) * x2 + float((v >> 12) & 0xFu) * x3
-                       + float((v >> 16) & 0xFu) * x4 + float((v >> 20) & 0xFu) * x5
-                       + float((v >> 24) & 0xFu) * x6 + float((v >> 28) & 0xFu) * x7;
-                x_sum += (x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7);
+            for (uint q = 0; q < {n_quad}; ++q) {{
+                uint4 vec = wp4[q];
+                uint base0 = q * 32u;
+                #pragma unroll
+                for (uint w_i = 0; w_i < 4u; ++w_i) {{
+                    uint v = vec[w_i];
+                    uint b = base0 + w_i * 8u;
+                    float x0 = {x_expr}(b + 0), x1 = {x_expr}(b + 1), x2 = {x_expr}(b + 2), x3 = {x_expr}(b + 3);
+                    float x4 = {x_expr}(b + 4), x5 = {x_expr}(b + 5), x6 = {x_expr}(b + 6), x7 = {x_expr}(b + 7);
+                    l_sum += float(v & 0xFu) * x0 + float((v >> 4) & 0xFu) * x1
+                           + float((v >> 8) & 0xFu) * x2 + float((v >> 12) & 0xFu) * x3
+                           + float((v >> 16) & 0xFu) * x4 + float((v >> 20) & 0xFu) * x5
+                           + float((v >> 24) & 0xFu) * x6 + float((v >> 28) & 0xFu) * x7;
+                    x_sum += (x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7);
+                }}
             }}
             {acc} += l_sum * ({sc}) + x_sum * ({bi});
         }}
@@ -343,7 +348,7 @@ def bucket_decode_skip_dummy_metal(
 # =============================================================================
 
 def _get_gu_swiglu_remap_kernel(bits: int, gs: int) -> Any:
-    """Fused `[gate; up] + SwiGLU` reading `remap[raw_idx[r]]` directly (eliminates 240 remap gathers/step!)."""
+    """Fused `[gate; up] + SwiGLU` reading `remap[raw_idx[r]]` directly with 1-cycle dummy skip & 128-bit loads."""
     key = (int(bits), int(gs))
     if key in _GU_REMAP_KERNELS:
         return _GU_REMAP_KERNELS[key]
@@ -353,26 +358,29 @@ def _get_gu_swiglu_remap_kernel(bits: int, gs: int) -> Any:
     u_dot = _dequant_dot_snippet(bits, gs, "u_w_bytes + g_idx * " + str(bytes_per_grp), "su", "bu", "x_g", "u_acc")
 
     source = f"""
-        uint lane = thread_index_in_simdgroup;
-        uint ch = thread_position_in_grid.x / 32u;
         uint r = threadgroup_position_in_grid.y;
         uint w_pad = shape_info[0];
         uint e_live = shape_info[1];
-        uint D = shape_info[2];
-        uint top_k = shape_info[3];
-        uint n_groups = D / {gs}u;
-        uint k_pack_bytes = (D * {bits}u) / 8u;
-
+        uint ci = remap[raw_idx[r]];
+        if (ci >= e_live) {{
+            return;
+        }}
+        uint lane = thread_index_in_simdgroup;
+        uint ch = thread_position_in_grid.x / 32u;
         if (ch >= w_pad) {{
             return;
         }}
-        uint ci = remap[raw_idx[r]];
-        if (ci >= e_live || active[ci * w_pad + ch] == 0) {{
+        if (active[ci * w_pad + ch] == 0) {{
             if (lane == 0u) {{
                 h_out[r * w_pad + ch] = 0.0f;
             }}
             return;
         }}
+
+        uint D = shape_info[2];
+        uint top_k = shape_info[3];
+        uint n_groups = D / {gs}u;
+        uint k_pack_bytes = (D * {bits}u) / 8u;
 
         uint tok = r / top_k;
         const device float* x_row = x_f32 + tok * D;
@@ -407,7 +415,7 @@ def _get_gu_swiglu_remap_kernel(bits: int, gs: int) -> Any:
         }}
     """
     ker = mx.fast.metal_kernel(
-        name=f"hyper_gu_swiglu_rm_b{bits}_g{gs}",
+        name=f"hyper_gu_swiglu_rm_v2_b{bits}_g{gs}",
         input_names=["x_f32", "raw_idx", "remap", "active", "gu_w", "gu_s", "gu_b", "shape_info"],
         output_names=["h_out"],
         source=source,
@@ -544,7 +552,17 @@ def buckets_forward_weighted_metal(
             bk["_act_groups"] = (act_cnt + (int(dn_gs) - 1)) // int(dn_gs)
             mx.eval(bk["_act_u8"], bk["_act_groups"])
 
-        gu_shape = mx.array([w_pad, e_live, D, int(top_k)], dtype=mx.uint32)
+        # Pre-cache static shape_info tensors on bucket dict (eliminates 240 mx.array allocs/token!)
+        sh_key = (D, int(top_k), 1 if bi > 0 else 0)
+        cached_sh = bk.get("_sh_cache")
+        if cached_sh is None or cached_sh[0] != sh_key:
+            gu_shape = mx.array([w_pad, e_live, D, int(top_k)], dtype=mx.uint32)
+            dn_shape = mx.array([w_pad, e_live, D, int(top_k), 1 if bi > 0 else 0], dtype=mx.uint32)
+            mx.eval(gu_shape, dn_shape)
+            bk["_sh_cache"] = (sh_key, gu_shape, dn_shape)
+        else:
+            _, gu_shape, dn_shape = cached_sh
+
         grid_x_gu = ((w_pad * 32 + tgs_gu - 1) // tgs_gu) * tgs_gu
         (h_out,) = gu_ker(
             inputs=[x_f32, idx_u32, bk["remap"], bk["_act_u8"], bk["gu.weight"], bk["gu.scales"], bk["gu.biases"], gu_shape],
@@ -555,8 +573,6 @@ def buckets_forward_weighted_metal(
             output_dtypes=[mx.float32],
         )
 
-        has_prev = 1 if bi > 0 else 0
-        dn_shape = mx.array([w_pad, e_live, D, int(top_k), has_prev], dtype=mx.uint32)
         (y_acc,) = dn_ker(
             inputs=[h_out, idx_u32, bk["remap"], sc_f32, bk["_act_groups"], bk["dn.weight"], bk["dn.scales"], bk["dn.biases"], y_acc, dn_shape],
             template=[("T_SB", bk["dn.scales"].dtype)],

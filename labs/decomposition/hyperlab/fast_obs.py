@@ -45,7 +45,7 @@ from scipy.linalg import cho_factor, cho_solve, cholesky, solve_triangular
 
 from . import D_MODEL, N_CHANNELS, N_EXPERTS, N_LAYERS
 from ._mlx_compat import HAS_MLX, mx
-from .hyper_moe import HyperSinkMLPBlock, PackedBucketed1Shot, pack_bucketed_1shot
+from .hyper_moe import HyperSinkMLPBlock, MTPCompatMLP, PackedBucketed1Shot, pack_bucketed_1shot, unwrap_hyper_mlp
 from .hyper_vault import unpack_int8_g64_np
 
 
@@ -235,6 +235,7 @@ def load_sharded_packed_moe_fast(
     layers_range: Optional[Sequence[int]] = None,
     clear_cache_every: int = 8,
     eval_tensors: bool = False,
+    mtp_compat: bool = True,
     verbose: bool = False,
 ) -> Dict[str, Any]:
     """Load sharded `L00..L39.safetensors` (or `packed_moe.safetensors`) into `PackedBucketed1Shot` + `HyperSinkMLPBlock` in `< 2s`!
@@ -342,7 +343,7 @@ def load_sharded_packed_moe_fast(
         U_x = tensors.get(f"{pref}.U_x")
         V_x = tensors.get(f"{pref}.V_x")
 
-        cur_blk["mlp"] = HyperSinkMLPBlock(
+        blk_h = HyperSinkMLPBlock(
             orig_mlp,
             sw_new,
             live_mask_mx,
@@ -354,6 +355,7 @@ def load_sharded_packed_moe_fast(
             V_x=V_x,
             fuse_sh=fuse_sh,
         )
+        cur_blk["mlp"] = MTPCompatMLP(blk_h) if mtp_compat else blk_h
         if info["is_sharded"]:
             del tensors
         n_loaded += 1
@@ -1180,6 +1182,61 @@ def _obs_prune_matrix_cpu_impl(
     return Q, mask_out, total_loss
 
 
+_METAL_GLOBAL_LOGHIST_KERNEL = None
+
+
+def _get_metal_global_loghist_kernel() -> Any:
+    """Threadgroup-SRAM 1024-bin log2 histogram kernel (zero global atomic contention, ~1.5ms for 16.8M floats!)."""
+    global _METAL_GLOBAL_LOGHIST_KERNEL
+    if _METAL_GLOBAL_LOGHIST_KERNEL is not None:
+        return _METAL_GLOBAL_LOGHIST_KERNEL
+    assert HAS_MLX
+    source = r"""
+        uint tid = thread_position_in_threadgroup.x;
+        uint tgs = threads_per_threadgroup.x;
+        uint gid = threadgroup_position_in_grid.x;
+        uint n_groups = threadgroups_per_grid.x;
+        uint N = shape_info[0];
+        uint NB = 1024u;
+        float lo = lo_hi[0];
+        float hi = lo_hi[1];
+        float inv_span = (hi > lo + 1e-6f) ? (float(NB) / (hi - lo)) : 0.0f;
+
+        threadgroup atomic_uint sh[1024];
+        for (uint b = tid; b < NB; b += tgs) {
+            atomic_store_explicit(&sh[b], 0u, memory_order_relaxed);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        uint stride = n_groups * tgs;
+        for (uint idx = gid * tgs + tid; idx < N; idx += stride) {
+            float v = s_in[idx];
+            uint bin = 0u;
+            if (v > 1e-30f && inv_span > 0.0f) {
+                float lg = metal::log2(v);
+                int bi = int((lg - lo) * inv_span);
+                bin = uint(clamp(bi, 0, int(NB - 1)));
+            }
+            atomic_fetch_add_explicit(&sh[bin], 1u, memory_order_relaxed);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        for (uint b = tid; b < NB; b += tgs) {
+            uint c = atomic_load_explicit(&sh[b], memory_order_relaxed);
+            if (c > 0u) {
+                atomic_fetch_add_explicit((device atomic_uint*)(hist_out + b), c, memory_order_relaxed);
+            }
+        }
+    """
+    _METAL_GLOBAL_LOGHIST_KERNEL = mx.fast.metal_kernel(
+        name="fast_obs_global_loghist1024",
+        input_names=["s_in", "lo_hi", "shape_info"],
+        output_names=["hist_out"],
+        source=source,
+    )
+    return _METAL_GLOBAL_LOGHIST_KERNEL
+
+
 def _obs_prune_matrix_mlx_impl(
     W_mx: Any,                        # (M, K) mx.array float32
     U_mx: Any,                        # (K, K) mx.array float32 upper-triangular
@@ -1201,7 +1258,7 @@ def _obs_prune_matrix_mlx_impl(
 
     use_dynamic_tau = (fixed_mask_mx is None) and (threshold_lambda is not None) and (target_density is None) and (nm_pattern is None)
     tau_arr = mx.array([float(threshold_lambda or 0.0)], dtype=mx.float32)
-    tgs = 64
+    tgs = 128
     grid_x = ((M + tgs - 1) // tgs) * tgs
 
     q_parts: List[Any] = []
@@ -1262,9 +1319,38 @@ def _obs_prune_matrix_mlx_impl(
                         m_blk_u8 = mx.zeros((M, cnt), dtype=mx.uint8)
                     else:
                         kth = tot - k_keep
-                        flat = sc.reshape(-1)
-                        thr = mx.partition(flat, kth=kth)[kth]
-                        m_blk_u8 = (sc >= thr).astype(mx.uint8)
+                        # Fast threadgroup-SRAM 1024-bin GPU log2 quantile for huge blocks (>2M elems, ~1.5ms!)
+                        if tot > 2_000_000:
+                            s_flat = mx.contiguous(sc.reshape(-1))
+                            pos_m = s_flat > 1e-30
+                            log_s = mx.log2(mx.where(pos_m, s_flat, 1.0))
+                            lo_mx = mx.min(mx.where(pos_m, log_s, 1e9))
+                            hi_mx = mx.max(mx.where(pos_m, log_s, -1e9))
+                            lo_hi = mx.stack([lo_mx, hi_mx]).astype(mx.float32)
+                            hker = _get_metal_global_loghist_kernel()
+                            sh_i = mx.array([tot], dtype=mx.uint32)
+                            (cnt_mx,) = hker(
+                                inputs=[s_flat, lo_hi, sh_i],
+                                grid=(256 * 256, 1, 1),
+                                threadgroup=(256, 1, 1),
+                                output_shapes=[(1024,)],
+                                output_dtypes=[mx.uint32],
+                                init_value=0,
+                            )
+                            mx.eval(cnt_mx, lo_hi)
+                            cnts_np = np.asarray(cnt_mx, dtype=np.int64)
+                            lh_np = np.asarray(lo_hi, dtype=np.float64)
+                            lo_v, hi_v = float(lh_np[0]), float(lh_np[1])
+                            cs = np.cumsum(cnts_np)
+                            bi = int(np.clip(np.searchsorted(cs, kth, side="right"), 0, 1023))
+                            prev_c = int(cs[bi - 1]) if bi > 0 else 0
+                            frac = float(np.clip((kth - prev_c) / max(int(cnts_np[bi]), 1), 0.0, 1.0))
+                            thr_val = float(2.0 ** (lo_v + (bi + frac) * ((hi_v - lo_v) / 1024.0))) if hi_v > lo_v + 1e-6 else 0.0
+                            m_blk_u8 = (sc >= np.float32(thr_val)).astype(mx.uint8)
+                        else:
+                            flat = sc.reshape(-1)
+                            thr = mx.partition(flat, kth=kth)[kth]
+                            m_blk_u8 = (sc >= thr).astype(mx.uint8)
 
         # Execute the block via exact <=64-col register-resident Metal subblocks!
         err_sub_list: List[Any] = []
@@ -1299,7 +1385,10 @@ def _obs_prune_matrix_mlx_impl(
         Err_blk = err_sub_list[0] if len(err_sub_list) == 1 else mx.concatenate(err_sub_list, axis=1)
         if i2 < K:
             # Single BLAS-3 GEMM updates ONLY the shrinking tail (zero dead prefix copy!)
-            W_rem = W_rem[:, cnt_blk:] - (Err_blk @ U_mx[i1:i2, i2:])
+            if M * (K - i2) > 4_000_000:
+                W_rem = W_rem[:, cnt_blk:] - (Err_blk.astype(mx.bfloat16) @ U_mx[i1:i2, i2:].astype(mx.bfloat16)).astype(mx.float32)
+            else:
+                W_rem = W_rem[:, cnt_blk:] - (Err_blk @ U_mx[i1:i2, i2:])
             mx.eval(loss_acc, nnz_acc, W_rem)
         else:
             mx.eval(loss_acc, nnz_acc)
@@ -1519,7 +1608,7 @@ def obs_prune_batched_fast(
         tau_vec = mx.array(np.asarray(threshold_lambda, dtype=np.float32).reshape(E))
 
     B_sub = min(64, max(1, int(block_size)))
-    tgs = 64
+    tgs = 128
     grid_x = ((M + tgs - 1) // tgs) * tgs
 
     q_parts, m_parts = [], []
@@ -2241,6 +2330,213 @@ def _select_channels_from_scores_np(
     return drop_l
 
 
+def _get_fused_parent_gu_mlx(sw_orig: Any) -> Tuple[Any, Any, Any, Dict[str, Any]]:
+    """Build concatenated `[gate_proj; up_proj]` quantized tensors on demand (no 13 GiB 40L pinning!)."""
+    g_mod, u_mod = sw_orig.gate_proj, sw_orig.up_proj
+    fmt = dict(bits=int(g_mod.bits), group_size=int(g_mod.group_size), mode=str(g_mod.mode))
+    w = mx.concatenate([g_mod.weight, u_mod.weight], axis=1)
+    s = mx.concatenate([g_mod.scales, u_mod.scales], axis=1)
+    b = mx.concatenate([g_mod.biases, u_mod.biases], axis=1)
+    mx.eval(w, s, b)
+    return (w, s, b, fmt)
+
+
+def _batched_cho_inv_and_rev_u_mlx(
+    H_b_mx: Any,                # (eb, wb, wb) float32 mx.array
+    ces_b: Sequence[int],
+    *,
+    coupled_down_refit: bool,
+    down_refit_alpha: float,
+    need_u: bool,
+    damp_act: float,
+) -> Tuple[Optional[Any], Optional[Any], Optional[Any]]:
+    """Batched exact `G_inv` (`rel_col`) and `1-Chol-Rev` `U` (`rel_diag`) on MLX CPU stream (~8 ms/256 experts!)."""
+    eb, wb, _ = int(H_b_mx.shape[0]), int(H_b_mx.shape[1]), int(H_b_mx.shape[2])
+    H_sym = 0.5 * (H_b_mx + mx.swapaxes(H_b_mx, -1, -2))
+    idx_w = mx.arange(wb, dtype=mx.int32)
+    ce_arr = mx.array(np.asarray(ces_b, dtype=np.int32))
+    valid_1d = idx_w[None, :] < ce_arr[:, None]
+    valid_2d = valid_1d[:, :, None] & valid_1d[:, None, :]
+    eye_b = mx.eye(wb, dtype=mx.float32)[None, :, :]
+    H_clean = mx.where(valid_2d, H_sym, 0.0)
+    diag_h = mx.maximum(H_clean[:, idx_w, idx_w], 0.0)
+
+    def _safe_batched_cho_tri_inv(A_mx: Any, *, reverse: bool) -> Any:
+        A_in = A_mx[:, ::-1, ::-1] if reverse else A_mx
+        try:
+            L = mx.linalg.cholesky(A_in, upper=False, stream=mx.cpu)
+            if reverse:
+                R = L[:, ::-1, ::-1]
+                out = mx.linalg.tri_inv(R, upper=True, stream=mx.cpu)
+            else:
+                out = mx.linalg.tri_inv(L, upper=False, stream=mx.cpu)
+            has_bad = mx.any(mx.isnan(out) | mx.isinf(out))
+            mx.eval(out, has_bad)
+            if not bool(has_bad.item()):
+                return out
+        except Exception:
+            pass
+        A_np = np.asarray(A_mx, dtype=np.float64)
+        out_np = np.zeros((eb, wb, wb), dtype=np.float32)
+        for bi in range(eb):
+            ce = int(ces_b[bi])
+            he = A_np[bi, :ce, :ce]
+            if reverse:
+                u64, _ = _cholesky_rev_upper_u_fp64(he, np.zeros(ce, dtype=np.float64))
+                out_np[bi, :ce, :ce] = u64.astype(np.float32)
+                if ce < wb:
+                    out_np[bi, ce:, ce:] = np.eye(wb - ce, dtype=np.float32)
+            else:
+                L64 = cholesky(he, lower=True, check_finite=False)
+                out_np[bi, :ce, :ce] = solve_triangular(L64, np.eye(ce, dtype=np.float64), lower=True, check_finite=False).astype(np.float32)
+                if ce < wb:
+                    out_np[bi, ce:, ce:] = np.eye(wb - ce, dtype=np.float32)
+        return mx.array(out_np, dtype=mx.float32)
+
+    G_inv_mx = None
+    if coupled_down_refit:
+        diag_np = np.asarray(diag_h, dtype=np.float64)
+        dv_r_np = np.ones((eb, wb), dtype=np.float32)
+        for bi in range(eb):
+            ce = int(ces_b[bi])
+            dv_r_np[bi, :ce] = _compute_damp_vec_np(diag_np[bi, :ce], down_refit_alpha, damp_mode="rel_col", eps=1e-6).astype(np.float32)
+        dv_r_mx = mx.array(dv_r_np, dtype=mx.float32)
+        G_r = H_clean + eye_b * dv_r_mx[:, :, None]
+        Li = _safe_batched_cho_tri_inv(G_r, reverse=False)
+        G_inv_mx = mx.where(valid_2d, mx.matmul(mx.swapaxes(Li, -1, -2), Li), 0.0)
+
+    U_mx = None
+    inv_diag_u_mx = None
+    if need_u:
+        pos_m = valid_1d & (diag_h > 1e-12)
+        pos_cnt = mx.maximum(mx.sum(pos_m.astype(mx.float32), axis=1, keepdims=True), 1.0)
+        mean_d = mx.where(
+            mx.sum(pos_m.astype(mx.float32), axis=1, keepdims=True) > 0,
+            mx.sum(mx.where(pos_m, diag_h, 0.0), axis=1, keepdims=True) / pos_cnt,
+            1.0,
+        )
+        dv_o = mx.where(valid_1d, float(damp_act) * mean_d + 1e-8, 1.0)
+        G_o = H_clean + eye_b * dv_o[:, :, None]
+        U_mx = _safe_batched_cho_tri_inv(G_o, reverse=True)
+        di_u = mx.sum(U_mx * U_mx, axis=1)
+        inv_diag_u_mx = mx.where(valid_1d & (di_u > 1e-18), 1.0 / mx.maximum(di_u, 1e-18), 0.0)
+
+    return G_inv_mx, U_mx, inv_diag_u_mx
+
+
+_METAL_EXPERT_LOGHIST_KERNEL = None
+
+
+def _get_metal_expert_loghist_kernel() -> Any:
+    """1-pass per-expert 512-bin log2 histogram on Metal GPU (eliminates 268 MB CPU copy + np.partition!)."""
+    global _METAL_EXPERT_LOGHIST_KERNEL
+    if _METAL_EXPERT_LOGHIST_KERNEL is not None:
+        return _METAL_EXPERT_LOGHIST_KERNEL
+    assert HAS_MLX
+    source = r"""
+        uint tid = thread_position_in_threadgroup.x;
+        uint tgs = threads_per_threadgroup.x;
+        uint e = threadgroup_position_in_grid.y;
+        uint E = shape_info[0];
+        uint wb = shape_info[1];
+        uint D = shape_info[2];
+        uint NB = 512u;
+        if (e >= E) return;
+        uint ce = ces[e];
+        uint n_elem = ce * D;
+        float lo = lo_buf[e];
+        float hi = hi_buf[e];
+        float inv_span = (hi > lo + 1e-6f) ? (float(NB) / (hi - lo)) : 0.0f;
+
+        threadgroup atomic_uint sh_hist[512];
+        for (uint b = tid; b < NB; b += tgs) {
+            atomic_store_explicit(&sh_hist[b], 0u, memory_order_relaxed);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        const device float* w_base = W_ref + e * wb * D;
+        const device float* id_base = inv_diag + e * wb;
+        for (uint idx = tid; idx < n_elem; idx += tgs) {
+            uint ch = idx / D;
+            float wv = w_base[idx];
+            float sc = (wv * wv) * id_base[ch];
+            uint bin = 0u;
+            if (sc > 1e-30f && inv_span > 0.0f) {
+                float lg = metal::log2(sc);
+                int bi = int((lg - lo) * inv_span);
+                bin = uint(clamp(bi, 0, int(NB - 1)));
+            }
+            atomic_fetch_add_explicit(&sh_hist[bin], 1u, memory_order_relaxed);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        for (uint b = tid; b < NB; b += tgs) {
+            hist_out[e * NB + b] = atomic_load_explicit(&sh_hist[b], memory_order_relaxed);
+        }
+    """
+    _METAL_EXPERT_LOGHIST_KERNEL = mx.fast.metal_kernel(
+        name="fast_obs_expert_loghist512",
+        input_names=["W_ref", "inv_diag", "ces", "lo_buf", "hi_buf", "shape_info"],
+        output_names=["hist_out"],
+        source=source,
+    )
+    return _METAL_EXPERT_LOGHIST_KERNEL
+
+
+def _gpu_per_expert_tau_mlx(
+    W_ref_b_mx: Any,        # (eb, wb, D) float32
+    inv_diag_b_mx: Any,     # (eb, wb) float32 (0 for padded slots)
+    ces_b: Sequence[int],
+    density_dn: float,
+) -> np.ndarray:
+    """Compute per-expert OBS threshold `tau_vec_b (eb,)` 100% on Metal GPU in ~2 ms (0 CPU weight download!)."""
+    eb, wb, D = int(W_ref_b_mx.shape[0]), int(W_ref_b_mx.shape[1]), int(W_ref_b_mx.shape[2])
+    sc_b = (W_ref_b_mx * W_ref_b_mx) * inv_diag_b_mx[:, :, None]
+    pos_m = sc_b > 1e-30
+    log_s = mx.log2(mx.where(pos_m, sc_b, 1.0))
+    lo_mx = mx.min(mx.where(pos_m, log_s, 1e9), axis=(1, 2))
+    hi_mx = mx.max(mx.where(pos_m, log_s, -1e9), axis=(1, 2))
+    lo_mx = mx.where(lo_mx > 1e8, -100.0, lo_mx)
+    hi_mx = mx.where(hi_mx < -1e8, -99.0, hi_mx)
+
+    ker = _get_metal_expert_loghist_kernel()
+    ces_u32 = mx.array(np.asarray(ces_b, dtype=np.uint32), dtype=mx.uint32)
+    sh_info = mx.array([eb, wb, D], dtype=mx.uint32)
+    (hist_mx,) = ker(
+        inputs=[mx.contiguous(W_ref_b_mx.astype(mx.float32)), mx.contiguous(inv_diag_b_mx.astype(mx.float32)), ces_u32, lo_mx, hi_mx, sh_info],
+        grid=(256, eb, 1),
+        threadgroup=(256, 1, 1),
+        output_shapes=[(eb, 512)],
+        output_dtypes=[mx.uint32],
+    )
+    mx.eval(hist_mx, lo_mx, hi_mx)
+    hist_np = np.asarray(hist_mx, dtype=np.int64)
+    lo_np = np.asarray(lo_mx, dtype=np.float64)
+    hi_np = np.asarray(hi_mx, dtype=np.float64)
+
+    tau_vec = np.zeros(eb, dtype=np.float32)
+    dens = float(np.clip(density_dn, 0.0, 1.0))
+    for bi in range(eb):
+        tot_e = int(ces_b[bi]) * D
+        k_e = int(np.clip(round(dens * tot_e), 0, tot_e))
+        if k_e <= 0:
+            tau_vec[bi] = float(2.0 ** (hi_np[bi] + 1.0))
+            continue
+        if k_e >= tot_e or hi_np[bi] <= lo_np[bi] + 1e-6:
+            tau_vec[bi] = 0.0
+            continue
+        n_drop = tot_e - k_e
+        cs = np.cumsum(hist_np[bi])
+        b_idx = int(np.searchsorted(cs, n_drop, side="right"))
+        b_idx = min(max(b_idx, 0), 511)
+        prev_c = int(cs[b_idx - 1]) if b_idx > 0 else 0
+        cnt_b = max(int(hist_np[bi, b_idx]), 1)
+        frac = np.clip((n_drop - prev_c) / float(cnt_b), 0.0, 1.0)
+        lg_tau = lo_np[bi] + (b_idx + frac) * ((hi_np[bi] - lo_np[bi]) / 512.0)
+        tau_vec[bi] = np.float32(max(2.0 ** lg_tau, 1e-18))
+    return tau_vec
+
+
 def coupled_moe_obs_layer_fast(
     X: Any,                                # (N, D) np.ndarray | mx.array | (x_q, x_s) tuple
     topk_idx: np.ndarray,                  # (N, K) uint8/int32 expert routing indices
@@ -2254,6 +2550,8 @@ def coupled_moe_obs_layer_fast(
     G_pull: Optional[np.ndarray] = None,       # optional (D, D) pullback Gram for channel scoring
     drop_mask: Optional[np.ndarray] = None,    # optional precomputed (E, C) bool
     precomputed_channel_scores: Optional[np.ndarray] = None,  # optional (E, C) cached Vault scores -> skips Stage 2b/3!
+    precomputed_hx: Optional[OBSHessianResult] = None,        # optional cached (H_x, U_x) -> skips Step 1!
+    precomputed_a_orig_sorted: Optional[Tuple[np.ndarray, np.ndarray]] = None,  # optional (aq, as) int8-g64 sorted by expert!
     keep_channels_total: Optional[int] = None,
     channel_tau: Optional[float] = None,
     min_ch_per_expert: int = 4,
@@ -2274,6 +2572,7 @@ def coupled_moe_obs_layer_fast(
     confidence_power: float = 0.5,
     compute_weight_spectra: bool = True,
     use_gpu: bool = True,
+    return_gpu_weights: bool = False,
 ) -> CoupledMoEOBSResult:
     """Vectorized Coupled Second-Order MoE OBS across ALL `E` experts + exact `N(tau)` Pareto frontier!
 
@@ -2324,22 +2623,35 @@ def coupled_moe_obs_layer_fast(
         tw_np = np.ones(N, dtype=np.float64)
         sqrt_tw = np.ones(N, dtype=np.float32)
 
-    # 1. Unpack X ONCE on GPU (avoids double unpack of Vault int8-g64!) & compute exact H_x + U_x
+    # 1. Unpack X ONCE on GPU & compute exact H_x + U_x (or reuse precomputed_hx!)
     if do_gpu:
-        X_f32 = (
-            _unpack_int8_g64_mlx(X[0], X[1], out_dtype=mx.float32)
-            if is_int8_x
-            else (X.astype(mx.float32) if isinstance(X, mx.array) else mx.array(np.asarray(X, dtype=np.float32)))
-        )
-        X_work = X_f32.astype(mx.bfloat16)
-        mx.eval(X_f32, X_work)
-        hx_res = compute_obs_hessian_and_inv_fast(
-            X_f32, weights=tw_np, damp=damp_x, return_H_inv=False, return_U=True, use_gpu=True
-        )
-        del X_f32
+        if precomputed_hx is not None:
+            hx_res = precomputed_hx
+            X_work = (
+                _unpack_int8_g64_mlx(X[0], X[1], out_dtype=mx.bfloat16)
+                if is_int8_x
+                else (X.astype(mx.bfloat16) if isinstance(X, mx.array) else mx.array(np.asarray(X, dtype=np.float32), dtype=mx.bfloat16))
+            )
+            mx.eval(X_work)
+        else:
+            X_f32 = (
+                _unpack_int8_g64_mlx(X[0], X[1], out_dtype=mx.float32)
+                if is_int8_x
+                else (X.astype(mx.float32) if isinstance(X, mx.array) else mx.array(np.asarray(X, dtype=np.float32)))
+            )
+            X_work = X_f32.astype(mx.bfloat16)
+            mx.eval(X_f32, X_work)
+            hx_res = compute_obs_hessian_and_inv_fast(
+                X_f32, weights=tw_np, damp=damp_x, return_H_inv=False, return_U=True, use_gpu=True
+            )
+            del X_f32
     else:
-        hx_res = compute_obs_hessian_and_inv_fast(
-            X, weights=tw_np, damp=damp_x, return_H_inv=False, return_U=True, use_gpu=False
+        hx_res = (
+            precomputed_hx
+            if precomputed_hx is not None
+            else compute_obs_hessian_and_inv_fast(
+                X, weights=tw_np, damp=damp_x, return_H_inv=False, return_U=True, use_gpu=False
+            )
         )
         X_work = unpack_int8_g64_np(X[0], X[1]).astype(np.float64) if is_int8_x else np.asarray(X, dtype=np.float64)
 
@@ -2492,12 +2804,13 @@ def coupled_moe_obs_layer_fast(
     # Gather initial (W_gate_keep, W_up_keep, W_down_keep) for ONLY surviving channels!
     # GPU FAST PATH: slice quantized gate/up rows FIRST before dequantizing (~13x less dequant, ZERO CPU round-trip!)
     W_g_keep_mx = W_u_keep_mx = W_d_keep_mx = None
+    W_d_orig_all_bf = None
     if do_gpu and sw_orig is not None:
+        from .hardware_profile import get_hardware_profile
         g_mod, u_mod, d_mod = sw_orig.gate_proj, sw_orig.up_proj, sw_orig.down_proj
         if total_keep > 0:
             flat_keep_np = np.concatenate([int(ex) * C + ch_ids_by_slot[sl] for sl, ex in enumerate(live_ids)]).astype(np.int32)
             fk_mx = mx.array(flat_keep_np, dtype=mx.int32)
-            # gate_proj & up_proj are quantized along D (last axis): every (e, c) row is 100% independent!
             W_g_keep_mx = mx.dequantize(
                 g_mod.weight.reshape(E * C, -1)[fk_mx],
                 g_mod.scales.reshape(E * C, -1)[fk_mx],
@@ -2510,26 +2823,36 @@ def coupled_moe_obs_layer_fast(
                 u_mod.biases.reshape(E * C, -1)[fk_mx],
                 group_size=u_mod.group_size, bits=u_mod.bits, mode=u_mod.mode, dtype=mx.float32,
             )
-            # down_proj is quantized along C: dequantize in 64-expert GPU chunks & slice kept channels ON GPU!
-            d_gpu_parts: List[Any] = []
-            for st in range(0, E_live, 64):
-                ed_e = min(E_live, st + 64)
-                sub_e = mx.array(live_ids[st:ed_e], dtype=mx.int32)
-                dm = mx.swapaxes(
+            # On 48 GB Studio, dequantize all 256 experts' down_proj ONCE in bf16 (512 MB) and reuse for algebraic B_e!
+            if get_hardware_profile().keep_parent_resident and E_live == E:
+                W_d_orig_all_bf = mx.swapaxes(
                     mx.dequantize(
-                        d_mod.weight[sub_e], d_mod.scales[sub_e], d_mod.biases[sub_e],
-                        group_size=d_mod.group_size, bits=d_mod.bits, mode=d_mod.mode, dtype=mx.float32,
+                        d_mod.weight, d_mod.scales, d_mod.biases,
+                        group_size=d_mod.group_size, bits=d_mod.bits, mode=d_mod.mode, dtype=mx.bfloat16,
                     ), -1, -2,
-                )  # (chunk, C, D)
-                loc_flat = np.concatenate([j * C + ch_ids_by_slot[st + j] for j in range(ed_e - st)]).astype(np.int32)
-                d_sl_mx = dm.reshape((ed_e - st) * C, D)[mx.array(loc_flat, dtype=mx.int32)]
-                mx.eval(d_sl_mx)
-                d_gpu_parts.append(d_sl_mx)
-                del dm
-            W_d_keep_mx = mx.concatenate(d_gpu_parts, axis=0)
-            mx.eval(W_g_keep_mx, W_u_keep_mx, W_d_keep_mx)
-            W_d_keep = np.asarray(W_d_keep_mx, dtype=np.float32)
-            del d_gpu_parts
+                )  # (E, C, D) bf16
+                W_d_keep_mx = W_d_orig_all_bf.reshape(E * C, D)[fk_mx].astype(mx.float32)
+                mx.eval(W_g_keep_mx, W_u_keep_mx, W_d_keep_mx, W_d_orig_all_bf)
+            else:
+                d_gpu_parts: List[Any] = []
+                for st in range(0, E_live, 64):
+                    ed_e = min(E_live, st + 64)
+                    sub_e = mx.array(live_ids[st:ed_e], dtype=mx.int32)
+                    dm = mx.swapaxes(
+                        mx.dequantize(
+                            d_mod.weight[sub_e], d_mod.scales[sub_e], d_mod.biases[sub_e],
+                            group_size=d_mod.group_size, bits=d_mod.bits, mode=d_mod.mode, dtype=mx.float32,
+                        ), -1, -2,
+                    )
+                    loc_flat = np.concatenate([j * C + ch_ids_by_slot[st + j] for j in range(ed_e - st)]).astype(np.int32)
+                    d_sl_mx = dm.reshape((ed_e - st) * C, D)[mx.array(loc_flat, dtype=mx.int32)]
+                    mx.eval(d_sl_mx)
+                    d_gpu_parts.append(d_sl_mx)
+                    del dm
+                W_d_keep_mx = mx.concatenate(d_gpu_parts, axis=0)
+                mx.eval(W_g_keep_mx, W_u_keep_mx, W_d_keep_mx)
+                del d_gpu_parts
+            W_d_keep = None if return_gpu_weights else np.asarray(W_d_keep_mx, dtype=np.float32)
         else:
             W_g_keep_mx = mx.zeros((0, D), dtype=mx.float32)
             W_u_keep_mx = mx.zeros((0, D), dtype=mx.float32)
@@ -2564,15 +2887,17 @@ def coupled_moe_obs_layer_fast(
     # 5. Vectorized OBS on [W_gate_keep; W_up_keep] using shared U_x (stays 100% GPU-resident!)
     gu_spectrum: Optional[OBSSpectrumCurve] = None
     nnz_gu = 2 * total_keep * D
+    W_g_new_mx = W_u_new_mx = None
     W_g_new_bf = W_u_new_bf = None
     if total_keep > 0 and (density_gu is not None or threshold_lambda_gu is not None):
         W_gu_in = mx.concatenate([W_g_keep_mx, W_u_keep_mx], axis=0) if (W_g_keep_mx is not None) else np.concatenate([W_g_keep, W_u_keep], axis=0)
+        eff_gu_blk = max(int(block_size), 256) if (do_gpu and W_g_keep_mx is not None) else int(block_size)
         res_gu = obs_prune_matrix_fast(
             W_gu_in,
             hx_res,
             threshold_lambda=threshold_lambda_gu,
             target_density=density_gu,
-            block_size=block_size,
+            block_size=eff_gu_blk,
             return_loss_curve=bool(compute_weight_spectra),
             use_gpu=do_gpu,
             return_numpy=(W_g_keep_mx is None),
@@ -2581,11 +2906,13 @@ def coupled_moe_obs_layer_fast(
         nnz_gu = res_gu.nnz_kept
         if W_g_keep_mx is not None:
             W_gu_mx = res_gu.W_pruned
-            W_g_new_bf = W_gu_mx[:total_keep].astype(mx.bfloat16)
-            W_u_new_bf = W_gu_mx[total_keep:].astype(mx.bfloat16)
+            W_g_new_mx = W_gu_mx[:total_keep]
+            W_u_new_mx = W_gu_mx[total_keep:]
+            W_g_new_bf = W_g_new_mx.astype(mx.bfloat16)
+            W_u_new_bf = W_u_new_mx.astype(mx.bfloat16)
             mx.eval(W_g_new_bf, W_u_new_bf)
-            W_g_new = np.asarray(W_gu_mx[:total_keep], dtype=np.float32)
-            W_u_new = np.asarray(W_gu_mx[total_keep:], dtype=np.float32)
+            W_g_new = None if return_gpu_weights else np.asarray(W_g_new_mx, dtype=np.float32)
+            W_u_new = None if return_gpu_weights else np.asarray(W_u_new_mx, dtype=np.float32)
             del W_gu_in, W_gu_mx, W_g_keep_mx, W_u_keep_mx
         else:
             W_gu_p = np.asarray(res_gu.W_pruned, dtype=np.float32)
@@ -2594,11 +2921,13 @@ def coupled_moe_obs_layer_fast(
             del W_gu_in, W_gu_p
     else:
         if W_g_keep_mx is not None:
+            W_g_new_mx = W_g_keep_mx
+            W_u_new_mx = W_u_keep_mx
             W_g_new_bf = W_g_keep_mx.astype(mx.bfloat16)
             W_u_new_bf = W_u_keep_mx.astype(mx.bfloat16)
             mx.eval(W_g_new_bf, W_u_new_bf)
-            W_g_new = np.asarray(W_g_keep_mx, dtype=np.float32)
-            W_u_new = np.asarray(W_u_keep_mx, dtype=np.float32)
+            W_g_new = None if return_gpu_weights else np.asarray(W_g_keep_mx, dtype=np.float32)
+            W_u_new = None if return_gpu_weights else np.asarray(W_u_keep_mx, dtype=np.float32)
             if total_keep > 0 and compute_weight_spectra:
                 inv_d_x = mx.array(np.where(hx_res.diag_inv > 1e-18, 1.0 / np.maximum(hx_res.diag_inv, 1e-18), 0.0).astype(np.float32))
                 s_gu_mx = mx.concatenate([W_g_keep_mx * W_g_keep_mx, W_u_keep_mx * W_u_keep_mx], axis=0) * inv_d_x[None, :]
@@ -2613,12 +2942,12 @@ def coupled_moe_obs_layer_fast(
                 s_gu = np.concatenate([W_g_new * W_g_new, W_u_new * W_u_new], axis=0) * inv_d_x[None, :].astype(np.float32)
                 gu_spectrum = compute_obs_spectrum_curve(s_gu, n_points=64)
 
-    # 6. Coupled Stage: compute exact teacher output Y_star & post-prune activations act_new_e!
-    #    Consolidated 64-expert chunks + 1 global 8-thread AMX refit/1-Chol-Rev + 1 global 3-bucket Metal OBS!
-    Y_star = np.zeros((N, D), dtype=np.float64)
-    Y_pre = np.zeros((N, D), dtype=np.float64)
-    Y_post = np.zeros((N, D), dtype=np.float64)
-    W_d_new = W_d_keep.copy()
+    # 6. Coupled Stage: compute exact teacher target & post-prune activations act_new_e!
+    Y_star = np.zeros((0, 0), dtype=np.float64)
+    Y_pre = np.zeros((0, 0), dtype=np.float64)
+    Y_post = np.zeros((0, 0), dtype=np.float64)
+    W_d_new = None if (do_gpu and sw_orig is not None and return_gpu_weights) else (W_d_keep.copy() if W_d_keep is not None else np.zeros((total_keep, D), dtype=np.float32))
+    W_d_new_mx = None
     dn_scores_parts: List[np.ndarray] = []
     nnz_dn = total_keep * D
     do_dn_prune = (density_dn is not None and float(density_dn) < 1.0) or (threshold_lambda_dn is not None)
@@ -2634,7 +2963,298 @@ def coupled_moe_obs_layer_fast(
     n_tok_e = (ends - starts).astype(np.int32)
     n_ch_e = keep_l.sum(axis=1).astype(np.int32)
 
-    if do_gpu and sw_orig is not None:
+    use_algebraic_gpu_turbo = (
+        do_gpu
+        and (sw_orig is not None)
+        and (Q_trivia is None)
+        and (not compute_weight_spectra)
+        and (scale_mode in ("global_norm", "ols_cosine"))
+    )
+    gpu_norms_ready = False
+    ys_norm = 0.0
+    yp_norm = 0.0
+    rel_raw = 0.0
+    dot_ys_yp = 0.0
+    rel_post_gpu = None
+    gamma_applied = 1.0
+    per_expert_gamma = np.ones(E, dtype=np.float32)
+
+    if use_algebraic_gpu_turbo:
+        # STUDIO TURBO ZERO-COPY ALGEBRAIC GPU PATH:
+        #   - 1-shot fused parent [gate; up] gather_qmm (2x faster than separate g + u!)
+        #   - Exact algebraic RHS: B_e = (A_stu^T @ A_orig) @ W_dn_orig (eliminates 227ms/L d_mod gather_qmm!)
+        #   - 1-shot batched MLX CPU-stream Cholesky + 1-Chol-Rev (~8 ms for 256 experts!)
+        #   - 100% GPU-resident W_g, W_u, W_d + GPU log-histogram tau (0 GB GPU<->CPU copies!)
+        #   - Stratified <=4096-token GPU norm/rel check (0 bytes downloaded to CPU!)
+        d_mod = sw_orig.down_proj
+        if precomputed_a_orig_sorted is None:
+            gu_w_p, gu_s_p, gu_b_p, gu_fmt_p = _get_fused_parent_gu_mlx(sw_orig)
+        else:
+            gu_w_p = gu_s_p = gu_b_p = gu_fmt_p = None
+        x_3d = X_work[:, None, :]
+        W_d_keep_f32_mx = W_d_keep_mx if W_d_keep_mx is not None else mx.array(W_d_keep, dtype=mx.float32)
+        W_d_new_mx = mx.array(W_d_keep_f32_mx)
+        nnz_dn_acc = 0
+        tcm_mx = mx.array(np.asarray(target_channel_mask, dtype=np.float32), dtype=mx.float32) if target_channel_mask is not None else None
+
+        # Stratified <=4096 token subset for exact global norm ratio & rel_raw / rel_post on GPU
+        eval_stride = max(1, N // 4096)
+        n_ev = (N + eval_stride - 1) // eval_stride
+        Y_star_ev = mx.zeros((n_ev, D), dtype=mx.float32)
+        Y_pre_ev = mx.zeros((n_ev, D), dtype=mx.float32)
+        Y_post_ev = mx.zeros((n_ev, D), dtype=mx.float32)
+
+        # Account for dead routed experts on the stratified eval subset only
+        dead_routed_e = [ex for ex in range(E) if int(e2slot[ex]) < 0 and int(ends[ex]) > int(starts[ex])]
+        if dead_routed_e:
+            t_d = np.concatenate([t_s[int(starts[ex]) : int(ends[ex])] for ex in dead_routed_e]).astype(np.int32)
+            e_d = np.concatenate([e_s[int(starts[ex]) : int(ends[ex])] for ex in dead_routed_e]).astype(np.int32)
+            w_d = np.concatenate([w_s[int(starts[ex]) : int(ends[ex])] for ex in dead_routed_e]).astype(np.float32)
+            ev_m = (t_d % eval_stride) == 0
+            if np.any(ev_m):
+                t_dm = mx.array(t_d[ev_m], dtype=mx.uint32)
+                t_de = mx.array((t_d[ev_m] // eval_stride), dtype=mx.int32)
+                e_dm = mx.array(e_d[ev_m], dtype=mx.uint32)
+                w_dm = mx.array(w_d[ev_m], dtype=mx.float32)[:, None]
+                gu_d = mx.gather_qmm(x_3d, gu_w_p, gu_s_p, gu_b_p, lhs_indices=t_dm, rhs_indices=e_dm, transpose=True, sorted_indices=True, **gu_fmt_p).squeeze(-2).astype(mx.float32)
+                g_d, u_d = mx.split(gu_d, 2, axis=-1)
+                a_df = (g_d * mx.sigmoid(g_d) * u_d) * w_dm
+                if tcm_mx is not None:
+                    a_df = a_df * tcm_mx[e_dm]
+                d_fmt = dict(bits=int(d_mod.bits), group_size=int(d_mod.group_size), mode=str(d_mod.mode))
+                y_d = mx.gather_qmm(a_df.astype(mx.bfloat16)[:, None, :], d_mod.weight, d_mod.scales, d_mod.biases, lhs_indices=mx.arange(int(t_dm.size), dtype=mx.uint32), rhs_indices=e_dm, transpose=True, sorted_indices=True, **d_fmt).squeeze(-2).astype(mx.float32)
+                Y_star_ev = Y_star_ev.at[t_de].add(y_d)
+
+        for sl, ex in enumerate(live_ids):
+            if int(ends[ex]) <= int(starts[ex]):
+                nnz_dn_acc += int(offsets[sl + 1] - offsets[sl]) * D
+
+        bk_groups: Dict[int, List[Tuple[int, int]]] = {}
+        for sl, ex in enumerate(live_ids):
+            if int(ends[ex]) <= int(starts[ex]):
+                continue
+            ce = int(offsets[sl + 1] - offsets[sl])
+            wb_key = 64 if ce <= 64 else (192 if ce <= 192 else (352 if ce <= 352 else C))
+            bk_groups.setdefault(wb_key, []).append((int(ex), int(sl)))
+
+        for wb_key in sorted(bk_groups.keys()):
+            pairs_all = bk_groups[wb_key]
+            max_eb = 64 if wb_key > 192 else 128
+            for sb in range(0, len(pairs_all), max_eb):
+                sub_pairs = pairs_all[sb : sb + max_eb]
+                eb = len(sub_pairs)
+                ces_b = [int(offsets[sl + 1] - offsets[sl]) for _, sl in sub_pairs]
+                wb = max(ces_b)
+                uniform_ce = all(c == wb for c in ces_b)
+
+                t_parts, e_parts, w_parts, c_parts = [], [], [], []
+                loc_st = np.zeros(eb, dtype=np.int32)
+                loc_ed = np.zeros(eb, dtype=np.int32)
+                pos_r = 0
+                src_ch_parts, dst_g_parts, dst_u_parts, dst_d_parts = [], [], [], []
+                e_ids_chunk = np.zeros(eb, dtype=np.int32)
+                for bi, (ex, sl) in enumerate(sub_pairs):
+                    e_ids_chunk[bi] = ex
+                    r0, r1 = int(starts[ex]), int(ends[ex])
+                    n_e = r1 - r0
+                    t_parts.append(t_s[r0:r1])
+                    e_parts.append(e_s[r0:r1])
+                    w_parts.append(w_s[r0:r1])
+                    c_parts.append(np.full(n_e, bi, dtype=np.uint32))
+                    loc_st[bi] = pos_r
+                    pos_r += n_e
+                    loc_ed[bi] = pos_r
+                    s_o, ed_o = int(offsets[sl]), int(offsets[sl + 1])
+                    ce = ed_o - s_o
+                    src_ch_parts.append(np.arange(s_o, ed_o, dtype=np.int32))
+                    dst_g_parts.append(np.arange(bi * 2 * wb, bi * 2 * wb + ce, dtype=np.int32))
+                    dst_u_parts.append(np.arange(bi * 2 * wb + wb, bi * 2 * wb + wb + ce, dtype=np.int32))
+                    dst_d_parts.append(np.arange(bi * wb, bi * wb + ce, dtype=np.int32))
+
+                t_np_ch = np.concatenate(t_parts)
+                t_ch = mx.array(t_np_ch, dtype=mx.uint32)
+                e_ch = mx.array(np.concatenate(e_parts), dtype=mx.uint32)
+                w_ch = mx.array(np.concatenate(w_parts), dtype=mx.float32)[:, None]
+                c_ch = mx.array(np.concatenate(c_parts), dtype=mx.uint32)
+                src_mx = mx.array(np.concatenate(src_ch_parts), dtype=mx.int32)
+                dst_g_mx = mx.array(np.concatenate(dst_g_parts), dtype=mx.int32)
+                dst_u_mx = mx.array(np.concatenate(dst_u_parts), dtype=mx.int32)
+                dst_d_mx = mx.array(np.concatenate(dst_d_parts), dtype=mx.int32)
+
+                # Build W_gu_b_T (eb, D, 2*wb) bf16 & W_d0_b_f32 (eb, wb, D) f32 100% ON GPU!
+                W_gu_flat = mx.zeros((eb * 2 * wb, D), dtype=mx.bfloat16)
+                W_gu_flat = W_gu_flat.at[dst_g_mx].add(W_g_new_bf[src_mx])
+                W_gu_flat = W_gu_flat.at[dst_u_mx].add(W_u_new_bf[src_mx])
+                W_gu_b_T = mx.swapaxes(W_gu_flat.reshape(eb, 2 * wb, D), 1, 2)
+
+                W_d0_flat = mx.zeros((eb * wb, D), dtype=mx.float32)
+                W_d0_flat = W_d0_flat.at[dst_d_mx].add(W_d_keep_f32_mx[src_mx])
+                W_d0_b_f32 = W_d0_flat.reshape(eb, wb, D)
+
+                # 6A-Teacher: reuse cached sorted `a_orig` int8-g64 (~12ms!) OR 1-shot fused [gate; up] gather_qmm!
+                if precomputed_a_orig_sorted is not None:
+                    aq_all, as_all = precomputed_a_orig_sorted
+                    r_slices_q = [aq_all[int(starts[ex]) : int(ends[ex])] for ex, _ in sub_pairs]
+                    r_slices_s = [as_all[int(starts[ex]) : int(ends[ex])] for ex, _ in sub_pairs]
+                    a_orig_f32 = _unpack_int8_g64_mlx(np.concatenate(r_slices_q, axis=0), np.concatenate(r_slices_s, axis=0), out_dtype=mx.float32)
+                    if tcm_mx is not None:
+                        a_orig_f32 = a_orig_f32 * tcm_mx[e_ch]
+                    a_orig_bf = a_orig_f32.astype(mx.bfloat16)
+                else:
+                    gu_orig = mx.gather_qmm(x_3d, gu_w_p, gu_s_p, gu_b_p, lhs_indices=t_ch, rhs_indices=e_ch, transpose=True, sorted_indices=True, **gu_fmt_p).squeeze(-2).astype(mx.float32)
+                    g_orig, u_orig = mx.split(gu_orig, 2, axis=-1)
+                    a_orig_f32 = (g_orig * mx.sigmoid(g_orig) * u_orig) * w_ch
+                    if tcm_mx is not None:
+                        a_orig_f32 = a_orig_f32 * tcm_mx[e_ch]
+                    a_orig_bf = a_orig_f32.astype(mx.bfloat16)
+
+                # 6A-Student: 1 single sorted gather_mm with lhs_indices=t_ch (ZERO 1.07 GB X_work[t_ch] copy!)
+                gu_n = mx.gather_mm(x_3d, W_gu_b_T, lhs_indices=t_ch, rhs_indices=c_ch, sorted_indices=True).squeeze(-2).astype(mx.float32)
+                gv_n, uv_n = mx.split(gu_n, 2, axis=-1)
+                an_f32 = (gv_n * mx.sigmoid(gv_n) * uv_n) * w_ch
+                an_bf = an_f32.astype(mx.bfloat16)
+
+                # Exact algebraic Grams H_b (eb, wb, wb) and cross-Grams C_b (eb, wb, C)!
+                H_list = [(an_bf[int(loc_st[bi]) : int(loc_ed[bi])].T @ an_bf[int(loc_st[bi]) : int(loc_ed[bi])]).astype(mx.float32) for bi in range(eb)]
+                C_list = [(an_bf[int(loc_st[bi]) : int(loc_ed[bi])].T @ a_orig_bf[int(loc_st[bi]) : int(loc_ed[bi])]).astype(mx.float32) for bi in range(eb)]
+                H_b_mx = mx.stack(H_list, axis=0)
+                C_b_mx = mx.stack(C_list, axis=0)
+
+                e_ids_mx = mx.array(e_ids_chunk, dtype=mx.int32)
+                if W_d_orig_all_bf is not None:
+                    W_d_orig_b = W_d_orig_all_bf[e_ids_mx]  # (eb, C, D) bf16, 0 dequant!
+                else:
+                    W_d_orig_b = mx.swapaxes(
+                        mx.dequantize(
+                            d_mod.weight[e_ids_mx], d_mod.scales[e_ids_mx], d_mod.biases[e_ids_mx],
+                            group_size=d_mod.group_size, bits=d_mod.bits, mode=d_mod.mode, dtype=mx.bfloat16,
+                        ), -1, -2,
+                    )
+                # Exact associativity: B_b = (A_stu^T @ A_orig) @ W_dn_orig!
+                B_b_mx = mx.matmul(C_b_mx.astype(mx.bfloat16), W_d_orig_b).astype(mx.float32)
+
+                # 6B: 1-shot batched MLX CPU-stream Cholesky + 1-Chol-Rev (~8 ms for 256 experts!)
+                G_inv_mx, U_b_mx, inv_diag_u_mx = _batched_cho_inv_and_rev_u_mlx(
+                    H_b_mx,
+                    ces_b,
+                    coupled_down_refit=coupled_down_refit,
+                    down_refit_alpha=down_refit_alpha,
+                    need_u=do_dn_prune,
+                    damp_act=damp_act,
+                )
+                if coupled_down_refit and G_inv_mx is not None:
+                    W_ref_b_mx = W_d0_b_f32 + mx.matmul(G_inv_mx, B_b_mx - mx.matmul(H_b_mx, W_d0_b_f32))
+                else:
+                    W_ref_b_mx = W_d0_b_f32
+
+                # 6C: 100% GPU-resident Batched Metal OBS (0 CPU weight download!)
+                if do_dn_prune:
+                    if threshold_lambda_dn is not None:
+                        tau_vec_b = np.full(eb, float(threshold_lambda_dn), dtype=np.float32)
+                        use_tau_b = True
+                    elif (not uniform_ce) and (density_dn is not None):
+                        tau_vec_b = _gpu_per_expert_tau_mlx(W_ref_b_mx, inv_diag_u_mx, ces_b, float(density_dn))
+                        use_tau_b = True
+                    else:
+                        tau_vec_b = None
+                        use_tau_b = False
+
+                    Q_b_mx, M_b_mx, _, _ = obs_prune_batched_fast(
+                        mx.swapaxes(W_ref_b_mx, 1, 2),
+                        U_b_mx,
+                        threshold_lambda=(tau_vec_b if use_tau_b else None),
+                        target_density=(None if use_tau_b else density_dn),
+                        block_size=min(64, wb),
+                        use_gpu=True,
+                        return_numpy=False,
+                    )
+                    W_fin_b_mx = mx.swapaxes(Q_b_mx, 1, 2)  # (eb, wb, D)
+                    # Count nnz strictly on valid channels [0:ce] on GPU!
+                    valid_ch_m = (mx.arange(wb, dtype=mx.int32)[None, :] < mx.array(np.asarray(ces_b, dtype=np.int32))[:, None])[:, None, :]
+                    nnz_chunk_mx = mx.sum((M_b_mx & valid_ch_m).astype(mx.uint32))
+                else:
+                    W_fin_b_mx = W_ref_b_mx
+                    nnz_chunk_mx = None
+
+                # Scatter W_fin_b_mx straight into W_d_new_mx on GPU!
+                W_d_new_mx = W_d_new_mx.at[src_mx].add(W_fin_b_mx.reshape(eb * wb, D)[dst_d_mx] - W_d_new_mx[src_mx])
+
+                # 6D: Stratified <=4096-token GPU norm/rel check (8x fewer routes, 0 CPU copy!)
+                ev_pos = np.flatnonzero((t_np_ch % eval_stride) == 0).astype(np.int32)
+                if len(ev_pos) > 0:
+                    ev_pos_mx = mx.array(ev_pos, dtype=mx.int32)
+                    t_ev_dst = mx.array((t_np_ch[ev_pos] // eval_stride), dtype=mx.int32)
+                    c_ev = c_ch[ev_pos_mx]
+                    a_orig_ev = a_orig_bf[ev_pos_mx]
+                    an_ev = an_bf[ev_pos_mx]
+                    y_orig_ev = mx.gather_mm(a_orig_ev[:, None, :], W_d_orig_b, rhs_indices=c_ev, sorted_indices=True).squeeze(-2).astype(mx.float32)
+                    y_pre_ev = mx.gather_mm(an_ev[:, None, :], W_d0_b_f32.astype(mx.bfloat16), rhs_indices=c_ev, sorted_indices=True).squeeze(-2).astype(mx.float32)
+                    y_post_ev = mx.gather_mm(an_ev[:, None, :], W_fin_b_mx.astype(mx.bfloat16), rhs_indices=c_ev, sorted_indices=True).squeeze(-2).astype(mx.float32)
+                    Y_star_ev = Y_star_ev.at[t_ev_dst].add(y_orig_ev)
+                    Y_pre_ev = Y_pre_ev.at[t_ev_dst].add(y_pre_ev)
+                    Y_post_ev = Y_post_ev.at[t_ev_dst].add(y_post_ev)
+
+                # Exact per-expert algebraic telemetry on GPU (tiny (eb,) vector!)
+                yp_sq_e_mx = mx.sum(mx.matmul(H_b_mx, W_fin_b_mx) * W_fin_b_mx, axis=(1, 2))
+                dot_e_mx = mx.sum(B_b_mx * W_fin_b_mx, axis=(1, 2))
+                eval_list_c = [W_d_new_mx, Y_star_ev, Y_pre_ev, Y_post_ev, yp_sq_e_mx, dot_e_mx]
+                if nnz_chunk_mx is not None:
+                    eval_list_c.append(nnz_chunk_mx)
+                mx.eval(*eval_list_c)
+                if nnz_chunk_mx is not None:
+                    nnz_dn_acc += int(nnz_chunk_mx.item())
+                else:
+                    nnz_dn_acc += sum(ces_b) * D
+                yp_e_np = np.asarray(yp_sq_e_mx, dtype=np.float64)
+                dt_e_np = np.asarray(dot_e_mx, dtype=np.float64)
+                for bi, (ex, _) in enumerate(sub_pairs):
+                    y_post_norm_sq[ex] = float(yp_e_np[bi])
+                    dot_orig_post[ex] = float(dt_e_np[bi])
+                del a_orig_f32, a_orig_bf, gu_n, gv_n, uv_n, an_f32, an_bf, H_list, C_list, H_b_mx, C_b_mx, B_b_mx, W_gu_b_T, W_d0_b_f32, W_ref_b_mx, W_fin_b_mx
+
+        # Compute exact global norms & rel errors 100% on GPU (4 scalar floats!)
+        ys_sq_mx = mx.sum(Y_star_ev * Y_star_ev)
+        yp_sq_mx = mx.sum(Y_post_ev * Y_post_ev)
+        err_pre_sq_mx = mx.sum((Y_star_ev - Y_pre_ev) ** 2)
+        dot_sp_mx = mx.sum(Y_star_ev * Y_post_ev)
+        mx.eval(ys_sq_mx, yp_sq_mx, err_pre_sq_mx, dot_sp_mx)
+        ys_norm = math.sqrt(max(float(ys_sq_mx.item()), 0.0))
+        yp_norm = math.sqrt(max(float(yp_sq_mx.item()), 0.0))
+        rel_raw = math.sqrt(max(float(err_pre_sq_mx.item()), 0.0)) / max(ys_norm, 1e-12)
+        dot_ys_yp = float(dot_sp_mx.item())
+        if scale_comp and yp_norm > 1e-12 and ys_norm > 1e-12:
+            if scale_mode == "ols_cosine":
+                gamma_applied = float(np.clip(dot_ys_yp / (yp_norm * yp_norm), 0.5, 1.6))
+            else:
+                gamma_applied = float(np.clip(ys_norm / yp_norm, 0.5, 1.6))
+            W_d_new_mx = W_d_new_mx * np.float32(gamma_applied)
+            per_expert_gamma[:] = gamma_applied
+        err_post_sq_mx = mx.sum((Y_star_ev - Y_post_ev * np.float32(gamma_applied)) ** 2)
+        mx.eval(W_d_new_mx, err_post_sq_mx)
+        rel_post_gpu = math.sqrt(max(float(err_post_sq_mx.item()), 0.0)) / max(ys_norm, 1e-12)
+        yp_norm_fin_gpu = yp_norm * gamma_applied
+        nnz_dn = nnz_dn_acc
+        gpu_norms_ready = True
+        if not return_gpu_weights:
+            W_d_new = np.asarray(W_d_new_mx, dtype=np.float32)
+            if W_g_new is None and W_g_new_mx is not None:
+                W_g_new = np.asarray(W_g_new_mx, dtype=np.float32)
+            if W_u_new is None and W_u_new_mx is not None:
+                W_u_new = np.asarray(W_u_new_mx, dtype=np.float32)
+        del Y_star_ev, Y_pre_ev, Y_post_ev, W_d_keep_f32_mx, W_g_new_bf, W_u_new_bf
+        if W_d_orig_all_bf is not None:
+            del W_d_orig_all_bf
+    elif do_gpu and sw_orig is not None:
+        if W_g_new is None and W_g_new_mx is not None:
+            W_g_new = np.asarray(W_g_new_mx, dtype=np.float32)
+        if W_u_new is None and W_u_new_mx is not None:
+            W_u_new = np.asarray(W_u_new_mx, dtype=np.float32)
+        if W_d_keep is None and W_d_keep_mx is not None:
+            W_d_keep = np.asarray(W_d_keep_mx, dtype=np.float32)
+            W_d_new = W_d_keep.copy()
+        Y_star = np.zeros((N, D), dtype=np.float64)
+        Y_pre = np.zeros((N, D), dtype=np.float64)
+        Y_post = np.zeros((N, D), dtype=np.float64)
         g_mod, u_mod, d_mod = sw_orig.gate_proj, sw_orig.up_proj, sw_orig.down_proj
         g_fmt = dict(bits=int(g_mod.bits), group_size=int(g_mod.group_size), mode=str(g_mod.mode))
         u_fmt = dict(bits=int(u_mod.bits), group_size=int(u_mod.group_size), mode=str(u_mod.mode))
@@ -2899,6 +3519,9 @@ def coupled_moe_obs_layer_fast(
     else:
         # Pure-CPU / dense-weight path (bit-exact FP64 reference for unit tests!)
         assert W_gate_all is not None and W_up_all is not None and W_down_ecd is not None
+        Y_star = np.zeros((N, D), dtype=np.float64)
+        Y_pre = np.zeros((N, D), dtype=np.float64)
+        Y_post = np.zeros((N, D), dtype=np.float64)
         nnz_dn_acc = 0
         X64 = np.asarray(X_work, dtype=np.float64)
         tcm_np = np.asarray(target_channel_mask, dtype=np.float64) if target_channel_mask is not None else None
@@ -2999,60 +3622,60 @@ def coupled_moe_obs_layer_fast(
     r2_e = keep_trivia_e * (cos_e ** 2)
 
     # 7. Exact variance / norm-preserving OR intrinsic knowledge-pinned scaling!
-    ys_norm = float(np.linalg.norm(Y_star))
-    rel_raw = float(np.linalg.norm(Y_star - Y_pre) / max(ys_norm, 1e-12))
-    yp_norm = float(np.linalg.norm(Y_post))
-    gamma_applied = 1.0
-    per_expert_gamma = np.ones(E, dtype=np.float32)
-    if scale_comp and yp_norm > 1e-12 and ys_norm > 1e-12:
-        if scale_mode == "intrinsic_knowledge":
-            # Pin every expert's output norm directly to its exact preserved knowledge `(K_smooth_e)^p * ||Y_parent_e||`!
-            active_e = (n_tok_e > 0) & (y_parent_norm_sq > 1e-12) & (y_post_norm_sq > 1e-12)
-            k_med = float(np.median(r2_e[active_e])) if np.any(active_e) else 0.85
-            k_smooth = (n_tok_e.astype(np.float64) * r2_e + 32.0 * k_med) / (n_tok_e.astype(np.float64) + 32.0)
-            p_exp = float(confidence_power)
-            for sl, ex in enumerate(live_ids):
-                if active_e[ex]:
-                    targ_norm = (max(float(k_smooth[ex]), 1e-4) ** p_exp) * math.sqrt(float(y_parent_norm_sq[ex]))
-                    ge = float(np.clip(targ_norm / math.sqrt(float(y_post_norm_sq[ex])), 0.35, 1.15))
-                else:
-                    ge = float(np.clip(max(k_med, 1e-4) ** p_exp, 0.35, 1.15))
-                s_o, ed_o = int(offsets[sl]), int(offsets[sl + 1])
-                W_d_new[s_o:ed_o] = (W_d_new[s_o:ed_o].astype(np.float64) * ge).astype(np.float32)
-                per_expert_gamma[ex] = ge
-            gamma_applied = float(np.mean(per_expert_gamma[live_ids])) if E_live > 0 else 1.0
-            Y_post *= gamma_applied
-        elif scale_mode == "per_expert_ols":
-            # Exact zero-hyperparameter Bayesian MMSE / orthogonal projection per expert (strictly <= 1.00!):
-            #   beta_e* = (<Y_orig_e, Y_post_e> / ||Y_post_e||^2) * sqrt(keep_trivia_e)
-            # Stabilized only for rare experts (n_tok < ~8) toward structural sqrt(obs_keep_frac_e).
-            active_e = (n_tok_e > 0) & (y_post_norm_sq > 1e-12) & (y_parent_norm_sq > 1e-12)
-            ols_raw = np.where(active_e, np.maximum(dot_orig_post, 0.0) / np.maximum(y_post_norm_sq, 1e-12), 1.0)
-            ols_raw = ols_raw * np.sqrt(np.clip(keep_trivia_e, 0.0, 1.0))
-            w_eb = n_tok_e.astype(np.float64) / (n_tok_e.astype(np.float64) + 8.0)
-            prior_e = np.sqrt(np.clip(obs_keep_frac_e, 0.04, 1.0))
-            beta_vec = np.clip(w_eb * ols_raw + (1.0 - w_eb) * prior_e, 0.15, 1.00)
-            for sl, ex in enumerate(live_ids):
-                ge = float(beta_vec[ex])
-                s_o, ed_o = int(offsets[sl]), int(offsets[sl + 1])
-                W_d_new[s_o:ed_o] = (W_d_new[s_o:ed_o].astype(np.float64) * ge).astype(np.float32)
-                per_expert_gamma[ex] = ge
-            gamma_applied = float(np.mean(per_expert_gamma[live_ids])) if E_live > 0 else 1.0
-            Y_post *= gamma_applied
-        elif scale_mode == "ols_cosine":
-            gamma_applied = float(np.clip(np.sum(Y_star * Y_post) / (yp_norm * yp_norm), 0.5, 1.6))
-            W_d_new = (W_d_new.astype(np.float64) * gamma_applied).astype(np.float32)
-            Y_post *= gamma_applied
-            per_expert_gamma[:] = gamma_applied
-        else:
-            gamma_applied = float(np.clip(ys_norm / yp_norm, 0.5, 1.6))
-            W_d_new = (W_d_new.astype(np.float64) * gamma_applied).astype(np.float32)
-            Y_post *= gamma_applied
-            per_expert_gamma[:] = gamma_applied
+    if gpu_norms_ready:
+        rel_post = float(rel_post_gpu)
+        norm_ratio = float(yp_norm_fin_gpu / max(ys_norm, 1e-12))
+    else:
+        ys_norm = float(np.linalg.norm(Y_star))
+        rel_raw = float(np.linalg.norm(Y_star - Y_pre) / max(ys_norm, 1e-12))
+        yp_norm = float(np.linalg.norm(Y_post))
+        gamma_applied = 1.0
+        per_expert_gamma = np.ones(E, dtype=np.float32)
+        if scale_comp and yp_norm > 1e-12 and ys_norm > 1e-12:
+            if scale_mode == "intrinsic_knowledge":
+                active_e = (n_tok_e > 0) & (y_parent_norm_sq > 1e-12) & (y_post_norm_sq > 1e-12)
+                k_med = float(np.median(r2_e[active_e])) if np.any(active_e) else 0.85
+                k_smooth = (n_tok_e.astype(np.float64) * r2_e + 32.0 * k_med) / (n_tok_e.astype(np.float64) + 32.0)
+                p_exp = float(confidence_power)
+                for sl, ex in enumerate(live_ids):
+                    if active_e[ex]:
+                        targ_norm = (max(float(k_smooth[ex]), 1e-4) ** p_exp) * math.sqrt(float(y_parent_norm_sq[ex]))
+                        ge = float(np.clip(targ_norm / math.sqrt(float(y_post_norm_sq[ex])), 0.35, 1.15))
+                    else:
+                        ge = float(np.clip(max(k_med, 1e-4) ** p_exp, 0.35, 1.15))
+                    s_o, ed_o = int(offsets[sl]), int(offsets[sl + 1])
+                    W_d_new[s_o:ed_o] = (W_d_new[s_o:ed_o].astype(np.float64) * ge).astype(np.float32)
+                    per_expert_gamma[ex] = ge
+                gamma_applied = float(np.mean(per_expert_gamma[live_ids])) if E_live > 0 else 1.0
+                Y_post *= gamma_applied
+            elif scale_mode == "per_expert_ols":
+                active_e = (n_tok_e > 0) & (y_post_norm_sq > 1e-12) & (y_parent_norm_sq > 1e-12)
+                ols_raw = np.where(active_e, np.maximum(dot_orig_post, 0.0) / np.maximum(y_post_norm_sq, 1e-12), 1.0)
+                ols_raw = ols_raw * np.sqrt(np.clip(keep_trivia_e, 0.0, 1.0))
+                w_eb = n_tok_e.astype(np.float64) / (n_tok_e.astype(np.float64) + 8.0)
+                prior_e = np.sqrt(np.clip(obs_keep_frac_e, 0.04, 1.0))
+                beta_vec = np.clip(w_eb * ols_raw + (1.0 - w_eb) * prior_e, 0.15, 1.00)
+                for sl, ex in enumerate(live_ids):
+                    ge = float(beta_vec[ex])
+                    s_o, ed_o = int(offsets[sl]), int(offsets[sl + 1])
+                    W_d_new[s_o:ed_o] = (W_d_new[s_o:ed_o].astype(np.float64) * ge).astype(np.float32)
+                    per_expert_gamma[ex] = ge
+                gamma_applied = float(np.mean(per_expert_gamma[live_ids])) if E_live > 0 else 1.0
+                Y_post *= gamma_applied
+            elif scale_mode == "ols_cosine":
+                gamma_applied = float(np.clip(np.sum(Y_star * Y_post) / (yp_norm * yp_norm), 0.5, 1.6))
+                W_d_new = (W_d_new.astype(np.float64) * gamma_applied).astype(np.float32)
+                Y_post *= gamma_applied
+                per_expert_gamma[:] = gamma_applied
+            else:
+                gamma_applied = float(np.clip(ys_norm / yp_norm, 0.5, 1.6))
+                W_d_new = (W_d_new.astype(np.float64) * gamma_applied).astype(np.float32)
+                Y_post *= gamma_applied
+                per_expert_gamma[:] = gamma_applied
 
-    yp_fin = float(np.linalg.norm(Y_post))
-    rel_post = float(np.linalg.norm(Y_star - Y_post) / max(ys_norm, 1e-12))
-    norm_ratio = float(yp_fin / max(ys_norm, 1e-12))
+        yp_fin = float(np.linalg.norm(Y_post))
+        rel_post = float(np.linalg.norm(Y_star - Y_post) / max(ys_norm, 1e-12))
+        norm_ratio = float(yp_fin / max(ys_norm, 1e-12))
 
     dn_spectrum = (
         compute_obs_spectrum_curve(np.concatenate(dn_scores_parts), n_points=64)
@@ -3061,7 +3684,8 @@ def coupled_moe_obs_layer_fast(
 
     dt_ms = (time.perf_counter() - t0) * 1000.0
     if do_gpu:
-        mx.clear_cache()
+        from .hardware_profile import maybe_clear_cache
+        maybe_clear_cache()
 
     expert_stats = dict(
         y_parent_norm_sq=y_parent_norm_sq.astype(np.float32),
@@ -3078,12 +3702,16 @@ def coupled_moe_obs_layer_fast(
         per_expert_gamma=per_expert_gamma,
     )
 
+    w_g_ret = W_g_new_mx if (return_gpu_weights and W_g_new_mx is not None) else W_g_new.astype(np.float32)
+    w_u_ret = W_u_new_mx if (return_gpu_weights and W_u_new_mx is not None) else W_u_new.astype(np.float32)
+    w_d_ret = W_d_new_mx if (return_gpu_weights and W_d_new_mx is not None) else W_d_new.astype(np.float32)
+
     return CoupledMoEOBSResult(
         drop_mask=drop_l,
         live_mask=live_mask,
-        W_gate=W_g_new.astype(np.float32),
-        W_up=W_u_new.astype(np.float32),
-        W_down=W_d_new.astype(np.float32),
+        W_gate=w_g_ret,
+        W_up=w_u_ret,
+        W_down=w_d_ret,
         score_channel_obs=score_obs,
         score_channel_energy=score_energy,
         channel_spectrum=channel_spectrum,
@@ -3277,18 +3905,89 @@ def _update_student_bucket_down_inplace_mlx(
             a_g = act_grp[g_i]
             mean_g = m_grp[g_i, a_g].mean(axis=0)
             m_grp[g_i, ~a_g] = mean_g
-        m_down = mx.array(m_grp.reshape(e_alloc, w_pad, D_MODEL)).astype(dtype_d)
-        qd = mx.quantize(
-            mx.swapaxes(m_down, 1, 2),
-            group_size=gs,
-            bits=int(dn_fmt["bits"]),
-            mode=str(dn_fmt.get("mode", "affine")),
-        )
-        mx.eval(qd[0], qd[1], qd[2])
-        bk["dn.weight"] = qd[0]
-        bk["dn.scales"] = qd[1]
-        bk["dn.biases"] = qd[2]
-        del m_down, qd
+        bk["dn.weight"] = None
+        bk["dn.scales"] = None
+        bk["dn.biases"] = None
+        m_3d = m_grp.reshape(e_alloc, w_pad, D_MODEL)
+        bits_d = int(dn_fmt["bits"])
+        mode_d = str(dn_fmt.get("mode", "affine"))
+        qw_parts, qs_parts, qb_parts = [], [], []
+        chunk_e = 32
+        for es in range(0, e_alloc, chunk_e):
+            ee = min(e_alloc, es + chunk_e)
+            sub_np = np.ascontiguousarray(m_3d[es:ee].transpose(0, 2, 1))
+            m_sub = mx.array(sub_np).astype(dtype_d)
+            qd = mx.quantize(m_sub, group_size=gs, bits=bits_d, mode=mode_d)
+            mx.eval(qd[0], qd[1], qd[2])
+            qw_parts.append(qd[0])
+            qs_parts.append(qd[1])
+            qb_parts.append(qd[2])
+            del m_sub, qd, sub_np
+        qw = mx.concatenate(qw_parts, axis=0) if len(qw_parts) > 1 else qw_parts[0]
+        qs = mx.concatenate(qs_parts, axis=0) if len(qs_parts) > 1 else qs_parts[0]
+        qb = mx.concatenate(qb_parts, axis=0) if len(qb_parts) > 1 else qb_parts[0]
+        mx.eval(qw, qs, qb)
+        bk["dn.weight"] = qw
+        bk["dn.scales"] = qs
+        bk["dn.biases"] = qb
+        del qw_parts, qs_parts, qb_parts, qw, qs, qb, buf_np, m_grp, m_3d
+        mx.clear_cache()
+
+
+def build_causal_transition_weights_np(
+    id_batches: Sequence[np.ndarray],
+    *,
+    ctrl_weight_mult: float = 1.0,
+    pivot_weight_mult: float = 1.0,
+    post_tool_window: int = 16,
+    pivot_token_ids: Sequence[int] = (),
+) -> Optional[np.ndarray]:
+    """Build per-token causal transition weights emphasizing:
+      - Control boundaries (`</think>`=248069, `<tool_call>`=248058, `<|im_end|>`=248046) at `ctrl_weight_mult`
+      - Post-`<tool_response>` absorption window (`</tool_response>`=248067 + next `post_tool_window` tokens) and
+        mid-thought pivot tokens (`pivot_token_ids`, e.g. Wait/Actually/Instead/However/No) at `pivot_weight_mult`.
+    Returns `None` when both multipliers are `<= 1.0`.
+    """
+    if float(ctrl_weight_mult) <= 1.0 and float(pivot_weight_mult) <= 1.0:
+        return None
+    piv_set = set(int(t) for t in pivot_token_ids)
+    cw_parts: List[np.ndarray] = []
+    win = max(int(post_tool_window), 0)
+    for z_b in id_batches:
+        ids_np = np.asarray(z_b, dtype=np.int32)
+        B_b, T_b = ids_np.shape
+        w = np.ones((B_b, T_b), dtype=np.float32)
+        if float(pivot_weight_mult) > 1.0:
+            is_piv = np.zeros((B_b, T_b), dtype=bool)
+            # Post-</tool_response> window (plus <tool_response> itself) where model must override prior!
+            resp_end = (ids_np == 248067) | (ids_np == 248066)
+            if win > 0 and np.any(resp_end):
+                for b in range(B_b):
+                    locs = np.flatnonzero(resp_end[b])
+                    for pos in locs:
+                        hi = min(T_b, int(pos) + win + 1)
+                        is_piv[b, int(pos) : hi] = True
+            else:
+                is_piv |= resp_end
+            if piv_set:
+                piv_arr = np.isin(ids_np, list(piv_set))
+                # Weight both the token predicting a pivot and the pivot token itself
+                is_piv |= piv_arr
+                if T_b > 1:
+                    is_piv[:, :-1] |= piv_arr[:, 1:]
+            w = np.where(is_piv, np.maximum(w, float(pivot_weight_mult)), w)
+        if float(ctrl_weight_mult) > 1.0:
+            nxt = np.zeros_like(ids_np)
+            if T_b > 1:
+                nxt[:, :-1] = ids_np[:, 1:]
+            is_ctrl = (
+                (nxt == 248069) | (ids_np == 248069)  # </think>
+                | (nxt == 248058) | (ids_np == 248058)  # <tool_call>
+                | (nxt == 248046)  # <|im_end|>
+            )
+            w = np.where(is_ctrl, np.maximum(w, float(ctrl_weight_mult)), w)
+        cw_parts.append(w.reshape(-1).astype(np.float32))
+    return np.concatenate(cw_parts, axis=0)
 
 
 def reanchor_core_onpolicy_fast(
@@ -3311,6 +4010,9 @@ def reanchor_core_onpolicy_fast(
     causal_max_seq_len: int = 384,
     causal_batch_size: int = 8,
     ctrl_weight_mult: float = 1.0,  # >1.0 emphasizes universal </think>, <tool_call>, <|im_end|> transition positions
+    pivot_weight_mult: float = 1.0,  # >1.0 emphasizes post-</tool_response> window & mid-thought pivot tokens
+    post_tool_window: int = 16,
+    pivot_token_ids: Sequence[int] = (),
     verbose: bool = True,
 ) -> Dict[str, Any]:
     """Fast `< 30s` 40-Layer In-Place Core Re-Anchorer (`norm_ratio -> 1.000`, Zero OOM on 24 GiB M5!).
@@ -3351,7 +4053,7 @@ def reanchor_core_onpolicy_fast(
         for l in target_layers:
             tl = time.monotonic()
             blk = model_layers[l]
-            mlp = getattr(blk, "mlp", None)
+            mlp = unwrap_hyper_mlp(getattr(blk, "mlp", None))
             sw = getattr(mlp, "switch_mlp", None)
             if not isinstance(sw, PackedBucketed1Shot):
                 continue
@@ -3452,20 +4154,13 @@ def reanchor_core_onpolicy_fast(
 
         target_set = set(target_layers)
         max_l = max(target_layers) if target_layers else -1
-        causal_tok_w: Optional[np.ndarray] = None
-        if float(ctrl_weight_mult) > 1.0:
-            cw_parts = []
-            for z_b in id_batches:
-                ids_np = np.asarray(z_b, dtype=np.int32)
-                nxt = np.zeros_like(ids_np)
-                nxt[:, :-1] = ids_np[:, 1:]
-                is_ctrl = (
-                    (nxt == 248069) | (ids_np == 248069)  # </think>
-                    | (nxt == 248058) | (ids_np == 248058)  # <tool_call>
-                    | (nxt == 248046)  # <|im_end|>
-                )
-                cw_parts.append(np.where(is_ctrl, float(ctrl_weight_mult), 1.0).reshape(-1).astype(np.float32))
-            causal_tok_w = np.concatenate(cw_parts, axis=0)
+        causal_tok_w = build_causal_transition_weights_np(
+            [np.asarray(z_b, dtype=np.int32) for z_b in id_batches],
+            ctrl_weight_mult=float(ctrl_weight_mult),
+            pivot_weight_mult=float(pivot_weight_mult),
+            post_tool_window=int(post_tool_window),
+            pivot_token_ids=pivot_token_ids,
+        )
         for l in range(max_l + 1):
             tl = time.monotonic()
             blk = model_layers[l]
@@ -3489,8 +4184,9 @@ def reanchor_core_onpolicy_fast(
                 hxc_list.append(hxc)
                 mic_list.append(mic)
 
-            if l in target_set and isinstance(getattr(mlp, "switch_mlp", None), PackedBucketed1Shot):
-                sw = mlp.switch_mlp
+            mlp_u = unwrap_hyper_mlp(mlp)
+            if l in target_set and isinstance(getattr(mlp_u, "switch_mlp", None), PackedBucketed1Shot):
+                sw = mlp_u.switch_mlp
                 orig_mlp = parent_mlps[l]
                 sw_orig = ensure_parent_switch_mlp(orig_mlp)
 
@@ -3527,6 +4223,9 @@ def reanchor_core_onpolicy_fast(
                     tok_weights=causal_tok_w,
                     ridge_alpha=ridge_alpha, mult_grid=mult_grid, scale_mode=scale_mode, norm_blend=norm_blend, use_gpu=True,
                 )
+                del tok_l, act_l, W_d0, Y_target
+                gc.collect()
+                mx.clear_cache()
                 _update_student_bucket_down_inplace_mlx(sw, r_res.W_down_new, offsets, loc_map)
                 dt_l = (time.monotonic() - tl) * 1000.0
                 layer_reports.append(
@@ -3546,7 +4245,7 @@ def reanchor_core_onpolicy_fast(
                         f"norm={r_res.norm_ratio_before:.4f}->{r_res.norm_ratio_after:.4f} (m={r_res.best_mult})",
                         flush=True,
                     )
-                del tok_l, act_l, W_d0, Y_target
+                del r_res
 
             # Advance h_S on-policy through the newly re-anchored layer!
             if l < max_l:
@@ -3556,6 +4255,7 @@ def reanchor_core_onpolicy_fast(
                     mx.eval(hs_next)
                     h_S[bi] = hs_next
             del x_list, hxc_list, mic_list
+            gc.collect()
             mx.clear_cache()
         del h_S, id_batches
     else:

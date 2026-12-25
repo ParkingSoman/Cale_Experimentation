@@ -59,6 +59,15 @@ def main() -> None:
     p_d.add_argument("action", choices=["start", "status", "stop"])
     p_d.add_argument("--no-mtp", action="store_true")
     p_d.add_argument("--foreground", action="store_true")
+    p_d.add_argument("--ignore-native-lock", action="store_true")
+    p_d.add_argument("--slots", type=int, default=None)
+
+    # slot (multi-slot resident child management)
+    p_s = sub.add_parser("slot", help="Manage resident child slots alongside warm 35B parent")
+    p_s.add_argument("action", choices=["list", "load", "swap", "save", "drop"])
+    p_s.add_argument("--name", default="", help="Slot name (or 'parent_35b' for swap)")
+    p_s.add_argument("--ckpt", default="", help="Checkpoint directory for 'load'")
+    p_s.add_argument("--enforce-32k", action="store_true")
 
     # warm-vault
     p_v = sub.add_parser("warm-vault", help="Build immutable 40L Teacher Oracle Vault once (~35s)")
@@ -99,6 +108,32 @@ def main() -> None:
     p_e.add_argument("--no-mtp", action="store_true")
     p_e.add_argument("--tasks", nargs="*", default=None)
 
+    # warm-studio-cache
+    p_wc = sub.add_parser("warm-studio-cache", help="Build flat Studio hot vault + exact invariant caches once")
+    p_wc.add_argument("--vault-name", default="vault_69babafcc456")
+    p_wc.add_argument("--max-vault-tokens", type=int, default=32768)
+    p_wc.add_argument("--hess-mode", default="r2", choices=["r2", "p0"])
+    p_wc.add_argument("--a-hess", type=float, default=0.50)
+    p_wc.add_argument("--force", action="store_true")
+
+    # law (instant 0s-boot locked-pipeline neuron law trial via warm daemon!)
+    p_law = sub.add_parser("law", help="Run a locked-pipeline neuron_law_lab trial inside warm daemon")
+    p_law.add_argument("--law", default="depth_quad")
+    p_law.add_argument("--hess-mode", default="r2", choices=["r2", "p0"])
+    p_law.add_argument("--a-hess", type=float, default=0.50)
+    p_law.add_argument("--max-vault-tokens", type=int, default=32768)
+    p_law.add_argument("--bits", type=int, default=0)
+    p_law.add_argument("--save-ckpt", action="store_true")
+    p_law.add_argument("--no-studio-cache", action="store_true")
+    p_law.add_argument("--no-unified-arena", action="store_true")
+    p_law.add_argument("--no-mtp", action="store_true")
+
+    # eval-unified (unified B=44 Studio super-arena on active slot or checkpoint)
+    p_eu = sub.add_parser("eval-unified", help="Run unified B=44 Studio super-arena (Micro18+CB+HT+V12+X6)")
+    p_eu.add_argument("--ckpt", default="")
+    p_eu.add_argument("--tag", default="")
+    p_eu.add_argument("--no-mtp", action="store_true")
+
     args = ap.parse_args()
 
     if args.cmd == "daemon":
@@ -121,6 +156,10 @@ def main() -> None:
         cmd = [sys.executable, "-Bu", "-m", "hyperlab.hyper_daemon", "--sock", args.sock]
         if args.no_mtp:
             cmd.append("--no-mtp")
+        if args.ignore_native_lock:
+            cmd.append("--ignore-native-lock")
+        if args.slots is not None:
+            cmd.extend(["--slots", str(args.slots)])
         if args.foreground:
             subprocess.run(cmd, cwd=str(DECOMP_DIR), check=True)
             return
@@ -138,6 +177,27 @@ def main() -> None:
 
     if not _daemon_alive(args.sock):
         raise RuntimeError(f"HyperLab daemon not running on {args.sock}. Start it first with `daemon start`.")
+
+    if args.cmd == "slot":
+        if args.action == "list":
+            print(json.dumps(rpc_call("slot_list", sock_path=args.sock), indent=2))
+            return
+        if not args.name:
+            raise SystemExit("--name is required for slot load/swap/save/drop")
+        if args.action == "load":
+            if not args.ckpt:
+                raise SystemExit("--ckpt is required for slot load")
+            print(json.dumps(rpc_call("slot_load", dict(slot=args.name, ckpt=args.ckpt, enforce_32k=args.enforce_32k), sock_path=args.sock), indent=2))
+            return
+        if args.action == "swap":
+            print(json.dumps(rpc_call("slot_swap", dict(slot=args.name), sock_path=args.sock), indent=2))
+            return
+        if args.action == "save":
+            print(json.dumps(rpc_call("slot_save", dict(slot=args.name, ckpt=args.ckpt), sock_path=args.sock), indent=2))
+            return
+        if args.action == "drop":
+            print(json.dumps(rpc_call("slot_drop", dict(slot=args.name), sock_path=args.sock), indent=2))
+            return
 
     if args.cmd == "warm-vault":
         res = rpc_call(
@@ -195,6 +255,53 @@ def main() -> None:
                 enforce_32k=args.enforce_32k,
                 enable_mtp=(not args.no_mtp),
                 task_ids=args.tasks,
+            ),
+            sock_path=args.sock,
+        )
+        print(json.dumps(res, indent=2))
+        return
+
+    if args.cmd == "warm-studio-cache":
+        res = rpc_call(
+            "warm_studio_cache",
+            dict(
+                vault_name=args.vault_name,
+                max_vault_tokens=args.max_vault_tokens,
+                hess_mode=args.hess_mode,
+                a_hess=args.a_hess,
+                force=args.force,
+            ),
+            sock_path=args.sock,
+        )
+        print(json.dumps(res, indent=2))
+        return
+
+    if args.cmd == "law":
+        res = rpc_call(
+            "run_law_trial",
+            dict(
+                law=args.law,
+                hess_mode=args.hess_mode,
+                a_hess=args.a_hess,
+                max_vault_tokens=args.max_vault_tokens,
+                bits=(args.bits if args.bits > 0 else None),
+                save_ckpt=args.save_ckpt,
+                use_studio_cache=(not args.no_studio_cache),
+                use_unified_arena=(not args.no_unified_arena),
+                enable_mtp_tail=(False if args.no_mtp else None),
+            ),
+            sock_path=args.sock,
+        )
+        print(json.dumps(res, indent=2))
+        return
+
+    if args.cmd == "eval-unified":
+        res = rpc_call(
+            "eval_unified",
+            dict(
+                ckpt=(args.ckpt or None),
+                tag=args.tag,
+                enable_mtp=(not args.no_mtp),
             ),
             sock_path=args.sock,
         )

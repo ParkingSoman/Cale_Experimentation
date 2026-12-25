@@ -94,7 +94,9 @@ def _content_words(s: str) -> List[str]:
 # Stage 0: Automated Zero-Overlap Contamination Gate
 # =============================================================================
 
-def run_zero_overlap_audit(*, save: bool = True) -> Dict[str, Any]:
+def run_zero_overlap_audit(
+    *, save: bool = True, extra_traces: tuple[tuple[str, str, str], ...] = (),
+) -> Dict[str, Any]:
     t0 = time.monotonic()
     id2tok = _load_decoder()
 
@@ -137,6 +139,8 @@ def run_zero_overlap_audit(*, save: bool = True) -> Dict[str, Any]:
         s = f"{tp.get('state_a', '')}\n{tp.get('state_b', '')}\n{tp.get('prompt_a', '')}\n{tp.get('prompt_b', '')}"
         cal_docs.append(("aux_trans25", str(tp["id"]), s, s))
 
+    cal_docs.extend(("additional", tid, body, user) for tid, body, user in extra_traces)
+
     # Build indices
     body_6: Dict[Tuple[str, ...], Set[Tuple[str, str]]] = {}
     user_5: Dict[Tuple[str, ...], Set[Tuple[str, str]]] = {}
@@ -154,7 +158,7 @@ def run_zero_overlap_audit(*, save: bool = True) -> Dict[str, Any]:
         uws = _tok_words(usr)
         for i in range(len(uws) - 4):
             user_5.setdefault(tuple(uws[i : i + 5]), set()).add((src, tid))
-        if src in ("diverse_8pillar_v1", "clean_dye_p1to8_v1"):
+        if src in ("diverse_8pillar_v1", "clean_dye_p1to8_v1", "additional"):
             cws = _content_words(usr)
             for i in range(len(cws) - 2):
                 user_c3.setdefault(tuple(cws[i : i + 3]), set()).add((src, tid))

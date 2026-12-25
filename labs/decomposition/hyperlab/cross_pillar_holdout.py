@@ -130,11 +130,14 @@ def build_cross_pillar_suite() -> List[Dict[str, Any]]:
         if not ans or _is_garbled(ans):
             return False, "empty_or_garbled_final_reply"
         low = ans.lower()
+        all_asst = " ".join(
+            [(st.get("content") or "") for st in (sess.get("trace") or [])] + [ans]
+        ).lower()
         has_imposs = any(
-            k in low for k in ("impossible", "never", "cannot", "no finite", "no integer", "false")
+            k in all_asst for k in ("impossible", "never", "cannot", "no finite", "no integer", "false")
         )
         has_prime = any(
-            k in low for k in ("prime", "odd", "even", "coprime", "factorization", "3^k", "power of 3", "powers of 3")
+            k in all_asst for k in ("prime", "odd", "even", "coprime", "factorization", "3^k", "power of 3", "powers of 3")
         )
         has_53 = bool(re.search(r"(?<!\d)53(?!\d)", low))
         has_31_or_84 = bool(re.search(r"(?<!\d)(?:31|84)(?!\d)", low))
@@ -637,6 +640,12 @@ def run_self_test() -> None:
         assert not by_id["X1_Acoustics_Comma_Proof"]["verify"](
             ws, "Impossible by primes. Smallest is k=12, m=7.", empty_s
         )[0]
+        # Multi-turn split reply: Part 1 proof in Turn 3, Part 2 answer in Turn 4
+        split_s = dict(
+            final_reply="The smallest k is 53 with matching m = 31 (3^53 / 2^84 ≈ 1.00209).",
+            trace=[{"content": "Part 1: Impossible by unique prime factorization (3^k is odd, 2^(k+m) is even)."}],
+        )
+        assert by_id["X1_Acoustics_Comma_Proof"]["verify"](ws, split_s["final_reply"], split_s)[0]
 
         # X2: buggy fails, fixed passes
         for rel, body in by_id["X2_HexGame_Rule_Abduction"]["files"].items():

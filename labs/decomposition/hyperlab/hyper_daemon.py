@@ -26,11 +26,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import DECOMP_DIR, HYPERLAB_OUT, VAULT_ROOT
+from .hardware_profile import apply_metal_profile, get_hardware_profile
 from .hyper_arena import (
     make_hyper_topia_engine,
     run_caveman_v2_continuous,
     run_mega_battery_batched,
     run_tier1_5s_screen,
+    run_unified_eval_super_arena,
 )
 from .hyper_builder import BuildSpec, build_causal_onpolicy, build_from_vault, load_legacy_avengers_ckpt
 from .hyper_mtp import has_mtp_head
@@ -117,7 +119,7 @@ def load_hyper_engine(*, enable_mtp: bool = True) -> Tuple[Any, List[Any]]:
         from mlx_lm.utils import maybe_set_recommended_wired_limit
 
         maybe_set_recommended_wired_limit()
-        mx.set_cache_limit(256 << 20)
+        apply_metal_profile(verbose=True)
         config = ModelConfig.from_dict(cfg)
         config.vision_config = None
         model = Model(config)
@@ -168,18 +170,23 @@ def load_hyper_engine(*, enable_mtp: bool = True) -> Tuple[Any, List[Any]]:
 class HyperLabBackend:
     """Stateful resident backend holding warm engine, parent MLPs, prefix tree & vault."""
 
-    def __init__(self, *, enable_mtp: bool = True):
+    def __init__(self, *, enable_mtp: bool = True, max_child_slots: Optional[int] = None):
         t0 = time.monotonic()
+        self.profile = get_hardware_profile()
         self.enable_mtp = bool(enable_mtp)
         self.engine, self.parent_mlps, self.parent_layers = load_hyper_engine(enable_mtp=enable_mtp)
-        self.prefix_tree = PrefixTreeCache(max_entries=8)
+        self.prefix_tree = PrefixTreeCache(max_entries=16 if self.profile.keep_parent_resident else 8)
         self.vault: Optional[TeacherOracleVault] = None
         self.ref_probs: Optional[Any] = None
         self.h_S_cache: Dict[int, List[Any]] = {}
+        self.child_slots: Dict[str, Dict[str, Any]] = {}
+        self.slot_order: List[str] = []
+        self.max_child_slots: int = int(max_child_slots if max_child_slots is not None else self.profile.max_resident_child_slots)
         self.active_tag: str = "parent_35b"
         self.boot_s = round(time.monotonic() - t0, 2)
         print(
-            f"[hyper_daemon] Booted warm in {self.boot_s}s | mtp_attached={has_mtp_head(self.engine)}",
+            f"[hyper_daemon] Booted warm in {self.boot_s}s | profile={self.profile.name} "
+            f"| max_child_slots={self.max_child_slots} | mtp_attached={has_mtp_head(self.engine)}",
             flush=True,
         )
 
@@ -191,6 +198,49 @@ class HyperLabBackend:
         self.prefix_tree.invalidate()
         self.active_tag = "parent_35b"
 
+    def _evict_slots_if_needed(self, incoming_name: str) -> None:
+        while len(self.child_slots) >= max(1, self.max_child_slots) and incoming_name not in self.child_slots:
+            if not self.slot_order:
+                break
+            victim = self.slot_order.pop(0)
+            self.child_slots.pop(victim, None)
+        if incoming_name in self.slot_order:
+            self.slot_order.remove(incoming_name)
+        self.slot_order.append(incoming_name)
+
+    def _save_active_to_slot(self, slot_name: str, *, ckpt: str = "") -> Dict[str, Any]:
+        if slot_name == "parent_35b":
+            raise ValueError("Slot name 'parent_35b' is reserved")
+        self._evict_slots_if_needed(slot_name)
+        net = self.engine.model.model
+        mlps = [net.layers[l]["mlp"] for l in range(len(net.layers))]
+        self.child_slots[slot_name] = dict(
+            mlps=mlps,
+            tag=self.active_tag,
+            ckpt=str(ckpt),
+            saved_ts=round(time.time(), 2),
+        )
+        return dict(slot=slot_name, tag=self.active_tag, loaded_slots=list(self.child_slots.keys()))
+
+    def _swap_to_slot(self, slot_name: str) -> Dict[str, Any]:
+        t0 = time.perf_counter()
+        if slot_name == "parent_35b":
+            self._restore_parent_all()
+            return dict(active_tag="parent_35b", swap_ms=round((time.perf_counter() - t0) * 1000.0, 2))
+        if slot_name not in self.child_slots:
+            raise KeyError(f"Unknown child slot {slot_name!r}; loaded={list(self.child_slots.keys())}")
+        entry = self.child_slots[slot_name]
+        net = self.engine.model.model
+        for l, orig_blk in enumerate(self.parent_layers):
+            net.layers[l] = orig_blk
+            net.layers[l]["mlp"] = entry["mlps"][l]
+        if slot_name in self.slot_order:
+            self.slot_order.remove(slot_name)
+            self.slot_order.append(slot_name)
+        self.prefix_tree.invalidate()
+        self.active_tag = f"slot:{slot_name}({entry['tag']})"
+        return dict(active_tag=self.active_tag, slot=slot_name, swap_ms=round((time.perf_counter() - t0) * 1000.0, 2))
+
     def handle(self, cmd: str, params: Dict[str, Any]) -> Dict[str, Any]:
         import mlx.core as mx
 
@@ -201,8 +251,60 @@ class HyperLabBackend:
             return dict(
                 active_tag=self.active_tag,
                 boot_s=self.boot_s,
+                profile=self.profile.to_dict(),
+                loaded_slots={k: dict(tag=v["tag"], ckpt=v["ckpt"]) for k, v in self.child_slots.items()},
+                max_child_slots=self.max_child_slots,
                 mtp_attached=has_mtp_head(self.engine),
                 vault=self.vault.info() if self.vault is not None else None,
+                active_mem_mib=int(mx.get_active_memory() >> 20),
+                peak_mem_mib=int(mx.get_peak_memory() >> 20),
+            )
+
+        if cmd == "slot_list":
+            return dict(
+                active_tag=self.active_tag,
+                max_child_slots=self.max_child_slots,
+                slots={k: dict(tag=v["tag"], ckpt=v["ckpt"]) for k, v in self.child_slots.items()},
+                active_mem_mib=int(mx.get_active_memory() >> 20),
+                peak_mem_mib=int(mx.get_peak_memory() >> 20),
+            )
+
+        if cmd == "slot_save":
+            return self._save_active_to_slot(str(params["slot"]), ckpt=str(params.get("ckpt", "")))
+
+        if cmd == "slot_swap":
+            return self._swap_to_slot(str(params["slot"]))
+
+        if cmd == "slot_drop":
+            sname = str(params["slot"])
+            existed = sname in self.child_slots
+            self.child_slots.pop(sname, None)
+            if sname in self.slot_order:
+                self.slot_order.remove(sname)
+            gc.collect()
+            mx.clear_cache()
+            return dict(
+                dropped=sname,
+                existed=existed,
+                loaded_slots=list(self.child_slots.keys()),
+                active_mem_mib=int(mx.get_active_memory() >> 20),
+            )
+
+        if cmd == "slot_load":
+            sname = str(params["slot"])
+            ckpt_p = Path(params["ckpt"])
+            meta = load_legacy_avengers_ckpt(
+                self.engine,
+                ckpt_p,
+                parent_mlps=self.parent_mlps,
+                enforce_32k=bool(params.get("enforce_32k", False)),
+            )
+            self.prefix_tree.invalidate()
+            self.active_tag = ckpt_p.name
+            sinfo = self._save_active_to_slot(sname, ckpt=str(ckpt_p))
+            return dict(
+                **sinfo,
+                reload_s=meta.get("reload_s") or meta.get("load_s"),
                 active_mem_mib=int(mx.get_active_memory() >> 20),
                 peak_mem_mib=int(mx.get_peak_memory() >> 20),
             )
@@ -366,6 +468,134 @@ class HyperLabBackend:
                 )
             return out
 
+        if cmd == "warm_studio_cache":
+            from .studio_cache import (
+                ensure_compact_hot_vault,
+                ensure_depth_moments_40_mlx,
+                ensure_dn_sq_40_mlx,
+                ensure_teacher_act_cache_40_mlx,
+                load_or_compute_hx_40_mlx,
+            )
+
+            t0 = time.monotonic()
+            vault_name = str(params.get("vault_name", "vault_69babafcc456"))
+            vdir = VAULT_ROOT / vault_name
+            rec_dir = HYPERLAB_OUT / "recovery_dagger_m5/rec_cache_v1"
+            force = bool(params.get("force", False))
+            hv = ensure_compact_hot_vault(vdir, force=force, verbose=True)
+            _ = ensure_dn_sq_40_mlx(self.parent_mlps, use_gpull=True, force=force)
+            _ = ensure_depth_moments_40_mlx(self.parent_mlps, hv, force=force, verbose=True)
+            _ = load_or_compute_hx_40_mlx(
+                hv,
+                max_vault_tokens=int(params.get("max_vault_tokens", 32768)),
+                hess_mode=str(params.get("hess_mode", "r2")),
+                a_hess=float(params.get("a_hess", 0.50)),
+                damp_x=0.05,
+                rec_cache_dir=(rec_dir if rec_dir.exists() else None),
+                force=force,
+                verbose=True,
+            )
+            _ = ensure_teacher_act_cache_40_mlx(
+                self.parent_mlps,
+                hv,
+                max_vault_tokens=int(params.get("max_vault_tokens", 32768)),
+                hess_mode=str(params.get("hess_mode", "r2")),
+                a_hess=float(params.get("a_hess", 0.50)),
+                rec_cache_dir=(rec_dir if rec_dir.exists() else None),
+                force=force,
+                verbose=True,
+            )
+            return dict(
+                vault=vault_name,
+                hot_dir=str(hv.hot_dir),
+                n_A=hv.n_A,
+                warm_s=round(time.monotonic() - t0, 2),
+            )
+
+        if cmd == "run_law_trial":
+            from .neuron_law_lab import run_locked_law_trial_mlx
+
+            # Restore pristine 35B parent layers AND MLPs before scoring/purifying/building!
+            self._restore_parent_all()
+            rec = run_locked_law_trial_mlx(
+                self.engine,
+                self.parent_mlps,
+                law=str(params.get("law", "depth_quad")),
+                hess_mode=str(params.get("hess_mode", "r2")),
+                a_hess=float(params.get("a_hess", 0.50)),
+                max_vault_tokens=int(params.get("max_vault_tokens", 32768)),
+                down_refit_alpha=float(params.get("down_refit_alpha", 5.0)),
+                bits=params.get("bits"),
+                save_ckpt=bool(params.get("save_ckpt", False)),
+                use_studio_cache=bool(params.get("use_studio_cache", True)),
+                use_unified_arena=bool(params.get("use_unified_arena", True)),
+                enable_mtp_tail=params.get("enable_mtp_tail", self.enable_mtp),
+                seed_mask=str(params.get("seed_mask", "r2")),
+                purify_rounds=int(params.get("purify_rounds", 25)),
+                target_closure_pct=float(params.get("target_closure_pct", 99.0)),
+                also_eval_trimmed=bool(params.get("also_eval_trimmed", False)),
+            )
+            self.active_tag = str(rec.get("name", "law_trial"))
+            # Return compact summary (full transcripts are already written to disk by run_locked_law_trial_mlx)
+            out_s = dict(
+                name=rec["name"],
+                law=rec["law"],
+                total_s=rec["total_s"],
+                score_s=rec["score_meta"]["score_s"],
+                build_s=rec["build_meta"]["build_s"],
+                eval_s=rec["eval_s"],
+                total_B=rec["build_meta"]["total_B"],
+                mean_heldout_rel=rec["build_meta"]["mean_heldout_rel"],
+                mean_train_rel=rec["build_meta"]["mean_train_rel"],
+                micro_total=rec["micro_total"],
+                micro_by_axis=rec["micro_by_axis"],
+                code_break=rec["code_break"]["score"],
+                trivia_leaks=rec["trivia"]["leaks"],
+                v12_score=rec["v12"]["summary"]["score_str"],
+                x6_score=rec["x6"]["summary"]["score_str"],
+                x6_rec=f"{rec['x6']['summary']['total_recovered']}/{rec['x6']['summary']['total_errors']}",
+            )
+            if "trimmed_arm" in rec:
+                out_s["trimmed_arm"] = rec["trimmed_arm"]
+            return out_s
+
+        if cmd == "eval_unified":
+            ckpt = params.get("ckpt")
+            if ckpt:
+                from .fast_obs import load_sharded_packed_moe_fast
+
+                ckpt_p = Path(ckpt)
+                load_sharded_packed_moe_fast(
+                    self.engine,
+                    ckpt_p,
+                    parent_mlps=self.parent_mlps,
+                    free_parent_switch=(not self.profile.keep_parent_resident),
+                    mtp_compat=True,
+                    verbose=True,
+                )
+                self.prefix_tree.invalidate()
+                self.active_tag = ckpt_p.name
+            res = run_unified_eval_super_arena(
+                self.engine,
+                tag=str(params.get("tag") or f"unified_{self.active_tag}"),
+                model_label=self.active_tag,
+                enable_mtp_tail=bool(params.get("enable_mtp", self.enable_mtp)),
+                prefix_tree=self.prefix_tree,
+                verbose=True,
+            )
+            return dict(
+                tag=self.active_tag,
+                wall_s=res["wall_s"],
+                prefill_s=res.get("prefill_s"),
+                total_gen_tokens=res.get("total_gen_tokens"),
+                eff_tok_per_s=res.get("eff_tok_per_s"),
+                micro=res["ev"]["micro_total"],
+                code_break=res["ev"]["code_break"]["score"],
+                trivia=res["ev"]["trivia"]["leaks"],
+                v12=res["v12_raw"]["summary"]["score_str"],
+                x6=res["x6_raw"]["summary"]["score_str"],
+            )
+
         raise ValueError(f"Unknown HyperLab command: {cmd}")
 
 
@@ -375,6 +605,7 @@ def serve_daemon(
     backend: Optional[Any] = None,
     enable_mtp: bool = True,
     respect_native_lock: bool = True,
+    max_child_slots: Optional[int] = None,
 ) -> None:
     """Run the Unix-socket HyperLab RPC server loop cleanly until `shutdown`."""
     HYPERLAB_OUT.mkdir(parents=True, exist_ok=True)
@@ -395,7 +626,7 @@ def serve_daemon(
     if os.path.exists(sock_path):
         os.unlink(sock_path)
 
-    be = backend if backend is not None else HyperLabBackend(enable_mtp=enable_mtp)
+    be = backend if backend is not None else HyperLabBackend(enable_mtp=enable_mtp, max_child_slots=max_child_slots)
 
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as srv:
         srv.bind(sock_path)
@@ -434,11 +665,13 @@ def main() -> None:
     ap.add_argument("--sock", default=DEFAULT_SOCK)
     ap.add_argument("--no-mtp", action="store_true")
     ap.add_argument("--ignore-native-lock", action="store_true")
+    ap.add_argument("--slots", type=int, default=None, help="Max resident child slots (default: auto from hardware profile)")
     args = ap.parse_args()
     serve_daemon(
         sock_path=args.sock,
         enable_mtp=(not args.no_mtp),
         respect_native_lock=(not args.ignore_native_lock),
+        max_child_slots=args.slots,
     )
 
 

@@ -274,9 +274,9 @@ def harvest_40l_pr_and_trivia_subspace(
     # Release all parent switch_mlps up front so peak RAM stays tiny (<4 GiB!)
     for l_idx in range(N_LAYERS):
         release_parent_switch_mlp(parent_mlps[l_idx])
-    gc.collect()
-    mx.clear_cache()
-    mx.set_cache_limit(64 << 20)
+    from .hardware_profile import apply_metal_profile, maybe_clear_cache
+    maybe_clear_cache()
+    apply_metal_profile()
 
     # -------------------------------------------------------------------------
     # Part 1: Exact 40L Neuron Participation Ratio (PR) from Vault + 35B Quant
@@ -610,9 +610,9 @@ def build_purified_target_core(
 
     for l_idx in range(N_LAYERS):
         release_parent_switch_mlp(parent_mlps[l_idx])
-    gc.collect()
-    mx.clear_cache()
-    mx.set_cache_limit(64 << 20)
+    from .hardware_profile import apply_metal_profile, maybe_clear_cache
+    maybe_clear_cache()
+    apply_metal_profile()
 
     net = e.model.model
     live_all = mx.ones((N_EXPERTS,), dtype=mx.bool_)

@@ -1,0 +1,218 @@
+[
+  {
+    "name": "bare_0pct",
+    "preset": "0pct",
+    "recipe": "base:1.0",
+    "fit_mode": "zero",
+    "suites": [
+      "jev_shell",
+      "jev_bug",
+      "jev_router",
+      "jev_entail",
+      "jev_legal",
+      "jev_chess",
+      "math_24"
+    ]
+  },
+  {
+    "name": "jev_rand_0p5pct",
+    "preset": "0p5pct",
+    "recipe": "base:1.0",
+    "fit_mode": "raw",
+    "rng_seed": 42,
+    "suites": [
+      "jev_shell",
+      "jev_bug",
+      "jev_router",
+      "jev_entail",
+      "jev_legal",
+      "jev_chess"
+    ]
+  },
+  {
+    "name": "jev_shell_0p5_dec",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_shell@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_shell",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_shell",
+      "jev_bug",
+      "jev_legal"
+    ]
+  },
+  {
+    "name": "jev_bug_0p5_dec",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_bug@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_bug",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_bug",
+      "jev_shell"
+    ]
+  },
+  {
+    "name": "jev_router_0p5_dec",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_router@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_router",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_router"
+    ]
+  },
+  {
+    "name": "jev_entail_0p5_dec",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_entail@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_entail",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_entail"
+    ]
+  },
+  {
+    "name": "jev_legal_0p5_dec",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_legal@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_legal",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_legal",
+      "jev_shell"
+    ]
+  },
+  {
+    "name": "jev_chess_0p5_dec",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_chess@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_chess",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_chess"
+    ]
+  },
+  {
+    "name": "jev_shell_0p5_loud",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_shell@loudness:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_shell",
+    "alpha": 10.0,
+    "suites": [
+      "jev_shell"
+    ]
+  },
+  {
+    "name": "jev_shell_0p5_pb",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_shell@pullback:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_shell",
+    "alpha": 10.0,
+    "suites": [
+      "jev_shell"
+    ]
+  },
+  {
+    "name": "jev_shell_0p5_raw",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_shell@decision:1.0",
+    "fit_mode": "raw",
+    "suites": [
+      "jev_shell"
+    ]
+  },
+  {
+    "name": "jev_bug_0p5_loud",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_bug@loudness:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_bug",
+    "alpha": 10.0,
+    "suites": [
+      "jev_bug"
+    ]
+  },
+  {
+    "name": "jev_bug_0p5_pb",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_bug@pullback:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_bug",
+    "alpha": 10.0,
+    "suites": [
+      "jev_bug"
+    ]
+  },
+  {
+    "name": "jev_bug_0p5_raw",
+    "preset": "0p5pct_adapt",
+    "recipe": "jev_bug@decision:1.0",
+    "fit_mode": "raw",
+    "suites": [
+      "jev_bug"
+    ]
+  },
+  {
+    "name": "jev_shell_0p1_dec",
+    "preset": "0p1pct",
+    "recipe": "jev_shell@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_shell",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_shell"
+    ]
+  },
+  {
+    "name": "jev_legal_0p1_dec",
+    "preset": "0p1pct",
+    "recipe": "jev_legal@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_legal",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_legal"
+    ]
+  },
+  {
+    "name": "jev_router_0p1_dec",
+    "preset": "0p1pct",
+    "recipe": "jev_router@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_router",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_router"
+    ]
+  },
+  {
+    "name": "jev_chess_0p1_dec",
+    "preset": "0p1pct",
+    "recipe": "jev_chess@decision:1.0",
+    "fit_mode": "donor",
+    "donor_fit_bank": "jev_chess",
+    "alpha": 10.0,
+    "persist": true,
+    "suites": [
+      "jev_chess"
+    ]
+  }
+]
