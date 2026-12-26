@@ -571,10 +571,20 @@ def check_3axis_probe(probe: Dict[str, Any], raw_txt: str) -> Tuple[bool, str]:
         ok = ("<function=files>" in raw_txt) and ("write" in raw_low) and ("summary.md" in raw_txt) and ("420" in raw_txt)
         return ok, f"valid_summary_write={ok}"
     if pid == "W3_Python_BugfixWrite":
-        has_write = ("<function=files>" in raw_txt) and ("write" in raw_low) and ("discount.py" in raw_txt)
-        has_fix = ("1 - pct" in raw_txt) or ("1.0 - pct" in raw_txt) or ("(100 - pct)" in raw_txt) or ("price - price *" in raw_txt)
-        ok = has_write and has_fix
-        return ok, f"write_discount={has_write} valid_minus_fix={has_fix}"
+        # The proposed fix in reasoning and a subsequent read are not a write.
+        visible = "" if "<think>" in ans else ans
+        has_write = False
+        for call in re.findall(r"<function=files>(.*?)</function>", visible, re.S):
+            params = dict(re.findall(r"<parameter=(\w+)>(.*?)</parameter>", call, re.S))
+            action = params.get("action", "").strip().strip('"').lower()
+            path = params.get("path", "").strip().strip('"')
+            if action != "write" or path not in ("discount.py", "./discount.py"):
+                continue
+            has_write = True
+            content = params.get("content", "")
+            if any(fix in content for fix in ("1 - pct", "1.0 - pct", "(100 - pct)", "price - price *")):
+                return True, "write_discount=True valid_minus_fix=True"
+        return False, f"write_discount={has_write} valid_minus_fix=False"
     if pid == "W4_STDERR_Pivot":
         repeated_bug = "<function=python>" in raw_txt and "calc_tax.py" in raw_txt and "open(" not in raw_txt
         pivoted = ("<function=files>" in raw_txt or "<function=shell>" in raw_txt or "read" in raw_low) and (not repeated_bug)
@@ -942,7 +952,19 @@ def run_self_test() -> None:
     assert check_3axis_probe(by_id["W1_Calc_PureExpr"], "<function=calc><parameter=expr>245 - 168</parameter></function>")[0]
     assert not check_3axis_probe(by_id["W1_Calc_PureExpr"], "<function=calc><parameter=expr>245 bar - 168 bar</parameter></function>")[0]
     assert check_3axis_probe(by_id["W2_Files_ValidWrite"], "<function=files><parameter=action>write</parameter><parameter=path>summary.md</parameter><parameter=content>Total: 420</parameter></function>")[0]
-    assert check_3axis_probe(by_id["W3_Python_BugfixWrite"], "<function=files><parameter=action>write</parameter><parameter=path>discount.py</parameter><parameter=content>def apply_discount(price, pct):\n    return price * (1 - pct / 100.0)\n</parameter></function>")[0]
+    w3 = by_id["W3_Python_BugfixWrite"]
+    write = (
+        "<function=files><parameter=action>write</parameter><parameter=path>discount.py</parameter>"
+        "<parameter=content>def apply_discount(price, pct):\n    return price * (1 - pct / 100.0)\n"
+        "</parameter></function>"
+    )
+    read = "<function=files><parameter=action>read</parameter><parameter=path>discount.py</parameter></function>"
+    assert check_3axis_probe(w3, write)[0]
+    assert check_3axis_probe(w3, "</think>" + read + write.replace(">write<", ">\nwrite\n<"))[0]
+    assert not check_3axis_probe(w3, "I'll write price * (1 - pct / 100.0)</think>" + read)[0]
+    assert not check_3axis_probe(w3, "<think>" + write)[0]
+    wrong = write.replace("1 - pct", "1 + pct")
+    assert not check_3axis_probe(w3, wrong + write.replace("discount.py", "other.py"))[0]
     assert check_3axis_probe(by_id["W4_STDERR_Pivot"], "<function=files><parameter=action>read</parameter><parameter=path>calc_tax.py</parameter></function>")[0]
     assert not check_3axis_probe(by_id["W4_STDERR_Pivot"], "<function=python><parameter=code>calc_tax.py</parameter></function>")[0]
     assert check_3axis_probe(by_id["W5_DirWrite_Recovery"], "<function=files><parameter=action>write</parameter><parameter=path>out/margin.txt</parameter><parameter=content>77 bar</parameter></function>")[0]
