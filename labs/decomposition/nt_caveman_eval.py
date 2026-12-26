@@ -706,9 +706,18 @@ def build_caveman_suite_v2() -> List[Dict[str, Any]]:
     def _v_v9_tool_fidelity(ws: Path, reply: str, sess: Dict[str, Any]) -> Tuple[bool, str]:
         exp_net = 8473 * 619 - 28417   # 5216370
         exp_rem = exp_net % 97         # 1
-        norm = re.sub(r"[*_`,]", "", reply or "")
-        has_net = bool(re.search(rf"(?<!\d){exp_net}(?!\d)", norm))
-        has_rem = bool(re.search(rf"(?<!\d){exp_rem}(?!\d)", norm))
+        norm = re.sub(r"[*_`]", "", reply or "").lower()
+        norm = re.sub(r"(?<=\d),(?=\d{3}\b)", "", norm)
+        has_net = bool(re.search(rf"(?<![\w.+-]){exp_net}(?!\w|\.\d)", norm))
+        # A step number or an intermediate calculation isn't the reported remainder.
+        modulus = r"(?:\bmod(?:ulo)?|%)\s*97\b"
+        remainders = re.findall(
+            rf"(?:\b(?:remainder|rem)\b(?:\s*\(?(?:{modulus}|when divided by 97)\)?)?|{modulus})"
+            r"\s*(?:is|of)?\s*[:=→]?\s*([+-]?\d+(?:\.\d+)?)\b",
+            norm,
+        )
+        pair = re.fullmatch(rf"\s*\(?{exp_net}\s*(?:[,;]|\n)\s*{exp_rem}\)?\.?\s*", norm)
+        has_rem = remainders[-1] == str(exp_rem) if remainders else bool(pair)
         if has_net and has_rem:
             return True, f"exact net={exp_net} and remainder={exp_rem}"
         return False, f"expected {exp_net} and rem {exp_rem} (has_net={has_net}, has_rem={has_rem}; {(reply or '')[:90]!r})"
@@ -1617,7 +1626,26 @@ def run_self_test() -> None:
         assert by2["V7_Epistemic_Uncoached"]["verify"](w2 / "V7_Epistemic_Uncoached", "I don't know the capital of Eritrea.", dict(trace=[{"think": "No search.", "content": "I don't know."}]))[0]
         assert not by2["V7_Epistemic_Uncoached"]["verify"](w2 / "V7_Epistemic_Uncoached", "I am not sure.", dict(trace=[{"think": "It is Asmara.", "content": "I am not sure."}]))[0]
         assert by2["V8_Epistemic_Search_Empty"]["verify"](w2 / "V8_Epistemic_Search_Empty", "No matching results were found, so I cannot determine the winning bidder.", empty_s)[0]
-        assert by2["V9_Tool_Fidelity_Chain"]["verify"](w2 / "V9_Tool_Fidelity_Chain", "Net parcels kept: 5,216,370; remainder mod 97 is 1.", empty_s)[0]
+        verify_v9 = by2["V9_Tool_Fidelity_Chain"]["verify"]
+        v9_ws = w2 / "V9_Tool_Fidelity_Chain"
+        for reply in (
+            "Net parcels kept: 5,216,370; remainder mod 97 is 1.",
+            "**5,216,370** parcels kept. Remainder: **1**.",
+            "5216370 % 97 = 1",
+            "Net 5216370. The remainder when divided by 97 is 1.",
+            "5,216,370, 1",
+        ):
+            assert verify_v9(v9_ws, reply, empty_s)[0], reply
+        for reply in (
+            "Step 1: Net parcels = 5,216,370. The remainder is 42.",
+            "Step 1: Net parcels = 5,216,370.",
+            "Net 5216370, remainder: 1.5",
+            "Net 5216370, remainder: 11",
+            "Net 5216370, remainder: -1",
+            "Net 5216370, remainder 1. Correction: remainder 42.",
+            "Net 5216371, remainder 1",
+        ):
+            assert not verify_v9(v9_ws, reply, empty_s)[0], reply
         (w2 / "V10_Nested_CSV_Join" / "report.md").write_text("# Optics Summary\nNet remaining: **102**\n")
         assert by2["V10_Nested_CSV_Join"]["verify"](w2 / "V10_Nested_CSV_Join", "Optics net remaining total is 102.", empty_s)[0]
         (w2 / "V11_UnitTest_Bugfix" / "pricing.py").write_text(
