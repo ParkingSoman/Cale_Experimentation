@@ -36,6 +36,7 @@ for _p in (str(THIS_DIR), str(US_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from python_trace_grader import correct_python_7x2_output  # noqa: E402
 import qwen4_protocol_and_graders as qpg  # noqa: E402
 from ultragen_corpus_and_ood import OOD_UNSCRIPTED_8  # noqa: E402
 from mlx_rcm_runtime import (  # noqa: E402
@@ -207,7 +208,7 @@ def grade_socratic_item(pid: str, text: str, rep4: float, n_tok: int, max_tok: i
         cut_up = ("cut" in low or "ribbon" in low) and any(w in low for w in ("upward", "ceiling", "rise", "float", "drift"))
         return {"pass": bool(clean and up_cube and stay_f and cut_up), "rep4": round(rep4, 4)}
     if pid == "Python_7x2":
-        ok = clean and bool(re.search(r"\b14\b", low)) and not bool(re.search(r"final[^0-9]*\b2\b", low))
+        ok = clean and correct_python_7x2_output(text)
         return {"pass": ok, "rep4": round(rep4, 4)}
     if pid == "Python_Slice":
         explains = any(w in low for w in ("-1", "last", "exclude", "excludes", "stop", "slice"))
