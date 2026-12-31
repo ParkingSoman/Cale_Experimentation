@@ -15,7 +15,7 @@ from . import ACCORDION_PRESETS, SMORG_OUT
 from .builder import build_accordion_model, restore_parent_mlps
 from .eval_suites import JEV_CHOICES, get_specialist_eval_suite
 from .jev_eval import evaluate_jev_task_mlx
-from .run import _generate_rows_mlx, _grade_and_summarize_suite, _save_json, parse_recipe
+from .run import _format_suite_score, _generate_rows_mlx, _grade_and_summarize_suite, _save_json, parse_recipe
 
 
 def run_batch_specs(specs: List[Dict[str, Any]], *, max_wall_s: int = 285) -> List[Dict[str, Any]]:
@@ -142,8 +142,10 @@ def run_batch_specs(specs: List[Dict[str, Any]], *, max_wall_s: int = 285) -> Li
                 summary = _grade_and_summarize_suite(s, outs)
                 summary["build"] = budget
                 _save_json(SMORG_OUT / "grades" / f"{name}__{s}.json", summary)
-                arm_scores["results"][s] = {"passed": summary["passed"], "total": summary["total"], "pct": summary["pct"]}
-                print(f"  [EVAL {name}/{s}] {summary['passed']}/{summary['total']} ({summary['pct']}%)", flush=True)
+                arm_scores["results"][s] = {
+                    k: summary[k] for k in ("passed", "raw_passed", "strict_passed", "total", "pct")
+                }
+                print(f"  [EVAL {name}/{s}] {_format_suite_score(summary)}", flush=True)
 
         restore_parent_mlps(e.model, parent)
         del packed
