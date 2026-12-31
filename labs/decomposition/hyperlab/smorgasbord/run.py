@@ -31,7 +31,7 @@ from .eval_suites import (
     JEV_CHOICES,
     all_heldout_eval_items,
     get_specialist_eval_suite,
-    grade_specialist_item,
+    grade_specialist_row,
 )
 
 
@@ -119,6 +119,11 @@ def _generate_rows_mlx(
     return results
 
 
+def _format_suite_score(summary: Dict[str, Any]) -> str:
+    total = summary["total"]
+    return f"{summary['passed']}/{total} ({summary['pct']}%) raw, strict={summary['strict_passed']}/{total}"
+
+
 def _grade_and_summarize_suite(suite_name: str, outputs: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     suite = get_specialist_eval_suite(suite_name)
     by_id = {it["id"]: it for it in suite}
@@ -126,12 +131,14 @@ def _grade_and_summarize_suite(suite_name: str, outputs: Sequence[Dict[str, Any]
     n_pass = 0
     for row in outputs:
         it = by_id[row["id"]]
-        g = grade_specialist_item(suite_name, it, row.get("text", ""))
+        g = grade_specialist_row(suite_name, it, row, strict=False)
         n_pass += int(bool(g["passed"]))
         graded.append({"id": row["id"], "stop_reason": row.get("stop_reason"), **g})
     return {
         "suite": suite_name,
-        "passed": n_pass,
+        "passed": n_pass,  # Keep the legacy raw count and percentage.
+        "raw_passed": n_pass,
+        "strict_passed": sum(g["strict_passed"] for g in graded),
         "total": len(graded),
         "pct": round(100.0 * n_pass / max(len(graded), 1), 1),
         "items": graded,
@@ -306,7 +313,7 @@ def cmd_eval_parent(suites: Sequence[str], max_tokens: int = 1024) -> None:
             outs = _generate_rows_mlx(e, rows, out_p, batch=24, max_tokens=max_tokens)
             summary = _grade_and_summarize_suite(s, outs)
             _save_json(SMORG_OUT / "grades" / f"parent__{s}.json", summary)
-            print(f"[PARENT {s}] {summary['passed']}/{summary['total']} ({summary['pct']}%)", flush=True)
+            print(f"[PARENT {s}] {_format_suite_score(summary)}", flush=True)
 
 
 def cmd_run_arm(args: argparse.Namespace) -> None:
@@ -385,7 +392,7 @@ def cmd_run_arm(args: argparse.Namespace) -> None:
             summary = _grade_and_summarize_suite(s, outs)
             summary["build"] = budget
             _save_json(SMORG_OUT / "grades" / f"{args.name}__{s}.json", summary)
-            print(f"[EVAL {args.name}/{s}] {summary['passed']}/{summary['total']} ({summary['pct']}%)", flush=True)
+            print(f"[EVAL {args.name}/{s}] {_format_suite_score(summary)}", flush=True)
 
     restore_parent_mlps(e.model, parent)
 
