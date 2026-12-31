@@ -186,17 +186,22 @@ def mask_sha256(drop_mask: np.ndarray) -> str:
 def compute_overlap_atlas(masks: Dict[str, np.ndarray]) -> Dict[str, object]:
     """Compute pairwise Jaccard overlap, conditional recall, live-expert counts, and 40L depth profiles."""
     names = sorted(masks.keys())
-    keeps = {k: (~np.asarray(v, dtype=bool)) for k, v in masks.items()}
+    packed: Dict[str, np.ndarray] = {}
     jaccard: Dict[str, Dict[str, float]] = {a: {} for a in names}
     shared_pct: Dict[str, Dict[str, float]] = {a: {} for a in names}
     layer_profiles: Dict[str, List[int]] = {}
     expert_stats: Dict[str, Dict[str, float]] = {}
 
-    for a in names:
-        ka = keeps[a]
-        tot_a = int(ka.sum())
-        layer_profiles[a] = [int(x) for x in ka.sum(axis=(1, 2))]
-        live_per_l = ka.any(axis=2).sum(axis=1)
+    for i, a in enumerate(names):
+        ka = ~np.asarray(masks[a], dtype=bool)
+        bits = np.ascontiguousarray(np.packbits(ka, axis=2))
+        if bits.shape[2] % 8 == 0:
+            bits = bits.view(np.uint64)
+        packed[a] = bits
+        widths = np.bitwise_count(bits).sum(axis=2)
+        tot_a = int(widths.sum())
+        layer_profiles[a] = widths.sum(axis=1).tolist()
+        live_per_l = np.count_nonzero(widths, axis=1)
         expert_stats[a] = dict(
             total_kept=tot_a,
             kept_pct=round(100.0 * tot_a / ka.size, 4),
@@ -204,12 +209,22 @@ def compute_overlap_atlas(masks: Dict[str, np.ndarray]) -> Dict[str, object]:
             min_live_experts=int(live_per_l.min()),
             max_live_experts=int(live_per_l.max()),
         )
-        for b in names:
-            kb = keeps[b]
-            inter = int((ka & kb).sum())
-            union = int((ka | kb).sum())
-            jaccard[a][b] = round(100.0 * inter / max(union, 1), 2)
+        # The intersection is symmetric. The share of each model retained is directional.
+        for b in names[:i + 1]:
+            tot_b = int(expert_stats[b]["total_kept"])
+            if a == b:
+                inter = union = tot_a
+            elif ka.shape == np.shape(masks[b]):
+                inter = int(np.bitwise_count(bits & packed[b]).sum())
+                union = tot_a + tot_b - inter
+            else:
+                # Keep NumPy broadcasting for masks with singleton dimensions.
+                kb = ~np.asarray(masks[b], dtype=bool)
+                inter = int(np.count_nonzero(ka & kb))
+                union = int(np.count_nonzero(ka | kb))
+            jaccard[a][b] = jaccard[b][a] = round(100.0 * inter / max(union, 1), 2)
             shared_pct[a][b] = round(100.0 * inter / max(tot_a, 1), 2)
+            shared_pct[b][a] = round(100.0 * inter / max(tot_b, 1), 2)
 
     return dict(
         names=names,
