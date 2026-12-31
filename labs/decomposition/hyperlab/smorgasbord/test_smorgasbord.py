@@ -81,6 +81,28 @@ class TestAccordionAlgebra(unittest.TestCase):
         self.assertIn("jaccard_pct", atlas)
         self.assertEqual(atlas["expert_stats"]["sub"]["total_kept"], 8)
 
+    def test_atlas_packed_channels_and_recall(self):
+        for width in (5, 64, 65, 512):
+            empty = np.ones((1, 2, width), dtype=bool)
+            one = empty.copy()
+            one[0, 1, -1] = False
+            masks = {"one": one, "full": ~empty, "empty": empty, "other": one[:, :, ::-1]}
+            atlas = compute_overlap_atlas(masks)
+            self.assertEqual(atlas["layer_profiles"]["one"], [1])
+            self.assertEqual(atlas["expert_stats"]["full"]["total_kept"], 2 * width)
+            self.assertEqual(atlas["shared_pct"]["one"]["full"], 100.0)
+            self.assertEqual(atlas["shared_pct"]["full"]["one"], round(50 / width, 2))
+            self.assertEqual(atlas["jaccard_pct"]["one"]["other"], 0.0)
+            self.assertEqual(atlas["jaccard_pct"]["empty"]["empty"], 0.0)
+            self.assertEqual(list(atlas["shared_pct"]["one"]), sorted(masks))
+
+    def test_atlas_singleton_axes(self):
+        a = np.zeros((1, 1, 1), dtype=bool)
+        b = np.array([[[False, True]]])
+        self.assertEqual(compute_overlap_atlas({"a": a, "b": b})["jaccard_pct"]["a"]["b"], 50.0)
+        with self.assertRaises(ValueError):
+            compute_overlap_atlas({"a": b, "b": np.zeros((1, 1, 3), dtype=bool)})
+
     def test_zero_bucket_and_gs32_packing_parity(self):
         # 0% bare backbone -> 0 buckets -> exact zero output!
         drop0 = np.ones((16, 32), dtype=bool)
