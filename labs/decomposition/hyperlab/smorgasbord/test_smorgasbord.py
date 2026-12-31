@@ -170,6 +170,17 @@ class TestJevMetricsAndGraders(unittest.TestCase):
             )["passed"]
         )
 
+    def test_sc08_binomial_reference(self):
+        item = next(it for it in SCICODE_12 if it["id"] == "sc-08")
+        reference = (
+            "```python\nfrom math import comb\n"
+            "def n_choose_k_mod(n, k, p):\n    return comb(n, k) % p\n```"
+        )
+        self.assertTrue(grade_scicode_item(item, reference)["passed"])
+        # The first test vector still passes. The old residue must fail the second.
+        wrong = reference.replace("comb(n, k) % p", "265206247 if n == 50 else comb(n, k) % p")
+        self.assertFalse(grade_scicode_item(item, wrong)["passed"])
+
     def test_strict_eos_rejects_unclosed_loops(self):
         # Looping inside <think> without closing </think> must FAIL strict grading on both socratic and math
         loop_soc = {
